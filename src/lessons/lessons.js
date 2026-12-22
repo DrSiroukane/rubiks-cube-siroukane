@@ -1,4 +1,5 @@
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
+import { solveLikeBeginner } from "./beginnerSolver.js";
 import {
   ALL_STICKERS,
   CENTRES,
@@ -236,6 +237,18 @@ const makeMixedSetup = (stageId, isAccepted) => {
     );
   } while (!isAccepted(setup));
   return setup;
+};
+
+// A case that starts where the user is now, with a solution up to the goal.
+export const solveFrom = ({ goal }, { setup }, movesMade) => {
+  const currentSetup = [setup, ...movesMade].join(" ");
+  const lastStage = goal === SOLVED ? undefined : goal;
+  const parts = solveLikeBeginner(makeCube(currentSetup), lastStage);
+  return {
+    setup: currentSetup,
+    solution: parts.map(({ moves }) => moves).join(" "),
+    parts,
+  };
 };
 
 // The cube to start a step with, and the moves that finish it if there are any.

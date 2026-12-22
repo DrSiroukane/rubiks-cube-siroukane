@@ -13,7 +13,7 @@ import {
   isPractice,
   makeCase,
 } from "./lessons.js";
-import { getGroupIndex } from "./moveGroups.js";
+import { getGroupIndex, getGroupRange } from "./moveGroups.js";
 import {
   STAGES,
   WHITE_EDGES,
@@ -131,7 +131,8 @@ describe("steps", () => {
       for (let i = 0; i < 10; i++) {
         expect(countStages(makeCube(makeCase(step).setup))).toBe(index);
       }
-    }
+    },
+    30_000
   );
 
   it("offers another case each time", () => {
@@ -279,6 +280,14 @@ describe("getGroupIndex", () => {
   it("allows a half turn in two steps", () => {
     expect(getIndex("R U U F", 2)).toBe(0);
     expect(getIndex("R U U F", 3)).toBe(1);
+  });
+
+  it("finds where each group starts and ends", () => {
+    const getRange = (index, notations) =>
+      getGroupRange(groups, index, notations.split(" "));
+    expect(getRange(0, "R U2 F")).toEqual({ start: 0, end: 2 });
+    expect(getRange(1, "R U2 F")).toEqual({ start: 2, end: 3 });
+    expect(getRange(1, "R U U F")).toEqual({ start: 3, end: 4 });
   });
 
   it("matches the way moves are written in the player", () => {

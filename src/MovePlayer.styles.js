@@ -7,7 +7,7 @@ export const StyledMovePlayer = styled.div`
   left: 50%;
   transform: translateX(-50%);
   box-sizing: border-box;
-  width: min(48rem, 100vw - 1rem);
+  width: min(54rem, 100vw - 1rem);
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -68,6 +68,25 @@ export const StyledTurnButtons = styled.div`
 
   @media (max-width: 800px) {
     grid-template-rows: repeat(2, auto);
+  }
+`;
+
+export const StyledStageButtons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.25rem;
+
+  div {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  button {
+    min-width: 1.75rem;
+    padding: 0;
   }
 `;
 

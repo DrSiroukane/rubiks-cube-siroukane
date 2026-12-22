@@ -8,12 +8,14 @@ import {
   StyledPlayerSection,
   StyledStages,
 } from "./LessonPanel.styles";
+import LessonText from "./LessonText";
 import MoveList from "./MoveList";
 import {
   StyledButtonGroup,
   StyledMovePlayerControls,
 } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
+import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
 import { lessons as lessonTexts, ui } from "./lessons/en";
@@ -23,18 +25,11 @@ import {
   isGoalReached,
   isPractice,
   makeCase,
+  solveFrom,
 } from "./lessons/lessons";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { STAGES, countStages, makeStickerFilter } from "./lessons/stages";
 import { usePlayer } from "./usePlayer";
-
-// Shows the parts between backticks as moves.
-const LessonText = ({ children }) =>
-  children
-    .split("`")
-    .map((part, index) =>
-      index % 2 === 1 ? <code key={index}>{part}</code> : part
-    );
 
 const LessonPicker = ({ lessonId, onSelect }) => (
   <TextField
@@ -101,6 +96,7 @@ const LessonPanel = () => {
     threeAppActions.showCase({
       setup: currentCase.setup,
       moves: isYourTurn ? "" : currentCase.solution,
+      parts: isYourTurn ? [] : currentCase.parts,
       isStickerShown: makeStickerFilter(step.shown),
       isFromBelow: step.view === "below",
     });
@@ -123,8 +119,22 @@ const LessonPanel = () => {
       isShowingMoves: false,
     });
 
-  const setIsShowingMoves = (value) =>
-    setView({ stepIndex, currentCase, isShowingMoves: value });
+  const tryMyself = () =>
+    setView({ stepIndex, currentCase, isShowingMoves: false });
+
+  // A random cube has no moves of its own, so solve it from where the user is.
+  const showMoves = () =>
+    setView({
+      stepIndex,
+      currentCase: step.mixedStage
+        ? solveFrom(
+            step,
+            currentCase,
+            playerState.notations.slice(0, playerState.position)
+          )
+        : currentCase,
+      isShowingMoves: true,
+    });
 
   // A copy, so that the cube is shown again even if the user turned it.
   const restart = () =>
@@ -166,6 +176,9 @@ const LessonPanel = () => {
           </StyledLessonText>
         </StyledNote>
       )}
+      {playerState.solutionParts.length > 0 && (
+        <SolutionGuide playerState={playerState} />
+      )}
       {(isYourTurn || hasMovesToWatch) && (
         <StyledPlayerSection>
           {isDone ? (
@@ -189,12 +202,13 @@ const LessonPanel = () => {
               <Button size="small" variant="outlined" onClick={tryAnother}>
                 {ui.tryAnother}
               </Button>
-              {currentCase.solution !== "" && (
-                <Button
-                  size="small"
-                  onClick={() => setIsShowingMoves(!isShowingMoves)}
-                >
-                  {isShowingMoves ? ui.tryMyself : ui.showMoves}
+              {isShowingMoves ? (
+                <Button size="small" onClick={tryMyself}>
+                  {ui.tryMyself}
+                </Button>
+              ) : (
+                <Button size="small" disabled={isDone} onClick={showMoves}>
+                  {step.mixedStage ? ui.showFromHere : ui.showMoves}
                 </Button>
               )}
             </StyledButtonGroup>

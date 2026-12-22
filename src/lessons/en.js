@@ -12,8 +12,87 @@ export const ui = {
   wellDone: "Well done!",
   tryAnother: "Try another",
   showMoves: "Show me the moves",
+  showFromHere: "Show me from here",
   tryMyself: "Let me try",
   stages: "Stages",
+  goToStage: (title) => `Go to stage ${title}`,
+  method: "Method",
+  methods: { beginner: "Beginner", computer: "Computer" },
+};
+
+// Named after the faces where the colours belong.
+const colours = {
+  U: "yellow",
+  D: "white",
+  L: "red",
+  R: "orange",
+  F: "green",
+  B: "blue",
+};
+
+const nameColours = (piece) => {
+  const names = [...piece].map((letter) => colours[letter]);
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+};
+
+const getSideColour = (piece) => colours[piece.replace("D", "")];
+
+// Why the solver makes each part of a solution.
+export const explanations = {
+  whiteBelow: () => "Hold the cube with white below and yellow on top.",
+
+  lift: ({ piece }) =>
+    `The ${nameColours(piece)} edge is in the middle layer. Make room on top if you need to, then lift it next to the yellow centre.`,
+  liftTwice: ({ piece }) =>
+    `The ${nameColours(piece)} edge is at the bottom. Make room on top if you need to, then turn its face twice.`,
+  flip: ({ piece }) =>
+    `The white sticker of the ${nameColours(piece)} edge faces the side. Move the edge to the middle layer first, then lift it.`,
+  lower: ({ piece }) =>
+    `Bring the ${getSideColour(piece)} petal above the ${getSideColour(piece)} centre. Then turn that face twice to send it down.`,
+
+  aboveCorner: ({ piece }) =>
+    `Bring the ${nameColours(piece)} corner above its place, in front on the right.`,
+  insertCorner: ({ count }) =>
+    ({
+      1: "White faces right: do `R U R' U'` once.",
+      3: "White faces up: do `R U R' U'` three times.",
+      5: "White faces you: do `R U R' U'` five times. A shortcut is `U R U' R'`, which does the same.",
+    })[count],
+  takeOutCorner: ({ piece }) =>
+    `No white corner is on top. The ${nameColours(piece)} corner is stuck below, so \`R U R' U'\` takes it out.`,
+
+  matchEdge: ({ piece }) =>
+    `Bring the side colour of the ${nameColours(piece)} edge above its own centre, and hold that side in front.`,
+  edgeRight: () =>
+    "The colour on top of the edge belongs on the right: `U R U' R' U' F' U F`.",
+  edgeLeft: () =>
+    "The colour on top of the edge belongs on the left: `U' L' U L U F U' F'`.",
+  takeOutEdge: ({ piece }) =>
+    `Every edge left on top has yellow. The ${nameColours(piece)} edge is stuck in the middle layer, so put another edge in its place to take it out.`,
+
+  line: () =>
+    "The yellow edges make a line. Hold it from left to right, then do `F R U R' U' F'` once.",
+  angle: () =>
+    "The yellow edges make an L. Hold it at the back and on the left, then do `F R U R' U' F'` twice.",
+  dot: () =>
+    "No edge is yellow on top yet. Do `F R U R' U' F'` in any position to get an L.",
+
+  neighbours: () =>
+    "Turn the top until two edges next to each other match. Hold them at the back and on the right, then do `R U R' U R U2 R'`.",
+  opposite: () =>
+    "Only edges opposite each other match. Do `R U R' U R U2 R'` once, and then two edges next to each other will match.",
+  matchTop: () => "Turn the top until all the edges match their centres.",
+
+  cornerPlaced: () =>
+    "Hold a corner that is in its place in front on the right. Then `U R U' L' U R' U' L` moves the other three.",
+  noCornerPlaced: () =>
+    "No corner is in its place yet. Do `U R U' L' U R' U' L` in any position, and then one will be.",
+
+  twist: ({ count }) =>
+    count === 2
+      ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice."
+      : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times.",
+  lastTurn: () => "Every corner is right. Turn the top until it matches.",
 };
 
 export const lessons = {

@@ -14,6 +14,11 @@ export const StyledLessonPanel = styled.section`
   flex-direction: column;
   gap: 0.75rem;
 
+  /* Scroll instead of squeezing the parts into each other. */
+  > * {
+    flex-shrink: 0;
+  }
+
   @media (max-width: 800px) {
     top: 40vh;
     width: 100vw;
@@ -41,6 +46,7 @@ export const StyledNote = styled.div`
   border-left: 3px solid #90caf9;
   padding: 0.25rem 0.75rem;
   min-height: 3rem;
+  align-self: stretch;
 `;
 
 export const StyledPlayerSection = styled.div`

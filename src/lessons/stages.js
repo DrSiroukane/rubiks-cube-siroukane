@@ -14,7 +14,7 @@ const LOCAL_NORMALS = {
   back: [0, 0, -1],
 };
 
-const sortLetters = (letters) =>
+export const sortLetters = (letters) =>
   [...letters]
     .sort((a, b) => FACE_LETTERS.indexOf(a) - FACE_LETTERS.indexOf(b))
     .join("");
@@ -22,36 +22,55 @@ const sortLetters = (letters) =>
 export const getPieceName = (piece) =>
   sortLetters(Object.values(piece.faces).filter((letter) => letter !== "-"));
 
-const getDirection = (piece, localFace) => {
+const FACES_BY_DIRECTION = {
+  "0,1,0": "U",
+  "0,-1,0": "D",
+  "-1,0,0": "L",
+  "1,0,0": "R",
+  "0,0,1": "F",
+  "0,0,-1": "B",
+};
+
+const getFace = (piece, localFace) => {
   const normal = LOCAL_NORMALS[localFace];
   const rows = piece.accTransform3.toArray();
-  return [0, 1, 2]
+  const direction = [0, 1, 2]
     .map((column) =>
       normal.reduce((sum, value, row) => sum + value * rows[row][column], 0)
     )
-    .map((value) => value + 0)
-    .join();
+    .map((value) => value + 0);
+  return FACES_BY_DIRECTION[direction.join()];
 };
 
-// Says which face each sticker is on, e.g. { DF: { D: "U", F: "F" }, ... }.
-// Faces are named after their centres, so it does not matter how the cube is held.
+// Says which face each sticker is on as the cube is held now,
+// e.g. { DF: { D: "U", F: "F" }, ... }.
+export const viewStickers = (cube) =>
+  Object.fromEntries(
+    cube.map((piece) => [
+      getPieceName(piece),
+      Object.fromEntries(
+        Object.entries(piece.faces)
+          .filter(([, letter]) => letter !== "-")
+          .map(([localFace, letter]) => [letter, getFace(piece, localFace)])
+      ),
+    ])
+  );
+
+// The same, but faces are named after their centres. So it does not matter how
+// the cube is held.
 export const locateStickers = (cube) => {
-  const pieces = cube.map((piece) => [
-    getPieceName(piece),
-    Object.entries(piece.faces)
-      .filter(([, letter]) => letter !== "-")
-      .map(([localFace, letter]) => [letter, getDirection(piece, localFace)]),
-  ]);
-  const centres = new Map(
-    pieces
-      .filter(([name]) => name.length === 1)
-      .map(([name, [[, direction]]]) => [direction, name])
+  const view = viewStickers(cube);
+  const centres = Object.fromEntries(
+    [...FACE_LETTERS].map((letter) => [view[letter][letter], letter])
   );
   return Object.fromEntries(
-    pieces.map(([name, stickers]) => [
+    Object.entries(view).map(([name, stickers]) => [
       name,
       Object.fromEntries(
-        stickers.map(([letter, direction]) => [letter, centres.get(direction)])
+        Object.entries(stickers).map(([letter, face]) => [
+          letter,
+          centres[face],
+        ])
       ),
     ])
   );

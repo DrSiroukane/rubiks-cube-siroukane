@@ -220,6 +220,7 @@ describe("move player", () => {
   const scrambleCube = async () => {
     await openScreen("Show 3x3x3 Cube", "?animationSpeed=100&scrambleMoves=10");
     const solved = getPieces();
+    fireEvent.click(screen.getByText("Computer"));
     fireEvent.click(screen.getByText("Scramble"));
     expect(screen.getByText("Finding a solution…")).toBeInTheDocument();
     await screen.findByLabelText("Moves", {}, { timeout: 15_000 });
@@ -291,6 +292,7 @@ describe("move player", () => {
   it("lets the user turn faces, undo them and find a solution", async () => {
     await openScreen("Show 3x3x3 Cube", "?animationSpeed=100");
     const solved = getPieces();
+    fireEvent.click(screen.getByText("Computer"));
     expect(screen.getByText("Solve")).toBeDisabled();
     click("Turn R");
     fireEvent.keyDown(document, { key: "u" });
@@ -344,6 +346,22 @@ describe("move player", () => {
     expect(getMoves()).toHaveLength(2);
     expect(screen.getByText("Solve")).toBeEnabled();
   }, 20_000);
+
+  it("explains a beginner solution and can jump to a stage", async () => {
+    await openScreen("Show 3x3x3 Cube", "?scrambleMoves=30");
+    fireEvent.click(screen.getByText("Scramble"));
+    await screen.findByText("1. White cross", {}, { timeout: 15_000 });
+    // Only the current part is shown.
+    expect(getMoves().length).toBeLessThan(25);
+
+    fireEvent.click(screen.getByLabelText("Go to stage 3. Middle layer"));
+    expect(screen.getByText("3. Middle layer")).toBeInTheDocument();
+    expect(getCurrentMove()).toBe(0);
+
+    fireEvent.click(screen.getByText("Computer"));
+    await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
+    expect(screen.queryByText("3. Middle layer")).not.toBeInTheDocument();
+  }, 30_000);
 
   it("is only shown on the 3x3x3 screen", async () => {
     await openScreen("Show 4x4x4 Cube");
@@ -420,6 +438,21 @@ describe("lessons", () => {
     click("Let me try");
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
     expect(screen.getByText("Your turn")).toBeInTheDocument();
+  });
+
+  it("helps with a random cube from where the learner is", async () => {
+    await openLesson("corners");
+    for (let i = 0; i < 6; i++) click("Next");
+    turn("U");
+    await wait(300);
+    click("Show me from here");
+    expect(
+      screen.getByRole("heading", { name: "2. White corners" })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+    click("Let me try");
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
   });
 
   it("restarts a step after the learner made other moves", async () => {

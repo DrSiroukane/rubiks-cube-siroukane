@@ -1,4 +1,9 @@
-import { Button, Typography } from "@mui/material";
+import {
+  Button,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
 import MoveList from "./MoveList";
 import {
   StyledButtonGroup,
@@ -6,8 +11,10 @@ import {
   StyledMovePlayerControls,
 } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
+import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
+import { ui } from "./lessons/en";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
 
@@ -21,6 +28,9 @@ const MovePlayer = () => {
       <Typography variant="subtitle1" aria-live="polite">
         {getPlayerStatus(playerState, isSolving)}
       </Typography>
+      {playerState.solutionParts.length > 0 && (
+        <SolutionGuide playerState={playerState} />
+      )}
       <MoveList playerState={playerState} />
       <TurnButtons disabled={isSolving} />
       <StyledMovePlayerControls>
@@ -48,6 +58,22 @@ const MovePlayer = () => {
           playerState={playerState}
           animationSpeed={settings.animationSpeed}
         />
+        <ToggleButtonGroup
+          aria-label={ui.method}
+          size="small"
+          exclusive
+          disabled={isSolving}
+          value={settings.solveMethod}
+          onChange={(_event, value) => {
+            if (value !== null) threeAppActions.setSolveMethod(value);
+          }}
+        >
+          {Object.entries(ui.methods).map(([method, label]) => (
+            <ToggleButton key={method} value={method}>
+              {label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
       </StyledMovePlayerControls>
     </StyledMovePlayer>
   );

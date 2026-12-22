@@ -18,15 +18,21 @@ The main menu leads to:
 
 The lessons teach the beginner (layer by layer) method in seven stages. Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
-| File                     | Contents                                              |
-| ------------------------ | ----------------------------------------------------- |
-| `src/lessons/lessons.js` | The steps: cubes, moves and practice cases            |
-| `src/lessons/en.js`      | All the words. Translate this file to add a language  |
-| `src/lessons/stages.js`  | The seven stages, and how to tell if each one is done |
+| File                            | Contents                                                         |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                       |
+| `src/lessons/en.js`             | All the words. Translate this file to add a language             |
+| `src/lessons/stages.js`         | The seven stages, and how to tell if each one is done            |
+| `src/lessons/beginnerSolver.js` | Solves any cube with the same method, and says why for each part |
 
 # Step Player
 
-On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
+On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are two methods:
+
+- **Beginner** — the seven stages of the [lessons](#lessons), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
+- **Computer** — [Kociemba's algorithm](#algorithm), in about 20 moves.
+
+You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
 
 The cube is held with white below and yellow on top.
 

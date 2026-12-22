@@ -1,8 +1,22 @@
 import { useEffect, useRef } from "react";
 import { StyledMove, StyledMoveList } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
+import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 
-const MoveList = ({ playerState: { notations, currentIndex } }) => {
+// Only the current part, as a beginner solution has too many moves to show.
+const getShownRange = (playerState) => {
+  const groups = playerState.solutionParts.map(({ moves }) => moves);
+  return groups.length > 0
+    ? getGroupRange(
+        groups,
+        getGroupIndex(groups, playerState),
+        playerState.notations
+      )
+    : { start: 0, end: playerState.notations.length };
+};
+
+const MoveList = ({ playerState }) => {
+  const { notations, currentIndex } = playerState;
   const threeAppActions = useThreeAppActions();
   const currentMoveRef = useRef(null);
 
@@ -12,22 +26,27 @@ const MoveList = ({ playerState: { notations, currentIndex } }) => {
 
   if (notations.length === 0) return null;
 
+  const { start, end } = getShownRange(playerState);
+
   return (
     <StyledMoveList aria-label="Moves">
-      {notations.map((notation, index) => (
-        <li key={index}>
-          <StyledMove
-            type="button"
-            ref={index === currentIndex ? currentMoveRef : null}
-            aria-label={`Go to move ${index + 1}: ${notation}`}
-            aria-current={index === currentIndex ? "step" : undefined}
-            data-done={index < currentIndex}
-            onClick={() => threeAppActions.seek(index)}
-          >
-            {notation}
-          </StyledMove>
-        </li>
-      ))}
+      {notations.slice(start, end).map((notation, offset) => {
+        const index = start + offset;
+        return (
+          <li key={index}>
+            <StyledMove
+              type="button"
+              ref={index === currentIndex ? currentMoveRef : null}
+              aria-label={`Go to move ${index + 1}: ${notation}`}
+              aria-current={index === currentIndex ? "step" : undefined}
+              data-done={index < currentIndex}
+              onClick={() => threeAppActions.seek(index)}
+            >
+              {notation}
+            </StyledMove>
+          </li>
+        );
+      })}
     </StyledMoveList>
   );
 };

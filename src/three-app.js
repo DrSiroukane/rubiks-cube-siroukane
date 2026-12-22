@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
+import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
   formatMove,
@@ -97,6 +98,8 @@ const threeApp = ({
     playerMoves: [],
     playerStartCube: undefined,
     playerHasSolution: false,
+    solutionParts: [],
+    solveMethod: "beginner",
     disposed: false,
   };
 
@@ -145,6 +148,7 @@ const threeApp = ({
       showMoveLabels: globals.showMoveLabels,
       scrambleMoves: globals.scrambleMoves,
       scrambleEnabled: globals.scrambleEnabled,
+      solveMethod: globals.solveMethod,
     };
   };
 
@@ -419,6 +423,7 @@ const threeApp = ({
       notations: globals.playerMoves.map(formatMove),
       cube: globals.cube,
       hasSolution: globals.playerHasSolution,
+      solutionParts: globals.playerHasSolution ? globals.solutionParts : [],
       isSolved: state.direction === 0 && isSolvedHoweverHeld(globals.cube),
     };
   };
@@ -450,8 +455,15 @@ const threeApp = ({
   };
 
   // Shows a cube mixed up by the setup, with the moves ready in the player.
-  const showCase = ({ setup, moves, isStickerShown, isFromBelow }) => {
+  const showCase = ({
+    setup,
+    moves,
+    parts = [],
+    isStickerShown,
+    isFromBelow,
+  }) => {
     player.cancel();
+    globals.solutionParts = parts;
     globals.cube = makeCube(setup);
     resetUiPieces(globals.cube);
     paintPieces(isStickerShown);
@@ -493,6 +505,15 @@ const threeApp = ({
     globals.solutionTimeoutId = setTimeout(showSolution, 100, []);
   };
 
+  const findPlayerSolution = async () => {
+    globals.solutionParts = [];
+    if (globals.solveMethod === "computer") return solveCube(globals.cube);
+    globals.solutionParts = solveLikeBeginner(globals.cube);
+    return parseAlgorithm(
+      globals.solutionParts.map(({ moves }) => moves).join(" ")
+    );
+  };
+
   const animateSolution = (solutionMoves, scrambleMoves) => {
     if (playerEnabled) {
       loadPlayer(solutionMoves, true);
@@ -517,11 +538,13 @@ const threeApp = ({
     if (globals.cubeSize === 3) {
       try {
         const solutionMoves = playerEnabled
-          ? await solveCube(globals.cube)
+          ? await findPlayerSolution()
           : await solve3x3(scrambleMoves);
         // The user may have left the screen while the solver was loading.
         if (globals.disposed) return;
-        console.log(`solution moves: ${N.formatSingmaster(solutionMoves)}`);
+        console.log(
+          `solution moves: ${solutionMoves.map(formatMove).join(" ")}`
+        );
         animateSolution(solutionMoves, scrambleMoves);
         return;
       } catch (error) {
@@ -743,6 +766,13 @@ const threeApp = ({
     emitSettingsChanged();
   };
 
+  const setSolveMethod = (value) => {
+    globals.solveMethod = value;
+    emitSettingsChanged();
+    // Show the rest of the solution the other way.
+    if (globals.playerHasSolution) solve();
+  };
+
   const setAnimationSpeed = (value) => {
     globals.animationSpeed = value;
     emitSettingsChanged();
@@ -813,6 +843,7 @@ const threeApp = ({
     showCase,
     turn,
     solve,
+    setSolveMethod,
     play: player.play,
     pause: player.pause,
     stepForward: player.stepForward,
