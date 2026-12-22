@@ -1,0 +1,27 @@
+import { Card, CardActionArea, Typography } from "@mui/material";
+import { app } from "../lessons/en";
+import { StyledPuzzleHeader } from "./Home.styles";
+import PuzzleIcon from "./PuzzleIcon";
+
+const ICON_SIZES = { cube3: 3, cube2: 2, cube4: 4, cube5: 5, example: 3 };
+
+const SolveTab = ({ onOpenScreen }) =>
+  Object.entries(ICON_SIZES).map(([id, size]) => (
+    <Card key={id}>
+      <CardActionArea onClick={() => onOpenScreen(id)}>
+        <StyledPuzzleHeader>
+          <PuzzleIcon size={size} />
+          <div>
+            <Typography variant="h6" component="h2">
+              {app.screens[id].title}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {app.screens[id].details}
+            </Typography>
+          </div>
+        </StyledPuzzleHeader>
+      </CardActionArea>
+    </Card>
+  ));
+
+export default SolveTab;

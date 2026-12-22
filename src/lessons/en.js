@@ -20,13 +20,52 @@ export const ui = {
   makeTheseMoves: "Make these moves:",
   wellDone: "Well done!",
   tryAnother: "Try another",
-  showMoves: "Show me the moves",
-  showFromHere: "Show me from here",
+  showMoves: "Show me",
   tryMyself: "Let me try",
   stages: "Stages",
   goToStage: (title) => `Go to stage ${title}`,
   method: "Method",
+  speed: (name) => `Speed: ${name}`,
   methods: { beginner: "Beginner", fast: "Faster", computer: "Computer" },
+};
+
+// Everything around the lessons.
+export const app = {
+  mainMenu: "Main menu",
+  backToMenu: "Back to the menu",
+  tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
+
+  startHere: "Start here",
+  whereYouStopped: "Where you stopped",
+  start: "Start",
+  continue: "Continue",
+  puzzle: (size) => `${size}x${size} cube`,
+  lessonsDone: (count, total) => `${count} of ${total} lessons done`,
+  stepsDone: (count, total) => `${count} of ${total} steps`,
+  comingSoon: "Lessons coming soon",
+
+  practiseIntro: "Every exercise of the lessons, with a new cube each time.",
+
+  screens: {
+    learn3: { title: "Learn" },
+    cube3: {
+      title: "3x3 cube",
+      details: "Mix it, turn it, and see how it is solved step by step",
+    },
+    cube2: { title: "2x2 cube", details: "Watch it being solved" },
+    cube4: { title: "4x4 cube", details: "Watch it being solved" },
+    cube5: { title: "5x5 cube", details: "Watch it being solved" },
+    example: {
+      title: "Playground",
+      details: "Any size, with all the settings",
+    },
+  },
+  scrambleAndSolve: "Scramble & Solve",
+
+  yourProgress: "Your progress",
+  about: "About",
+  credits: "Based on rubiks-cube by Jonathan Taylor.",
+  license: "Licence",
 };
 
 // Named after the faces where the colours belong.
@@ -903,7 +942,7 @@ export const lessons = {
         title: "Practise",
         text: [
           "How many corners are yellow on top? Find the case, hold it the right way and do its algorithm.",
-          "Do not worry if you have to look one up: use “Show me the moves”.",
+          "Do not worry if you have to look one up: use “Show me”.",
         ],
       },
       mixed: {

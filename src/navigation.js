@@ -1,0 +1,37 @@
+import { useEffect, useState } from "react";
+
+// The tab and the open screen are kept in the browser history, so that the back
+// button of a phone closes a screen instead of the app.
+
+const read = (tabs, screens) => {
+  const { tab, screenId } = window.history.state ?? {};
+  return {
+    tab: tabs.includes(tab) ? tab : tabs[0],
+    screen: screens.find(({ id }) => id === screenId) ?? null,
+  };
+};
+
+export const useNavigation = (tabs, screens) => {
+  const [current, setCurrent] = useState(() => read(tabs, screens));
+
+  useEffect(() => {
+    const update = () => setCurrent(read(tabs, screens));
+    window.addEventListener("popstate", update);
+    return () => window.removeEventListener("popstate", update);
+  }, [tabs, screens]);
+
+  const selectTab = (tab) => {
+    window.history.replaceState({ tab }, "");
+    setCurrent(read(tabs, screens));
+  };
+
+  const openScreen = (screenId) => {
+    window.history.pushState({ tab: current.tab, screenId }, "");
+    setCurrent(read(tabs, screens));
+  };
+
+  // The screen was added to the history when it was opened, so take it off.
+  const closeScreen = () => window.history.back();
+
+  return { ...current, selectTab, openScreen, closeScreen };
+};

@@ -1,24 +1,49 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
-import FullscreenButton from "./FullscreenButton";
 import LessonPanel from "./LessonPanel";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
+import ScrambleButton from "./ScrambleButton";
+import { StyledScreen } from "./Screen.styles";
 import SettingsButton from "./SettingsButton";
+import TopBar from "./TopBar";
 import { ThreeAppActionsProvider } from "./context";
+import { app } from "./lessons/en";
 import threeApp from "./three-app";
 
-const getContainerClass = (playerEnabled, showLessons) => {
-  if (showLessons) return "with-lessons";
-  return playerEnabled ? "with-player" : undefined;
+const getLayout = (playerEnabled, showLessons) => {
+  if (showLessons) return "lessons";
+  return playerEnabled ? "player" : undefined;
 };
 
-const CubeControls = ({ playerEnabled, showLessons }) => {
-  if (showLessons) return <LessonPanel />;
-  return playerEnabled ? <MovePlayer /> : <MoveStep />;
-};
+const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
+  <>
+    <TopBar title={title} onBack={backToMainMenu}>
+      {showSettings && (
+        <SettingsButton
+          showSettings={showSettings}
+          backToMainMenu={backToMainMenu}
+        />
+      )}
+    </TopBar>
+    {options.playerEnabled ? (
+      <MovePlayer />
+    ) : (
+      <>
+        <MoveStep />
+        {!showSettings && <ScrambleButton />}
+      </>
+    )}
+  </>
+);
 
-const CubeScreen = ({ options, showSettings, showLessons, backToMainMenu }) => {
+const CubeScreen = ({
+  screenId,
+  options,
+  showSettings,
+  showLessons,
+  backToMainMenu,
+}) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [threeAppActions, setThreeAppActions] = useState(null);
@@ -55,27 +80,28 @@ const CubeScreen = ({ options, showSettings, showLessons, backToMainMenu }) => {
     );
   }
 
+  const { title } = app.screens[screenId];
+
   return (
-    <>
-      <div
-        id="visualisation-container"
-        className={getContainerClass(options.playerEnabled, showLessons)}
-        ref={containerRef}
-      />
-      {threeAppActions && (
+    <StyledScreen data-layout={getLayout(options.playerEnabled, showLessons)}>
+      <div id="visualisation-container" ref={containerRef} />
+      {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
-          <SettingsButton
-            showSettings={showSettings}
-            backToMainMenu={backToMainMenu}
-          />
-          <CubeControls
-            playerEnabled={options.playerEnabled}
-            showLessons={showLessons}
-          />
+          {showLessons ? (
+            <LessonPanel onBack={backToMainMenu} />
+          ) : (
+            <CubeControls
+              title={title}
+              options={options}
+              showSettings={showSettings}
+              backToMainMenu={backToMainMenu}
+            />
+          )}
         </ThreeAppActionsProvider>
+      ) : (
+        <TopBar title={title} onBack={backToMainMenu} />
       )}
-      <FullscreenButton />
-    </>
+    </StyledScreen>
   );
 };
 

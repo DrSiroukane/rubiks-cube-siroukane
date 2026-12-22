@@ -59,15 +59,23 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader", async () => {
 
 // The package index loads thousands of icons, which can exhaust the open file limit.
 vi.mock("@mui/icons-material", async () => ({
+  ArrowBack: (await import("@mui/icons-material/ArrowBack")).default,
+  CheckCircle: (await import("@mui/icons-material/CheckCircle")).default,
+  ChevronRight: (await import("@mui/icons-material/ChevronRight")).default,
   Close: (await import("@mui/icons-material/Close")).default,
+  ExpandMore: (await import("@mui/icons-material/ExpandMore")).default,
+  FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
   FullscreenExit: (await import("@mui/icons-material/FullscreenExit")).default,
   Pause: (await import("@mui/icons-material/Pause")).default,
+  Person: (await import("@mui/icons-material/Person")).default,
   PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
   Replay: (await import("@mui/icons-material/Replay")).default,
+  School: (await import("@mui/icons-material/School")).default,
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
+  ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
 }));
 
 const NUM_PIECES = { 2: 8, 3: 26, 4: 56, 5: 98 };
@@ -90,15 +98,40 @@ const countPieces = () => {
 const hasAxes = () =>
   lastRenderer().scene.children.some((child) => child.type === "AxesHelper");
 
-const openScreen = async (label, search = "") => {
+const openApp = (search = "") => {
   window.history.replaceState(null, "", `/${search}`);
   render(
     <React.StrictMode>
       <App />
     </React.StrictMode>
   );
+};
+
+const openTab = (name) =>
+  fireEvent.click(
+    within(screen.getByLabelText("Main menu")).getByRole("button", { name })
+  );
+
+// Opens a cube from the Solve tab.
+const openScreen = async (label, search) => {
+  openApp(search);
+  openTab("Solve");
   fireEvent.click(screen.getByText(label));
   await wait(100);
+};
+
+const openLessons = async (search) => {
+  openApp(search);
+  fireEvent.click(screen.getByText(/^(Start|Continue)$/));
+  await wait(100);
+};
+
+const waitForMenu = () =>
+  screen.findByLabelText("Main menu", {}, { timeout: 5_000 });
+
+const goBack = async () => {
+  fireEvent.click(screen.getByLabelText("Back to the menu"));
+  await waitForMenu();
 };
 
 const openPanel = () => fireEvent.click(screen.getByTestId("SettingsIcon"));
@@ -121,22 +154,12 @@ afterEach(() => {
 });
 
 describe.each([2, 3, 4, 5])("%i cube screen", (size) => {
-  const label = `Show ${size}x${size}x${size} Cube`;
+  const label = `${size}x${size} cube`;
 
   it("shows a cube of the right size straight away", async () => {
     await openScreen(label);
     expect(countPieces()).toBe(NUM_PIECES[size]);
     expect(activeRenderers()).toHaveLength(1);
-  });
-
-  it("survives opening and closing the settings panel", async () => {
-    await openScreen(label);
-    openPanel();
-    fireEvent.click(screen.getByTestId("CloseIcon"));
-    await wait(400);
-    expect(screen.queryByTestId("CloseIcon")).not.toBeInTheDocument();
-    expect(screen.getByTestId("SettingsIcon")).toBeInTheDocument();
-    expect(countPieces()).toBe(NUM_PIECES[size]);
   });
 
   it("ignores attempts to change the cube size", async () => {
@@ -147,10 +170,33 @@ describe.each([2, 3, 4, 5])("%i cube screen", (size) => {
   });
 });
 
+describe("cube without a step player", () => {
+  it("can be mixed and solved with one button", async () => {
+    await openScreen("2x2 cube", "?animationSpeed=100&scrambleMoves=10");
+    const button = screen.getByText("Scramble & Solve");
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    await screen.findByText(/^Step 1 of/, {}, { timeout: 5_000 });
+  });
+});
+
 describe("example screen", () => {
+  it.each([2, 3, 4, 5])(
+    "survives opening and closing the settings panel with size %i",
+    async (size) => {
+      await openScreen("Playground", `?cubeSize=${size}`);
+      openPanel();
+      fireEvent.click(screen.getByTestId("CloseIcon"));
+      await wait(400);
+      expect(screen.queryByTestId("CloseIcon")).not.toBeInTheDocument();
+      expect(screen.getByTestId("SettingsIcon")).toBeInTheDocument();
+      expect(countPieces()).toBe(NUM_PIECES[size]);
+    }
+  );
+
   it("uses the query params", async () => {
     await openScreen(
-      "Show Example App",
+      "Playground",
       "?cubeSize=4&axesEnabled&autoRotate&animationSpeed=2000&autoRotateSpeed=5&scrambleMoves=20&showMoveLabels=false"
     );
     expect(countPieces()).toBe(NUM_PIECES[4]);
@@ -164,14 +210,14 @@ describe("example screen", () => {
   });
 
   it("falls back to valid values for invalid query params", async () => {
-    await openScreen("Show Example App", "?cubeSize=99&animationSpeed=abc");
+    await openScreen("Playground", "?cubeSize=99&animationSpeed=abc");
     expect(countPieces()).toBe(NUM_PIECES[5]);
     openPanel();
     expect(getSlider("Animation Speed")).toHaveValue("400");
   });
 
   it("can change the cube size", async () => {
-    await openScreen("Show Example App");
+    await openScreen("Playground");
     expect(countPieces()).toBe(NUM_PIECES[3]);
     openPanel();
     fireEvent.click(screen.getByLabelText("5"));
@@ -180,7 +226,7 @@ describe("example screen", () => {
   });
 
   it("does not change the cube size while solving", async () => {
-    await openScreen("Show Example App", "?cubeSize=2");
+    await openScreen("Playground", "?cubeSize=2");
     openPanel();
     fireEvent.click(getSwitch("Scramble & Solve"));
     expect(getSwitch("Scramble & Solve")).toBeDisabled();
@@ -218,10 +264,13 @@ describe("move player", () => {
 
   const click = (label) => fireEvent.click(screen.getByLabelText(label));
 
+  const selectMethod = (value) =>
+    fireEvent.change(screen.getByLabelText("Method"), { target: { value } });
+
   const scrambleCube = async () => {
-    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100&scrambleMoves=10");
+    await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=10");
     const solved = getPieces();
-    fireEvent.click(screen.getByText("Computer"));
+    selectMethod("computer");
     fireEvent.click(screen.getByText("Scramble"));
     expect(screen.getByText("Finding a solution…")).toBeInTheDocument();
     await screen.findByLabelText("Moves", {}, { timeout: 15_000 });
@@ -291,9 +340,9 @@ describe("move player", () => {
   }, 20_000);
 
   it("lets the user turn faces, undo them and find a solution", async () => {
-    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100");
+    await openScreen("3x3 cube", "?animationSpeed=100");
     const solved = getPieces();
-    fireEvent.click(screen.getByText("Computer"));
+    selectMethod("computer");
     expect(screen.getByText("Solve")).toBeDisabled();
     click("Turn R");
     fireEvent.keyDown(document, { key: "u" });
@@ -324,7 +373,7 @@ describe("move player", () => {
   }, 30_000);
 
   it("notices when the user solves the cube", async () => {
-    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100");
+    await openScreen("3x3 cube", "?animationSpeed=100");
     click("Turn R");
     click("Turn R'");
     await wait(500);
@@ -349,7 +398,7 @@ describe("move player", () => {
   }, 20_000);
 
   it("explains a beginner solution and can jump to a stage", async () => {
-    await openScreen("Show 3x3x3 Cube", "?scrambleMoves=30");
+    await openScreen("3x3 cube", "?scrambleMoves=30");
     fireEvent.click(screen.getByText("Scramble"));
     await screen.findByText("1. White cross", {}, { timeout: 15_000 });
     // Only the current part is shown.
@@ -359,15 +408,15 @@ describe("move player", () => {
     expect(screen.getByText("3. Middle layer")).toBeInTheDocument();
     expect(getCurrentMove()).toBe(0);
 
-    fireEvent.click(screen.getByText("Computer"));
+    selectMethod("computer");
     await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
     expect(screen.queryByText("3. Middle layer")).not.toBeInTheDocument();
   }, 30_000);
 
   it("explains a faster solution and has its turns", async () => {
-    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100&scrambleMoves=30");
+    await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=30");
     expect(screen.queryByLabelText("Turn r")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("Faster"));
+    selectMethod("fast");
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(400);
     fireEvent.click(screen.getByLabelText("Turn M'"));
@@ -380,7 +429,7 @@ describe("move player", () => {
   }, 30_000);
 
   it("is only shown on the 3x3x3 screen", async () => {
-    await openScreen("Show 4x4x4 Cube");
+    await openScreen("4x4 cube");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
   });
 });
@@ -400,14 +449,14 @@ describe("lessons", () => {
   };
 
   const openLesson = async (id) => {
-    await openScreen("Learn to Solve the 3x3x3 Cube", "?animationSpeed=100");
+    await openLessons("?animationSpeed=100");
     fireEvent.change(screen.getByLabelText("Lesson"), {
       target: { value: id },
     });
   };
 
   it("goes through every step and back", async () => {
-    await openScreen("Learn to Solve the 3x3x3 Cube");
+    await openLessons();
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
     expect(screen.getByText("Back")).toBeDisabled();
     let numSteps = 1;
@@ -448,7 +497,7 @@ describe("lessons", () => {
     await openLesson("yellowCross");
     for (let i = 0; i < 4; i++) click("Next");
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
-    click("Show me the moves");
+    click("Show me");
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
     expect(screen.queryByText("Your turn")).not.toBeInTheDocument();
     click("Let me try");
@@ -461,7 +510,7 @@ describe("lessons", () => {
     for (let i = 0; i < 6; i++) click("Next");
     turn("U");
     await wait(300);
-    click("Show me from here");
+    click("Show me");
     expect(
       screen.getByRole("heading", { name: "2. White corners" })
     ).toBeInTheDocument();
@@ -491,7 +540,7 @@ describe("lessons", () => {
     expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓", "6", "7"]);
 
     // Watching the answer does not count, not even after going back.
-    click("Show me the moves");
+    click("Show me");
     fireEvent.click(
       within(screen.getByLabelText("Moves")).getAllByRole("button").at(-1)
     );
@@ -501,7 +550,7 @@ describe("lessons", () => {
     await wait(100);
     expect(getStepButtons()[5]).toBe("6");
 
-    click("Show me the moves");
+    click("Show me");
     const moves = within(screen.getByLabelText("Moves"))
       .getAllByRole("button")
       .map((move) => move.textContent)
@@ -529,16 +578,23 @@ describe("lessons", () => {
     ).toBeInTheDocument();
     cleanup();
 
-    await openScreen("Learn to Solve the 3x3x3 Cube");
+    await openLessons();
     expect(screen.getByText("Solve layers, not faces")).toBeInTheDocument();
     expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓"]);
 
+    await goBack();
+    expect(screen.getByText("5 of 5 steps")).toBeInTheDocument();
+    openTab("Me");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     click("Clear progress");
-    expect(getStepButtons()[0]).toBe("✓");
+    expect(screen.getByText("Clear progress")).toBeEnabled();
     confirm.mockReturnValue(true);
     click("Clear progress");
-    expect(getStepButtons().slice(0, 4)).toEqual(["1", "2", "3", "4"]);
+    expect(screen.getByText("Clear progress")).toBeDisabled();
+    openTab("Learn");
+    expect(
+      screen.getByRole("button", { name: "Meet the cube 0 of 5 steps" })
+    ).toBeInTheDocument();
   });
 
   it("shows which stages are done during a full solve", async () => {
@@ -565,7 +621,7 @@ describe("lessons", () => {
   it("helps with a random cube the Level 2 way", async () => {
     await openLesson("yellowFace");
     for (let i = 0; i < 9; i++) click("Next");
-    click("Show me from here");
+    click("Show me");
     expect(
       screen.getByRole("heading", { name: "4. The yellow face" })
     ).toBeInTheDocument();
@@ -573,28 +629,84 @@ describe("lessons", () => {
   });
 });
 
-describe("going back to the main menu", () => {
+describe("main menu", () => {
   it("stops the cube and allows another one to be opened", async () => {
-    await openScreen("Show 3x3x3 Cube");
+    await openScreen("3x3 cube");
     const renderer = lastRenderer();
-    openPanel();
-    fireEvent.click(screen.getByText("Back To Main Menu"));
+    await goBack();
     const { frames } = renderer;
     await wait(100);
     expect(renderer.frames).toBe(frames);
     expect(activeRenderers()).toHaveLength(0);
 
-    fireEvent.click(screen.getByText("Show 2x2x2 Cube"));
+    // It is still the tab where the cube was opened.
+    fireEvent.click(screen.getByText("2x2 cube"));
     await wait(100);
     expect(activeRenderers()).toHaveLength(1);
     expect(countPieces()).toBe(NUM_PIECES[2]);
   });
 
+  it("can be reached from the settings", async () => {
+    await openScreen("Playground");
+    openPanel();
+    fireEvent.click(screen.getByText("Back To Main Menu"));
+    await waitForMenu();
+    expect(screen.getByText("Playground")).toBeInTheDocument();
+    expect(activeRenderers()).toHaveLength(0);
+  });
+
   it("is possible when the cube could not be loaded", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     fake.loadError = new Error("not found");
-    await openScreen("Show 3x3x3 Cube");
+    await openScreen("3x3 cube");
     fireEvent.click(screen.getByText("Back To Main Menu"));
-    expect(screen.getByText("Show 3x3x3 Cube")).toBeInTheDocument();
+    await waitForMenu();
+    expect(screen.getByText("3x3 cube")).toBeInTheDocument();
+  });
+
+  it("closes a screen with the back button of the phone", async () => {
+    await openScreen("4x4 cube");
+    expect(activeRenderers()).toHaveLength(1);
+    act(() => window.history.back());
+    await waitForMenu();
+    expect(activeRenderers()).toHaveLength(0);
+    expect(screen.getByText("Playground")).toBeInTheDocument();
+  });
+
+  it("opens the same screen again after a reload", async () => {
+    await openScreen("4x4 cube");
+    cleanup();
+    render(<App />);
+    await wait(100);
+    expect(countPieces()).toBe(NUM_PIECES[4]);
+  });
+
+  it("opens a lesson at its first step that is not done", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({
+        lastStep: "meet/faces",
+        doneSteps: ["moves/goal", "meet/faces", "meet/centres"],
+      })
+    );
+    openApp();
+    expect(screen.getByText("Where you stopped")).toBeInTheDocument();
+    expect(screen.getByText("2 of 5 steps")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Meet the cube/ }));
+    await wait(100);
+    expect(screen.getByLabelText("Lesson")).toHaveValue("meet");
+    expect(screen.getByText("Step 3 of 5")).toBeInTheDocument();
+  });
+
+  it("goes straight to an exercise", async () => {
+    openApp();
+    openTab("Practise");
+    const [exercise] = screen.getAllByRole("button", {
+      name: /^4. The yellow face/,
+    });
+    fireEvent.click(exercise);
+    await wait(100);
+    expect(screen.getByLabelText("Lesson")).toHaveValue("yellowFace");
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
   });
 });

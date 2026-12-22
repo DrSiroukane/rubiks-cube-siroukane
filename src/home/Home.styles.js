@@ -1,0 +1,58 @@
+import styled from "@emotion/styled";
+
+export const StyledHome = styled.div`
+  main {
+    box-sizing: border-box;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: calc(1.25rem + env(safe-area-inset-top))
+      calc(1rem + env(safe-area-inset-right))
+      calc(5.5rem + env(safe-area-inset-bottom))
+      calc(1rem + env(safe-area-inset-left));
+    display: grid;
+    gap: 1rem;
+  }
+
+  > nav {
+    position: fixed;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+`;
+
+// A row with a puzzle, its name and how much of it is done.
+export const StyledPuzzleHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
+export const StyledPuzzleIcon = styled.svg`
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+`;
+
+export const StyledLicense = styled.details`
+  summary {
+    padding: 0.75rem 0;
+    cursor: pointer;
+  }
+
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    font: inherit;
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+`;

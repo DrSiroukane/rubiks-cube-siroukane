@@ -600,11 +600,22 @@ const threeApp = ({
     recreateUiPieces();
   };
 
+  // Shows the whole cube when the screen is narrow, and a bigger one when there
+  // is a panel that takes room away from it.
+  const fitCamera = (width, height) => {
+    const aspect = width / height;
+    globals.camera.aspect = aspect;
+    globals.camera.zoom = Math.min(playerEnabled ? 1.35 : 1, 1.45 * aspect);
+    globals.camera.updateProjectionMatrix();
+  };
+
   const onWindowResize = () => {
     const { offsetWidth, offsetHeight } = globals.container;
+    if (!offsetWidth || !offsetHeight) return;
     globals.renderer.setSize(offsetWidth, offsetHeight);
-    globals.camera.aspect = offsetWidth / offsetHeight;
-    globals.camera.updateProjectionMatrix();
+    fitCamera(offsetWidth, offsetHeight);
+    // Changing the size clears the picture, so do not wait for the next frame.
+    globals.renderer.render(globals.scene, globals.camera);
   };
 
   const onDocumentKeyDown = (e) => {
@@ -643,10 +654,16 @@ const threeApp = ({
     container.appendChild(globals.renderer.domElement);
 
     window.addEventListener("resize", onWindowResize);
+    // The container can also change without the window.
+    if (window.ResizeObserver) {
+      globals.resizeObserver = new ResizeObserver(onWindowResize);
+      globals.resizeObserver.observe(container);
+    }
 
     globals.scene = new THREE.Scene();
     globals.scene.background = new THREE.Color(0x000000);
     globals.camera = new THREE.PerspectiveCamera(34, w / h, 1, 100);
+    if (w && h) fitCamera(w, h);
     positionCamera();
     globals.scene.add(globals.camera);
 
@@ -735,6 +752,7 @@ const threeApp = ({
     clearTimeout(globals.solutionTimeoutId);
     player.cancel();
     window.removeEventListener("resize", onWindowResize);
+    globals.resizeObserver?.disconnect();
     document.removeEventListener("keydown", onDocumentKeyDown);
     eventEmitter.removeAllListeners();
     pieceMaterial.dispose();

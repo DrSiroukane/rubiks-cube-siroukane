@@ -1,25 +1,12 @@
 import styled from "@emotion/styled";
-
-export const StyledMovePlayer = styled.div`
-  color: #ffffff;
-  position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
-  width: min(54rem, 100vw - 1rem);
-  padding: 0.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-`;
+import { TOUCH } from "./Screen.styles";
 
 export const StyledMoveList = styled.ol`
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 4.75rem;
+  flex: none;
+  max-height: 5.75rem;
   overflow-y: auto;
   display: flex;
   flex-wrap: wrap;
@@ -54,6 +41,11 @@ export const StyledMove = styled.button`
     opacity: 0.4;
     cursor: default;
   }
+
+  ${TOUCH} {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 `;
 
 // One row of clockwise and counter-clockwise pairs, or two rows if it is narrow.
@@ -73,8 +65,27 @@ export const StyledTurnButtons = styled.div`
     grid-template-rows: repeat(2, auto);
   }
 
+  /* Leave room for the words about a solution on a small phone. */
+  @media (max-height: 680px) and (max-width: 950px) {
+    &[data-optional="true"] {
+      display: none;
+    }
+  }
+
   @media (max-width: 800px) {
     grid-template-rows: repeat(2, auto);
+  }
+
+  ${TOUCH} {
+    grid-auto-columns: minmax(0, 3rem);
+    width: 100%;
+    justify-content: center;
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    button {
+      min-height: 2.5rem;
+    }
   }
 `;
 
@@ -95,17 +106,56 @@ export const StyledStageButtons = styled.div`
     min-width: 1.75rem;
     padding: 0;
   }
+
+  ${TOUCH} {
+    button {
+      min-width: 2.75rem;
+    }
+  }
 `;
 
-export const StyledButtonGroup = styled.div`
-  display: flex;
-  gap: 0.5rem;
-`;
+// The steps of a lesson: numbers, or a thin bar in parts where room is short.
+export const StyledSteps = styled(StyledStageButtons)`
+  @media (max-width: 800px), (max-height: 500px) {
+    flex-wrap: nowrap;
+    margin: 0;
 
-export const StyledMovePlayerControls = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 1.5rem;
+    span {
+      white-space: nowrap;
+    }
+
+    div {
+      flex: 1;
+    }
+
+    button {
+      flex: 1;
+      min-width: 0;
+      min-height: 2rem;
+      font-size: 0;
+
+      &,
+      &[aria-current] {
+        background: none;
+        border-color: transparent;
+      }
+
+      &::before {
+        content: "";
+        display: block;
+        height: 0.375rem;
+        border-radius: 0.25rem;
+        background: rgba(255, 255, 255, 0.25);
+      }
+
+      &[data-state="done"]::before {
+        background: #66bb6a;
+      }
+
+      &[aria-current]::before {
+        background: #90caf9;
+        height: 0.625rem;
+      }
+    }
+  }
 `;

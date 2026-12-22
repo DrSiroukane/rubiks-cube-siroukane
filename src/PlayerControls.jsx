@@ -5,8 +5,9 @@ import {
   SkipNext as SkipNextIcon,
   SkipPrevious as SkipPreviousIcon,
 } from "@mui/icons-material";
-import { IconButton, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
 import { useThreeAppActions } from "./context";
+import { ui } from "./lessons/en";
 
 const SPEEDS = [
   { label: "Slow", value: 1200 },
@@ -14,10 +15,32 @@ const SPEEDS = [
   { label: "Fast", value: 150 },
 ];
 
+const getSpeedIndex = (animationSpeed) =>
+  SPEEDS.findLastIndex(({ value }) => value >= animationSpeed);
+
+// Goes from slow to fast, and then starts again.
+const SpeedButton = ({ animationSpeed, onChange }) => {
+  const index = getSpeedIndex(animationSpeed);
+  const label = SPEEDS[index]?.label ?? SPEEDS[0].label;
+  return (
+    <Button
+      color="inherit"
+      size="small"
+      aria-label={ui.speed(label)}
+      title={ui.speed(label)}
+      sx={{ width: "4.5rem" }}
+      onClick={() => onChange(SPEEDS[(index + 1) % SPEEDS.length].value)}
+    >
+      {label}
+    </Button>
+  );
+};
+
 const PlayerControls = ({
   playerState: { isPlaying, canStepBack, canStepForward },
   animationSpeed,
   onRestart,
+  isYourTurn = false,
 }) => {
   const threeAppActions = useThreeAppActions();
 
@@ -38,13 +61,15 @@ const PlayerControls = ({
         >
           <SkipPreviousIcon />
         </IconButton>
-        <IconButton
-          aria-label={isPlaying ? "Pause" : "Play"}
-          disabled={!isPlaying && !canStepForward}
-          onClick={isPlaying ? threeAppActions.pause : threeAppActions.play}
-        >
-          {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
-        </IconButton>
+        {!isYourTurn && (
+          <IconButton
+            aria-label={isPlaying ? "Pause" : "Play"}
+            disabled={!isPlaying && !canStepForward}
+            onClick={isPlaying ? threeAppActions.pause : threeAppActions.play}
+          >
+            {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
+          </IconButton>
+        )}
         <IconButton
           aria-label="Next move"
           disabled={!canStepForward}
@@ -53,21 +78,12 @@ const PlayerControls = ({
           <SkipNextIcon />
         </IconButton>
       </div>
-      <ToggleButtonGroup
-        aria-label="Speed"
-        size="small"
-        exclusive
-        value={animationSpeed}
-        onChange={(_event, value) => {
-          if (value !== null) threeAppActions.setAnimationSpeed(value);
-        }}
-      >
-        {SPEEDS.map(({ label, value }) => (
-          <ToggleButton key={value} value={value}>
-            {label}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      {!isYourTurn && (
+        <SpeedButton
+          animationSpeed={animationSpeed}
+          onChange={threeAppActions.setAnimationSpeed}
+        />
+      )}
     </>
   );
 };

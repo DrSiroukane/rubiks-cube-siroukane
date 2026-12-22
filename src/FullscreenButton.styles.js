@@ -3,12 +3,9 @@ import styled from "@emotion/styled";
 export const StyledFullscreenIcon = styled.button`
   color: #ffffff;
   opacity: 0.5;
-  position: fixed;
-  top: 0.5rem;
-  right: 0.5rem;
   cursor: pointer;
   display: flex;
-  padding: 0;
+  padding: 0.75rem;
   border: none;
   background: none;
 

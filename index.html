@@ -5,10 +5,14 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
     <meta
       name="description"
-      content="A three.js visualisation of solving a Rubik's cube"
+      content="Learn to solve the cube step by step, on a cube that you can turn"
     />
     <title>Rubik's Cube</title>
     <style>
@@ -17,34 +21,14 @@
         margin: 0;
         padding: 0;
         background-color: #000000;
+        overscroll-behavior: none;
       }
 
-      #visualisation-container {
-        margin: 0;
-        padding: 0;
-        width: 100vw;
-        height: 100vh;
-      }
-
-      /* Leave room for the move player below the cube. */
-      #visualisation-container.with-player {
-        height: calc(100vh - 22rem);
-      }
-
-      /* Leave room for the lesson on the right, or below on narrow screens. */
-      #visualisation-container.with-lessons {
-        width: calc(100vw - 27rem);
-      }
-
-      @media (max-width: 800px) {
-        #visualisation-container.with-player {
-          height: 40vh;
-        }
-
-        #visualisation-container.with-lessons {
-          width: 100vw;
-          height: 40vh;
-        }
+      button,
+      a,
+      summary {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
     </style>
   </head>

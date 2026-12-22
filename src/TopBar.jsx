@@ -1,0 +1,30 @@
+import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
+import { IconButton, Typography } from "@mui/material";
+import FullscreenButton from "./FullscreenButton";
+import { StyledTopBar } from "./Screen.styles";
+import { app } from "./lessons/en";
+
+const TopBar = ({ title, onBack, children }) => (
+  <StyledTopBar>
+    <IconButton
+      color="inherit"
+      size="large"
+      aria-label={app.backToMenu}
+      onClick={onBack}
+    >
+      <ArrowBackIcon />
+    </IconButton>
+    <div>
+      {title && (
+        <Typography variant="h6" component="h1" noWrap>
+          {title}
+        </Typography>
+      )}
+      {!title && children}
+    </div>
+    {title && children}
+    <FullscreenButton />
+  </StyledTopBar>
+);
+
+export default TopBar;

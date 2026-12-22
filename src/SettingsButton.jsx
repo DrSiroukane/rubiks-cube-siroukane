@@ -17,7 +17,11 @@ const SettingsButton = ({ showSettings, backToMainMenu }) => {
 
   return (
     <>
-      <StyledSettingsIcon onClick={openDrawer}>
+      <StyledSettingsIcon
+        type="button"
+        aria-label="Settings"
+        onClick={openDrawer}
+      >
         <SettingsIcon />
       </StyledSettingsIcon>
       <Drawer

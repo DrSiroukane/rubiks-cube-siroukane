@@ -1,23 +1,23 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Alert, Button, TextField, Typography } from "@mui/material";
+import { CheckCircle as DoneIcon } from "@mui/icons-material";
+import { Button, TextField, Typography } from "@mui/material";
 import {
-  StyledLessonNavigation,
-  StyledLessonPanel,
   StyledLessonText,
   StyledNote,
-  StyledPlayerSection,
   StyledStages,
 } from "./LessonPanel.styles";
 import LessonText from "./LessonText";
 import MoveList from "./MoveList";
-import {
-  StyledButtonGroup,
-  StyledMove,
-  StyledMovePlayerControls,
-  StyledStageButtons,
-} from "./MovePlayer.styles";
+import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
+import {
+  StyledControls,
+  StyledPanel,
+  StyledRow,
+  StyledWords,
+} from "./Screen.styles";
 import SolutionGuide from "./SolutionGuide";
+import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
 import { lessons as lessonTexts, ui } from "./lessons/en";
@@ -32,7 +32,6 @@ import {
 } from "./lessons/lessons";
 import { getGroupIndex } from "./lessons/moveGroups";
 import {
-  clearProgress,
   getProgress,
   markStepDone,
   saveLastStep,
@@ -50,15 +49,23 @@ const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
   <TextField
     id="lesson"
     select
+    fullWidth
     size="small"
-    label={ui.lesson}
+    variant="standard"
     value={lessonId}
     onChange={(event) => {
       onSelect(event.target.value);
       // Let the keyboard turn the cube again.
       event.target.blur();
     }}
-    slotProps={{ select: { native: true } }}
+    slotProps={{
+      select: { native: true },
+      input: {
+        disableUnderline: true,
+        sx: { fontSize: "1.1rem", "& select": { minHeight: "2.75rem" } },
+      },
+      htmlInput: { "aria-label": ui.lesson },
+    }}
   >
     {ui.levels.map((title, level) => (
       <optgroup key={title} label={title}>
@@ -76,7 +83,7 @@ const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
 const StepButtons = ({ step, doneSteps, onSelect }) => {
   const { lesson } = step;
   return (
-    <StyledStageButtons>
+    <StyledSteps>
       <Typography variant="caption">
         {ui.step(step.number, lesson.steps.length)}
       </Typography>
@@ -93,6 +100,7 @@ const StepButtons = ({ step, doneSteps, onSelect }) => {
               title={title}
               aria-label={isDone ? `${label} (${ui.done})` : label}
               aria-current={other === step ? "step" : undefined}
+              data-state={isDone ? "done" : undefined}
               onClick={() => onSelect(index)}
             >
               {isDone ? "✓" : other.number}
@@ -100,7 +108,7 @@ const StepButtons = ({ step, doneSteps, onSelect }) => {
           );
         })}
       </div>
-    </StyledStageButtons>
+    </StyledSteps>
   );
 };
 
@@ -117,7 +125,24 @@ const StageList = ({ cube, stages }) => {
   );
 };
 
-const LessonPanel = () => {
+// Between Back and Next, so that it is always in sight.
+const PracticeStatus = ({ isDone }) => (
+  <Typography
+    role="status"
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      gap: 0.5,
+      fontWeight: 500,
+      color: isDone ? "success.light" : undefined,
+    }}
+  >
+    {isDone && <DoneIcon fontSize="small" />}
+    {isDone ? ui.wellDone : ui.yourTurn}
+  </Typography>
+);
+
+const LessonPanel = ({ onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
@@ -201,119 +226,106 @@ const LessonPanel = () => {
   const restart = () =>
     setView({ stepIndex, currentCase: { ...currentCase }, isShowingMoves });
 
-  const confirmAndClearProgress = () => {
-    if (window.confirm(ui.confirmClear)) clearProgress();
-  };
-
   const note =
     step.moves &&
     playerState.hasSolution &&
     text.notes[getGroupIndex(step.moves, playerState)];
 
   return (
-    <StyledLessonPanel>
-      <LessonPicker
-        lessonId={lesson.id}
-        doneSteps={doneSteps}
-        onSelect={goToLesson}
-      />
-      <div>
-        <StepButtons step={step} doneSteps={doneSteps} onSelect={goToStep} />
-        <Typography variant="h6" component="h1">
-          {text.title}
-        </Typography>
-      </div>
-      <StyledLessonText>
-        {text.text.map((paragraph) => (
-          <p key={paragraph}>
-            <LessonText>{paragraph}</LessonText>
-          </p>
-        ))}
-        {step.showCaseMoves && (
-          <p>
-            {ui.makeTheseMoves} <code>{currentCase.solution}</code>
-          </p>
-        )}
-      </StyledLessonText>
-      {step.showStages && (
-        <StageList
-          cube={playerState.cube}
-          stages={lesson.level === 2 ? FAST_STAGES : STAGES}
+    <>
+      <TopBar onBack={onBack}>
+        <LessonPicker
+          lessonId={lesson.id}
+          doneSteps={doneSteps}
+          onSelect={goToLesson}
         />
-      )}
-      {note && (
-        <StyledNote aria-live="polite">
+      </TopBar>
+      <StyledPanel>
+        <StyledWords key={step.key}>
+          <StepButtons step={step} doneSteps={doneSteps} onSelect={goToStep} />
+          <Typography variant="h6" component="h1">
+            {text.title}
+          </Typography>
           <StyledLessonText>
-            <LessonText>{note}</LessonText>
+            {text.text.map((paragraph) => (
+              <p key={paragraph}>
+                <LessonText>{paragraph}</LessonText>
+              </p>
+            ))}
+            {step.showCaseMoves && (
+              <p>
+                {ui.makeTheseMoves} <code>{currentCase.solution}</code>
+              </p>
+            )}
           </StyledLessonText>
-        </StyledNote>
-      )}
-      {playerState.solutionParts.length > 0 && (
-        <SolutionGuide playerState={playerState} />
-      )}
-      {(isYourTurn || hasMovesToWatch) && (
-        <StyledPlayerSection>
-          {isDone ? (
-            <Alert severity="success" variant="filled">
-              {ui.wellDone}
-            </Alert>
-          ) : (
-            isYourTurn && <Typography>{ui.yourTurn}</Typography>
-          )}
-          <MoveList playerState={playerState} />
-          {isYourTurn && (
-            <TurnButtons isNarrow hasFastLayers={lesson.level === 2} />
-          )}
-          <StyledMovePlayerControls>
-            <PlayerControls
-              playerState={playerState}
-              animationSpeed={settings.animationSpeed}
-              onRestart={restart}
+          {step.showStages && (
+            <StageList
+              cube={playerState.cube}
+              stages={lesson.level === 2 ? FAST_STAGES : STAGES}
             />
-          </StyledMovePlayerControls>
-          {isPractice(step) && (
-            <StyledButtonGroup>
-              <Button size="small" variant="outlined" onClick={tryAnother}>
-                {ui.tryAnother}
-              </Button>
-              {isShowingMoves ? (
-                <Button size="small" onClick={tryMyself}>
-                  {ui.tryMyself}
-                </Button>
-              ) : (
-                <Button size="small" disabled={isDone} onClick={showMoves}>
-                  {step.mixedStage ? ui.showFromHere : ui.showMoves}
-                </Button>
-              )}
-            </StyledButtonGroup>
           )}
-        </StyledPlayerSection>
-      )}
-      <StyledLessonNavigation>
-        <Button
-          disabled={stepIndex === 0}
-          onClick={() => goToStep(stepIndex - 1)}
-        >
-          {ui.back}
-        </Button>
-        {doneSteps.length > 0 && (
-          <Button
-            size="small"
-            color="inherit"
-            onClick={confirmAndClearProgress}
-          >
-            {ui.clearProgress}
-          </Button>
-        )}
-        <Button
-          variant="contained"
-          disabled={stepIndex === STEPS.length - 1}
-          onClick={() => goToStep(stepIndex + 1)}
-        >
-          {ui.next}
-        </Button>
-      </StyledLessonNavigation>
-    </StyledLessonPanel>
+        </StyledWords>
+        <StyledControls>
+          {note && (
+            <StyledNote aria-live="polite">
+              <StyledLessonText>
+                <LessonText>{note}</LessonText>
+              </StyledLessonText>
+            </StyledNote>
+          )}
+          {playerState.solutionParts.length > 0 && (
+            <SolutionGuide playerState={playerState} />
+          )}
+          {(isYourTurn || hasMovesToWatch) && (
+            <>
+              <MoveList playerState={playerState} />
+              {isYourTurn && (
+                <TurnButtons isNarrow hasFastLayers={lesson.level === 2} />
+              )}
+              <StyledRow>
+                <PlayerControls
+                  playerState={playerState}
+                  animationSpeed={settings.animationSpeed}
+                  onRestart={restart}
+                  isYourTurn={isYourTurn}
+                />
+                {isYourTurn && (
+                  <div>
+                    <Button size="small" onClick={tryAnother}>
+                      {ui.tryAnother}
+                    </Button>
+                    <Button size="small" disabled={isDone} onClick={showMoves}>
+                      {ui.showMoves}
+                    </Button>
+                  </div>
+                )}
+              </StyledRow>
+            </>
+          )}
+          <StyledRow data-spread="true">
+            <Button
+              disabled={stepIndex === 0}
+              onClick={() => goToStep(stepIndex - 1)}
+            >
+              {ui.back}
+            </Button>
+            {isYourTurn && <PracticeStatus isDone={isDone} />}
+            {isShowingMoves && (
+              <Button variant="outlined" onClick={tryMyself}>
+                {ui.tryMyself}
+              </Button>
+            )}
+            <Button
+              variant="contained"
+              disabled={stepIndex === STEPS.length - 1}
+              onClick={() => goToStep(stepIndex + 1)}
+            >
+              {ui.next}
+            </Button>
+          </StyledRow>
+        </StyledControls>
+      </StyledPanel>
+    </>
   );
 };
 

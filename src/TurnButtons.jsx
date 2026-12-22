@@ -13,6 +13,7 @@ const describeTurn = (notation) => {
 const TurnButtons = ({
   disabled = false,
   isNarrow = false,
+  isOptional = false,
   hasFastLayers = false,
 }) => {
   const threeAppActions = useThreeAppActions();
@@ -25,6 +26,7 @@ const TurnButtons = ({
       role="group"
       aria-label="Turn the cube"
       data-narrow={isNarrow}
+      data-optional={isOptional}
     >
       {notations.map((notation) => (
         <StyledMove

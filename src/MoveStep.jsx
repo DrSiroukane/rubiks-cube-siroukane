@@ -34,7 +34,7 @@ const MoveStep = () => {
       aria-live="polite"
       sx={{
         position: "fixed",
-        bottom: "0.5rem",
+        bottom: "calc(0.5rem + env(safe-area-inset-bottom))",
         left: "0.5rem",
         fontWeight: 500,
         letterSpacing: "0.05em",

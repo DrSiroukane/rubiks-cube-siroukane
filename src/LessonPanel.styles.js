@@ -1,30 +1,5 @@
 import styled from "@emotion/styled";
 
-export const StyledLessonPanel = styled.section`
-  color: #ffffff;
-  position: fixed;
-  top: 2.5rem;
-  right: 0;
-  bottom: 2rem;
-  box-sizing: border-box;
-  width: 27rem;
-  padding: 0.5rem 1rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  /* Scroll instead of squeezing the parts into each other. */
-  > * {
-    flex-shrink: 0;
-  }
-
-  @media (max-width: 800px) {
-    top: 40vh;
-    width: 100vw;
-  }
-`;
-
 export const StyledLessonText = styled.div`
   line-height: 1.5;
 
@@ -49,13 +24,6 @@ export const StyledNote = styled.div`
   align-self: stretch;
 `;
 
-export const StyledPlayerSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
 export const StyledStages = styled.ol`
   list-style: none;
   margin: 0;
@@ -66,11 +34,4 @@ export const StyledStages = styled.ol`
   li[data-done="false"] {
     opacity: 0.6;
   }
-`;
-
-export const StyledLessonNavigation = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: auto;
 `;

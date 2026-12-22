@@ -11,9 +11,12 @@ import App from "./App";
 const darkTheme = createTheme({
   palette: {
     mode: "dark",
+    background: { default: "#000000", paper: "#1c1c1e" },
   },
+  shape: { borderRadius: 12 },
   typography: {
     fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+    button: { textTransform: "none" },
   },
 });
 

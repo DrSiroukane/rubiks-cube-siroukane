@@ -8,11 +8,14 @@ This is a fork of [taylorjg/rubiks-cube](https://github.com/taylorjg/rubiks-cube
 
 # Screens
 
-The main menu leads to:
+The app is made for phones first, and also fits a tablet or a computer. The main menu has four tabs:
 
-- **Learn to Solve the 3×3×3 Cube** — [lessons](#lessons) for beginners, from the first look at the cube to the first full solve, and then to a faster method.
-- **Example App** — a cube with all the settings, whose size can be changed. Turn on **Scramble & Solve** in the settings to scramble the cube and watch it being solved.
-- **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size. The 3×3×3 screen has a [step player](#step-player).
+- **Learn** — [lessons](#lessons) for beginners, from the first look at the cube to the first full solve, and then to a faster method. **Continue** goes to the step where you stopped.
+- **Practise** — every exercise of the lessons.
+- **Solve** — the 3×3 cube with a [step player](#step-player), the 2×2, 4×4 and 5×5 cubes, and a playground with all the settings, whose size can be changed.
+- **Me** — your progress, and about the app.
+
+The back button of the browser or the phone closes a screen.
 
 # Lessons
 
@@ -48,15 +51,15 @@ You can also turn the cube yourself. If you make the next move of the solution, 
 
 The cube is held with white below and yellow on top.
 
-| Control                        | Keyboard                                        | Action                                                                                   |
-| ------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Previous move**              | `←`                                             | Undo the last move                                                                       |
-| **Next move**                  | `→`                                             | Make the next move                                                                       |
-| **Play / Pause**               | `Space`                                         | Play the rest of the solution, or stop                                                   |
-| **Restart**                    |                                                 | Go back to the scrambled cube                                                            |
-| A move in the list             |                                                 | Jump to just before that move                                                            |
-| **Slow**, **Normal**, **Fast** |                                                 | 1200, 400 or 150 ms per quarter turn                                                     |
-| **U**, **U'**, **D**… **z'**   | `u` `d` `l` `r` `f` `b` `m` `e` `s` `x` `y` `z` | Turn a face, a middle layer or the whole cube. Hold `Shift` to turn it counter-clockwise |
+| Control                          | Keyboard                                        | Action                                                                                   |
+| -------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Previous move**                | `←`                                             | Undo the last move                                                                       |
+| **Next move**                    | `→`                                             | Make the next move                                                                       |
+| **Play / Pause**                 | `Space`                                         | Play the rest of the solution, or stop                                                   |
+| **Restart**                      |                                                 | Go back to the scrambled cube                                                            |
+| A move in the list               |                                                 | Jump to just before that move                                                            |
+| **Slow** → **Normal** → **Fast** |                                                 | 1200, 400 or 150 ms per quarter turn                                                     |
+| **U**, **U'**, **D**… **z'**     | `u` `d` `l` `r` `f` `b` `m` `e` `s` `x` `y` `z` | Turn a face, a middle layer or the whole cube. Hold `Shift` to turn it counter-clockwise |
 
 # Solving
 

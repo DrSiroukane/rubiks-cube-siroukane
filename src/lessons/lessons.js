@@ -348,6 +348,17 @@ export const STEPS = LESSONS.flatMap((lesson) =>
 export const isLessonDone = (lesson, doneSteps) =>
   lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
 
+export const countDoneSteps = (lessons, doneSteps) =>
+  STEPS.filter(
+    ({ lesson, key }) => lessons.includes(lesson) && doneSteps.includes(key)
+  ).length;
+
+// Where to go on with a lesson, or its first step if everything is done.
+export const getNextStep = (lesson, doneSteps) => {
+  const steps = STEPS.filter((step) => step.lesson === lesson);
+  return steps.find(({ key }) => !doneSteps.includes(key)) ?? steps[0];
+};
+
 export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);
 
