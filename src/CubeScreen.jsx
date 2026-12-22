@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import FullscreenButton from "./FullscreenButton";
+import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
 import SettingsButton from "./SettingsButton";
 import { ThreeAppActionsProvider } from "./context";
@@ -45,14 +46,18 @@ const CubeScreen = ({ options, showSettings, backToMainMenu }) => {
 
   return (
     <>
-      <div id="visualisation-container" ref={containerRef} />
+      <div
+        id="visualisation-container"
+        className={options.playerEnabled ? "with-player" : undefined}
+        ref={containerRef}
+      />
       {threeAppActions && (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
           <SettingsButton
             showSettings={showSettings}
             backToMainMenu={backToMainMenu}
           />
-          <MoveStep />
+          {options.playerEnabled ? <MovePlayer /> : <MoveStep />}
         </ThreeAppActionsProvider>
       )}
       <FullscreenButton />

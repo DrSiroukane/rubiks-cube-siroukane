@@ -25,6 +25,17 @@
         width: 100vw;
         height: 100vh;
       }
+
+      /* Leave room for the move player below the cube. */
+      #visualisation-container.with-player {
+        height: calc(100vh - 16rem);
+      }
+
+      @media (max-width: 800px) {
+        #visualisation-container.with-player {
+          height: calc(100vh - 20rem);
+        }
+      }
     </style>
   </head>
 

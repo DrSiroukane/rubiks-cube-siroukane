@@ -11,7 +11,23 @@ This is a fork of [taylorjg/rubiks-cube](https://github.com/taylorjg/rubiks-cube
 The main menu leads to:
 
 - **Example App** — a cube with all the settings, whose size can be changed. Turn on **Scramble & Solve** in the settings to scramble the cube and watch it being solved.
-- **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size.
+- **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size. The 3×3×3 screen has a [step player](#step-player).
+
+# Step Player
+
+On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
+
+The cube is held with white below and yellow on top.
+
+| Control                        | Keyboard                                        | Action                                                                                   |
+| ------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Previous move**              | `←`                                             | Undo the last move                                                                       |
+| **Next move**                  | `→`                                             | Make the next move                                                                       |
+| **Play / Pause**               | `Space`                                         | Play the rest of the solution, or stop                                                   |
+| **Restart**                    |                                                 | Go back to the scrambled cube                                                            |
+| A move in the list             |                                                 | Jump to just before that move                                                            |
+| **Slow**, **Normal**, **Fast** |                                                 | 1200, 400 or 150 ms per quarter turn                                                     |
+| **U**, **U'**, **D**… **z'**   | `u` `d` `l` `r` `f` `b` `m` `e` `s` `x` `y` `z` | Turn a face, a middle layer or the whole cube. Hold `Shift` to turn it counter-clockwise |
 
 # Solving
 
@@ -77,7 +93,7 @@ Approximate time for one full 360° orbit:
 
 In general: **orbit period (seconds) ≈ 60 ÷ value**
 
-Keyboard shortcuts: **`2`** / **`3`** / **`4`** / **`5`** switch cube size (Example App only); **`a`** toggles axes; **`r`** toggles auto-rotate; **`m`** toggles move labels; **`f`** toggles fullscreen.
+Keyboard shortcuts: **`2`** / **`3`** / **`4`** / **`5`** switch cube size (Example App only); **`a`** toggles axes; **`r`** toggles auto-rotate; **`m`** toggles move labels; **`f`** toggles fullscreen. On the 3×3×3 screen only **`a`** applies, as the other letters turn the cube.
 
 ## Examples
 

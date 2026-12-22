@@ -62,7 +62,12 @@ vi.mock("@mui/icons-material", async () => ({
   Close: (await import("@mui/icons-material/Close")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
   FullscreenExit: (await import("@mui/icons-material/FullscreenExit")).default,
+  Pause: (await import("@mui/icons-material/Pause")).default,
+  PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
+  Replay: (await import("@mui/icons-material/Replay")).default,
   Settings: (await import("@mui/icons-material/Settings")).default,
+  SkipNext: (await import("@mui/icons-material/SkipNext")).default,
+  SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
 }));
 
 const NUM_PIECES = { 2: 8, 3: 26, 4: 56, 5: 98 };
@@ -181,6 +186,168 @@ describe("example screen", () => {
     fireEvent.keyDown(document, { key: "5" });
     await wait(50);
     expect(countPieces()).toBe(NUM_PIECES[2]);
+  });
+});
+
+describe("move player", () => {
+  const getMoves = () =>
+    within(screen.getByLabelText("Moves")).getAllByRole("button");
+
+  const getCurrentMove = () =>
+    getMoves().findIndex((move) => move.hasAttribute("aria-current"));
+
+  // Where every piece is and how it is turned.
+  const getPieces = () => {
+    const pieces = [];
+    lastRenderer().scene.traverse((object) => {
+      if (!object.isMesh) return;
+      object.updateWorldMatrix(true, false);
+      pieces[object.userData] = object.matrixWorld.elements.map(
+        (element) => Math.round(element * 1000) / 1000 + 0
+      );
+    });
+    return pieces;
+  };
+
+  // A solution may leave the centres spun in place, which cannot be seen.
+  const withoutCentres = (pieces) =>
+    pieces.filter(
+      (elements) => elements.slice(12, 15).filter(Boolean).length > 1
+    );
+
+  const click = (label) => fireEvent.click(screen.getByLabelText(label));
+
+  const scrambleCube = async () => {
+    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100&scrambleMoves=10");
+    const solved = getPieces();
+    fireEvent.click(screen.getByText("Scramble"));
+    expect(screen.getByText("Finding a solution…")).toBeInTheDocument();
+    await screen.findByLabelText("Moves", {}, { timeout: 15_000 });
+    return solved;
+  };
+
+  it("waits at the start of the solution", async () => {
+    const solved = await scrambleCube();
+    const scrambled = getPieces();
+    expect(scrambled).not.toEqual(solved);
+    await wait(300);
+    expect(getPieces()).toEqual(scrambled);
+    expect(getCurrentMove()).toBe(0);
+    expect(screen.getByLabelText("Previous move")).toBeDisabled();
+    expect(screen.getByLabelText("Next move")).toBeEnabled();
+  }, 20_000);
+
+  it("goes forward and back to exactly the same cube", async () => {
+    await scrambleCube();
+    const scrambled = getPieces();
+    click("Next move");
+    await wait(400);
+    expect(getCurrentMove()).toBe(1);
+    expect(getPieces()).not.toEqual(scrambled);
+    fireEvent.keyDown(document, { key: "ArrowLeft" });
+    await wait(400);
+    expect(getCurrentMove()).toBe(0);
+    expect(getPieces()).toEqual(scrambled);
+  }, 20_000);
+
+  it("solves the cube when played after jumping to the last move", async () => {
+    const solved = await scrambleCube();
+    const moves = getMoves();
+    fireEvent.click(moves.at(-1));
+    expect(getCurrentMove()).toBe(moves.length - 1);
+    fireEvent.keyDown(document, { key: " " });
+    expect(screen.getByLabelText("Pause")).toBeInTheDocument();
+    await wait(400);
+    expect(
+      screen.getByText(`Solved in ${moves.length} moves`)
+    ).toBeInTheDocument();
+    expect(withoutCentres(solved)).toHaveLength(20);
+    expect(withoutCentres(getPieces())).toEqual(withoutCentres(solved));
+    expect(screen.getByLabelText("Next move")).toBeDisabled();
+  }, 20_000);
+
+  it("can restart in the middle of a move", async () => {
+    await scrambleCube();
+    const scrambled = getPieces();
+    click("Play");
+    await wait(150);
+    click("Restart");
+    expect(getPieces()).toEqual(scrambled);
+    await wait(300);
+    expect(getPieces()).toEqual(scrambled);
+    expect(getCurrentMove()).toBe(0);
+  }, 20_000);
+
+  it("can be scrambled again while playing", async () => {
+    await scrambleCube();
+    click("Play");
+    fireEvent.click(screen.getByText("Scramble"));
+    expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+    await screen.findByLabelText("Moves", {}, { timeout: 15_000 });
+    expect(getCurrentMove()).toBe(0);
+    expect(countPieces()).toBe(NUM_PIECES[3]);
+  }, 20_000);
+
+  it("lets the user turn faces, undo them and find a solution", async () => {
+    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100");
+    const solved = getPieces();
+    expect(screen.getByText("Solve")).toBeDisabled();
+    click("Turn R");
+    fireEvent.keyDown(document, { key: "u" });
+    fireEvent.keyDown(document, { key: "F", shiftKey: true });
+    fireEvent.keyDown(document, { key: "x" });
+    await wait(900);
+    expect(getMoves().map((move) => move.textContent)).toEqual([
+      "R",
+      "U",
+      "F'",
+      "x",
+    ]);
+    expect(screen.getByText("Your moves: 4")).toBeInTheDocument();
+
+    for (let i = 0; i < 4; i++) click("Previous move");
+    await wait(900);
+    expect(getPieces()).toEqual(solved);
+    for (let i = 0; i < 4; i++) click("Next move");
+    await wait(900);
+
+    fireEvent.click(screen.getByText("Solve"));
+    await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
+    expect(screen.getByText("Solve")).toBeDisabled();
+    fireEvent.click(getMoves().at(-1));
+    click("Next move");
+    await wait(400);
+    expect(screen.getByText(/^Solved in/)).toBeInTheDocument();
+  }, 30_000);
+
+  it("notices when the user solves the cube", async () => {
+    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100");
+    click("Turn R");
+    click("Turn R'");
+    await wait(500);
+    expect(screen.getByText("Solved!")).toBeInTheDocument();
+  });
+
+  it("follows the solution until the user makes another move", async () => {
+    await scrambleCube();
+    const notations = getMoves().map((move) => move.textContent);
+    const [layer, suffix] = notations[0];
+    const isHalfTurn = suffix === "2";
+    click(`Turn ${isHalfTurn ? layer : notations[0]}`);
+    await wait(300);
+    expect(getCurrentMove()).toBe(1);
+    expect(getMoves()).toHaveLength(notations.length + (isHalfTurn ? 1 : 0));
+
+    // The next move of a solution is never a rotation.
+    click("Turn y");
+    await wait(300);
+    expect(getMoves()).toHaveLength(2);
+    expect(screen.getByText("Solve")).toBeEnabled();
+  }, 20_000);
+
+  it("is only shown on the 3x3x3 screen", async () => {
+    await openScreen("Show 4x4x4 Cube");
+    expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
   });
 });
 

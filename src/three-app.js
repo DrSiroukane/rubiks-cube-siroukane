@@ -3,8 +3,16 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
+import { createMovePlayer } from "./logic/movePlayer";
+import {
+  formatMove,
+  getOppositeMove,
+  isSolvedHoweverHeld,
+  parseMove,
+  splitHalfTurn,
+} from "./logic/moves3x3";
 import * as N from "./logic/notation";
-import { initializeSolver, solve3x3 } from "./logic/solver";
+import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
 
@@ -34,9 +42,19 @@ const COLOR_TABLE = {
   "-": new THREE.Color(0x282828),
 };
 
+// The same cube, held the way it is taught: white below and yellow on top.
+const PLAYER_COLOR_TABLE = {
+  ...COLOR_TABLE,
+  U: COLOR_TABLE.F,
+  D: COLOR_TABLE.B,
+  F: COLOR_TABLE.D,
+  B: COLOR_TABLE.U,
+};
+
 const threeApp = ({
   cubeSize = 3,
   cubeSizeLocked = false,
+  playerEnabled = false,
   animationSpeed = 400,
   scrambleMoves = 75,
   autoRotate = false,
@@ -73,11 +91,15 @@ const threeApp = ({
     scrambleEnabled: false,
     animationFrameId: undefined,
     solutionTimeoutId: undefined,
+    playerMoves: [],
+    playerStartCube: undefined,
+    playerHasSolution: false,
     disposed: false,
   };
 
   const SETTINGS_CHANGED_EVENT_NAME = "settings-changed";
   const MOVE_STEP_CHANGED_EVENT_NAME = "move-step-changed";
+  const PLAYER_CHANGED_EVENT_NAME = "player-changed";
 
   const eventEmitter = new EventEmitter();
 
@@ -92,6 +114,12 @@ const threeApp = ({
 
   const removeMoveStepChangedListener = (listener) =>
     eventEmitter.off(MOVE_STEP_CHANGED_EVENT_NAME, listener);
+
+  const addPlayerChangedListener = (listener) =>
+    eventEmitter.on(PLAYER_CHANGED_EVENT_NAME, listener);
+
+  const removePlayerChangedListener = (listener) =>
+    eventEmitter.off(PLAYER_CHANGED_EVENT_NAME, listener);
 
   const emitMoveStep = (moveStep) =>
     eventEmitter.emit(MOVE_STEP_CHANGED_EVENT_NAME, moveStep);
@@ -167,14 +195,16 @@ const threeApp = ({
       );
     });
 
+  const colorTable = playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE;
+
   const lookupColorForFaceNormal = (piece, normalX, normalY, normalZ) => {
-    if (U.closeTo(normalY, 1)) return COLOR_TABLE[piece.faces.up];
-    if (U.closeTo(normalY, -1)) return COLOR_TABLE[piece.faces.down];
-    if (U.closeTo(normalX, -1)) return COLOR_TABLE[piece.faces.left];
-    if (U.closeTo(normalX, 1)) return COLOR_TABLE[piece.faces.right];
-    if (U.closeTo(normalZ, 1)) return COLOR_TABLE[piece.faces.front];
-    if (U.closeTo(normalZ, -1)) return COLOR_TABLE[piece.faces.back];
-    return COLOR_TABLE["-"];
+    if (U.closeTo(normalY, 1)) return colorTable[piece.faces.up];
+    if (U.closeTo(normalY, -1)) return colorTable[piece.faces.down];
+    if (U.closeTo(normalX, -1)) return colorTable[piece.faces.left];
+    if (U.closeTo(normalX, 1)) return colorTable[piece.faces.right];
+    if (U.closeTo(normalZ, 1)) return colorTable[piece.faces.front];
+    if (U.closeTo(normalZ, -1)) return colorTable[piece.faces.back];
+    return colorTable["-"];
   };
 
   const setGeometryVertexColors = (piece) => {
@@ -313,6 +343,11 @@ const threeApp = ({
       });
     }
 
+    animateMove(move, () => animateMoves(moves, nextMoveIndex + 1, context));
+  };
+
+  // Returns a function that cancels the animation.
+  const animateMove = (move, onDone) => {
     const pieces = L.getPieces(globals.cube, move.coordsList);
     const uiPieces = pieces.map(findUiPiece);
     movePiecesBetweenGroups(
@@ -334,7 +369,7 @@ const threeApp = ({
       for (const uiPiece of uiPieces) {
         uiPiece.applyMatrix4(rotationMatrix4);
       }
-      animateMoves(moves, nextMoveIndex + 1, context);
+      onDone();
     };
 
     globals.animationMixer.addEventListener("finished", onFinished);
@@ -346,9 +381,92 @@ const threeApp = ({
     );
     clipAction.setLoop(THREE.LoopOnce);
     clipAction.play();
+
+    return () => {
+      clipAction.stop();
+      globals.animationMixer.removeEventListener("finished", onFinished);
+      movePiecesBetweenGroups(
+        uiPieces,
+        globals.animationGroup,
+        globals.puzzleGroup
+      );
+    };
+  };
+
+  const player = createMovePlayer({
+    animateMove: (index, direction, onDone) => {
+      const move = globals.playerMoves[index];
+      return animateMove(direction > 0 ? move : getOppositeMove(move), onDone);
+    },
+    showPosition: (position) => {
+      globals.cube = L.makeMoves(
+        globals.playerMoves.slice(0, position),
+        globals.playerStartCube
+      );
+      resetUiPieces(globals.cube);
+    },
+    onChange: () =>
+      eventEmitter.emit(PLAYER_CHANGED_EVENT_NAME, getPlayerState()),
+  });
+
+  const getPlayerState = () => {
+    const state = player.getState();
+    return {
+      ...state,
+      notations: globals.playerMoves.map(formatMove),
+      hasSolution: globals.playerHasSolution,
+      isSolved: state.direction === 0 && isSolvedHoweverHeld(globals.cube),
+    };
+  };
+
+  const loadPlayer = (moves, hasSolution = false) => {
+    // Stop any animation first, as it uses the current moves.
+    player.cancel();
+    globals.playerMoves = moves;
+    globals.playerHasSolution = hasSolution;
+    globals.playerStartCube = globals.cube;
+    player.load(moves.length);
+  };
+
+  // Makes a move chosen by the user. It counts as a step of the solution if it is
+  // the right one. If not, it replaces the moves that have not been made yet.
+  const turn = (notation) => {
+    if (globals.scrambleEnabled) return;
+    const move = parseMove(notation);
+    const position = player.getRestingPosition();
+    const nextMove = globals.playerMoves[position];
+    if (nextMove?.id === move.id) {
+      player.stepForward();
+      return;
+    }
+    const quarterTurns = nextMove && splitHalfTurn(nextMove, move);
+    if (!quarterTurns) globals.playerHasSolution = false;
+    globals.playerMoves = [
+      ...globals.playerMoves.slice(0, position),
+      ...(quarterTurns
+        ? [...quarterTurns, ...globals.playerMoves.slice(position + 1)]
+        : [move]),
+    ];
+    player.replaceNext(globals.playerMoves.length);
+  };
+
+  // Finds a solution for the cube as it is now.
+  const solve = () => {
+    if (globals.scrambleEnabled) return;
+    player.seek(player.getRestingPosition());
+    if (getPlayerState().isSolved) return;
+    loadPlayer([]);
+    globals.scrambleEnabled = true;
+    emitSettingsChanged();
+    globals.solutionTimeoutId = setTimeout(showSolution, 100, []);
   };
 
   const animateSolution = (solutionMoves, scrambleMoves) => {
+    if (playerEnabled) {
+      loadPlayer(solutionMoves, true);
+      setScrambleEnabled(false);
+      return;
+    }
     animateMoves(solutionMoves, 0, { scrambleTotal: scrambleMoves.length });
   };
 
@@ -366,7 +484,9 @@ const threeApp = ({
   const showSolution = async (scrambleMoves) => {
     if (globals.cubeSize === 3) {
       try {
-        const solutionMoves = await solve3x3(scrambleMoves);
+        const solutionMoves = playerEnabled
+          ? await solveCube(globals.cube)
+          : await solve3x3(scrambleMoves);
         // The user may have left the screen while the solver was loading.
         if (globals.disposed) return;
         console.log(`solution moves: ${N.formatSingmaster(solutionMoves)}`);
@@ -381,6 +501,7 @@ const threeApp = ({
   };
 
   const scramble = () => {
+    if (playerEnabled) loadPlayer([]);
     const scrambleMoves =
       globals.cubeSize === 3
         ? N.generateFaceTurnScramble(globals.scrambleMoves)
@@ -395,7 +516,8 @@ const threeApp = ({
     resetUiPieces(globals.cube);
     globals.solutionTimeoutId = setTimeout(
       showSolution,
-      BEFORE_DELAY,
+      // The player has its own controls, so only leave time to draw the cube.
+      playerEnabled ? 100 : BEFORE_DELAY,
       scrambleMoves
     );
   };
@@ -424,6 +546,8 @@ const threeApp = ({
 
   const onDocumentKeyDown = (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.ShiftKey) return;
+    // The player uses most letters to turn the cube.
+    if (playerEnabled && e.key !== "a") return;
     switch (e.key) {
       case "2":
         return setCubeSize(2);
@@ -517,6 +641,7 @@ const threeApp = ({
     }
 
     globals.cube = L.getSolvedCube(globals.cubeSize);
+    globals.playerStartCube = globals.cube;
     const pieceGeometry = await loadGeometry(
       `${import.meta.env.BASE_URL}cube-bevelled.glb`
     );
@@ -545,6 +670,7 @@ const threeApp = ({
 
     window.cancelAnimationFrame(globals.animationFrameId);
     clearTimeout(globals.solutionTimeoutId);
+    player.cancel();
     window.removeEventListener("resize", onWindowResize);
     document.removeEventListener("keydown", onDocumentKeyDown);
     eventEmitter.removeAllListeners();
@@ -649,6 +775,16 @@ const threeApp = ({
     removeSettingsChangedListener,
     addMoveStepChangedListener,
     removeMoveStepChangedListener,
+    addPlayerChangedListener,
+    removePlayerChangedListener,
+    getPlayerState,
+    turn,
+    solve,
+    play: player.play,
+    pause: player.pause,
+    stepForward: player.stepForward,
+    stepBack: player.stepBack,
+    seek: player.seek,
     setCubeSize,
     setAnimationSpeed,
     setAutoRotate,
