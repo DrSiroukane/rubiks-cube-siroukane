@@ -1,0 +1,63 @@
+# Solving
+
+[← Back to the README](../README.md)
+
+## Notation
+
+Moves use **Singmaster notation** — the standard letter system for cube algorithms:
+
+| Face          | Turn                  |
+| ------------- | --------------------- |
+| **U** / **D** | Up / Down (y-axis)    |
+| **L** / **R** | Left / Right (x-axis) |
+| **F** / **B** | Front / Back (z-axis) |
+
+A letter on its own is a 90° clockwise turn viewed from outside that face. **`'`** is counter-clockwise; **`2`** is a half turn (180°).
+
+3×3 scrambles follow WCA conventions: face turns only (no slice moves), with no consecutive turns on the same or opposite face.
+
+Level 2 also uses **`M`**, the middle layer between left and right, and small letters such as **`r`** and **`f`**, which turn two layers together. **`x`**, **`y`** and **`z`** turn the whole cube.
+
+## Solutions like a person
+
+`src/lessons/beginnerSolver.js` and `src/lessons/fastSolver.js` solve a 3×3 cube stage by stage, exactly as the [lessons](lessons.md) teach it. Each part of a solution comes with the reason for it. They take about 170 and 80 moves.
+
+## The computer solver
+
+3×3 solving uses [Herbert Kociemba's two-phase algorithm](https://kociemba.org/cube.htm):
+
+1. **Phase 1** — bring the cube to a subset of states (oriented edges/corners).
+2. **Phase 2** — complete the solve using only moves that preserve that subset.
+
+The implementation is provided by [rubik-solver](https://www.npmjs.com/package/rubik-solver), a TypeScript port of the classic Kociemba search. Table initialisation takes about 1–2 seconds on first use; individual solves usually complete in under a second.
+
+## Scrambles
+
+| Cube size         | Scramble                                                | Solution                                                                                                            |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **3×3**           | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
+| **2×2, 4×4, 5×5** | Random slice moves                                      | Reverse of the scramble (cheat)                                                                                     |
+
+For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
+
+If the solver fails, the app falls back to reversing the scramble.
+
+## Links
+
+### Cube & notation
+
+- [Rubik's Cube — Wikipedia](https://en.wikipedia.org/wiki/Rubik%27s_Cube)
+- [Singmaster notation (WCA)](https://www.worldcubeassociation.org/regulations/#article-12-notation)
+- [Rubik's Cube notation — Ruwix](https://ruwix.com/the-rubiks-cube/notation/)
+- [Advanced Rubik's Cube notation — Ruwix](https://ruwix.com/the-rubiks-cube/notation/advanced/)
+
+### Algorithms & solvers
+
+- [Kociemba's two-phase algorithm](https://kociemba.org/cube.htm)
+- [rubik-solver (npm)](https://www.npmjs.com/package/rubik-solver) — solver used by this project
+
+### Visualisation
+
+- [three.js documentation](https://threejs.org/docs/index.html)
+- [KeyframeTrack docs](https://threejs.org/docs/index.html#api/animation/KeyframeTrack)
+- [AnimationClipCreator](https://github.com/mrdoob/three.js/blob/master/examples/jsm/animation/AnimationClipCreator.js)
