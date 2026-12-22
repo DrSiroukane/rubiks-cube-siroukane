@@ -1,16 +1,24 @@
 import { StyledMove, StyledTurnButtons } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
-import { LAYERS } from "./layers";
+import { LAYERS, WIDE_LAYERS } from "./layers";
 
-const NOTATIONS = [..."UDLRFBxyz"].flatMap((layer) => [layer, `${layer}'`]);
+const BASIC_LAYERS = "UDLRFBxyz";
+const FAST_LAYERS = "UDLRFByMrf";
 
 const describeTurn = (notation) => {
   const [layer, suffix] = notation;
-  return `${LAYERS[layer]}, ${suffix ? "counter-clockwise" : "clockwise"}`;
+  return `${LAYERS[layer] ?? WIDE_LAYERS[layer]}, ${suffix ? "counter-clockwise" : "clockwise"}`;
 };
 
-const TurnButtons = ({ disabled = false, isNarrow = false }) => {
+const TurnButtons = ({
+  disabled = false,
+  isNarrow = false,
+  hasFastLayers = false,
+}) => {
   const threeAppActions = useThreeAppActions();
+  const notations = [...(hasFastLayers ? FAST_LAYERS : BASIC_LAYERS)].flatMap(
+    (layer) => [layer, `${layer}'`]
+  );
 
   return (
     <StyledTurnButtons
@@ -18,7 +26,7 @@ const TurnButtons = ({ disabled = false, isNarrow = false }) => {
       aria-label="Turn the cube"
       data-narrow={isNarrow}
     >
-      {NOTATIONS.map((notation) => (
+      {notations.map((notation) => (
         <StyledMove
           key={notation}
           type="button"

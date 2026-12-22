@@ -1,0 +1,43 @@
+// The algorithms that the lessons teach and the solvers use.
+
+// Level 1
+export const REPEATED = "R U R' U'";
+export const MIDDLE_RIGHT = "U R U' R' U' F' U F";
+export const MIDDLE_LEFT = "U' L' U L U F U' F'";
+export const YELLOW_CROSS = "F R U R' U' F'";
+export const YELLOW_EDGE = "R U R' U R U2 R'";
+export const CORNER_CYCLE = "U R U' L' U R' U' L";
+export const CORNER_TWIST = "R' D' R D";
+
+// Level 2: put a corner and an edge in together.
+export const PAIR_INSERTS = {
+  joinedFront: "R U' R'",
+  joinedRight: "F' U F",
+  apartBack: "R U R'",
+  apartLeft: "F' U' F",
+};
+
+export const WIDE_YELLOW_CROSS = "f R U R' U' f'";
+
+// Level 2: turn all the yellow stickers to the top.
+export const YELLOW_FACE = {
+  sune: YELLOW_EDGE,
+  antisune: "R U2 R' U' R U' R'",
+  headlights: "R2 D R' U2 R D' R' U2 R'",
+  tShape: "r U R' U' r' F R F'",
+  bowTie: "F' r U R' U' r' F R",
+  twoSides: "R U R' U R U' R' U R U2 R'",
+  oneSide: "R U2 R2 U' R2 U' R2 U2 R",
+};
+
+// Level 2: finish the corners, then the edges.
+export const SWAP_RIGHT_CORNERS = "R U R' U' R' F R2 U' R' U' R U R' F'";
+export const SWAP_DIAGONAL_CORNERS =
+  "F R U' R' U' R U R' F' R U R' U' R' F R F'";
+
+export const LAST_EDGES = {
+  frontToRight: "M2 U M U2 M' U M2",
+  frontToLeft: "M2 U' M U2 M' U' M2",
+  opposite: "M2 U M2 U2 M2 U M2",
+  neighbours: "M' U M2 U M2 U M' U2 M2 U'",
+};

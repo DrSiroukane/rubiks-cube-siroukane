@@ -3,7 +3,11 @@
 
 export const ui = {
   lesson: "Lesson",
-  levels: ["Level 0: Know the cube", "Level 1: Your first solve"],
+  levels: [
+    "Level 0: Know the cube",
+    "Level 1: Your first solve",
+    "Level 2: Solve faster",
+  ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
   goToStep: (number, title) => `Go to step ${number}: ${title}`,
@@ -22,7 +26,7 @@ export const ui = {
   stages: "Stages",
   goToStage: (title) => `Go to stage ${title}`,
   method: "Method",
-  methods: { beginner: "Beginner", computer: "Computer" },
+  methods: { beginner: "Beginner", fast: "Faster", computer: "Computer" },
 };
 
 // Named after the faces where the colours belong.
@@ -98,6 +102,59 @@ export const explanations = {
       ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice."
       : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times.",
   lastTurn: () => "Every corner is right. Turn the top until it matches.",
+
+  bringPair: ({ piece }) =>
+    `Hold the place of the ${nameColours(piece)} pair in front on the right, and turn the top to bring the pieces to the right position.`,
+  preparePair: ({ piece }) =>
+    `Hold the place of the ${nameColours(piece)} pair in front on the right. Then move the corner and the edge until they are easy to put in.`,
+  joinedFront: () =>
+    "The pair is joined, in front on top. `R U' R'` puts it in.",
+  joinedRight: () =>
+    "The pair is joined, on the right on top. `F' U F` puts it in.",
+  apartBack: () =>
+    "White faces right and the edge is at the back. `R U R'` joins them and puts them in.",
+  apartLeft: () =>
+    "White faces you and the edge is on the left. `F' U' F` joins them and puts them in.",
+  insertPair: () => "Three moves join the pair and put it in.",
+  takeOutPair: () =>
+    "A corner or an edge is stuck in the wrong place. Take it out first.",
+
+  fastLine: () =>
+    "The yellow edges make a line. Hold it from left to right, then do `F R U R' U' F'`.",
+  fastAngle: () =>
+    "The yellow edges make an L. Hold it in front and on the right, then do `f R U R' U' f'`.",
+  fastDot: () =>
+    "No edge is yellow on top. Do `F R U R' U' F'` and then `f R U R' U' f'`.",
+
+  sune: () =>
+    "One corner is yellow on top: hold it in front on the left. Yellow faces you on the right, so do `R U R' U R U2 R'`.",
+  antisune: () =>
+    "One corner is yellow on top: hold it at the back on the right. Then do `R U2 R' U' R U' R'`.",
+  headlights: () =>
+    "Two yellow stickers face the same side: hold them in front. Then do `R2 D R' U2 R D' R' U2 R'`.",
+  tShape: () =>
+    "The two yellow corners are on the right, and the others face front and back. Do `r U R' U' r' F R F'`.",
+  bowTie: () =>
+    "The two yellow corners are diagonal. Hold the cube so that yellow faces you in front on the right, then do `F' r U R' U' r' F R`.",
+  twoSides: () =>
+    "No corner is yellow on top, and yellow faces left twice and right twice. Do `R U R' U R U' R' U R U2 R'`.",
+  oneSide: () =>
+    "No corner is yellow on top, and one side has two yellow stickers: hold it on the left. Do `R U2 R2 U' R2 U' R2 U2 R`.",
+
+  matchCorners: () => "Turn the top until the corners match their centres.",
+  sameCorners: () =>
+    "One side has two corners of the same colour: hold it on the left. Then do `R U R' U' R' F R2 U' R' U' R U R' F'`.",
+  diagonalCorners: () =>
+    "No side has two corners of the same colour. Do `F R U' R' U' R U R' F' R U R' U' R' F R F'` from any side.",
+
+  frontToRight: () =>
+    "Hold the finished side at the back. The edge in front belongs on the right: `M2 U M U2 M' U M2`.",
+  frontToLeft: () =>
+    "Hold the finished side at the back. The edge in front belongs on the left: `M2 U' M U2 M' U' M2`.",
+  oppositeEdges: () =>
+    "Every edge belongs on the opposite side: `M2 U M2 U2 M2 U M2`.",
+  neighbourEdges: () =>
+    "Every edge changes places with a neighbour. Hold the cube so that the edge in front belongs on the left: `M' U M2 U M2 U M' U2 M2 U'`.",
 };
 
 export const lessons = {
@@ -614,6 +671,382 @@ export const lessons = {
         text: [
           "You know every stage now. Here is a mixed cube: solve it from start to finish.",
           "The list shows which stages are done. A tick can go away in the middle of a sequence and come back at the end.",
+        ],
+      },
+    },
+  },
+  pairs: {
+    title: "2. Corner and edge pairs",
+    steps: {
+      goal: {
+        title: "Two pieces at once",
+        text: [
+          "In Level 1 you placed the white corners first and the middle edges after that. Now you put each corner in together with its edge.",
+          "This saves the most time of all: a whole solve takes about 80 moves instead of 170. It is often called F2L, the first two layers.",
+          "There is not much to learn by heart. Watch how the two pieces come together.",
+        ],
+      },
+      joinedFront: {
+        title: "A joined pair in front",
+        text: [
+          "The corner and the edge are next to each other, and their colours match on both sides. This is a joined pair.",
+          "Hold its place in front on the right. Here the pair is in front, with green on top: `R U' R'`.",
+        ],
+        notes: [
+          "`R` opens the place.",
+          "`U'` moves the pair above it.",
+          "`R'` closes it, with the pair inside.",
+        ],
+      },
+      joinedRight: {
+        title: "A joined pair on the right",
+        text: [
+          "This is the mirror image. The pair is on the right, with orange on top: `F' U F`.",
+          "Is your pair somewhere else on top? Turn the top first to bring it to one of these two positions.",
+        ],
+        notes: [
+          "`F'` opens the place.",
+          "`U` moves the pair above it.",
+          "`F` closes it, with the pair inside.",
+        ],
+      },
+      apartBack: {
+        title: "White faces right",
+        text: [
+          "The corner is above its place and white faces right. The colours on top of the corner and the edge are different.",
+          "Turn the edge to the back, and `R U R'` joins them and puts them in.",
+        ],
+        notes: ["The corner goes to the edge, and both come down together."],
+      },
+      apartLeft: {
+        title: "White faces you",
+        text: [
+          "The mirror image: the corner is above its place, white faces you, and the edge is on the left.",
+          "Now it is `F' U' F`.",
+        ],
+        notes: ["The corner goes to the edge, and both come down together."],
+      },
+      whiteUp: {
+        title: "White on top",
+        text: [
+          "When white faces up you cannot join the pieces yet. First turn the corner so that white faces the side.",
+          "Try to understand it instead of learning it by heart: every other case is solved like this, by making a case that you know.",
+        ],
+        notes: [
+          "This brings the corner back with white on the side.",
+          "Bring the pieces to the case that you know.",
+          "White faces right and the edge is at the back.",
+        ],
+      },
+      stuck: {
+        title: "A piece is already below",
+        text: [
+          "Sometimes the corner is in its place but twisted, or a piece is stuck somewhere else in the lower layers.",
+          "Take it out with three moves, and then solve the pair on top.",
+        ],
+        notes: [
+          "Take the corner out.",
+          "Bring the pieces to the case that you know.",
+          "White faces right and the edge is at the back.",
+        ],
+      },
+      practice: {
+        title: "Practise: one pair",
+        text: [
+          "One pair is missing. Find the corner and its edge, and hold their place in front on the right.",
+          "Joined: `R U' R'` or `F' U F`. Apart: `R U R'` or `F' U' F`.",
+        ],
+      },
+      mixed: {
+        title: "Practise: all four pairs",
+        text: [
+          "The cross is done. Put in all four pairs. Start with the one that looks easiest.",
+          "Go slowly and look for the next pair while you turn. Not stopping matters more than turning fast.",
+        ],
+      },
+    },
+  },
+  fastYellowCross: {
+    title: "3. Yellow cross, faster",
+    steps: {
+      goal: {
+        title: "Never repeat",
+        text: [
+          "You already know the yellow cross. With one more algorithm you never have to do the same moves twice.",
+        ],
+      },
+      wide: {
+        title: "Turn two layers",
+        text: [
+          "A small letter means: turn the face together with the middle layer behind it. `f` turns the two layers in front.",
+          "When you practise, you will find buttons for `r`, `f` and `M` too.",
+        ],
+        notes: ["`f` is `F` with two layers.", "`f'` turns them back."],
+      },
+      angle: {
+        title: "The L shape in one go",
+        text: [
+          "`f R U R' U' f'`",
+          "It is the algorithm that you know, with `f` instead of `F`.",
+          "Careful: now the L goes in front and on the right, not at the back.",
+        ],
+        notes: [
+          "Turn the two layers in front.",
+          "The four moves that you know.",
+          "Turn them back.",
+        ],
+      },
+      dot: {
+        title: "Only the centre",
+        text: [
+          "Do the algorithm for the line and then the one for the L. You do not have to turn the top in between.",
+        ],
+        notes: ["First with `F`.", "Then with `f`."],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Line, from left to right: `F R U R' U' F'`. L, in front and on the right: `f R U R' U' f'`. Only the centre: both.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: ["The first two layers are done. Make the yellow cross."],
+      },
+    },
+  },
+  yellowFace: {
+    title: "4. The yellow face",
+    steps: {
+      goal: {
+        title: "Seven cases",
+        text: [
+          "Now all the yellow stickers go to the top in one algorithm. The sides do not have to match yet.",
+          "First count the corners that are yellow on top. One: it is a Sune or an Antisune. Two: headlights, T or bow tie. None: two sides or one side.",
+          "Learn one case at a time, and only start the next one when you do not have to think any more.",
+        ],
+      },
+      sune: {
+        title: "One corner: Sune",
+        text: [
+          "`R U R' U R U2 R'`",
+          "You know these moves from Level 1. Hold the yellow corner in front on the left. If yellow then faces you on the right, it is a Sune.",
+        ],
+        notes: ["Six quarter turns and one half turn, in one flow."],
+      },
+      antisune: {
+        title: "One corner: Antisune",
+        text: [
+          "`R U2 R' U' R U' R'`",
+          "If yellow does not face you in that position, it is an Antisune. Hold the yellow corner at the back on the right.",
+          "It is the Sune, backwards.",
+        ],
+        notes: ["The moves of the Sune in the other order, each one undone."],
+      },
+      headlights: {
+        title: "Two corners: headlights",
+        text: [
+          "`R2 D R' U2 R D' R' U2 R'`",
+          "Two yellow stickers look to the same side, like the headlights of a car. Hold them in front.",
+        ],
+        notes: ["Up to the first `U2`.", "From here to the end."],
+      },
+      tShape: {
+        title: "Two corners: T",
+        text: [
+          "`r U R' U' r' F R F'`",
+          "The two yellow corners are on the same side: hold them on the right. The other two face front and back.",
+        ],
+        notes: [
+          "Like `R U R' U'`, but it starts with two layers.",
+          "Turn the two layers back and finish.",
+        ],
+      },
+      bowTie: {
+        title: "Two corners: bow tie",
+        text: [
+          "`F' r U R' U' r' F R`",
+          "The two yellow corners are diagonal. Hold the cube so that yellow faces you in front on the right.",
+          "These are the moves of the T, but the `F'` comes first.",
+        ],
+        notes: [
+          "The last move of the T is now the first.",
+          "The same as in the T.",
+          "And the same end, without `F'`.",
+        ],
+      },
+      twoSides: {
+        title: "No corner: two sides",
+        text: [
+          "`R U R' U R U' R' U R U2 R'`",
+          "Two yellow stickers face left and two face right.",
+        ],
+        notes: [
+          "It starts like the Sune.",
+          "The extra part in the middle.",
+          "And it ends like the Sune.",
+        ],
+      },
+      oneSide: {
+        title: "No corner: one side",
+        text: [
+          "`R U2 R2 U' R2 U' R2 U2 R`",
+          "Only one side has two yellow stickers. Hold it on the left. The others face front and back.",
+        ],
+        notes: [
+          "The start.",
+          "Twice the same: `U' R2`.",
+          "The end is like the start, backwards.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "How many corners are yellow on top? Find the case, hold it the right way and do its algorithm.",
+          "Do not worry if you have to look one up: use “Show me the moves”.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: ["The yellow cross is done. Turn all the yellow stickers up."],
+      },
+    },
+  },
+  lastCorners: {
+    title: "5. The last corners",
+    steps: {
+      goal: {
+        title: "Only two cases",
+        text: [
+          "The top is yellow. Now the corners must match the centres. There are only two cases.",
+          "Look at the sides: does one of them have two corners of the same colour?",
+        ],
+      },
+      same: {
+        title: "Two of the same colour",
+        text: [
+          "`R U R' U' R' F R2 U' R' U' R U R' F'`",
+          "Hold the side with the two matching corners on the left. The moves swap the two corners on the right.",
+          "If all four sides have matching corners, this stage is already done: turn the top until they match.",
+        ],
+        notes: [
+          "The four moves that you know.",
+          "`R' F R2`",
+          "`U' R' U'`",
+          "`R U R' F'`, and the corners are right.",
+        ],
+      },
+      diagonal: {
+        title: "No matching side",
+        text: [
+          "`F R U' R' U' R U R' F' R U R' U' R' F R F'`",
+          "This is the longest algorithm of Level 2, but you do not need it often. You can do it from any side.",
+          "Is it too much for now? Do the first algorithm from any side: then you will find a matching side.",
+        ],
+        notes: [
+          "`F R U' R' U'`",
+          "`R U R' F'`",
+          "The four moves that you know.",
+          "The same end as the T: `R' F R F'`.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Look for a side with two corners of the same colour, and hold it on the left. At the end, turn the top until the corners match.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: ["The whole top is yellow. Put the corners in their places."],
+      },
+    },
+  },
+  lastEdges: {
+    title: "6. The last edges",
+    steps: {
+      goal: {
+        title: "The last four edges",
+        text: [
+          "Only the last four edges can still be wrong, and there are only four cases. After this the cube is solved.",
+        ],
+      },
+      middle: {
+        title: "The middle layer",
+        text: [
+          "`M` turns the layer between left and right, in the same direction as `L`.",
+          "On a real cube, push it from the back with your ring finger. The centres move too, but they come back.",
+        ],
+        notes: [
+          "`M` turns the front down.",
+          "`M'` turns it back.",
+          "`M2` is a half turn.",
+        ],
+      },
+      frontToRight: {
+        title: "Three edges: front goes right",
+        text: [
+          "`M2 U M U2 M' U M2`",
+          "One side is finished: hold it at the back. Look at the edge in front. If its colour belongs on the right, do these moves.",
+        ],
+        notes: [
+          "Every `U` turns clockwise.",
+          "The middle: `U2`.",
+          "Back again.",
+        ],
+      },
+      frontToLeft: {
+        title: "Three edges: front goes left",
+        text: [
+          "`M2 U' M U2 M' U' M2`",
+          "If the edge in front belongs on the left, only the direction of the top changes: `U'` instead of `U`.",
+        ],
+        notes: [
+          "Every `U'` turns counter-clockwise.",
+          "The middle: `U2`.",
+          "Back again.",
+        ],
+      },
+      opposite: {
+        title: "Four edges: opposite sides",
+        text: [
+          "`M2 U M2 U2 M2 U M2`",
+          "No side is finished, and the edge in front belongs at the back.",
+        ],
+        notes: ["`M2 U M2`", "The middle: `U2`.", "`M2 U M2` again."],
+      },
+      neighbours: {
+        title: "Four edges: neighbours",
+        text: [
+          "`M' U M2 U M2 U M' U2 M2 U'`",
+          "No side is finished, and every edge belongs next door. Hold the cube so that the edge in front belongs on the left.",
+        ],
+        notes: [
+          "`M' U M2 U`",
+          "`M2 U M' U2`",
+          "`M2`, and the last `U'` makes everything match.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Is one side finished? Hold it at the back and look at the edge in front. If not, look where the edge in front belongs.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: ["The corners are done. Finish the cube!"],
+      },
+    },
+  },
+  solveFaster: {
+    title: "Your faster solve",
+    steps: {
+      full: {
+        title: "Solve with the new method",
+        text: [
+          "Here is a mixed cube. Use what you have learned: cross, pairs, and four short stages for the top.",
+          "Try to make the white cross directly at the bottom, without the daisy. Plan it before your first move.",
         ],
       },
     },

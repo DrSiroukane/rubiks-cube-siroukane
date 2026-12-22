@@ -2,13 +2,22 @@ import { describe, expect, it } from "vitest";
 import { makeCube, parseAlgorithm } from "../logic/moves3x3.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
-import { STEPS, makeCase, solveFrom } from "./lessons.js";
+import { solveFast } from "./fastSolver.js";
 import {
+  SOLVED,
+  STEPS,
+  isGoalReached,
+  makeCase,
+  solveFrom,
+} from "./lessons.js";
+import {
+  FAST_STAGES,
   MIDDLE_EDGES,
   STAGES,
   WHITE_CORNERS,
   YELLOW_EDGES,
   countStages,
+  getStagesOf,
   sortLetters,
   viewStickers,
 } from "./stages.js";
@@ -56,6 +65,24 @@ const CHECKS = {
   dot: (view) => {
     for (const name of YELLOW_EDGES) expect(view[name].U).not.toBe("U");
   },
+  joinedFront: (view, { piece }) => checkPair(view, piece, "L", "UF"),
+  joinedRight: (view, { piece }) => checkPair(view, piece, "B", "UR"),
+  apartBack: (view, { piece }) => checkPair(view, piece, "R", "UB"),
+  apartLeft: (view, { piece }) => checkPair(view, piece, "F", "UL"),
+  fastDot: (view) => {
+    for (const name of YELLOW_EDGES) expect(view[name].U).not.toBe("U");
+  },
+};
+
+// The corner shows white on this face, and the edge is in this place.
+const checkPair = (view, piece, whiteFace, place) => {
+  const edge = piece.replace("D", "");
+  expect(view[piece].D).toBe(whiteFace);
+  expect(sortLetters(Object.values(view[edge]))).toBe(sortLetters(place));
+  expect([...edge].map((letter) => view[letter][letter]).sort()).toEqual([
+    "F",
+    "R",
+  ]);
 };
 
 const checkEdge = (view, piece, side) => {
@@ -67,19 +94,20 @@ const checkEdge = (view, piece, side) => {
   expect(view[top][top]).toBe(side);
 };
 
-describe("solveLikeBeginner", () => {
+describe.each([
+  ["solveLikeBeginner", solveLikeBeginner, STAGES],
+  ["solveFast", solveFast, FAST_STAGES],
+])("%s", (_name, solve, stages) => {
   it("solves any cube, stage by stage, for the reasons that it gives", () => {
     for (let i = 0; i < NUM_CUBES; i++) {
       let algorithm = makeScramble();
       let stageIndex = 0;
-      for (const { stage, note, moves } of solveLikeBeginner(
-        makeCube(algorithm)
-      )) {
-        const index = STAGES.findIndex(({ id }) => id === stage);
+      for (const { stage, note, moves } of solve(makeCube(algorithm))) {
+        const index = stages.findIndex(({ id }) => id === stage);
         const cube = makeCube(algorithm);
         expect(index).toBeGreaterThanOrEqual(stageIndex);
         if (index > stageIndex) {
-          expect(countStages(cube)).toBeGreaterThanOrEqual(index);
+          expect(countStages(cube, stages)).toBeGreaterThanOrEqual(index);
         }
         stageIndex = index;
         CHECKS[note.id]?.(viewStickers(cube), note);
@@ -97,18 +125,22 @@ describe("solveLikeBeginner", () => {
   }, 60_000);
 
   it("has nothing to do for a solved cube", () => {
-    expect(solveLikeBeginner(makeCube(""))).toEqual([]);
-    expect(solveLikeBeginner(makeCube("x y"))).toEqual([]);
+    expect(solve(makeCube(""))).toEqual([]);
+    expect(solve(makeCube("x y"))).toEqual([]);
   });
 
   it("stops after the last stage wanted", () => {
     const scramble = makeScramble();
-    const parts = solveLikeBeginner(makeCube(scramble), "corners");
-    expect(parts.at(-1).stage).toBe("corners");
+    const lastStage = stages[1].id;
+    const parts = solve(makeCube(scramble), lastStage);
+    expect(parts.at(-1).stage).toBe(lastStage);
     const moves = parts.map((part) => part.moves).join(" ");
-    expect(countStages(makeCube(`${scramble} ${moves}`))).toBeGreaterThan(1);
+    const end = makeCube(`${scramble} ${moves}`);
+    expect(countStages(end, stages)).toBeGreaterThan(1);
   });
+});
 
+describe("the text about the corners", () => {
   it("knows a true shortcut for five rounds", () => {
     const five = Array(5).fill("R U R' U'").join(" ");
     expect(viewStickers(makeCube(five))).toEqual(
@@ -134,11 +166,12 @@ describe("solveFrom", () => {
       ]);
       expect(setup).toBe(`${start.setup} R y U`);
       expect(parts.length).toBeGreaterThan(0);
-      const index = STAGES.findIndex(({ id }) => id === step.goal);
-      const numWanted = index < 0 ? STAGES.length : index + 1;
-      expect(
-        countStages(makeCube(`${setup} ${solution}`))
-      ).toBeGreaterThanOrEqual(numWanted);
+      const end = makeCube(`${setup} ${solution}`);
+      expect(isGoalReached(step.goal, end)).toBe(true);
+      if (step.goal === SOLVED) return;
+      const stages = getStagesOf([step.goal]);
+      const index = stages.findIndex(({ id }) => id === step.goal);
+      expect(countStages(end, stages)).toBeGreaterThan(index);
     },
     30_000
   );

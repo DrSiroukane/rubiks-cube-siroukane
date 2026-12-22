@@ -1,5 +1,22 @@
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
+import {
+  CORNER_CYCLE,
+  CORNER_TWIST,
+  LAST_EDGES,
+  MIDDLE_LEFT,
+  MIDDLE_RIGHT,
+  PAIR_INSERTS,
+  REPEATED,
+  SWAP_DIAGONAL_CORNERS,
+  SWAP_RIGHT_CORNERS,
+  WIDE_YELLOW_CROSS,
+  YELLOW_CROSS,
+  YELLOW_EDGE,
+  YELLOW_FACE,
+} from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
+import { solveFast } from "./fastSolver.js";
+import { turnStickers } from "./stickerMoves.js";
 import {
   ALL_STICKERS,
   CENTRES,
@@ -11,7 +28,9 @@ import {
   YELLOW_EDGES,
   countStages,
   getStage,
+  isReachedInView,
   isStageReached,
+  viewStickers,
 } from "./stages.js";
 
 // The words are in en.js, under the same ids.
@@ -27,13 +46,7 @@ import {
 
 export const SOLVED = "solved";
 
-const REPEATED = "R U R' U'";
-const MIDDLE_RIGHT = "U R U' R' U' F' U F";
-const MIDDLE_LEFT = "U' L' U L U F U' F'";
-const YELLOW_CROSS = "F R U R' U' F'";
-const YELLOW_EDGE = "R U R' U R U2 R'";
-const CORNER_CYCLE = "U R U' L' U R' U' L";
-const TWO_TWISTS = "R' D' R D R' D' R D";
+const TWO_TWISTS = `${CORNER_TWIST} ${CORNER_TWIST}`;
 const FOUR_TWISTS = `${TWO_TWISTS} ${TWO_TWISTS}`;
 
 const repeat = (algorithm, count) => Array(count).fill(algorithm);
@@ -41,11 +54,11 @@ const repeat = (algorithm, count) => Array(count).fill(algorithm);
 const DAISY = "F2 R2 B2 L2";
 const BELOW = "below";
 
-const makeStageLesson = (id, steps) => {
+const makeStageLesson = (id, steps, level = 1) => {
   const { shown } = getStage(id);
   return {
     id,
-    level: 1,
+    level,
     steps: [
       { id: "goal", shown },
       ...steps.map((step) => ({ shown, goal: id, ...step })),
@@ -203,6 +216,122 @@ export const LESSONS = [
       },
     ],
   },
+  makeStageLesson(
+    "pairs",
+    [
+      { id: "joinedFront", moves: PAIR_INSERTS.joinedFront.split(" ") },
+      { id: "joinedRight", moves: PAIR_INSERTS.joinedRight.split(" ") },
+      { id: "apartBack", moves: [PAIR_INSERTS.apartBack] },
+      { id: "apartLeft", moves: [PAIR_INSERTS.apartLeft] },
+      { id: "whiteUp", moves: ["R U2 R'", "U'", PAIR_INSERTS.apartBack] },
+      { id: "stuck", moves: ["R U R'", "U'", PAIR_INSERTS.apartBack] },
+      {
+        id: "practice",
+        cases: [
+          PAIR_INSERTS.joinedFront,
+          `U ${PAIR_INSERTS.joinedFront}`,
+          PAIR_INSERTS.joinedRight,
+          `U' ${PAIR_INSERTS.joinedRight}`,
+          PAIR_INSERTS.apartBack,
+          `U2 ${PAIR_INSERTS.apartBack}`,
+          `y ${PAIR_INSERTS.apartLeft}`,
+          "R U2 R' U' R U R'",
+          "F' U2 F U F' U' F",
+          "R U R' U' R U R'",
+        ],
+      },
+    ],
+    2
+  ),
+  makeStageLesson(
+    "fastYellowCross",
+    [
+      { id: "wide", goal: undefined, shown: ALL_STICKERS, moves: ["f", "f'"] },
+      { id: "angle", moves: ["f", REPEATED, "f'"] },
+      { id: "dot", moves: [YELLOW_CROSS, WIDE_YELLOW_CROSS] },
+      {
+        id: "practice",
+        cases: [
+          YELLOW_CROSS,
+          `U ${YELLOW_CROSS}`,
+          WIDE_YELLOW_CROSS,
+          `U2 ${WIDE_YELLOW_CROSS}`,
+          `U' ${WIDE_YELLOW_CROSS}`,
+          `${YELLOW_CROSS} ${WIDE_YELLOW_CROSS}`,
+        ],
+      },
+    ],
+    2
+  ),
+  makeStageLesson(
+    "yellowFace",
+    [
+      { id: "sune", moves: [YELLOW_FACE.sune] },
+      { id: "antisune", moves: [YELLOW_FACE.antisune] },
+      { id: "headlights", moves: ["R2 D R' U2", "R D' R' U2 R'"] },
+      { id: "tShape", moves: ["r U R' U'", "r' F R F'"] },
+      { id: "bowTie", moves: ["F'", "r U R' U'", "r' F R"] },
+      { id: "twoSides", moves: ["R U R'", "U R U' R'", "U R U2 R'"] },
+      { id: "oneSide", moves: ["R U2 R2", "U' R2 U' R2", "U2 R"] },
+      {
+        id: "practice",
+        cases: Object.values(YELLOW_FACE).flatMap((algorithm, index) => [
+          algorithm,
+          `${["U", "U'", "U2"][index % 3]} ${algorithm}`,
+        ]),
+      },
+    ],
+    2
+  ),
+  makeStageLesson(
+    "lastCorners",
+    [
+      {
+        id: "same",
+        moves: ["R U R' U'", "R' F R2", "U' R' U'", "R U R' F'"],
+      },
+      {
+        id: "diagonal",
+        moves: ["F R U' R' U'", "R U R' F'", REPEATED, "R' F R F'"],
+      },
+      {
+        id: "practice",
+        cases: [
+          SWAP_RIGHT_CORNERS,
+          `U ${SWAP_RIGHT_CORNERS}`,
+          `y ${SWAP_RIGHT_CORNERS} U`,
+          SWAP_DIAGONAL_CORNERS,
+          `U' ${SWAP_DIAGONAL_CORNERS}`,
+        ],
+      },
+    ],
+    2
+  ),
+  makeStageLesson(
+    "lastEdges",
+    [
+      { id: "middle", goal: undefined, moves: ["M", "M'", "M2"] },
+      { id: "frontToRight", moves: ["M2 U M", "U2", "M' U M2"] },
+      { id: "frontToLeft", moves: ["M2 U' M", "U2", "M' U' M2"] },
+      { id: "opposite", moves: ["M2 U M2", "U2", "M2 U M2"] },
+      { id: "neighbours", moves: ["M' U M2 U", "M2 U M' U2", "M2 U'"] },
+      {
+        id: "practice",
+        cases: Object.values(LAST_EDGES).flatMap((algorithm) => [
+          algorithm,
+          `y ${algorithm}`,
+        ]),
+      },
+    ],
+    2
+  ),
+  {
+    id: "solveFaster",
+    level: 2,
+    steps: [
+      { id: "full", goal: SOLVED, mixedStage: "cross", showStages: true },
+    ],
+  },
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -244,10 +373,11 @@ const makeMixedSetup = (stageId, isAccepted) => {
 };
 
 // A case that starts where the user is now, with a solution up to the goal.
-export const solveFrom = ({ goal }, { setup }, movesMade) => {
+export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const currentSetup = [setup, ...movesMade].join(" ");
   const lastStage = goal === SOLVED ? undefined : goal;
-  const parts = solveLikeBeginner(makeCube(currentSetup), lastStage);
+  const solve = lesson.level === 2 ? solveFast : solveLikeBeginner;
+  const parts = solve(makeCube(currentSetup), lastStage);
   return {
     setup: currentSetup,
     solution: parts.map(({ moves }) => moves).join(" "),
@@ -266,7 +396,10 @@ export const makeCase = (step, previousCase) => {
   }
   if (mixedStage) {
     const isUnfinished = (algorithm) =>
-      !isStageReached(mixedStage, makeCube(algorithm));
+      !isReachedInView(
+        getStage(mixedStage),
+        turnStickers(viewStickers(makeCube("")), algorithm)
+      );
     return { setup: makeMixedSetup(mixedStage, isUnfinished), solution: "" };
   }
   if (moves) {

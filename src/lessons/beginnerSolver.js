@@ -1,6 +1,28 @@
 // Solves a cube the way the lessons teach it, and says why for each part.
-import { makeMoves } from "../logic/index.js";
-import { parseAlgorithm } from "../logic/moves3x3.js";
+import {
+  CORNER_CYCLE,
+  CORNER_TWIST,
+  MIDDLE_LEFT,
+  MIDDLE_RIGHT,
+  REPEATED,
+  YELLOW_CROSS,
+  YELLOW_EDGE,
+} from "./algorithms.js";
+import {
+  HOLDS,
+  TOP_TURNS,
+  TOP_TURNS_AND_HOLDS,
+  areCentresOn,
+  countQuarterTurns,
+  findTurns,
+  isHome,
+  isInTopLayer,
+  isOn,
+  join,
+  pickShortest,
+  repeat,
+  solveInStages,
+} from "./solverTools.js";
 import {
   MIDDLE_EDGES,
   STAGES,
@@ -8,59 +30,9 @@ import {
   WHITE_EDGES,
   YELLOW_CORNERS,
   YELLOW_EDGES,
-  countStages,
   sortLetters,
-  viewStickers,
 } from "./stages.js";
-
-const REPEATED = "R U R' U'";
-const MIDDLE_RIGHT = "U R U' R' U' F' U F";
-const MIDDLE_LEFT = "U' L' U L U F U' F'";
-const YELLOW_CROSS = "F R U R' U' F'";
-const YELLOW_EDGE = "R U R' U R U2 R'";
-const CORNER_CYCLE = "U R U' L' U R' U' L";
-const CORNER_TWIST = "R' D' R D";
-
-const TOP_TURNS = ["", "U", "U'", "U2"];
-const HOLDS = ["", "y", "y'", "y2"];
-
-const join = (...parts) => parts.filter(Boolean).join(" ");
-
-const repeat = (algorithm, count) => join(...Array(count).fill(algorithm));
-
-const countQuarterTurns = (algorithm) =>
-  algorithm
-    .split(" ")
-    .filter(Boolean)
-    .reduce((count, move) => count + (move.endsWith("2") ? 2 : 1), 0);
-
-const byLength = (a, b) => countQuarterTurns(a) - countQuarterTurns(b);
-
-// Turns of the top and of the whole cube, from the shortest to the longest.
-const TOP_TURNS_AND_HOLDS = TOP_TURNS.flatMap((turn) =>
-  HOLDS.map((hold) => join(turn, hold))
-).sort(byLength);
-
-const apply = (cube, algorithm) => makeMoves(parseAlgorithm(algorithm), cube);
-
-const findTurns = (cube, candidates, isReady) =>
-  candidates.find((turns) => isReady(viewStickers(apply(cube, turns))));
-
-const pickShortest = (options) =>
-  options.reduce((best, option) => (option.cost < best.cost ? option : best));
-
-const isHome = (view, name) =>
-  [...name].every((letter) => view[name][letter] === view[letter][letter]);
-
-const isOn = (view, name, faces) =>
-  sortLetters(Object.values(view[name])) === sortLetters(faces);
-
-const isInTopLayer = (view, name) => Object.values(view[name]).includes("U");
-
-// Whether the centres of these colours are on these faces.
-const areCentresOn = (view, letters, faces) =>
-  sortLetters([...letters].map((letter) => view[letter][letter])) ===
-  sortLetters(faces);
+import { turnStickers } from "./stickerMoves.js";
 
 const sorted = (names) => names.map(sortLetters);
 const whiteEdges = sorted(WHITE_EDGES);
@@ -80,9 +52,9 @@ const getSideLetter = (name) => name.replace("D", "");
 const countWhere = (names, isTrue) => names.filter(isTrue).length;
 
 // Turns that make one more petal, or null if they take away another one.
-const tryLift = (cube, name, turns) => {
-  const before = viewStickers(cube);
-  const after = viewStickers(apply(cube, turns));
+const tryLift = (view, name, turns) => {
+  const before = view;
+  const after = turnStickers(view, turns);
   const keepsPetals = whiteEdges.every(
     (other) => !isPetal(before, other) || isPetal(after, other)
   );
@@ -93,11 +65,11 @@ const tryLift = (cube, name, turns) => {
   return { moves: turns, cost: countQuarterTurns(turns) + 2 * numLost };
 };
 
-const makePetal = (cube, name) => {
+const makePetal = (view, name) => {
   const sideLetter = getSideLetter(name);
-  const { D: whiteFace, [sideLetter]: sideFace } = viewStickers(cube)[name];
+  const { D: whiteFace, [sideLetter]: sideFace } = view[name];
   const tryAll = (candidates) =>
-    candidates.map((turns) => tryLift(cube, name, turns)).filter(Boolean);
+    candidates.map((turns) => tryLift(view, name, turns)).filter(Boolean);
 
   if (whiteFace === "D") {
     const options = TOP_TURNS.map((turn) => join(turn, `${sideFace}2`));
@@ -114,7 +86,7 @@ const makePetal = (cube, name) => {
   const options = firstTurns.flatMap((firstTurn) =>
     ["", "'"].flatMap((suffix) => {
       const start = join(firstTurn, `${whiteFace}${suffix}`);
-      const face = viewStickers(apply(cube, start))[name][sideLetter];
+      const face = turnStickers(view, start)[name][sideLetter];
       return TOP_TURNS.flatMap((turn) =>
         ["", "'"].map((lift) => join(start, turn, `${face}${lift}`))
       );
@@ -123,14 +95,13 @@ const makePetal = (cube, name) => {
   return { ...pickShortest(tryAll(options)), id: "flip" };
 };
 
-const solveCrossPart = (cube) => {
-  const view = viewStickers(cube);
+export const solveCrossPart = (view) => {
   const toLift = whiteEdges.filter(
     (name) => !isHome(view, name) && !isPetal(view, name)
   );
   if (toLift.length > 0) {
     const { id, moves, name } = pickShortest(
-      toLift.map((name) => ({ ...makePetal(cube, name), name }))
+      toLift.map((name) => ({ ...makePetal(view, name), name }))
     );
     return { note: { id, piece: name }, moves };
   }
@@ -139,7 +110,7 @@ const solveCrossPart = (cube) => {
     petals.map((name) => {
       const colour = getSideLetter(name);
       const turn = findTurns(
-        cube,
+        view,
         TOP_TURNS,
         (turned) => turned[name][colour] === turned[colour][colour]
       );
@@ -150,13 +121,12 @@ const solveCrossPart = (cube) => {
   return { note: { id: "lower", piece: name }, moves };
 };
 
-const solveCornersPart = (cube) => {
-  const view = viewStickers(cube);
+const solveCornersPart = (view) => {
   const missing = whiteCorners.filter((name) => !isHome(view, name));
   const onTop = missing.filter((name) => isInTopLayer(view, name));
   if (onTop.length === 0) {
     const [name] = missing;
-    const hold = findTurns(cube, HOLDS, (held) => isOn(held, name, "DRF"));
+    const hold = findTurns(view, HOLDS, (held) => isOn(held, name, "DRF"));
     return {
       note: { id: "takeOutCorner", piece: name },
       moves: join(hold, REPEATED),
@@ -165,15 +135,15 @@ const solveCornersPart = (cube) => {
   const { name, turns, count } = pickShortest(
     onTop.map((name) => {
       const turns = findTurns(
-        cube,
+        view,
         TOP_TURNS_AND_HOLDS,
         (turned) =>
           isOn(turned, name, "URF") &&
           areCentresOn(turned, name.replace("D", ""), "RF")
       );
-      const ready = apply(cube, turns);
+      const ready = turnStickers(view, turns);
       const count = [1, 3, 5].find((rounds) =>
-        isHome(viewStickers(apply(ready, repeat(REPEATED, rounds))), name)
+        isHome(turnStickers(ready, repeat(REPEATED, rounds)), name)
       );
       return { name, turns, count, cost: countQuarterTurns(turns) + 4 * count };
     })
@@ -186,13 +156,12 @@ const solveCornersPart = (cube) => {
       };
 };
 
-const solveMiddlePart = (cube) => {
-  const view = viewStickers(cube);
+const solveMiddlePart = (view) => {
   const missing = middleEdges.filter((name) => !isHome(view, name));
   const onTop = missing.filter((name) => isInTopLayer(view, name));
   if (onTop.length === 0) {
     const [name] = missing;
-    const hold = findTurns(cube, HOLDS, (held) => isOn(held, name, "RF"));
+    const hold = findTurns(view, HOLDS, (held) => isOn(held, name, "RF"));
     return {
       note: { id: "takeOutEdge", piece: name },
       moves: join(hold, MIDDLE_RIGHT),
@@ -202,7 +171,7 @@ const solveMiddlePart = (cube) => {
     onTop.map((name) => {
       const side = [...name].find((letter) => view[name][letter] !== "U");
       const turns = findTurns(
-        cube,
+        view,
         TOP_TURNS_AND_HOLDS,
         (turned) => turned[name][side] === "F" && turned[side][side] === "F"
       );
@@ -216,7 +185,7 @@ const solveMiddlePart = (cube) => {
     : { note: { id: "edgeLeft", piece: name }, moves: MIDDLE_LEFT };
 };
 
-const solveYellowCrossPart = (cube) => {
+const solveYellowCrossPart = (view) => {
   const getYellowPlaces = (view) =>
     yellowEdges
       .filter((name) => view[name].U === "U")
@@ -224,7 +193,7 @@ const solveYellowCrossPart = (cube) => {
       .sort()
       .join("");
   const turnTo = (places) =>
-    findTurns(cube, TOP_TURNS, (view) => getYellowPlaces(view) === places);
+    findTurns(view, TOP_TURNS, (view) => getYellowPlaces(view) === places);
 
   const lineTurn = turnTo("LR");
   if (lineTurn !== undefined) {
@@ -240,18 +209,18 @@ const solveYellowCrossPart = (cube) => {
   return { note: { id: "dot" }, moves: YELLOW_CROSS };
 };
 
-const solveYellowEdgesPart = (cube) => {
+const solveYellowEdgesPart = (view) => {
   const getMatching = (view) =>
     yellowEdges.filter((name) => isHome(view, name));
   const lastTurn = findTurns(
-    cube,
+    view,
     TOP_TURNS,
     (view) => getMatching(view).length === yellowEdges.length
   );
   if (lastTurn !== undefined) {
     return { note: { id: "matchTop" }, moves: lastTurn };
   }
-  const neighbourTurns = findTurns(cube, TOP_TURNS_AND_HOLDS, (view) => {
+  const neighbourTurns = findTurns(view, TOP_TURNS_AND_HOLDS, (view) => {
     const matching = getMatching(view);
     return (
       matching.length === 2 &&
@@ -265,17 +234,17 @@ const solveYellowEdgesPart = (cube) => {
     };
   }
   const oppositeTurn = findTurns(
-    cube,
+    view,
     TOP_TURNS,
     (view) => getMatching(view).length === 2
   );
   return { note: { id: "opposite" }, moves: join(oppositeTurn, YELLOW_EDGE) };
 };
 
-const solvePlaceCornersPart = (cube) => {
+const solvePlaceCornersPart = (view) => {
   const isPlaced = (view, name) =>
     areCentresOn(view, name, Object.values(view[name]));
-  const hold = findTurns(cube, HOLDS, (view) =>
+  const hold = findTurns(view, HOLDS, (view) =>
     yellowCorners.some(
       (name) => isPlaced(view, name) && isOn(view, name, "URF")
     )
@@ -285,21 +254,21 @@ const solvePlaceCornersPart = (cube) => {
     : { note: { id: "cornerPlaced" }, moves: join(hold, CORNER_CYCLE) };
 };
 
-const solveTwistCornersPart = (cube) => {
-  const turn = findTurns(cube, TOP_TURNS, (view) =>
+const solveTwistCornersPart = (view) => {
+  const turn = findTurns(view, TOP_TURNS, (view) =>
     yellowCorners.some(
       (name) => isOn(view, name, "URF") && view[name].U !== "U"
     )
   );
   if (turn === undefined) {
-    const lastTurn = findTurns(cube, TOP_TURNS, (view) =>
+    const lastTurn = findTurns(view, TOP_TURNS, (view) =>
       yellowCorners.every((name) => isHome(view, name))
     );
     return { note: { id: "lastTurn" }, moves: lastTurn };
   }
-  const view = viewStickers(apply(cube, turn));
-  const name = yellowCorners.find((corner) => isOn(view, corner, "URF"));
-  const count = view[name].U === "R" ? 2 : 4;
+  const turned = turnStickers(view, turn);
+  const name = yellowCorners.find((corner) => isOn(turned, corner, "URF"));
+  const count = turned[name].U === "R" ? 2 : 4;
   return {
     note: { id: "twist", count },
     moves: join(turn, repeat(CORNER_TWIST, count)),
@@ -316,40 +285,7 @@ const PART_SOLVERS = {
   twistCorners: solveTwistCornersPart,
 };
 
-const WHITE_BELOW = ["", "x", "x'", "z", "z'", "x2"];
-
-// No cube needs nearly this many parts. It only guards against a cube that
-// cannot be solved.
-const MAX_PARTS = 100;
-
 // Gives the parts of a solution, up to and including the last stage wanted:
 // [{ stage: "cross", note: { id: "lift", piece: "DF" }, moves: "U R" }, ...]
-export const solveLikeBeginner = (cube, lastStage = STAGES.at(-1).id) => {
-  const numStages = STAGES.findIndex(({ id }) => id === lastStage) + 1;
-  const parts = [];
-  let current = cube;
-
-  const add = (part) => {
-    if (parts.length === MAX_PARTS) throw new Error("Cannot solve this cube");
-    parts.push(part);
-    current = apply(current, part.moves);
-  };
-
-  const numDone = countStages(cube);
-  if (numDone >= numStages) return parts;
-
-  const hold = findTurns(cube, WHITE_BELOW, (view) => view.D.D === "D");
-  if (hold) {
-    add({ stage: STAGES[numDone].id, note: { id: "whiteBelow" }, moves: hold });
-  }
-
-  STAGES.slice(0, numStages).forEach(({ id }, index) => {
-    // Corners are twisted one at a time, and the other layers only come back
-    // together at the end. So a stage goes on until it is reached.
-    while (countStages(current) <= index) {
-      add({ stage: id, ...PART_SOLVERS[id](current) });
-    }
-  });
-
-  return parts;
-};
+export const solveLikeBeginner = (cube, lastStage) =>
+  solveInStages(cube, STAGES, PART_SOLVERS, lastStage);

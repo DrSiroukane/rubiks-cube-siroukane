@@ -364,6 +364,21 @@ describe("move player", () => {
     expect(screen.queryByText("3. Middle layer")).not.toBeInTheDocument();
   }, 30_000);
 
+  it("explains a faster solution and has its turns", async () => {
+    await openScreen("Show 3x3x3 Cube", "?animationSpeed=100&scrambleMoves=30");
+    expect(screen.queryByLabelText("Turn r")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Faster"));
+    fireEvent.click(screen.getByLabelText("Turn r"));
+    await wait(400);
+    fireEvent.click(screen.getByLabelText("Turn M'"));
+    await wait(400);
+    fireEvent.click(screen.getByText("Scramble"));
+    await screen.findByText("1. White cross", {}, { timeout: 15_000 });
+    const label = "Go to stage 2. Corner and edge pairs";
+    fireEvent.click(screen.getByLabelText(label));
+    expect(screen.getByText("2. Corner and edge pairs")).toBeInTheDocument();
+  }, 30_000);
+
   it("is only shown on the 3x3x3 screen", async () => {
     await openScreen("Show 4x4x4 Cube");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
@@ -400,7 +415,7 @@ describe("lessons", () => {
       click("Next");
       numSteps++;
     }
-    expect(screen.getByText("Solve the whole cube")).toBeInTheDocument();
+    expect(screen.getByText("Solve with the new method")).toBeInTheDocument();
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
@@ -533,6 +548,28 @@ describe("lessons", () => {
     );
     expect(stages).toHaveLength(7);
     expect(stages[0]).toHaveAttribute("data-done", "false");
+  });
+
+  it("has the stages and the turns of Level 2", async () => {
+    await openLesson("solve");
+    expect(screen.queryByLabelText("Turn f")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "solveFaster" },
+    });
+    expect(screen.getByLabelText("Turn f")).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(6);
+  });
+
+  it("helps with a random cube the Level 2 way", async () => {
+    await openLesson("yellowFace");
+    for (let i = 0; i < 9; i++) click("Next");
+    click("Show me from here");
+    expect(
+      screen.getByRole("heading", { name: "4. The yellow face" })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
 });
 

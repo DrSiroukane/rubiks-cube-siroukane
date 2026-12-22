@@ -5,7 +5,7 @@ import { StyledMove, StyledStageButtons } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
 import { explanations, lessons, ui } from "./lessons/en";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
-import { STAGES } from "./lessons/stages";
+import { getStagesOf } from "./lessons/stages";
 
 // Explains the current part of a solution, and lets the user jump to a stage.
 const SolutionGuide = ({ playerState }) => {
@@ -13,7 +13,8 @@ const SolutionGuide = ({ playerState }) => {
   const { solutionParts, notations } = playerState;
   const groups = solutionParts.map(({ moves }) => moves);
   const { stage, note } = solutionParts[getGroupIndex(groups, playerState)];
-  const usedStages = STAGES.filter(({ id }) =>
+  const stages = getStagesOf(solutionParts.map((part) => part.stage));
+  const usedStages = stages.filter(({ id }) =>
     solutionParts.some((part) => part.stage === id)
   );
 
@@ -41,7 +42,7 @@ const SolutionGuide = ({ playerState }) => {
                   aria-current={id === stage ? "step" : undefined}
                   onClick={() => goToStage(id)}
                 >
-                  {STAGES.findIndex((other) => other.id === id) + 1}
+                  {stages.findIndex((other) => other.id === id) + 1}
                 </StyledMove>
               );
             })}

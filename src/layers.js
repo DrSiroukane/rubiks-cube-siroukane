@@ -12,3 +12,9 @@ export const LAYERS = {
   y: "Whole cube, like U",
   z: "Whole cube, like F",
 };
+
+// These have no key, as the small letters already turn single layers.
+export const WIDE_LAYERS = {
+  r: "Right two layers",
+  f: "Front two layers",
+};

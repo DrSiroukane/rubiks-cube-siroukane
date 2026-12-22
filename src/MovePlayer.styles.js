@@ -60,7 +60,14 @@ export const StyledMove = styled.button`
 export const StyledTurnButtons = styled.div`
   display: grid;
   grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 2.25rem);
   gap: 0.25rem;
+  max-width: 100%;
+
+  button {
+    min-width: 0;
+    padding: 0.25rem 0;
+  }
 
   &[data-narrow="true"] {
     grid-template-rows: repeat(2, auto);

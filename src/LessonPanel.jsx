@@ -38,7 +38,12 @@ import {
   saveLastStep,
   subscribeToProgress,
 } from "./lessons/progress";
-import { STAGES, countStages, makeStickerFilter } from "./lessons/stages";
+import {
+  FAST_STAGES,
+  STAGES,
+  countStages,
+  makeStickerFilter,
+} from "./lessons/stages";
 import { usePlayer } from "./usePlayer";
 
 const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
@@ -99,11 +104,11 @@ const StepButtons = ({ step, doneSteps, onSelect }) => {
   );
 };
 
-const StageList = ({ cube }) => {
-  const numDone = countStages(cube);
+const StageList = ({ cube, stages }) => {
+  const numDone = countStages(cube, stages);
   return (
     <StyledStages aria-label={ui.stages}>
-      {STAGES.map(({ id }, index) => (
+      {stages.map(({ id }, index) => (
         <li key={id} data-done={index < numDone}>
           {index < numDone ? "✓" : "○"} {lessonTexts[id].title}
         </li>
@@ -230,7 +235,12 @@ const LessonPanel = () => {
           </p>
         )}
       </StyledLessonText>
-      {step.showStages && <StageList cube={playerState.cube} />}
+      {step.showStages && (
+        <StageList
+          cube={playerState.cube}
+          stages={lesson.level === 2 ? FAST_STAGES : STAGES}
+        />
+      )}
       {note && (
         <StyledNote aria-live="polite">
           <StyledLessonText>
@@ -251,7 +261,9 @@ const LessonPanel = () => {
             isYourTurn && <Typography>{ui.yourTurn}</Typography>
           )}
           <MoveList playerState={playerState} />
-          {isYourTurn && <TurnButtons isNarrow />}
+          {isYourTurn && (
+            <TurnButtons isNarrow hasFastLayers={lesson.level === 2} />
+          )}
           <StyledMovePlayerControls>
             <PlayerControls
               playerState={playerState}

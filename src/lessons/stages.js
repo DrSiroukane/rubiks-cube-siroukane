@@ -1,7 +1,21 @@
-// The seven stages of the beginner method, and how to tell if one is done.
+// The stages of each method, and how to tell if one is done.
 //
 // Pieces are named after their colours, using the letters of the faces where
 // those colours belong: "DF" is the white and green edge.
+
+import {
+  CORNER_CYCLE,
+  CORNER_TWIST,
+  LAST_EDGES,
+  MIDDLE_LEFT,
+  MIDDLE_RIGHT,
+  SWAP_DIAGONAL_CORNERS,
+  SWAP_RIGHT_CORNERS,
+  WIDE_YELLOW_CROSS,
+  YELLOW_CROSS,
+  YELLOW_EDGE,
+  YELLOW_FACE,
+} from "./algorithms.js";
 
 const FACE_LETTERS = "UDLRFB";
 
@@ -58,8 +72,7 @@ export const viewStickers = (cube) =>
 
 // The same, but faces are named after their centres. So it does not matter how
 // the cube is held.
-export const locateStickers = (cube) => {
-  const view = viewStickers(cube);
+const nameAfterCentres = (view) => {
   const centres = Object.fromEntries(
     [...FACE_LETTERS].map((letter) => [view[letter][letter], letter])
   );
@@ -75,6 +88,8 @@ export const locateStickers = (cube) => {
     ])
   );
 };
+
+export const locateStickers = (cube) => nameAfterCentres(viewStickers(cube));
 
 // A sticker list has whole pieces ("UF") and single stickers ("UF:U").
 const parseSticker = (entry) => {
@@ -128,9 +143,17 @@ const fromEachSide = (algorithms) =>
   ]);
 
 const TOP_TURNS = ["U", "U2", "U'"];
-const SUNE = "R U R' U R U2 R'";
-const CORNER_CYCLE = "U R U' L' U R' U' L";
-const CORNER_TWIST = "R' D' R D R' D' R D";
+const TWO_TWISTS = `${CORNER_TWIST} ${CORNER_TWIST}`;
+
+const SHOWN_YELLOW_CROSS = [
+  ...SHOWN_TWO_LAYERS,
+  ...YELLOW_EDGES.map((name) => `${name}:U`),
+];
+const SHOWN_YELLOW_FACE = [
+  ...SHOWN_YELLOW_CROSS,
+  ...YELLOW_CORNERS.map((name) => `${name}:U`),
+];
+const SHOWN_LAST_CORNERS = [...SHOWN_YELLOW_CROSS, ...YELLOW_CORNERS];
 
 // shown: the stickers that matter during the stage.
 // mixers: what can mix up the cube without undoing the stages before.
@@ -151,25 +174,19 @@ export const STAGES = [
     id: "middle",
     shown: SHOWN_TWO_LAYERS,
     isReached: areSolved(SHOWN_TWO_LAYERS),
-    mixers: [
-      ...TOP_TURNS,
-      ...fromEachSide(["U R U' R' U' F' U F", "U' L' U L U F U' F'"]),
-    ],
+    mixers: [...TOP_TURNS, ...fromEachSide([MIDDLE_RIGHT, MIDDLE_LEFT])],
   },
   {
     id: "yellowCross",
-    shown: [...SHOWN_TWO_LAYERS, ...YELLOW_EDGES.map((name) => `${name}:U`)],
-    isReached: areSolved([
-      ...SHOWN_TWO_LAYERS,
-      ...YELLOW_EDGES.map((name) => `${name}:U`),
-    ]),
-    mixers: [...TOP_TURNS, ...fromEachSide(["F R U R' U' F'", SUNE])],
+    shown: SHOWN_YELLOW_CROSS,
+    isReached: areSolved(SHOWN_YELLOW_CROSS),
+    mixers: [...TOP_TURNS, ...fromEachSide([YELLOW_CROSS, YELLOW_EDGE])],
   },
   {
     id: "yellowEdges",
     shown: SHOWN_YELLOW_EDGES,
     isReached: areSolved(SHOWN_YELLOW_EDGES),
-    mixers: [...TOP_TURNS, ...fromEachSide([SUNE, CORNER_CYCLE])],
+    mixers: [...TOP_TURNS, ...fromEachSide([YELLOW_EDGE, CORNER_CYCLE])],
   },
   {
     id: "placeCorners",
@@ -184,20 +201,77 @@ export const STAGES = [
     shown: ALL_STICKERS,
     isReached: areSolved(ALL_STICKERS),
     mixers: fromEachSide([
-      `${CORNER_TWIST} U ${CORNER_TWIST} ${CORNER_TWIST} U'`,
-      `${CORNER_TWIST} U2 ${CORNER_TWIST} ${CORNER_TWIST} U2`,
+      `${TWO_TWISTS} U ${TWO_TWISTS} ${TWO_TWISTS} U'`,
+      `${TWO_TWISTS} U2 ${TWO_TWISTS} ${TWO_TWISTS} U2`,
     ]),
   },
 ];
 
-export const getStage = (id) => STAGES.find((stage) => stage.id === id);
+const getMixers = (id) => STAGES.find((stage) => stage.id === id).mixers;
+
+// Level 2 also starts with the white cross.
+export const FAST_STAGES = [
+  STAGES[0],
+  {
+    id: "pairs",
+    shown: SHOWN_TWO_LAYERS,
+    isReached: areSolved(SHOWN_TWO_LAYERS),
+    mixers: getMixers("corners"),
+  },
+  {
+    id: "fastYellowCross",
+    shown: SHOWN_YELLOW_CROSS,
+    isReached: areSolved(SHOWN_YELLOW_CROSS),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([YELLOW_CROSS, WIDE_YELLOW_CROSS, YELLOW_EDGE]),
+    ],
+  },
+  {
+    id: "yellowFace",
+    shown: SHOWN_YELLOW_FACE,
+    isReached: areSolved(SHOWN_YELLOW_FACE),
+    mixers: [...TOP_TURNS, ...fromEachSide(Object.values(YELLOW_FACE))],
+  },
+  {
+    id: "lastCorners",
+    shown: SHOWN_LAST_CORNERS,
+    isReached: areSolved(SHOWN_LAST_CORNERS),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([SWAP_RIGHT_CORNERS, SWAP_DIAGONAL_CORNERS]),
+    ],
+  },
+  {
+    id: "lastEdges",
+    shown: ALL_STICKERS,
+    isReached: areSolved(ALL_STICKERS),
+    mixers: fromEachSide(Object.values(LAST_EDGES)),
+  },
+];
+
+const ALL_STAGES = [...STAGES, ...FAST_STAGES];
+
+export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
+
+// The stages of the method that has all of these.
+export const getStagesOf = (ids) =>
+  [STAGES, FAST_STAGES].find((stages) =>
+    ids.every((id) => stages.some((stage) => stage.id === id))
+  );
 
 // How many stages are done, counting from the first one.
-export const countStages = (cube) => {
-  const locations = locateStickers(cube);
-  const next = STAGES.findIndex(({ isReached }) => !isReached(locations));
-  return next < 0 ? STAGES.length : next;
+export const countStagesInView = (view, stages = STAGES) => {
+  const locations = nameAfterCentres(view);
+  const next = stages.findIndex(({ isReached }) => !isReached(locations));
+  return next < 0 ? stages.length : next;
 };
+
+export const isReachedInView = ({ isReached }, view) =>
+  isReached(nameAfterCentres(view));
+
+export const countStages = (cube, stages) =>
+  countStagesInView(viewStickers(cube), stages);
 
 export const isStageReached = (id, cube) =>
   getStage(id).isReached(locateStickers(cube));

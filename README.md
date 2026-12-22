@@ -10,29 +10,38 @@ This is a fork of [taylorjg/rubiks-cube](https://github.com/taylorjg/rubiks-cube
 
 The main menu leads to:
 
-- **Learn to Solve the 3×3×3 Cube** — [lessons](#lessons) for beginners, from the first look at the cube to the first full solve.
+- **Learn to Solve the 3×3×3 Cube** — [lessons](#lessons) for beginners, from the first look at the cube to the first full solve, and then to a faster method.
 - **Example App** — a cube with all the settings, whose size can be changed. Turn on **Scramble & Solve** in the settings to scramble the cube and watch it being solved.
 - **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size. The 3×3×3 screen has a [step player](#step-player).
 
 # Lessons
 
-The lessons teach the beginner (layer by layer) method in seven stages. Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
+There are three levels:
+
+- **Level 0** — how the cube works, and how moves are written.
+- **Level 1** — the beginner (layer by layer) method, in seven stages.
+- **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms.
+
+Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
 Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself.
 
-| File                            | Contents                                                         |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                       |
-| `src/lessons/en.js`             | All the words. Translate this file to add a language             |
-| `src/lessons/stages.js`         | The seven stages, and how to tell if each one is done            |
-| `src/lessons/progress.js`       | What the browser remembers                                       |
-| `src/lessons/beginnerSolver.js` | Solves any cube with the same method, and says why for each part |
+| File                            | Contents                                                        |
+| ------------------------------- | --------------------------------------------------------------- |
+| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                      |
+| `src/lessons/en.js`             | All the words. Translate this file to add a language            |
+| `src/lessons/stages.js`         | The stages of both methods, and how to tell if each one is done |
+| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use             |
+| `src/lessons/progress.js`       | What the browser remembers                                      |
+| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part        |
+| `src/lessons/fastSolver.js`     | The same for Level 2                                            |
 
 # Step Player
 
-On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are two methods:
+On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are three methods:
 
-- **Beginner** — the seven stages of the [lessons](#lessons), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
+- **Beginner** — the seven stages of Level 1 of the [lessons](#lessons), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
+- **Faster** — the same with the six stages of Level 2, in about 80 moves.
 - **Computer** — [Kociemba's algorithm](#algorithm), in about 20 moves.
 
 You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.

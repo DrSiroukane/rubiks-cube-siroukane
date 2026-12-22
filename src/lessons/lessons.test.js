@@ -5,9 +5,11 @@ import {
   makeCube,
   parseAlgorithm,
 } from "../logic/moves3x3.js";
+import { SWAP_DIAGONAL_CORNERS, SWAP_RIGHT_CORNERS } from "./algorithms.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
   LESSONS,
+  SOLVED,
   STEPS,
   isGoalReached,
   isPractice,
@@ -20,11 +22,19 @@ import {
   YELLOW_CORNERS,
   YELLOW_EDGES,
   countStages,
+  getStagesOf,
   locateStickers,
 } from "./stages.js";
 
 const getStep = (lessonId, stepId) =>
   STEPS.find(({ id, lesson }) => id === stepId && lesson.id === lessonId);
+
+// Checks that every stage before this one is done, but not this one.
+const expectNextStage = (cube, stageId) => {
+  const stages = getStagesOf([stageId]);
+  const index = stages.findIndex(({ id }) => id === stageId);
+  expect(countStages(cube, stages)).toBe(index);
+};
 
 const getName = ({ id, lesson }) => `${lesson.id}/${id}`;
 
@@ -57,6 +67,28 @@ const getYellowPlaces = (cube) =>
     .map((faces) => Object.values(faces).find((face) => face !== "U"))
     .sort()
     .join("");
+
+// Where yellow faces on each corner on top, like { RF: "U" }.
+const getYellowOnCorners = (cube) =>
+  Object.fromEntries(
+    YELLOW_CORNERS.map((name) => locate(cube, name)).map((faces) => {
+      const sides = Object.values(faces).filter((face) => face !== "U");
+      const isRight = sides.includes("R");
+      const isFront = sides.includes("F");
+      return [`${isRight ? "R" : "L"}${isFront ? "F" : "B"}`, faces.U];
+    })
+  );
+
+// The sides where both corners on top have the same colour.
+const getMatchingSides = (cube) => {
+  const corners = YELLOW_CORNERS.map((name) => locate(cube, name));
+  return [..."FRBL"].filter((side) => {
+    const colours = corners.flatMap((faces) =>
+      Object.keys(faces).filter((letter) => faces[letter] === side)
+    );
+    return colours.length === 2 && colours[0] === colours[1];
+  });
+};
 
 describe("texts", () => {
   it("has the words for every step, and no others", () => {
@@ -101,10 +133,7 @@ describe("steps", () => {
       } else {
         expect(countStages(end)).toBe(STAGES.length);
       }
-      if (step.goal && !step.end) {
-        const index = STAGES.findIndex(({ id }) => id === step.goal);
-        expect(countStages(makeCube(setup))).toBe(index);
-      }
+      if (step.goal && !step.end) expectNextStage(makeCube(setup), step.goal);
     }
   );
 
@@ -118,8 +147,7 @@ describe("steps", () => {
         expect(
           isGoalReached(step.goal, makeCube(`${setup} ${algorithm}`))
         ).toBe(true);
-        const index = STAGES.findIndex(({ id }) => id === step.goal);
-        if (index >= 0) expect(countStages(start)).toBe(index);
+        if (step.goal !== SOLVED) expectNextStage(start, step.goal);
       }
     }
   );
@@ -127,9 +155,8 @@ describe("steps", () => {
   it.each(mixedSteps.map((step) => [getName(step), step]))(
     "%s starts with exactly the earlier stages done",
     (_name, step) => {
-      const index = STAGES.findIndex(({ id }) => id === step.mixedStage);
       for (let i = 0; i < 10; i++) {
-        expect(countStages(makeCube(makeCase(step).setup))).toBe(index);
+        expectNextStage(makeCube(makeCase(step).setup), step.mixedStage);
       }
     },
     30_000
@@ -147,7 +174,7 @@ describe("steps", () => {
 
   it("only practises what has a goal", () => {
     for (const step of STEPS.filter(isPractice)) expect(step.goal).toBeTruthy();
-    expect(LESSONS.at(-1).id).toBe("solve");
+    expect(LESSONS.at(-1).id).toBe("solveFaster");
   });
 });
 
@@ -264,6 +291,93 @@ describe("what the lessons say", () => {
     expect(locate(four, "UFR").U).toBe("F");
     expect(countStages(makeStepCube(step, 1))).toBeLessThan(6);
   });
+
+  it.each([
+    ["joinedFront", { D: "L", F: "U", R: "F" }, { F: "U", R: "F" }],
+    ["joinedRight", { D: "B", F: "R", R: "U" }, { F: "R", R: "U" }],
+    ["apartBack", { D: "R", F: "F", R: "U" }, { F: "U", R: "B" }],
+    ["apartLeft", { D: "F", F: "U", R: "R" }, { F: "L", R: "U" }],
+  ])("pairs/%s: the pieces are where it says", (id, corner, edge) => {
+    const start = makeStepCube(getStep("pairs", id));
+    expect(locate(start, "DRF")).toEqual(corner);
+    expect(locate(start, "RF")).toEqual(edge);
+  });
+
+  it("pairs: white is on top, or the corner is twisted in its place", () => {
+    const whiteUp = getStep("pairs", "whiteUp");
+    expect(locate(makeStepCube(whiteUp), "DRF").D).toBe("U");
+    expect("LRFB").toContain(locate(makeStepCube(whiteUp, 1), "DRF").D);
+    const stuck = makeStepCube(getStep("pairs", "stuck"));
+    expect(Object.values(locate(stuck, "DRF")).sort()).toEqual(["D", "F", "R"]);
+    expect(isSolvedPiece(stuck, "DRF")).toBe(false);
+  });
+
+  it("fastYellowCross: an L in front and on the right, or a dot", () => {
+    const angle = getStep("fastYellowCross", "angle");
+    expect(getYellowPlaces(makeStepCube(angle))).toBe("FR");
+    const dot = getStep("fastYellowCross", "dot");
+    expect(getYellowPlaces(makeStepCube(dot))).toBe("");
+    expect(getYellowPlaces(makeStepCube(dot, 1))).toBe("FR");
+  });
+
+  // Where yellow faces on each corner on top.
+  it.each([
+    ["sune", { LF: "U", RF: "F" }],
+    ["antisune", { RB: "U", RF: "R" }],
+    ["headlights", { LB: "U", RB: "U", LF: "F", RF: "F" }],
+    ["tShape", { RF: "U", RB: "U", LF: "F", LB: "B" }],
+    ["bowTie", { LF: "U", RB: "U", RF: "F", LB: "L" }],
+    ["twoSides", { LF: "L", LB: "L", RF: "R", RB: "R" }],
+    ["oneSide", { LF: "L", LB: "L", RF: "F", RB: "B" }],
+  ])("yellowFace/%s: yellow faces where it says", (id, expected) => {
+    const yellow = getYellowOnCorners(makeStepCube(getStep("yellowFace", id)));
+    expect(yellow).toMatchObject(expected);
+    const isNone = id === "twoSides" || id === "oneSide";
+    const isOne = id === "sune" || id === "antisune";
+    expect(Object.values(yellow).filter((face) => face === "U")).toHaveLength(
+      isNone ? 0 : isOne ? 1 : 2
+    );
+  });
+
+  it("yellowFace: only the Sune faces you when held like the Sune", () => {
+    const { setup } = makeCase(getStep("yellowFace", "antisune"));
+    const { LF, RF } = getYellowOnCorners(makeCube(`${setup} U2`));
+    expect(LF).toBe("U");
+    expect(RF).not.toBe("F");
+  });
+
+  it("lastCorners: a matching side on the left, or none", () => {
+    const same = makeStepCube(getStep("lastCorners", "same"));
+    expect(getMatchingSides(same)).toEqual(["L"]);
+    const { setup } = makeCase(getStep("lastCorners", "diagonal"));
+    expect(getMatchingSides(makeCube(setup))).toEqual([]);
+    for (const turn of ["", "U", "U'", "U2"]) {
+      const next = makeCube(`${setup} ${turn} ${SWAP_RIGHT_CORNERS}`);
+      expect(getMatchingSides(next)).toHaveLength(1);
+      const last = makeCube(`${setup} ${turn} ${SWAP_DIAGONAL_CORNERS}`);
+      expect(getMatchingSides(last)).toHaveLength(4);
+    }
+  });
+
+  it.each([
+    ["frontToRight", ["R", "F", "L"], ["B"]],
+    ["frontToLeft", ["L", "R", "F"], ["B"]],
+    ["opposite", ["B", "R", "L"], []],
+    ["neighbours", ["L", "F", "B"], []],
+  ])(
+    "lastEdges/%s: the edges belong where it says",
+    (id, [front, left, right], finished) => {
+      const start = makeStepCube(getStep("lastEdges", id));
+      const getColourOn = (side) =>
+        [..."FRBL"].find(
+          (letter) => locate(start, `U${letter}`)[letter] === side
+        );
+      expect([..."FLR"].map(getColourOn)).toEqual([front, left, right]);
+      expect([..."FRBL"].filter((side) => getColourOn(side) === side)).toEqual(
+        finished
+      );
+    }
+  );
 });
 
 describe("getGroupIndex", () => {

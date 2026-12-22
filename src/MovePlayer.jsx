@@ -32,7 +32,10 @@ const MovePlayer = () => {
         <SolutionGuide playerState={playerState} />
       )}
       <MoveList playerState={playerState} />
-      <TurnButtons disabled={isSolving} />
+      <TurnButtons
+        disabled={isSolving}
+        hasFastLayers={settings.solveMethod === "fast"}
+      />
       <StyledMovePlayerControls>
         <StyledButtonGroup>
           <Button
