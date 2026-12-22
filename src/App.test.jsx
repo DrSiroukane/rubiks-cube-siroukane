@@ -109,6 +109,7 @@ const getSwitch = (label) =>
 const getSlider = (label) => screen.getByRole("slider", { name: label });
 
 beforeEach(() => {
+  window.localStorage.clear();
   fake.renderers.length = 0;
   fake.loadError = null;
   vi.spyOn(console, "log").mockImplementation(() => {});
@@ -462,6 +463,67 @@ describe("lessons", () => {
     expect(screen.queryByText(/is the right face/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Restart"));
     expect(screen.getByText(/is the right face/)).toBeInTheDocument();
+  });
+
+  const getStepButtons = () =>
+    within(screen.getByLabelText("Steps"))
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+
+  it("only ticks an exercise that the learner solved", async () => {
+    await openLesson("corners");
+    for (let i = 0; i < 5; i++) click("Next");
+    expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓", "6", "7"]);
+
+    // Watching the answer does not count, not even after going back.
+    click("Show me the moves");
+    fireEvent.click(
+      within(screen.getByLabelText("Moves")).getAllByRole("button").at(-1)
+    );
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(300);
+    click("Let me try");
+    await wait(100);
+    expect(getStepButtons()[5]).toBe("6");
+
+    click("Show me the moves");
+    const moves = within(screen.getByLabelText("Moves"))
+      .getAllByRole("button")
+      .map((move) => move.textContent)
+      .join(" ");
+    click("Let me try");
+    turn(moves);
+    await wait(moves.split(" ").length * 150 + 500);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getStepButtons()[5]).toBe("✓");
+
+    // The next exercise starts with a finished cube still on the screen.
+    click("Next");
+    await wait(100);
+    expect(getStepButtons()[6]).toBe("7");
+    expect(
+      screen.getByRole("option", { name: "2. White corners" })
+    ).toBeInTheDocument();
+  }, 30_000);
+
+  it("continues where the learner stopped", async () => {
+    await openLesson("meet");
+    for (let i = 0; i < 4; i++) click("Next");
+    expect(
+      screen.getByRole("option", { name: "✓ Meet the cube" })
+    ).toBeInTheDocument();
+    cleanup();
+
+    await openScreen("Learn to Solve the 3x3x3 Cube");
+    expect(screen.getByText("Solve layers, not faces")).toBeInTheDocument();
+    expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓"]);
+
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    click("Clear progress");
+    expect(getStepButtons()[0]).toBe("✓");
+    confirm.mockReturnValue(true);
+    click("Clear progress");
+    expect(getStepButtons().slice(0, 4)).toEqual(["1", "2", "3", "4"]);
   });
 
   it("shows which stages are done during a full solve", async () => {

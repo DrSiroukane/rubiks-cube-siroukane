@@ -18,11 +18,14 @@ The main menu leads to:
 
 The lessons teach the beginner (layer by layer) method in seven stages. Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
+Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself.
+
 | File                            | Contents                                                         |
 | ------------------------------- | ---------------------------------------------------------------- |
 | `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                       |
 | `src/lessons/en.js`             | All the words. Translate this file to add a language             |
 | `src/lessons/stages.js`         | The seven stages, and how to tell if each one is done            |
+| `src/lessons/progress.js`       | What the browser remembers                                       |
 | `src/lessons/beginnerSolver.js` | Solves any cube with the same method, and says why for each part |
 
 # Step Player

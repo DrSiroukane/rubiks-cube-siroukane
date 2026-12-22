@@ -99,6 +99,7 @@ const threeApp = ({
     playerStartCube: undefined,
     playerHasSolution: false,
     solutionParts: [],
+    shownCase: undefined,
     solveMethod: "beginner",
     disposed: false,
   };
@@ -422,6 +423,7 @@ const threeApp = ({
       ...state,
       notations: globals.playerMoves.map(formatMove),
       cube: globals.cube,
+      shownCase: globals.shownCase,
       hasSolution: globals.playerHasSolution,
       solutionParts: globals.playerHasSolution ? globals.solutionParts : [],
       isSolved: state.direction === 0 && isSolvedHoweverHeld(globals.cube),
@@ -455,7 +457,9 @@ const threeApp = ({
   };
 
   // Shows a cube mixed up by the setup, with the moves ready in the player.
+  // The id tells later player states which case they are about.
   const showCase = ({
+    id,
     setup,
     moves,
     parts = [],
@@ -464,6 +468,7 @@ const threeApp = ({
   }) => {
     player.cancel();
     globals.solutionParts = parts;
+    globals.shownCase = id;
     globals.cube = makeCube(setup);
     resetUiPieces(globals.cube);
     paintPieces(isStickerShown);

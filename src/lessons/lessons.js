@@ -211,9 +211,13 @@ export const STEPS = LESSONS.flatMap((lesson) =>
     ...step,
     shown: step.shown ?? ALL_STICKERS,
     lesson,
+    key: `${lesson.id}/${step.id}`,
     number: index + 1,
   }))
 );
+
+export const isLessonDone = (lesson, doneSteps) =>
+  lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
 
 export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, Button, TextField, Typography } from "@mui/material";
 import {
   StyledLessonNavigation,
@@ -12,7 +12,9 @@ import LessonText from "./LessonText";
 import MoveList from "./MoveList";
 import {
   StyledButtonGroup,
+  StyledMove,
   StyledMovePlayerControls,
+  StyledStageButtons,
 } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
 import SolutionGuide from "./SolutionGuide";
@@ -23,15 +25,23 @@ import {
   LESSONS,
   STEPS,
   isGoalReached,
+  isLessonDone,
   isPractice,
   makeCase,
   solveFrom,
 } from "./lessons/lessons";
 import { getGroupIndex } from "./lessons/moveGroups";
+import {
+  clearProgress,
+  getProgress,
+  markStepDone,
+  saveLastStep,
+  subscribeToProgress,
+} from "./lessons/progress";
 import { STAGES, countStages, makeStickerFilter } from "./lessons/stages";
 import { usePlayer } from "./usePlayer";
 
-const LessonPicker = ({ lessonId, onSelect }) => (
+const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
   <TextField
     id="lesson"
     select
@@ -47,15 +57,47 @@ const LessonPicker = ({ lessonId, onSelect }) => (
   >
     {ui.levels.map((title, level) => (
       <optgroup key={title} label={title}>
-        {LESSONS.filter((lesson) => lesson.level === level).map(({ id }) => (
-          <option key={id} value={id}>
-            {lessonTexts[id].title}
+        {LESSONS.filter((lesson) => lesson.level === level).map((lesson) => (
+          <option key={lesson.id} value={lesson.id}>
+            {isLessonDone(lesson, doneSteps) ? "✓ " : ""}
+            {lessonTexts[lesson.id].title}
           </option>
         ))}
       </optgroup>
     ))}
   </TextField>
 );
+
+const StepButtons = ({ step, doneSteps, onSelect }) => {
+  const { lesson } = step;
+  return (
+    <StyledStageButtons>
+      <Typography variant="caption">
+        {ui.step(step.number, lesson.steps.length)}
+      </Typography>
+      <div role="group" aria-label={ui.steps}>
+        {STEPS.map((other, index) => {
+          if (other.lesson !== lesson) return null;
+          const { title } = lessonTexts[lesson.id].steps[other.id];
+          const isDone = doneSteps.includes(other.key);
+          const label = ui.goToStep(other.number, title);
+          return (
+            <StyledMove
+              key={other.key}
+              type="button"
+              title={title}
+              aria-label={isDone ? `${label} (${ui.done})` : label}
+              aria-current={other === step ? "step" : undefined}
+              onClick={() => onSelect(index)}
+            >
+              {isDone ? "✓" : other.number}
+            </StyledMove>
+          );
+        })}
+      </div>
+    </StyledStageButtons>
+  );
+};
 
 const StageList = ({ cube }) => {
   const numDone = countStages(cube);
@@ -73,13 +115,18 @@ const StageList = ({ cube }) => {
 const LessonPanel = () => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
-  const [{ stepIndex, currentCase, isShowingMoves }, setView] = useState(
-    () => ({
-      stepIndex: 0,
-      currentCase: makeCase(STEPS[0]),
+  const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
+  const [view, setView] = useState(() => {
+    const { lastStep } = getProgress();
+    const lastIndex = STEPS.findIndex(({ key }) => key === lastStep);
+    const stepIndex = Math.max(0, lastIndex);
+    return {
+      stepIndex,
+      currentCase: makeCase(STEPS[stepIndex]),
       isShowingMoves: false,
-    })
-  );
+    };
+  });
+  const { stepIndex, currentCase, isShowingMoves } = view;
 
   const step = STEPS[stepIndex];
   const { lesson } = step;
@@ -88,19 +135,28 @@ const LessonPanel = () => {
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
   const isDone =
     isYourTurn &&
+    // Until the new cube is shown, the player is still about the previous one.
+    playerState.shownCase === view &&
     playerState.total > 0 &&
     playerState.direction === 0 &&
     isGoalReached(step.goal, playerState.cube);
 
   useEffect(() => {
     threeAppActions.showCase({
+      id: view,
       setup: currentCase.setup,
       moves: isYourTurn ? "" : currentCase.solution,
       parts: isYourTurn ? [] : currentCase.parts,
       isStickerShown: makeStickerFilter(step.shown),
       isFromBelow: step.view === "below",
     });
-  }, [threeAppActions, currentCase, isYourTurn, step]);
+  }, [threeAppActions, view, currentCase, isYourTurn, step]);
+
+  // Reading a step is enough, but an exercise must be solved.
+  useEffect(() => {
+    saveLastStep(step.key);
+    if (isDone || !isPractice(step)) markStepDone(step.key);
+  }, [step, isDone]);
 
   const goToStep = (index) =>
     setView({
@@ -140,6 +196,10 @@ const LessonPanel = () => {
   const restart = () =>
     setView({ stepIndex, currentCase: { ...currentCase }, isShowingMoves });
 
+  const confirmAndClearProgress = () => {
+    if (window.confirm(ui.confirmClear)) clearProgress();
+  };
+
   const note =
     step.moves &&
     playerState.hasSolution &&
@@ -147,11 +207,13 @@ const LessonPanel = () => {
 
   return (
     <StyledLessonPanel>
-      <LessonPicker lessonId={lesson.id} onSelect={goToLesson} />
+      <LessonPicker
+        lessonId={lesson.id}
+        doneSteps={doneSteps}
+        onSelect={goToLesson}
+      />
       <div>
-        <Typography variant="caption">
-          {ui.step(step.number, lesson.steps.length)}
-        </Typography>
+        <StepButtons step={step} doneSteps={doneSteps} onSelect={goToStep} />
         <Typography variant="h6" component="h1">
           {text.title}
         </Typography>
@@ -222,6 +284,15 @@ const LessonPanel = () => {
         >
           {ui.back}
         </Button>
+        {doneSteps.length > 0 && (
+          <Button
+            size="small"
+            color="inherit"
+            onClick={confirmAndClearProgress}
+          >
+            {ui.clearProgress}
+          </Button>
+        )}
         <Button
           variant="contained"
           disabled={stepIndex === STEPS.length - 1}
