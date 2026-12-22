@@ -62,6 +62,10 @@ export const StyledTurnButtons = styled.div`
   grid-auto-flow: column;
   gap: 0.25rem;
 
+  &[data-narrow="true"] {
+    grid-template-rows: repeat(2, auto);
+  }
+
   @media (max-width: 800px) {
     grid-template-rows: repeat(2, auto);
   }

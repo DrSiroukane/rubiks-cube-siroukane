@@ -351,6 +351,96 @@ describe("move player", () => {
   });
 });
 
+describe("lessons", () => {
+  const click = (text) => fireEvent.click(screen.getByText(text));
+
+  const turn = (notations) => {
+    for (const notation of notations.split(" ")) {
+      const [layer, suffix] = notation;
+      const key = suffix === "'" ? layer : layer.toLowerCase();
+      const count = suffix === "2" ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        fireEvent.keyDown(document, { key, shiftKey: suffix === "'" });
+      }
+    }
+  };
+
+  const openLesson = async (id) => {
+    await openScreen("Learn to Solve the 3x3x3 Cube", "?animationSpeed=100");
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: id },
+    });
+  };
+
+  it("goes through every step and back", async () => {
+    await openScreen("Learn to Solve the 3x3x3 Cube");
+    expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
+    expect(screen.getByText("Back")).toBeDisabled();
+    let numSteps = 1;
+    while (!screen.getByText("Next").disabled) {
+      click("Next");
+      numSteps++;
+    }
+    expect(screen.getByText("Solve the whole cube")).toBeInTheDocument();
+    expect(countPieces()).toBe(NUM_PIECES[3]);
+    for (let i = 1; i < numSteps; i++) click("Back");
+    expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
+  }, 30_000);
+
+  it("explains the moves while they are played", async () => {
+    await openLesson("moves");
+    expect(screen.getByText(/is the right face/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(300);
+    expect(screen.getByText(/is the left face/)).toBeInTheDocument();
+  });
+
+  it("notices when the learner makes the right moves", async () => {
+    await openLesson("moves");
+    for (let i = 0; i < 3; i++) click("Next");
+    const paragraph = screen.getByText(/^Make these moves:/);
+    const moves = paragraph.querySelector("code").textContent;
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    turn(moves);
+    await wait(1500);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+
+    click("Try another");
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(paragraph.querySelector("code").textContent).not.toBe(moves);
+  });
+
+  it("shows the moves of a practice and lets the learner try again", async () => {
+    await openLesson("yellowCross");
+    for (let i = 0; i < 4; i++) click("Next");
+    expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+    click("Show me the moves");
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+    expect(screen.queryByText("Your turn")).not.toBeInTheDocument();
+    click("Let me try");
+    expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+  });
+
+  it("restarts a step after the learner made other moves", async () => {
+    await openLesson("moves");
+    turn("B D");
+    await wait(500);
+    expect(screen.queryByText(/is the right face/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Restart"));
+    expect(screen.getByText(/is the right face/)).toBeInTheDocument();
+  });
+
+  it("shows which stages are done during a full solve", async () => {
+    await openLesson("solve");
+    const stages = within(screen.getByLabelText("Stages")).getAllByRole(
+      "listitem"
+    );
+    expect(stages).toHaveLength(7);
+    expect(stages[0]).toHaveAttribute("data-done", "false");
+  });
+});
+
 describe("going back to the main menu", () => {
   it("stops the cube and allows another one to be opened", async () => {
     await openScreen("Show 3x3x3 Cube");

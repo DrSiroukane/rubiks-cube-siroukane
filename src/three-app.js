@@ -8,6 +8,8 @@ import {
   formatMove,
   getOppositeMove,
   isSolvedHoweverHeld,
+  makeCube,
+  parseAlgorithm,
   parseMove,
   splitHalfTurn,
 } from "./logic/moves3x3";
@@ -49,6 +51,7 @@ const PLAYER_COLOR_TABLE = {
   D: COLOR_TABLE.B,
   F: COLOR_TABLE.D,
   B: COLOR_TABLE.U,
+  hidden: new THREE.Color(0x555555),
 };
 
 const threeApp = ({
@@ -414,6 +417,7 @@ const threeApp = ({
     return {
       ...state,
       notations: globals.playerMoves.map(formatMove),
+      cube: globals.cube,
       hasSolution: globals.playerHasSolution,
       isSolved: state.direction === 0 && isSolvedHoweverHeld(globals.cube),
     };
@@ -426,6 +430,34 @@ const threeApp = ({
     globals.playerHasSolution = hasSolution;
     globals.playerStartCube = globals.cube;
     player.load(moves.length);
+  };
+
+  // Greys out the stickers that do not matter.
+  const paintPieces = (isStickerShown) => {
+    L.getSolvedCube(globals.cubeSize).forEach((piece) => {
+      const uiPiece = findUiPiece(piece);
+      const faces = Object.fromEntries(
+        Object.entries(piece.faces).map(([face, sticker]) => [
+          face,
+          sticker === "-" || isStickerShown(piece, sticker)
+            ? sticker
+            : "hidden",
+        ])
+      );
+      uiPiece.geometry.dispose();
+      uiPiece.geometry = setGeometryVertexColors({ ...piece, faces });
+    });
+  };
+
+  // Shows a cube mixed up by the setup, with the moves ready in the player.
+  const showCase = ({ setup, moves, isStickerShown, isFromBelow }) => {
+    player.cancel();
+    globals.cube = makeCube(setup);
+    resetUiPieces(globals.cube);
+    paintPieces(isStickerShown);
+    globals.controls.reset();
+    positionCamera(isFromBelow);
+    loadPlayer(parseAlgorithm(moves), moves !== "");
   };
 
   // Makes a move chosen by the user. It counts as a step of the solution if it is
@@ -522,9 +554,9 @@ const threeApp = ({
     );
   };
 
-  const positionCamera = () => {
+  const positionCamera = (isFromBelow = false) => {
     const cameraX = globals.cubeSize + 1;
-    const cameraY = globals.cubeSize + 1;
+    const cameraY = (globals.cubeSize + 1) * (isFromBelow ? -1 : 1);
     const cameraZ = globals.cubeSize * 4;
     globals.camera.position.set(cameraX, cameraY, cameraZ);
     globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
@@ -778,6 +810,7 @@ const threeApp = ({
     addPlayerChangedListener,
     removePlayerChangedListener,
     getPlayerState,
+    showCase,
     turn,
     solve,
     play: player.play,

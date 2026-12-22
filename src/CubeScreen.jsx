@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import FullscreenButton from "./FullscreenButton";
+import LessonPanel from "./LessonPanel";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
 import SettingsButton from "./SettingsButton";
 import { ThreeAppActionsProvider } from "./context";
 import threeApp from "./three-app";
 
-const CubeScreen = ({ options, showSettings, backToMainMenu }) => {
+const getContainerClass = (playerEnabled, showLessons) => {
+  if (showLessons) return "with-lessons";
+  return playerEnabled ? "with-player" : undefined;
+};
+
+const CubeControls = ({ playerEnabled, showLessons }) => {
+  if (showLessons) return <LessonPanel />;
+  return playerEnabled ? <MovePlayer /> : <MoveStep />;
+};
+
+const CubeScreen = ({ options, showSettings, showLessons, backToMainMenu }) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [threeAppActions, setThreeAppActions] = useState(null);
@@ -48,7 +59,7 @@ const CubeScreen = ({ options, showSettings, backToMainMenu }) => {
     <>
       <div
         id="visualisation-container"
-        className={options.playerEnabled ? "with-player" : undefined}
+        className={getContainerClass(options.playerEnabled, showLessons)}
         ref={containerRef}
       />
       {threeAppActions && (
@@ -57,7 +68,10 @@ const CubeScreen = ({ options, showSettings, backToMainMenu }) => {
             showSettings={showSettings}
             backToMainMenu={backToMainMenu}
           />
-          {options.playerEnabled ? <MovePlayer /> : <MoveStep />}
+          <CubeControls
+            playerEnabled={options.playerEnabled}
+            showLessons={showLessons}
+          />
         </ThreeAppActionsProvider>
       )}
       <FullscreenButton />

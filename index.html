@@ -31,9 +31,19 @@
         height: calc(100vh - 16rem);
       }
 
+      /* Leave room for the lesson on the right, or below on narrow screens. */
+      #visualisation-container.with-lessons {
+        width: calc(100vw - 27rem);
+      }
+
       @media (max-width: 800px) {
         #visualisation-container.with-player {
           height: calc(100vh - 20rem);
+        }
+
+        #visualisation-container.with-lessons {
+          width: 100vw;
+          height: 40vh;
         }
       }
     </style>

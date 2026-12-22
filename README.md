@@ -10,8 +10,19 @@ This is a fork of [taylorjg/rubiks-cube](https://github.com/taylorjg/rubiks-cube
 
 The main menu leads to:
 
+- **Learn to Solve the 3×3×3 Cube** — [lessons](#lessons) for beginners, from the first look at the cube to the first full solve.
 - **Example App** — a cube with all the settings, whose size can be changed. Turn on **Scramble & Solve** in the settings to scramble the cube and watch it being solved.
 - **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size. The 3×3×3 screen has a [step player](#step-player).
+
+# Lessons
+
+The lessons teach the beginner (layer by layer) method in seven stages. Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
+
+| File                     | Contents                                              |
+| ------------------------ | ----------------------------------------------------- |
+| `src/lessons/lessons.js` | The steps: cubes, moves and practice cases            |
+| `src/lessons/en.js`      | All the words. Translate this file to add a language  |
+| `src/lessons/stages.js`  | The seven stages, and how to tell if each one is done |
 
 # Step Player
 

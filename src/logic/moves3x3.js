@@ -82,6 +82,13 @@ export const getOppositeMove = ({ oppositeMoveId }) =>
   COMBINED_MOVES_BY_ID.get(oppositeMoveId) ??
   lookupMoveId(CUBE_SIZE, oppositeMoveId);
 
+export const invertAlgorithm = (algorithm) =>
+  parseAlgorithm(algorithm)
+    .reverse()
+    .map(getOppositeMove)
+    .map(formatMove)
+    .join(" ");
+
 // The two quarter turns in a half turn, if the given quarter turn is the first.
 export const splitHalfTurn = (halfTurn, quarterTurn) =>
   formatMove(halfTurn) === `${formatMove(quarterTurn)[0]}2` &&

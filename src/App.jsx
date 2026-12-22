@@ -6,6 +6,13 @@ import { getCubeOptions } from "./cubeOptions";
 import { useQueryParams } from "./useQueryParams";
 
 const SCREENS = [
+  {
+    id: "learn3",
+    label: "Learn to Solve the 3x3x3 Cube",
+    cubeSize: 3,
+    hasPlayer: true,
+    hasLessons: true,
+  },
   { id: "example", label: "Show Example App", isExample: true },
   { id: "cube2", label: "Show 2x2x2 Cube", cubeSize: 2 },
   { id: "cube3", label: "Show 3x3x3 Cube", cubeSize: 3, hasPlayer: true },
@@ -36,6 +43,7 @@ const App = () => {
           key={currentScreen.id}
           options={getScreenOptions(currentScreen, getCubeOptions(queryParams))}
           showSettings={Boolean(currentScreen.isExample)}
+          showLessons={Boolean(currentScreen.hasLessons)}
           backToMainMenu={() => setCurrentScreen(null)}
         />
       ) : (
