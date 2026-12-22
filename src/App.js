@@ -1,51 +1,44 @@
-import {useState} from "react"
-import MainMenu from "./MainMenu";
-import AppExample from "./example/ExampleApp";
-import AppCube2 from "./cube2/AppCube2";
-import AppCube3 from "./cube3/AppCube3";
-import AppCube4 from "./cube4/AppCube4";
-import AppCube5 from "./cube5/AppCube5";
+import { useState } from "react"
+import { getCubeOptions } from "./cubeOptions"
+import CubeScreen from "./CubeScreen"
+import MainMenu from "./MainMenu"
+import { useQueryParams } from "./useQueryParams"
+import Version from "./Version"
+
+const SCREENS = [
+  { id: "example", label: "Show Example App", isExample: true },
+  { id: "cube2", label: "Show 2x2x2 Cube", cubeSize: 2 },
+  { id: "cube3", label: "Show 3x3x3 Cube", cubeSize: 3 },
+  { id: "cube4", label: "Show 4x4x4 Cube", cubeSize: 4 },
+  { id: "cube5", label: "Show 5x5x5 Cube", cubeSize: 5 }
+]
 
 const App = () => {
-  const [showMainMenu, setShowMainMenu] = new useState(true)
-  const [showExample, setShowExample] = new useState(false)
-  const [showCube2, setShowCube2] = new useState(false)
-  const [showCube3, setShowCube3] = new useState(false)
-  const [showCube4, setShowCube4] = new useState(false)
-  const [showCube5, setShowCube5] = new useState(false)
+  const [currentScreen, setCurrentScreen] = useState(null)
+  const queryParams = useQueryParams()
 
-  const mainMenuProps = {
-    showMainMenu, setShowMainMenu, setShowExample, setShowCube2, setShowCube3, setShowCube4, setShowCube5,
+  if (!currentScreen) {
+    return (
+      <>
+        <MainMenu screens={SCREENS} onSelect={setCurrentScreen} />
+        <Version />
+      </>
+    )
   }
 
-  const appExampleProps = {
-    setShowMainMenu, setShowExample,
-  }
+  // The example app takes its cube size from the URL and lets the user change it.
+  // The other screens are each dedicated to a single cube size.
+  const { isExample = false, cubeSize } = currentScreen
+  const options = getCubeOptions(queryParams)
 
-  const appCube2Props = {
-    setShowMainMenu, setShowCube2,
-  }
-
-  const appCube3Props = {
-    setShowMainMenu, setShowCube3,
-  }
-
-  const appCube4Props = {
-    setShowMainMenu, setShowCube4,
-  }
-
-  const appCube5Props = {
-    setShowMainMenu, setShowCube5,
-  }
-
-  return (<>
-      {showCube2 && <AppCube2 {...appCube2Props} />}
-      {showCube3 && <AppCube3 {...appCube3Props} />}
-      {showCube4 && <AppCube4 {...appCube4Props} />}
-      {showCube5 && <AppCube5 {...appCube5Props} />}
-      {showExample && <AppExample {...appExampleProps} />}
-      {showMainMenu && (<MainMenu {...mainMenuProps} />)}
-    </>)
+  return (
+    <CubeScreen
+      key={currentScreen.id}
+      options={isExample ? options : { ...options, cubeSize, cubeSizeLocked: true }}
+      showSettings={isExample}
+      backToMainMenu={() => setCurrentScreen(null)}
+    />
+  )
 }
 
 export default App

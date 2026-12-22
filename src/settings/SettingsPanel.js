@@ -169,7 +169,7 @@ const BackToMainMenu = ({backToMainMenu}) => {
   </div>);
 }
 
-const SettingsPanel = ({onClose, backToMainMenu}) => {
+const CubeSettings = () => {
 
   const threeAppActions = useThreeAppActions()
   const [settings, setSettings] = useState(threeAppActions.getSettings)
@@ -179,6 +179,18 @@ const SettingsPanel = ({onClose, backToMainMenu}) => {
     return () => threeAppActions.removeSettingsChangedListener(setSettings)
   }, [threeAppActions])
 
+  return (<>
+    <CubeSizeSetting value={settings.cubeSize} setValue={threeAppActions.setCubeSize}
+                     scrambleEnabled={settings.scrambleEnabled}/>
+    <AnimationSpeedSetting value={settings.animationSpeed} setValue={threeAppActions.setAnimationSpeed}/>
+    <AutoRotateSetting value={settings.autoRotate} setValue={threeAppActions.setAutoRotate}/>
+    <AutoRotateSpeedSetting value={settings.autoRotateSpeed} setValue={threeAppActions.setAutoRotateSpeed}/>
+    <AxesEnabledSetting value={settings.axesEnabled} setValue={threeAppActions.setAxesEnabled}/>
+    <ScrambleEnabledSetting value={settings.scrambleEnabled} setValue={threeAppActions.setScrambleEnabled}/>
+  </>)
+}
+
+const SettingsPanel = ({onClose, showSettings, backToMainMenu}) => {
   return (<StyledSettingsPanel>
     <StyledSettingsPanelHeader>
       <Typography variant="subtitle1" gutterBottom>Settings</Typography>
@@ -186,13 +198,8 @@ const SettingsPanel = ({onClose, backToMainMenu}) => {
     </StyledSettingsPanelHeader>
     <Divider/>
     <StyledSettingsPanelBody>
-      <CubeSizeSetting value={settings.cubeSize} setValue={threeAppActions.setCubeSize}
-                       scrambleEnabled={settings.scrambleEnabled}/>
-      <AnimationSpeedSetting value={settings.animationSpeed} setValue={threeAppActions.setAnimationSpeed}/>
-      <AutoRotateSetting value={settings.autoRotate} setValue={threeAppActions.setAutoRotate}/>
-      <AutoRotateSpeedSetting value={settings.autoRotateSpeed} setValue={threeAppActions.setAutoRotateSpeed}/>
-      <AxesEnabledSetting value={settings.axesEnabled} setValue={threeAppActions.setAxesEnabled}/>
-      <ScrambleEnabledSetting value={settings.scrambleEnabled} setValue={threeAppActions.setScrambleEnabled}/>
+      {/* TODO: add settings for the single size cubes */}
+      {showSettings && <CubeSettings/>}
     </StyledSettingsPanelBody>
     <StyledSettingsPanelFooter>
       <BackToMainMenu backToMainMenu={backToMainMenu}/>

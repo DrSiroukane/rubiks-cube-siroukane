@@ -31,15 +31,22 @@ const COLOR_TABLE = {
   "-": new THREE.Color(0x282828)
 }
 
-const PIECE_MATERIAL = new THREE.MeshPhysicalMaterial({
-  vertexColors: true,
-  metalness: .5,
-  roughness: .1,
-  clearcoat: .1,
-  reflectivity: .5
-})
+const threeApp = ({
+  cubeSize = 3,
+  cubeSizeLocked = false,
+  animationSpeed = 750,
+  autoRotate = false,
+  autoRotateSpeed = 1.0,
+  axesEnabled = false
+} = {}) => {
 
-const threeApp = () => {
+  const pieceMaterial = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    metalness: .5,
+    roughness: .1,
+    clearcoat: .1,
+    reflectivity: .5
+  })
 
   const globals = {
     pieceGeometry: undefined,
@@ -47,17 +54,21 @@ const threeApp = () => {
     renderer: undefined,
     camera: undefined,
     scene: undefined,
+    container: undefined,
     puzzleGroup: undefined,
     animationGroup: undefined,
     axesHelper: undefined,
     controls: undefined,
     clock: undefined,
     animationMixer: undefined,
-    cubeSize: 3,
+    cubeSize,
     cubeSizeChanged: false,
-    animationSpeed: 750,
+    animationSpeed,
     axesEnabled: false,
     scrambleEnabled: false,
+    animationFrameId: undefined,
+    scrambleTimeoutId: undefined,
+    disposed: false,
   }
 
   const SETTINGS_CHANGED_EVENT_NAME = 'settings-changed'
@@ -85,10 +96,8 @@ const threeApp = () => {
     eventEmitter.emit(SETTINGS_CHANGED_EVENT_NAME, getSettings())
   }
 
-  globals.animationSpeed = queryParamInt("animationSpeed", 100, 1000, 750)
   const NUM_RANDOM_MOVES = queryParamInt("randomMoves", 10, 100, 25)
   const BEFORE_DELAY = queryParamInt("beforeDelay", 0, 5000, 2000)
-  const AFTER_DELAY = queryParamInt("afterDelay", 0, 5000, 2000)
 
   const makeRotationMatrix4 = rotationMatrix3 => {
     const n11 = rotationMatrix3.get([0, 0])
@@ -160,7 +169,16 @@ const threeApp = () => {
     createUiPieces()
   }
 
+  const clearUiPieces = () => {
+    for (const group of [globals.puzzleGroup, globals.animationGroup]) {
+      group.children.forEach(uiPiece => uiPiece.geometry.dispose())
+      group.clear()
+    }
+  }
+
   const createUiPieces = () => {
+    // The geometry is loaded asynchronously. init() creates the pieces once it is available.
+    if (!globals.pieceGeometry) return
     globals.cube.forEach(piece => {
       const uiPiece = createUiPiece(piece)
       globals.puzzleGroup.add(uiPiece)
@@ -169,7 +187,7 @@ const threeApp = () => {
 
   const createUiPiece = piece => {
     const pieceGeometryWithColors = setGeometryVertexColors(piece)
-    const uiPiece = new THREE.Mesh(pieceGeometryWithColors, PIECE_MATERIAL)
+    const uiPiece = new THREE.Mesh(pieceGeometryWithColors, pieceMaterial)
     uiPiece.scale.set(0.5, 0.5, 0.5)
     uiPiece.userData = piece.id
     resetUiPiece(uiPiece, piece)
@@ -196,7 +214,7 @@ const threeApp = () => {
   }
 
   const animate = () => {
-    window.requestAnimationFrame(animate)
+    globals.animationFrameId = window.requestAnimationFrame(animate)
     globals.controls.update()
     const delta = globals.clock.getDelta() * globals.animationMixer.timeScale
     globals.animationMixer.update(delta)
@@ -231,7 +249,8 @@ const threeApp = () => {
   const animateMoves = (moves, nextMoveIndex = 0) => {
 
     if (globals.cubeSizeChanged) {
-      return setTimeout(scramble, 0)
+      globals.scrambleTimeoutId = setTimeout(scramble, 0)
+      return
     }
 
     const move = moves[nextMoveIndex]
@@ -309,25 +328,48 @@ const threeApp = () => {
     console.log(`random moves: ${randomMoves.map(move => move.id).join(" ")}`)
     globals.cube = L.makeMoves(randomMoves, L.getSolvedCube(globals.cubeSize))
     resetUiPieces(globals.cube)
-    setTimeout(showSolutionByCheating, BEFORE_DELAY, randomMoves)
+    globals.scrambleTimeoutId = setTimeout(showSolutionByCheating, BEFORE_DELAY, randomMoves)
   }
 
-  const changeCubeSize = () => {
-    globals.cubeSizeChanged = false
-    globals.puzzleGroup.clear()
-    globals.animationGroup.clear()
-    globals.controls.reset()
+  const positionCamera = () => {
     const cameraX = globals.cubeSize + 1
     const cameraY = globals.cubeSize + 1
     const cameraZ = globals.cubeSize * 4
     globals.camera.position.set(cameraX, cameraY, cameraZ)
     globals.camera.lookAt(new THREE.Vector3(0, 0, 0))
+  }
+
+  const changeCubeSize = () => {
+    globals.cubeSizeChanged = false
+    clearUiPieces()
+    globals.controls.reset()
+    positionCamera()
     recreateUiPieces()
   }
 
-  const init = async () => {
+  const onWindowResize = () => {
+    const { offsetWidth, offsetHeight } = globals.container
+    globals.renderer.setSize(offsetWidth, offsetHeight)
+    globals.camera.aspect = offsetWidth / offsetHeight
+    globals.camera.updateProjectionMatrix()
+  }
 
-    const container = document.getElementById("visualisation-container")
+  const onDocumentKeyDown = e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.ShiftKey) return
+    switch (e.key) {
+      case '2': return setCubeSize(2)
+      case '3': return setCubeSize(3)
+      case '4': return setCubeSize(4)
+      case '5': return setCubeSize(5)
+      case 'a': return toggleAxes()
+      case 'r': return toggleAutoRotate()
+      default: return
+    }
+  }
+
+  const init = async container => {
+
+    globals.container = container
     const w = container.offsetWidth
     const h = container.offsetHeight
     globals.renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -335,17 +377,12 @@ const threeApp = () => {
     globals.renderer.setSize(w, h)
     container.appendChild(globals.renderer.domElement)
 
-    window.addEventListener("resize", () => {
-      globals.renderer.setSize(container.offsetWidth, container.offsetHeight)
-      globals.camera.aspect = container.offsetWidth / container.offsetHeight
-      globals.camera.updateProjectionMatrix()
-    })
+    window.addEventListener("resize", onWindowResize)
 
     globals.scene = new THREE.Scene()
     globals.scene.background = new THREE.Color(0x000000)
     globals.camera = new THREE.PerspectiveCamera(34, w / h, 1, 100)
-    globals.camera.position.set(3, 3, 12)
-    globals.camera.lookAt(new THREE.Vector3(0, 0, 0))
+    positionCamera()
     globals.scene.add(globals.camera)
 
     const LIGHT_COLOR = 0xffffff
@@ -387,45 +424,73 @@ const threeApp = () => {
     globals.controls.maxDistance = 40.0
     globals.controls.enableDamping = true
     globals.controls.dampingFactor = 0.9
-    globals.controls.autoRotate = false
-    globals.controls.autoRotateSpeed = 1.0
+    globals.controls.autoRotate = autoRotate
+    globals.controls.autoRotateSpeed = autoRotateSpeed
 
     globals.clock = new THREE.Clock()
     globals.animationMixer = new THREE.AnimationMixer()
 
+    if (axesEnabled) {
+      setAxesEnabled(true)
+    }
+
     globals.cube = L.getSolvedCube(globals.cubeSize)
-    globals.pieceGeometry = await loadGeometry("/rubiks-cube/cube-bevelled.glb")
+    const pieceGeometry = await loadGeometry(`${process.env.PUBLIC_URL}/cube-bevelled.glb`)
+
+    // The user may have left the screen while the geometry was loading.
+    if (globals.disposed) {
+      pieceGeometry.dispose()
+      return
+    }
+
+    globals.pieceGeometry = pieceGeometry
     createUiPieces()
 
     animate()
 
-    const onDocumentKeyDownHandler = e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.ShiftKey) return
-      switch (e.key) {
-        case '2': return setCubeSize(2)
-        case '3': return setCubeSize(3)
-        case '4': return setCubeSize(4)
-        case '5': return setCubeSize(5)
-        case 'a': return toggleAxes()
-        case 'r': return toggleAutoRotate()
-        default: return
-      }
-    }
+    document.addEventListener("keydown", onDocumentKeyDown)
+  }
 
-    document.addEventListener('keydown', onDocumentKeyDownHandler)
+  const dispose = () => {
+    if (globals.disposed) return
+    globals.disposed = true
+
+    window.cancelAnimationFrame(globals.animationFrameId)
+    clearTimeout(globals.scrambleTimeoutId)
+    window.removeEventListener("resize", onWindowResize)
+    document.removeEventListener("keydown", onDocumentKeyDown)
+    eventEmitter.removeAllListeners()
+
+    // init() may have failed early, e.g. if WebGL is not available.
+    if (!globals.renderer) return
+
+    clearUiPieces()
+    removeAxesHelper()
+    globals.pieceGeometry?.dispose()
+    pieceMaterial.dispose()
+    globals.controls.dispose()
+    globals.renderer.dispose()
+    // Browsers only allow a limited number of live WebGL contexts, so release this one now.
+    globals.renderer.forceContextLoss()
+    globals.renderer.domElement.remove()
   }
 
   const addAxesHelper = () => {
+    if (globals.axesHelper) return
     globals.axesHelper = new THREE.AxesHelper(5)
     globals.scene.add(globals.axesHelper)
   }
 
   const removeAxesHelper = () => {
+    if (!globals.axesHelper) return
     globals.scene.remove(globals.axesHelper)
+    globals.axesHelper.dispose()
     globals.axesHelper = undefined
   }
 
   const setCubeSize = value => {
+    if (cubeSizeLocked) return
+
     if (globals.scrambleEnabled) {
       console.log("You can not change size while scrambling !")
       return;
@@ -462,6 +527,9 @@ const threeApp = () => {
   }
 
   const setScrambleEnabled = value => {
+    // There is nothing to scramble until the pieces have been created.
+    if (value && !globals.pieceGeometry) return
+
     globals.scrambleEnabled = value
     if (globals.scrambleEnabled) {
       scramble()
@@ -479,6 +547,7 @@ const threeApp = () => {
 
   return {
     init,
+    dispose,
     addSettingsChangedListener,
     removeSettingsChangedListener,
     setCubeSize,

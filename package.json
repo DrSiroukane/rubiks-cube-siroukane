@@ -1,7 +1,7 @@
 {
   "name": "rubiks-cube",
   "description": "A three.js visualisation of solving a Rubik's cube",
-  "homepage": "https://taylorjg.github.io/rubiks-cube",
+  "homepage": "https://drsiroukane.github.io/rubiks-cube-siroukane",
   "version": "0.0.62",
   "private": true,
   "dependencies": {

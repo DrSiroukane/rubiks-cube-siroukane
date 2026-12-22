@@ -7,24 +7,32 @@ A [three.js](https://threejs.org/) visualisation of solving a Rubik's cube.
 Currently, I have not implemented the solving part. Instead, I am cheating
 by using a reversed list of opposite moves as the solution.
 
+# Screens
+
+The main menu leads to:
+
+* **Example App** - a cube with all the settings, whose size can be changed
+* **2x2x2, 3x3x3, 4x4x4 and 5x5x5 Cube** - one screen per cube size
+
 # Query Params
 
-The following query params can be added:
+The following query params can be added. They apply to every screen,
+except for `cubeSize` which only applies to the Example App:
 
 | Query Param | Description | Values | Default |
 | ----------- | ----------- | ------ | ------- |
-| cubeSize        | The size of the cube | 2-5 | 3 |
-| animationSpeed  | How quickly to animate the moves | 100-5000 ms | 750 ms |
-| autoRotate      | Auto rotate the cube as it is solving | bool | true |
-| autoRotateSpeed | Speed of auto rotatation (if enabled) | 0-10000 ms | 1000 ms |
+| cubeSize        | The initial size of the cube | 2-5 | 3 |
+| animationSpeed  | How long each move takes | 100-5000 ms | 750 ms |
+| autoRotate      | Auto rotate the cube | bool | false |
+| autoRotateSpeed | Speed of auto rotation (if enabled) | 0-10 | 1 |
 | axesEnabled     | Draw the X, Y and Z axes | bool | false |
 
 ## Examples
 
-* https://taylorjg.github.io/rubiks-cube?animationSpeed=250
-* https://taylorjg.github.io/rubiks-cube?animationSpeed=250&cubeSize=2
-* https://taylorjg.github.io/rubiks-cube?animationSpeed=250&cubeSize=4
-* https://taylorjg.github.io/rubiks-cube?animationSpeed=250&cubeSize=4&axesEnabled
+* `?animationSpeed=250`
+* `?animationSpeed=250&cubeSize=2`
+* `?animationSpeed=250&cubeSize=4`
+* `?animationSpeed=250&cubeSize=4&axesEnabled`
 
 # TODO
 

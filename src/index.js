@@ -3,6 +3,7 @@ import ReactDOM from "react-dom"
 import { injectGlobal } from "@emotion/css"
 import { createTheme, ThemeProvider } from "@mui/material"
 import App from "./App"
+import * as serviceWorkerRegistration from "./serviceWorkerRegistration"
 
 const darkTheme = createTheme({
   palette: {
@@ -29,6 +30,11 @@ const main = async () => {
     </React.StrictMode>,
     document.getElementById("react-container")
   )
+
+  // If you want your app to work offline and load faster, you can change
+  // unregister() to register() below. Note this comes with some pitfalls.
+  // Learn more about service workers: https://cra.link/PWA
+  serviceWorkerRegistration.register()
 }
 
 main()
