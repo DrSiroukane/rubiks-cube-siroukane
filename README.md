@@ -1,15 +1,24 @@
-[![CI/CD](https://github.com/taylorjg/rubiks-cube/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/taylorjg/rubiks-cube/actions/workflows/ci-cd.yml)
+[![CI/CD](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml)
 
 # Description
 
 A [three.js](https://threejs.org/) visualisation of solving a Rubik's cube. The app scrambles a cube, computes a solution, and animates each move.
 
+This is a fork of [taylorjg/rubiks-cube](https://github.com/taylorjg/rubiks-cube) that adds a main menu and 4×4 and 5×5 cubes.
+
+# Screens
+
+The main menu leads to:
+
+- **Example App** — a cube with all the settings, whose size can be changed. Turn on **Scramble & Solve** in the settings to scramble the cube and watch it being solved.
+- **2×2×2, 3×3×3, 4×4×4 and 5×5×5 Cube** — one screen per cube size.
+
 # Solving
 
-| Cube size | Scramble                                                | Solution                                                                                                  |
-| --------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#algorithm) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
-| **2×2**   | Random slice moves                                      | Reverse of the scramble (cheat)                                                                           |
+| Cube size         | Scramble                                                | Solution                                                                                                  |
+| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **3×3**           | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#algorithm) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
+| **2×2, 4×4, 5×5** | Random slice moves                                      | Reverse of the scramble (cheat)                                                                           |
 
 For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
 
@@ -40,19 +49,18 @@ The implementation is provided by [rubik-solver](https://www.npmjs.com/package/r
 
 # Query Params
 
-The following query params can be added:
+The following query params can be added. They apply to every screen, except for `cubeSize`:
 
-| Query Param     | Description                             | Values      | Default |
-| --------------- | --------------------------------------- | ----------- | ------- |
-| cubeSize        | The size of the cube                    | 2–3         | 3       |
-| animationSpeed  | How quickly to animate the moves        | 100–1000 ms | 400 ms  |
-| scrambleMoves   | Number of scramble moves                | 10–100      | 75      |
-| beforeDelay     | Pause after scramble before solving     | 0–5000 ms   | 2000 ms |
-| afterDelay      | Pause after solve before next scramble  | 0–5000 ms   | 2000 ms |
-| autoRotate      | Auto-rotate the cube while solving      | bool        | true    |
-| autoRotateSpeed | Camera orbit speed (see below)          | 0–10        | 1       |
-| axesEnabled     | Draw the X, Y and Z axes                | bool        | false   |
-| showMoveLabels  | Show current move in the corner overlay | bool        | true    |
+| Query Param     | Description                                     | Values      | Default |
+| --------------- | ----------------------------------------------- | ----------- | ------- |
+| cubeSize        | The initial size of the cube (Example App only) | 2–5         | 3       |
+| animationSpeed  | How quickly to animate the moves                | 100–5000 ms | 400 ms  |
+| scrambleMoves   | Number of scramble moves                        | 10–100      | 75      |
+| beforeDelay     | Pause after scramble before solving             | 0–5000 ms   | 2000 ms |
+| autoRotate      | Auto-rotate the cube                            | bool        | false   |
+| autoRotateSpeed | Camera orbit speed (see below)                  | 0–10        | 1       |
+| axesEnabled     | Draw the X, Y and Z axes                        | bool        | false   |
+| showMoveLabels  | Show current move in the corner overlay         | bool        | true    |
 
 ### autoRotateSpeed
 
@@ -69,13 +77,13 @@ Approximate time for one full 360° orbit:
 
 In general: **orbit period (seconds) ≈ 60 ÷ value**
 
-Keyboard shortcuts: **`2`** / **`3`** switch cube size; **`a`** toggles axes; **`r`** toggles auto-rotate; **`m`** toggles move labels; **`f`** toggles fullscreen.
+Keyboard shortcuts: **`2`** / **`3`** / **`4`** / **`5`** switch cube size (Example App only); **`a`** toggles axes; **`r`** toggles auto-rotate; **`m`** toggles move labels; **`f`** toggles fullscreen.
 
 ## Examples
 
-- https://taylorjg.github.io/rubiks-cube?animationSpeed=250
-- https://taylorjg.github.io/rubiks-cube?animationSpeed=250&cubeSize=2
-- https://taylorjg.github.io/rubiks-cube?showMoveLabels=true&scrambleMoves=50
+- `?animationSpeed=250`
+- `?animationSpeed=250&cubeSize=4&axesEnabled`
+- `?showMoveLabels=false&scrambleMoves=50`
 
 # Links
 

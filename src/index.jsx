@@ -6,9 +6,7 @@ import "@fontsource/roboto/300.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
-import { ThreeAppActionsProvider } from "./context";
 import App from "./App";
-import threeApp from "./three-app";
 
 const darkTheme = createTheme({
   palette: {
@@ -19,22 +17,12 @@ const darkTheme = createTheme({
   },
 });
 
-const main = async () => {
-  const threeAppActions = threeApp();
-
-  const root = createRoot(document.getElementById("react-container"));
-  root.render(
-    <React.StrictMode>
-      <ThemeProvider theme={darkTheme}>
-        <CssBaseline />
-        <ThreeAppActionsProvider threeAppActions={threeAppActions}>
-          <App />
-        </ThreeAppActionsProvider>
-      </ThemeProvider>
-    </React.StrictMode>
-  );
-
-  threeAppActions.init();
-};
-
-main();
+const root = createRoot(document.getElementById("react-container"));
+root.render(
+  <React.StrictMode>
+    <ThemeProvider theme={darkTheme}>
+      <CssBaseline />
+      <App />
+    </ThemeProvider>
+  </React.StrictMode>
+);

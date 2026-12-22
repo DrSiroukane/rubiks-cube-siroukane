@@ -4,7 +4,7 @@ import { Drawer } from "@mui/material";
 import SettingsPanel from "./SettingsPanel";
 import { StyledSettingsIcon } from "./SettingsButton.styles";
 
-const SettingsButton = () => {
+const SettingsButton = ({ showSettings, backToMainMenu }) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const openDrawer = () => {
@@ -30,7 +30,11 @@ const SettingsButton = () => {
           },
         }}
       >
-        <SettingsPanel onClose={closeDrawer} />
+        <SettingsPanel
+          onClose={closeDrawer}
+          showSettings={showSettings}
+          backToMainMenu={backToMainMenu}
+        />
       </Drawer>
     </>
   );

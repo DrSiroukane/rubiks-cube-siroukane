@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Close as CloseIcon } from "@mui/icons-material";
 import {
+  Button,
   Divider,
   FormControl,
   FormControlLabel,
@@ -15,17 +16,18 @@ import {
   StyledSettingsPanel,
   StyledSettingsPanelHeader,
   StyledSettingsPanelBody,
+  StyledSettingsPanelFooter,
 } from "./SettingsPanel.styles";
 import { useThreeAppActions } from "./context";
 
-const CubeSizeSetting = ({ value, setValue }) => {
+const CubeSizeSetting = ({ value, setValue, disabled }) => {
   const handleChange = (event) => {
     setValue(Number(event.target.value));
   };
 
   return (
     <div>
-      <FormControl sx={{ mt: "2rem" }}>
+      <FormControl sx={{ mt: "2rem" }} disabled={disabled}>
         <FormLabel id="cube-size-label">Cube Size</FormLabel>
         <RadioGroup
           row
@@ -43,6 +45,16 @@ const CubeSizeSetting = ({ value, setValue }) => {
             value="3"
             control={<Radio size="small" />}
             label="3"
+          />
+          <FormControlLabel
+            value="4"
+            control={<Radio size="small" />}
+            label="4"
+          />
+          <FormControlLabel
+            value="5"
+            control={<Radio size="small" />}
+            label="5"
           />
         </RadioGroup>
       </FormControl>
@@ -200,7 +212,34 @@ const ShowMoveLabelsSetting = ({ value, setValue }) => {
   );
 };
 
-const SettingsPanel = ({ onClose }) => {
+const ScrambleEnabledSetting = ({ value, setValue }) => {
+  const handleChange = (event) => {
+    setValue(event.target.checked);
+  };
+
+  return (
+    <div>
+      <FormControl>
+        <FormLabel id="scramble-enabled-label">Scramble & Solve</FormLabel>
+        <FormControlLabel
+          sx={{ mt: ".25rem" }}
+          control={
+            <Switch
+              aria-labelledby="scramble-enabled-label"
+              size="small"
+              checked={value}
+              disabled={value}
+              onClick={handleChange}
+            />
+          }
+          label={value ? "On" : "Off"}
+        />
+      </FormControl>
+    </div>
+  );
+};
+
+const CubeSettings = () => {
   const threeAppActions = useThreeAppActions();
   const [settings, setSettings] = useState(threeAppActions.getSettings);
 
@@ -209,6 +248,46 @@ const SettingsPanel = ({ onClose }) => {
     return () => threeAppActions.removeSettingsChangedListener(setSettings);
   }, [threeAppActions]);
 
+  return (
+    <>
+      <CubeSizeSetting
+        value={settings.cubeSize}
+        setValue={threeAppActions.setCubeSize}
+        disabled={settings.scrambleEnabled}
+      />
+      <ScrambleMovesSetting
+        value={settings.scrambleMoves}
+        setValue={threeAppActions.setScrambleMoves}
+      />
+      <AnimationSpeedSetting
+        value={settings.animationSpeed}
+        setValue={threeAppActions.setAnimationSpeed}
+      />
+      <AutoRotateSetting
+        value={settings.autoRotate}
+        setValue={threeAppActions.setAutoRotate}
+      />
+      <AutoRotateSpeedSetting
+        value={settings.autoRotateSpeed}
+        setValue={threeAppActions.setAutoRotateSpeed}
+      />
+      <AxesEnabledSetting
+        value={settings.axesEnabled}
+        setValue={threeAppActions.setAxesEnabled}
+      />
+      <ShowMoveLabelsSetting
+        value={settings.showMoveLabels}
+        setValue={threeAppActions.setShowMoveLabels}
+      />
+      <ScrambleEnabledSetting
+        value={settings.scrambleEnabled}
+        setValue={threeAppActions.setScrambleEnabled}
+      />
+    </>
+  );
+};
+
+const SettingsPanel = ({ onClose, showSettings, backToMainMenu }) => {
   return (
     <StyledSettingsPanel>
       <StyledSettingsPanelHeader>
@@ -219,35 +298,12 @@ const SettingsPanel = ({ onClose }) => {
       </StyledSettingsPanelHeader>
       <Divider />
       <StyledSettingsPanelBody>
-        <CubeSizeSetting
-          value={settings.cubeSize}
-          setValue={threeAppActions.setCubeSize}
-        />
-        <ScrambleMovesSetting
-          value={settings.scrambleMoves}
-          setValue={threeAppActions.setScrambleMoves}
-        />
-        <AnimationSpeedSetting
-          value={settings.animationSpeed}
-          setValue={threeAppActions.setAnimationSpeed}
-        />
-        <AutoRotateSetting
-          value={settings.autoRotate}
-          setValue={threeAppActions.setAutoRotate}
-        />
-        <AutoRotateSpeedSetting
-          value={settings.autoRotateSpeed}
-          setValue={threeAppActions.setAutoRotateSpeed}
-        />
-        <AxesEnabledSetting
-          value={settings.axesEnabled}
-          setValue={threeAppActions.setAxesEnabled}
-        />
-        <ShowMoveLabelsSetting
-          value={settings.showMoveLabels}
-          setValue={threeAppActions.setShowMoveLabels}
-        />
+        {/* TODO: add settings for the single size cubes */}
+        {showSettings && <CubeSettings />}
       </StyledSettingsPanelBody>
+      <StyledSettingsPanelFooter>
+        <Button onClick={backToMainMenu}>Back To Main Menu</Button>
+      </StyledSettingsPanelFooter>
     </StyledSettingsPanel>
   );
 };

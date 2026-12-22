@@ -1,48 +1,39 @@
-import { useEffect } from "react";
-import { useQueryParams } from "./useQueryParams";
-import { useThreeAppActions } from "./context";
-import SettingsButton from "./SettingsButton";
-import FullscreenButton from "./FullscreenButton";
-import MoveStep from "./MoveStep";
+import { useState } from "react";
+import CubeScreen from "./CubeScreen";
+import MainMenu from "./MainMenu";
 import Version from "./Version";
+import { getCubeOptions } from "./cubeOptions";
+import { useQueryParams } from "./useQueryParams";
+
+const SCREENS = [
+  { id: "example", label: "Show Example App", isExample: true },
+  { id: "cube2", label: "Show 2x2x2 Cube", cubeSize: 2 },
+  { id: "cube3", label: "Show 3x3x3 Cube", cubeSize: 3 },
+  { id: "cube4", label: "Show 4x4x4 Cube", cubeSize: 4 },
+  { id: "cube5", label: "Show 5x5x5 Cube", cubeSize: 5 },
+];
+
+// The example app takes its cube size from the URL and lets the user change it.
+// The other screens are each dedicated to a single cube size.
+const getScreenOptions = ({ isExample, cubeSize }, options) =>
+  isExample ? options : { ...options, cubeSize, cubeSizeLocked: true };
 
 const App = () => {
-  const threeAppActions = useThreeAppActions();
+  const [currentScreen, setCurrentScreen] = useState(null);
   const queryParams = useQueryParams();
-
-  useEffect(() => {
-    if (queryParams.has("cubeSize")) {
-      threeAppActions.setCubeSize(queryParams.getNumber("cubeSize"));
-    }
-    if (queryParams.has("animationSpeed")) {
-      threeAppActions.setAnimationSpeed(
-        queryParams.getNumber("animationSpeed")
-      );
-    }
-    if (queryParams.has("autoRotate")) {
-      threeAppActions.setAutoRotate(queryParams.getBool("autoRotate"));
-    }
-    if (queryParams.has("autoRotateSpeed")) {
-      threeAppActions.setAutoRotateSpeed(
-        queryParams.getNumber("autoRotateSpeed")
-      );
-    }
-    if (queryParams.has("axesEnabled")) {
-      threeAppActions.setAxesEnabled(queryParams.getBool("axesEnabled"));
-    }
-    if (queryParams.has("showMoveLabels")) {
-      threeAppActions.setShowMoveLabels(queryParams.getBool("showMoveLabels"));
-    }
-    if (queryParams.has("scrambleMoves")) {
-      threeAppActions.setScrambleMoves(queryParams.getNumber("scrambleMoves"));
-    }
-  }, [threeAppActions, queryParams]);
 
   return (
     <>
-      <SettingsButton />
-      <FullscreenButton />
-      <MoveStep />
+      {currentScreen ? (
+        <CubeScreen
+          key={currentScreen.id}
+          options={getScreenOptions(currentScreen, getCubeOptions(queryParams))}
+          showSettings={Boolean(currentScreen.isExample)}
+          backToMainMenu={() => setCurrentScreen(null)}
+        />
+      ) : (
+        <MainMenu screens={SCREENS} onSelect={setCurrentScreen} />
+      )}
       <Version />
     </>
   );

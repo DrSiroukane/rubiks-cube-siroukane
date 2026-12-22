@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { generateRandomScramble, getSolvedCube, makeMoves } from "./index.js";
+import {
+  generateRandomScramble,
+  getSolvedCube,
+  lookupMoveId,
+  makeMoves,
+} from "./index.js";
 
 const isUnchangedFromSolved = (cube, cubeSize) => {
   const solvedCube = getSolvedCube(cubeSize);
@@ -31,5 +36,27 @@ describe("generateRandomScramble", () => {
     const moves = generateRandomScramble(2, 25);
     const cube = makeMoves(moves, getSolvedCube(2));
     expect(isUnchangedFromSolved(cube, 2)).toBe(false);
+  });
+});
+
+describe.each([
+  [2, 8],
+  [3, 26],
+  [4, 56],
+  [5, 98],
+])("size %i cube", (cubeSize, numPieces) => {
+  it("has the right number of pieces", () => {
+    expect(getSolvedCube(cubeSize)).toHaveLength(numPieces);
+  });
+
+  it("is solved by reversing the scramble", () => {
+    const scramble = generateRandomScramble(cubeSize, 25);
+    const solution = scramble
+      .map((move) => lookupMoveId(cubeSize, move.oppositeMoveId))
+      .reverse();
+    const scrambled = makeMoves(scramble, getSolvedCube(cubeSize));
+    expect(isUnchangedFromSolved(scrambled, cubeSize)).toBe(false);
+    const solved = makeMoves(solution, scrambled);
+    expect(isUnchangedFromSolved(solved, cubeSize)).toBe(true);
   });
 });

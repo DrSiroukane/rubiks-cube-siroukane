@@ -1,7 +1,7 @@
 {
   "name": "rubiks-cube",
   "description": "A three.js visualisation of solving a Rubik's cube",
-  "homepage": "https://taylorjg.github.io/rubiks-cube",
+  "homepage": "https://drsiroukane.github.io/rubiks-cube-siroukane",
   "version": "0.0.72",
   "private": true,
   "type": "module",
@@ -26,7 +26,7 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
-    "open": "open https://taylorjg.github.io/rubiks-cube/"
+    "open": "open https://drsiroukane.github.io/rubiks-cube-siroukane/"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",

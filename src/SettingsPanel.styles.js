@@ -24,3 +24,7 @@ export const StyledSettingsPanelBody = styled.div`
     margin-bottom: 1.5rem;
   }
 `;
+
+export const StyledSettingsPanelFooter = styled.div`
+  margin: 0 0.5rem 1rem;
+`;

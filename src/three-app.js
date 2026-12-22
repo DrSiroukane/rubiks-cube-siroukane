@@ -34,16 +34,26 @@ const COLOR_TABLE = {
   "-": new THREE.Color(0x282828),
 };
 
-const PIECE_MATERIAL = new THREE.MeshPhysicalMaterial({
-  vertexColors: true,
-  metalness: 0.5,
-  roughness: 0.1,
-  clearcoat: 0.1,
-  reflectivity: 0.5,
-});
+const threeApp = ({
+  cubeSize = 3,
+  cubeSizeLocked = false,
+  animationSpeed = 400,
+  scrambleMoves = 75,
+  autoRotate = false,
+  autoRotateSpeed = 1.0,
+  axesEnabled = false,
+  showMoveLabels = true,
+} = {}) => {
+  const pieceMaterial = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    metalness: 0.5,
+    roughness: 0.1,
+    clearcoat: 0.1,
+    reflectivity: 0.5,
+  });
 
-const threeApp = () => {
   const globals = {
+    container: undefined,
     pieceGeometry: undefined,
     cube: undefined,
     renderer: undefined,
@@ -55,12 +65,15 @@ const threeApp = () => {
     controls: undefined,
     timer: undefined,
     animationMixer: undefined,
-    cubeSize: 3,
-    cubeSizeChanged: true,
-    animationSpeed: 400,
+    cubeSize,
+    animationSpeed,
     axesEnabled: false,
-    showMoveLabels: true,
-    scrambleMoves: 75,
+    showMoveLabels,
+    scrambleMoves,
+    scrambleEnabled: false,
+    animationFrameId: undefined,
+    solutionTimeoutId: undefined,
+    disposed: false,
   };
 
   const SETTINGS_CHANGED_EVENT_NAME = "settings-changed";
@@ -100,6 +113,7 @@ const threeApp = () => {
       axesEnabled: globals.axesEnabled,
       showMoveLabels: globals.showMoveLabels,
       scrambleMoves: globals.scrambleMoves,
+      scrambleEnabled: globals.scrambleEnabled,
     };
   };
 
@@ -107,10 +121,7 @@ const threeApp = () => {
     eventEmitter.emit(SETTINGS_CHANGED_EVENT_NAME, getSettings());
   };
 
-  globals.animationSpeed = queryParamInt("animationSpeed", 100, 1000, 400);
-  globals.scrambleMoves = queryParamInt("scrambleMoves", 10, 100, 75);
   const BEFORE_DELAY = queryParamInt("beforeDelay", 0, 5000, 2000);
-  const AFTER_DELAY = queryParamInt("afterDelay", 0, 5000, 2000);
 
   const makeRotationMatrix4 = (rotationMatrix3) => {
     const n11 = rotationMatrix3.get([0, 0]);
@@ -202,6 +213,13 @@ const threeApp = () => {
     createUiPieces();
   };
 
+  const clearUiPieces = () => {
+    for (const group of [globals.puzzleGroup, globals.animationGroup]) {
+      group.children.forEach((uiPiece) => uiPiece.geometry.dispose());
+      group.clear();
+    }
+  };
+
   const createUiPieces = () => {
     globals.cube.forEach((piece) => {
       const uiPiece = createUiPiece(piece);
@@ -211,7 +229,7 @@ const threeApp = () => {
 
   const createUiPiece = (piece) => {
     const pieceGeometryWithColors = setGeometryVertexColors(piece);
-    const uiPiece = new THREE.Mesh(pieceGeometryWithColors, PIECE_MATERIAL);
+    const uiPiece = new THREE.Mesh(pieceGeometryWithColors, pieceMaterial);
     uiPiece.scale.set(0.5, 0.5, 0.5);
     uiPiece.userData = piece.id;
     resetUiPiece(uiPiece, piece);
@@ -239,7 +257,7 @@ const threeApp = () => {
   };
 
   const animate = (timestamp) => {
-    window.requestAnimationFrame(animate);
+    globals.animationFrameId = window.requestAnimationFrame(animate);
     globals.timer.update(timestamp);
     const delta = globals.timer.getDelta() * globals.animationMixer.timeScale;
     globals.controls.update(delta);
@@ -275,21 +293,15 @@ const threeApp = () => {
   };
 
   const animateMoves = (moves, nextMoveIndex = 0, context = {}) => {
-    if (globals.cubeSizeChanged) {
-      return setTimeout(scramble, 0);
-    }
-
-    const { scrambleTotal, onComplete } = context;
+    const { scrambleTotal } = context;
     const move = moves[nextMoveIndex];
 
     if (!move) {
       if (globals.showMoveLabels) {
         emitMoveStep(null);
       }
-      if (onComplete) {
-        return onComplete();
-      }
-      return setTimeout(scramble, AFTER_DELAY);
+      setScrambleEnabled(false);
+      return;
     }
 
     if (globals.showMoveLabels) {
@@ -337,10 +349,7 @@ const threeApp = () => {
   };
 
   const animateSolution = (solutionMoves, scrambleMoves) => {
-    animateMoves(solutionMoves, 0, {
-      scrambleTotal: scrambleMoves.length,
-      onComplete: () => setTimeout(scramble, AFTER_DELAY),
-    });
+    animateMoves(solutionMoves, 0, { scrambleTotal: scrambleMoves.length });
   };
 
   const showSolutionByCheating = (scrambleMoves) => {
@@ -358,6 +367,8 @@ const threeApp = () => {
     if (globals.cubeSize === 3) {
       try {
         const solutionMoves = await solve3x3(scrambleMoves);
+        // The user may have left the screen while the solver was loading.
+        if (globals.disposed) return;
         console.log(`solution moves: ${N.formatSingmaster(solutionMoves)}`);
         animateSolution(solutionMoves, scrambleMoves);
         return;
@@ -365,23 +376,11 @@ const threeApp = () => {
         console.error("Solver failed, falling back to cheat-reverse:", error);
       }
     }
+    if (globals.disposed) return;
     showSolutionByCheating(scrambleMoves);
   };
 
   const scramble = () => {
-    if (globals.cubeSizeChanged) {
-      globals.cubeSizeChanged = false;
-      globals.puzzleGroup.clear();
-      globals.animationGroup.clear();
-      globals.controls.reset();
-      const cameraX = globals.cubeSize + 1;
-      const cameraY = globals.cubeSize + 1;
-      const cameraZ = globals.cubeSize * 4;
-      globals.camera.position.set(cameraX, cameraY, cameraZ);
-      globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
-      recreateUiPieces();
-    }
-
     const scrambleMoves =
       globals.cubeSize === 3
         ? N.generateFaceTurnScramble(globals.scrambleMoves)
@@ -394,11 +393,61 @@ const threeApp = () => {
       L.getSolvedCube(globals.cubeSize)
     );
     resetUiPieces(globals.cube);
-    setTimeout(showSolution, BEFORE_DELAY, scrambleMoves);
+    globals.solutionTimeoutId = setTimeout(
+      showSolution,
+      BEFORE_DELAY,
+      scrambleMoves
+    );
   };
 
-  const init = async () => {
-    const container = document.getElementById("visualisation-container");
+  const positionCamera = () => {
+    const cameraX = globals.cubeSize + 1;
+    const cameraY = globals.cubeSize + 1;
+    const cameraZ = globals.cubeSize * 4;
+    globals.camera.position.set(cameraX, cameraY, cameraZ);
+    globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
+  };
+
+  const changeCubeSize = () => {
+    clearUiPieces();
+    globals.controls.reset();
+    positionCamera();
+    recreateUiPieces();
+  };
+
+  const onWindowResize = () => {
+    const { offsetWidth, offsetHeight } = globals.container;
+    globals.renderer.setSize(offsetWidth, offsetHeight);
+    globals.camera.aspect = offsetWidth / offsetHeight;
+    globals.camera.updateProjectionMatrix();
+  };
+
+  const onDocumentKeyDown = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.ShiftKey) return;
+    switch (e.key) {
+      case "2":
+        return setCubeSize(2);
+      case "3":
+        return setCubeSize(3);
+      case "4":
+        return setCubeSize(4);
+      case "5":
+        return setCubeSize(5);
+      case "a":
+        return toggleAxes();
+      case "r":
+        return toggleAutoRotate();
+      case "m":
+        return toggleShowMoveLabels();
+      case "f":
+        return toggleFullscreen();
+      default:
+        return;
+    }
+  };
+
+  const init = async (container) => {
+    globals.container = container;
     const w = container.offsetWidth;
     const h = container.offsetHeight;
     globals.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -406,17 +455,12 @@ const threeApp = () => {
     globals.renderer.setSize(w, h);
     container.appendChild(globals.renderer.domElement);
 
-    window.addEventListener("resize", () => {
-      globals.renderer.setSize(container.offsetWidth, container.offsetHeight);
-      globals.camera.aspect = container.offsetWidth / container.offsetHeight;
-      globals.camera.updateProjectionMatrix();
-    });
+    window.addEventListener("resize", onWindowResize);
 
     globals.scene = new THREE.Scene();
     globals.scene.background = new THREE.Color(0x000000);
     globals.camera = new THREE.PerspectiveCamera(34, w / h, 1, 100);
-    globals.camera.position.set(3, 3, 12);
-    globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
+    positionCamera();
     globals.scene.add(globals.camera);
 
     const LIGHT_COLOR = 0xffffff;
@@ -461,60 +505,83 @@ const threeApp = () => {
     globals.controls.maxDistance = 40.0;
     globals.controls.enableDamping = true;
     globals.controls.dampingFactor = 0.9;
-    globals.controls.autoRotate = true;
-    globals.controls.autoRotateSpeed = 1.0;
+    globals.controls.autoRotate = autoRotate;
+    globals.controls.autoRotateSpeed = autoRotateSpeed;
 
     globals.timer = new THREE.Timer();
     globals.timer.connect(document);
     globals.animationMixer = new THREE.AnimationMixer();
 
+    if (axesEnabled) {
+      setAxesEnabled(true);
+    }
+
     globals.cube = L.getSolvedCube(globals.cubeSize);
-    globals.pieceGeometry = await loadGeometry(
+    const pieceGeometry = await loadGeometry(
       `${import.meta.env.BASE_URL}cube-bevelled.glb`
     );
+
+    // The user may have left the screen while the geometry was loading.
+    if (globals.disposed) {
+      pieceGeometry.dispose();
+      return;
+    }
+
+    globals.pieceGeometry = pieceGeometry;
     createUiPieces();
 
     animate();
-    scramble();
 
-    const onDocumentKeyDownHandler = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.ShiftKey) return;
-      switch (e.key) {
-        case "2":
-          return setCubeSize(2);
-        case "3":
-          return setCubeSize(3);
-        case "a":
-          return toggleAxes();
-        case "r":
-          return toggleAutoRotate();
-        case "m":
-          return toggleShowMoveLabels();
-        case "f":
-          return toggleFullscreen();
-        default:
-          return;
-      }
-    };
+    document.addEventListener("keydown", onDocumentKeyDown);
 
-    document.addEventListener("keydown", onDocumentKeyDownHandler);
-    initializeSolver();
+    if (globals.cubeSize === 3) {
+      initializeSolver();
+    }
+  };
+
+  const dispose = () => {
+    if (globals.disposed) return;
+    globals.disposed = true;
+
+    window.cancelAnimationFrame(globals.animationFrameId);
+    clearTimeout(globals.solutionTimeoutId);
+    window.removeEventListener("resize", onWindowResize);
+    document.removeEventListener("keydown", onDocumentKeyDown);
+    eventEmitter.removeAllListeners();
+    pieceMaterial.dispose();
+
+    // init() may have failed early, e.g. if WebGL is not available.
+    if (!globals.renderer) return;
+
+    clearUiPieces();
+    removeAxesHelper();
+    globals.pieceGeometry?.dispose();
+    globals.timer.dispose();
+    globals.controls.dispose();
+    globals.renderer.dispose();
+    // Browsers only allow a limited number of live WebGL contexts, so release this one now.
+    globals.renderer.forceContextLoss();
+    globals.renderer.domElement.remove();
   };
 
   const addAxesHelper = () => {
+    if (globals.axesHelper) return;
     globals.axesHelper = new THREE.AxesHelper(5);
     globals.scene.add(globals.axesHelper);
   };
 
   const removeAxesHelper = () => {
+    if (!globals.axesHelper) return;
     globals.scene.remove(globals.axesHelper);
+    globals.axesHelper.dispose();
     globals.axesHelper = undefined;
   };
 
   const setCubeSize = (value) => {
-    if (![2, 3].includes(value)) return;
-    globals.cubeSizeChanged = value !== globals.cubeSize;
+    if (cubeSizeLocked || globals.scrambleEnabled) return;
+    if (![2, 3, 4, 5].includes(value) || value === globals.cubeSize) return;
     globals.cubeSize = value;
+    changeCubeSize();
     emitSettingsChanged();
   };
 
@@ -555,6 +622,14 @@ const threeApp = () => {
     emitSettingsChanged();
   };
 
+  const setScrambleEnabled = (value) => {
+    globals.scrambleEnabled = value;
+    if (value) {
+      scramble();
+    }
+    emitSettingsChanged();
+  };
+
   const toggleAxes = () => {
     setAxesEnabled(!globals.axesEnabled);
   };
@@ -569,6 +644,7 @@ const threeApp = () => {
 
   return {
     init,
+    dispose,
     addSettingsChangedListener,
     removeSettingsChangedListener,
     addMoveStepChangedListener,
@@ -580,6 +656,7 @@ const threeApp = () => {
     setAxesEnabled,
     setShowMoveLabels,
     setScrambleMoves,
+    setScrambleEnabled,
     getSettings,
   };
 };
