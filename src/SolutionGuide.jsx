@@ -24,7 +24,7 @@ const SolutionGuide = ({ playerState }) => {
   };
 
   return (
-    <StyledNote>
+    <StyledNote data-note>
       <StyledStageButtons>
         <Typography variant="subtitle2" component="h2">
           {lessons[stage].title}

@@ -267,7 +267,7 @@ const LessonPanel = ({ onBack }) => {
         </StyledWords>
         <StyledControls>
           {note && (
-            <StyledNote aria-live="polite">
+            <StyledNote data-note aria-live="polite">
               <StyledLessonText>
                 <LessonText>{note}</LessonText>
               </StyledLessonText>

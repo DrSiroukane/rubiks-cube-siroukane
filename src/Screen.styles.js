@@ -118,12 +118,23 @@ export const StyledWords = styled.div`
   }
 `;
 
+// A long explanation scrolls too, instead of pushing the buttons off the screen.
 export const StyledControls = styled.div`
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  > [data-note] {
+    flex-shrink: 1;
+    overflow-y: auto;
+  }
 
   ${LOW} {
     gap: 0.25rem;
