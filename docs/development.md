@@ -21,6 +21,7 @@ You need the Node.js version in `.nvmrc`.
 | `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player    |
 | `src/swipe.js`                          | Turns a swipe over the cube into a move                         |
 | `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons |
+| `src/trainer/`                          | The [algorithm trainer](trainer.md)                             |
 | `src/home/`                             | The four tabs of the main menu                                  |
 | `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the 3×3 screen     |
 | `src/Screen.styles.js`                  | The layout for phones, tablets and computers                    |

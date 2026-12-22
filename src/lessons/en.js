@@ -13,7 +13,8 @@ export const ui = {
   goToStep: (number, title) => `Go to step ${number}: ${title}`,
   done: "Done",
   clearProgress: "Clear progress",
-  confirmClear: "Remove all the ticks? This cannot be undone.",
+  confirmClear:
+    "Remove all the ticks and the trainer results? This cannot be undone.",
   back: "Back",
   next: "Next",
   yourTurn: "Your turn",
@@ -48,6 +49,7 @@ export const app = {
 
   screens: {
     learn3: { title: "Learn" },
+    trainer: { title: "Algorithm trainer" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
@@ -66,6 +68,49 @@ export const app = {
   about: "About",
   credits: "Based on rubiks-cube by Jonathan Taylor.",
   license: "Licence",
+};
+
+export const trainer = {
+  title: "Algorithm trainer",
+  intro:
+    "Solve random cases against the clock. The ones that you find hard come back more often.",
+  start: "Start training",
+  chooseCases: "Choose the cases",
+  chosen: (count, total) => `${count} of ${total} cases chosen`,
+  best: (time) => `Best: ${time} s`,
+  notSolvedYet: "Not solved yet",
+  level: (level, max) => `Known: ${level} of ${max}`,
+
+  time: "Time",
+  newBest: "New best time!",
+  tooManyMoves: (count, needed) =>
+    `Solved in ${count} turns. The algorithm needs ${needed}, so try to remember it for next time.`,
+  solvedAfterHelp: "Good. This case will come back soon.",
+
+  goals: {
+    fastYellowCross: "Make the yellow cross.",
+    yellowFace: "Turn all the yellow stickers up.",
+    lastCorners: "Put the corners in their places.",
+    lastEdges: "Put the last edges in their places.",
+  },
+  cases: {
+    "fastYellowCross/line": "Line",
+    "fastYellowCross/angle": "L shape",
+    "fastYellowCross/dot": "Only the centre",
+    "yellowFace/sune": "Sune",
+    "yellowFace/antisune": "Antisune",
+    "yellowFace/headlights": "Headlights",
+    "yellowFace/tShape": "T",
+    "yellowFace/bowTie": "Bow tie",
+    "yellowFace/twoSides": "Two sides",
+    "yellowFace/oneSide": "One side",
+    "lastCorners/same": "Two of the same colour",
+    "lastCorners/diagonal": "No matching side",
+    "lastEdges/frontToRight": "Front goes right",
+    "lastEdges/frontToLeft": "Front goes left",
+    "lastEdges/opposite": "Opposite sides",
+    "lastEdges/neighbours": "Neighbours",
+  },
 };
 
 // Named after the faces where the colours belong.

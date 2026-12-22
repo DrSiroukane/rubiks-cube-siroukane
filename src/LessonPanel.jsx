@@ -1,5 +1,4 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { CheckCircle as DoneIcon } from "@mui/icons-material";
 import { Button, TextField, Typography } from "@mui/material";
 import {
   StyledLessonText,
@@ -10,6 +9,7 @@ import LessonText from "./LessonText";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
+import PracticeStatus from "./PracticeStatus";
 import {
   StyledControls,
   StyledPanel,
@@ -124,23 +124,6 @@ const StageList = ({ cube, stages }) => {
     </StyledStages>
   );
 };
-
-// Between Back and Next, so that it is always in sight.
-const PracticeStatus = ({ isDone }) => (
-  <Typography
-    role="status"
-    sx={{
-      display: "flex",
-      alignItems: "center",
-      gap: 0.5,
-      fontWeight: 500,
-      color: isDone ? "success.light" : undefined,
-    }}
-  >
-    {isDone && <DoneIcon fontSize="small" />}
-    {isDone ? ui.wellDone : ui.yourTurn}
-  </Typography>
-);
 
 const LessonPanel = ({ onBack }) => {
   const threeAppActions = useThreeAppActions();
@@ -275,7 +258,7 @@ const LessonPanel = ({ onBack }) => {
           )}
           {(isYourTurn || hasMovesToWatch) && (
             <>
-              <MoveList playerState={playerState} />
+              <MoveList playerState={playerState} isOneRow={isYourTurn} />
               {step.showCaseMoves && (
                 <StyledLessonText>
                   {ui.makeTheseMoves} <code>{currentCase.solution}</code>

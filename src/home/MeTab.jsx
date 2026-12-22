@@ -15,6 +15,11 @@ import {
   getProgress,
   subscribeToProgress,
 } from "../lessons/progress";
+import {
+  clearTrainerResults,
+  getTrainerState,
+  subscribeToTrainer,
+} from "../trainer/trainerResults";
 import { StyledLicense } from "./Home.styles";
 
 const LevelProgress = ({ title, lessons, doneSteps }) => {
@@ -36,11 +41,15 @@ const LevelProgress = ({ title, lessons, doneSteps }) => {
 };
 
 const confirmAndClearProgress = () => {
-  if (window.confirm(ui.confirmClear)) clearProgress();
+  if (!window.confirm(ui.confirmClear)) return;
+  clearProgress();
+  clearTrainerResults();
 };
 
 const MeTab = () => {
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
+  const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
+  const isEmpty = doneSteps.length === 0 && Object.keys(results).length === 0;
 
   return (
     <>
@@ -60,7 +69,7 @@ const MeTab = () => {
           <Button
             color="error"
             sx={{ mt: 2, minHeight: 44 }}
-            disabled={doneSteps.length === 0}
+            disabled={isEmpty}
             onClick={confirmAndClearProgress}
           >
             {ui.clearProgress}

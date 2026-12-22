@@ -1,0 +1,211 @@
+import { useEffect, useState } from "react";
+import { Button, Typography } from "@mui/material";
+import MoveList from "../MoveList";
+import PlayerControls from "../PlayerControls";
+import PracticeStatus from "../PracticeStatus";
+import {
+  StyledControls,
+  StyledPanel,
+  StyledRow,
+  StyledWords,
+} from "../Screen.styles";
+import SolutionGuide from "../SolutionGuide";
+import TopBar from "../TopBar";
+import TurnButtons from "../TurnButtons";
+import { useThreeAppActions } from "../context";
+import { trainer, ui } from "../lessons/en";
+import { isGoalReached } from "../lessons/lessons";
+import { getProgress } from "../lessons/progress";
+import { countQuarterTurns } from "../lessons/solverTools";
+import { getStage, makeStickerFilter } from "../lessons/stages";
+import { usePlayer } from "../usePlayer";
+import { createStopwatch, formatTime } from "./stopwatch";
+import {
+  MAX_LEVEL,
+  getDefaultCases,
+  makeTrainerCube,
+  pickCase,
+} from "./trainerCases";
+import {
+  getTrainerState,
+  saveCleanSolve,
+  saveNeededHelp,
+} from "./trainerResults";
+
+// Turning the top and the cube first can always be done in other ways.
+const EXTRA_TURNS = 4;
+
+const FAST = 150;
+const NORMAL = 400;
+
+const makeView = (previousCase) => {
+  const { chosenCases, results } = getTrainerState();
+  const ids = chosenCases ?? getDefaultCases(getProgress().doneSteps);
+  const trainerCase = pickCase(ids, results, previousCase?.id);
+  return {
+    trainerCase,
+    cube: makeTrainerCube(trainerCase),
+    isShowingMoves: false,
+    hadHelp: false,
+  };
+};
+
+// Remembers how it went, and says so.
+const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
+  if (hadHelp) return { message: trainer.solvedAfterHelp };
+  const count = countQuarterTurns(notations.join(" "));
+  const needed = countQuarterTurns(cube.solution);
+  if (count > needed + EXTRA_TURNS) {
+    return { time, message: trainer.tooManyMoves(count, needed) };
+  }
+  const { isBest } = saveCleanSolve(trainerCase.id, time);
+  return { time, message: isBest ? trainer.newBest : null };
+};
+
+const TrainerPanel = ({ onBack }) => {
+  const threeAppActions = useThreeAppActions();
+  const { settings, playerState } = usePlayer();
+  const [view, setView] = useState(() => makeView());
+  const [clock, setClock] = useState({ time: 0 });
+  const [result, setResult] = useState(null);
+  const { trainerCase, isShowingMoves, hadHelp } = view;
+  const { id, stageId } = trainerCase;
+
+  useEffect(() => {
+    const { cube } = view;
+    threeAppActions.setAnimationSpeed(isShowingMoves ? NORMAL : FAST);
+    threeAppActions.showCase({
+      id: view,
+      setup: cube.setup,
+      moves: isShowingMoves ? cube.solution : "",
+      parts: isShowingMoves ? cube.parts : [],
+      isStickerShown: makeStickerFilter(getStage(stageId).shown),
+      canSwipe: !isShowingMoves,
+    });
+    if (isShowingMoves) return;
+
+    const stopwatch = createStopwatch();
+    let numMoves = 0;
+    let lastTurnTime = 0;
+    let isDone = false;
+
+    const onPlayerChanged = (state) => {
+      if (isDone || state.shownCase !== view) return;
+      // The time ends with the last turn, not with its animation.
+      if (state.total !== numMoves) {
+        numMoves = state.total;
+        lastTurnTime = stopwatch.getTime();
+      }
+      if (state.total === 0 || state.direction !== 0) return;
+      if (!isGoalReached(stageId, state.cube)) return;
+      isDone = true;
+      const notations = state.notations.slice(0, state.position);
+      setResult({ view, ...saveSolve(view, notations, lastTurnTime) });
+    };
+
+    const onVisibilityChanged = () =>
+      document.hidden ? stopwatch.pause() : stopwatch.resume();
+
+    const intervalId = setInterval(() => {
+      if (!isDone) setClock({ view, time: stopwatch.getTime() });
+    }, 100);
+    threeAppActions.addPlayerChangedListener(onPlayerChanged);
+    document.addEventListener("visibilitychange", onVisibilityChanged);
+    return () => {
+      clearInterval(intervalId);
+      threeAppActions.removePlayerChangedListener(onPlayerChanged);
+      document.removeEventListener("visibilitychange", onVisibilityChanged);
+    };
+  }, [threeAppActions, view, isShowingMoves, stageId]);
+
+  const isDone = result?.view === view;
+  const time = isDone ? result.time : clock.view === view ? clock.time : 0;
+
+  const showMoves = () => {
+    saveNeededHelp(id);
+    setView({ ...view, isShowingMoves: true, hadHelp: true });
+  };
+
+  const tryAgain = () => setView({ ...view, isShowingMoves: false });
+
+  // The clock goes on, so that starting again is not a way to win time.
+  const restart = () => threeAppActions.seek(0);
+
+  return (
+    <>
+      <TopBar title={trainer.title} onBack={onBack} />
+      <StyledPanel>
+        <StyledWords>
+          {!isShowingMoves && !hadHelp && (
+            <Typography
+              role="timer"
+              aria-label={trainer.time}
+              sx={{ fontSize: "2.5rem", lineHeight: 1.1, textAlign: "center" }}
+              style={{ fontVariantNumeric: "tabular-nums" }}
+            >
+              {formatTime(time)}
+            </Typography>
+          )}
+          <Typography variant="h6" component="h2" sx={{ textAlign: "center" }}>
+            {isDone || hadHelp ? trainer.cases[id] : trainer.goals[stageId]}
+          </Typography>
+          {hadHelp && !isDone && (
+            <Typography sx={{ textAlign: "center" }}>
+              {trainer.goals[stageId]}
+            </Typography>
+          )}
+          {isDone && (
+            <>
+              <Typography sx={{ textAlign: "center" }}>
+                {result.message}
+              </Typography>
+              <Typography color="text.secondary" sx={{ textAlign: "center" }}>
+                {trainer.level(
+                  getTrainerState().results[id]?.level ?? 0,
+                  MAX_LEVEL
+                )}
+              </Typography>
+            </>
+          )}
+        </StyledWords>
+        <StyledControls>
+          {playerState.solutionParts.length > 0 && (
+            <SolutionGuide playerState={playerState} />
+          )}
+          <MoveList playerState={playerState} isOneRow={!isShowingMoves} />
+          {!isShowingMoves && !isDone && <TurnButtons isNarrow hasFastLayers />}
+          <StyledRow>
+            <PlayerControls
+              playerState={playerState}
+              animationSpeed={settings.animationSpeed}
+              onRestart={restart}
+              isYourTurn={!isShowingMoves}
+            />
+            {!isShowingMoves && (
+              <Button size="small" disabled={isDone} onClick={showMoves}>
+                {ui.showMoves}
+              </Button>
+            )}
+          </StyledRow>
+          <StyledRow data-spread="true">
+            {isShowingMoves ? (
+              <Button variant="outlined" onClick={tryAgain}>
+                {ui.tryMyself}
+              </Button>
+            ) : (
+              <PracticeStatus isDone={isDone} />
+            )}
+            <Button
+              variant="contained"
+              onClick={() => setView(makeView(trainerCase))}
+            >
+              {ui.next}
+            </Button>
+          </StyledRow>
+        </StyledControls>
+      </StyledPanel>
+    </>
+  );
+};
+
+export default TrainerPanel;

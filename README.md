@@ -19,6 +19,7 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
+- **Train** — solve algorithm cases against the clock. The ones you find hard come back more often.
 - **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way.
 - **Keep your place** — your progress is saved in the browser.
 
@@ -32,7 +33,7 @@ It is made for phones first, and also works on a tablet or a computer. There is 
 | **1** | Your first solve | The beginner method, in seven stages                        |
 | **2** | Solve faster     | Corner and edge pairs, and 16 algorithms for the last layer |
 
-**Coming next:** an algorithm trainer and a timer, an Android app, lessons for the 2×2, 4×4 and 5×5, and advanced 3×3 methods. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
+**Coming next:** a timer for full solves, an Android app, lessons for the 2×2, 4×4 and 5×5, and advanced 3×3 methods. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
 
 ## Run it yourself
 
@@ -50,6 +51,7 @@ Then open the address that it shows.
 ## Documentation
 
 - [Lessons](docs/lessons.md) — how they are built, and how to add a step or a language
+- [Algorithm trainer](docs/trainer.md) — how it picks cases and measures time
 - [Step player](docs/step-player.md) — every control and keyboard shortcut
 - [Solving](docs/solving.md) — notation, and how each solver works
 - [URL options](docs/url-options.md) — change the speed, the size and more

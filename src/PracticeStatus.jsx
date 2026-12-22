@@ -1,0 +1,22 @@
+import { CheckCircle as DoneIcon } from "@mui/icons-material";
+import { Typography } from "@mui/material";
+import { ui } from "./lessons/en";
+
+// Next to the buttons at the bottom, so that it is always in sight.
+const PracticeStatus = ({ isDone }) => (
+  <Typography
+    role="status"
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      gap: 0.5,
+      fontWeight: 500,
+      color: isDone ? "success.light" : undefined,
+    }}
+  >
+    {isDone && <DoneIcon fontSize="small" />}
+    {isDone ? ui.wellDone : ui.yourTurn}
+  </Typography>
+);
+
+export default PracticeStatus;

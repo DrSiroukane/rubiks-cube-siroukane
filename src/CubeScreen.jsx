@@ -10,9 +10,10 @@ import TopBar from "./TopBar";
 import { ThreeAppActionsProvider } from "./context";
 import { app } from "./lessons/en";
 import threeApp from "./three-app";
+import TrainerPanel from "./trainer/TrainerPanel";
 
-const getLayout = (playerEnabled, showLessons) => {
-  if (showLessons) return "lessons";
+const getLayout = (playerEnabled, hasSidePanel) => {
+  if (hasSidePanel) return "lessons";
   return playerEnabled ? "player" : undefined;
 };
 
@@ -42,6 +43,7 @@ const CubeScreen = ({
   options,
   showSettings,
   showLessons,
+  showTrainer,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
@@ -83,13 +85,15 @@ const CubeScreen = ({
   const { title } = app.screens[screenId];
 
   return (
-    <StyledScreen data-layout={getLayout(options.playerEnabled, showLessons)}>
+    <StyledScreen
+      data-layout={getLayout(options.playerEnabled, showLessons || showTrainer)}
+    >
       <div id="visualisation-container" ref={containerRef} />
       {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
-          {showLessons ? (
-            <LessonPanel onBack={backToMainMenu} />
-          ) : (
+          {showLessons && <LessonPanel onBack={backToMainMenu} />}
+          {showTrainer && <TrainerPanel onBack={backToMainMenu} />}
+          {!showLessons && !showTrainer && (
             <CubeControls
               title={title}
               options={options}

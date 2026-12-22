@@ -662,6 +662,102 @@ describe("lessons", () => {
   });
 });
 
+describe("algorithm trainer", () => {
+  const SUNE = "R U R' U R U2 R'";
+
+  const openTrainer = async (chosenCases) => {
+    window.localStorage.setItem(
+      "rubiks-cube-trainer",
+      JSON.stringify({ chosenCases, results: {} })
+    );
+    // Always the same side of the cube in front. The numbers must differ, as
+    // three.js makes its ids from them.
+    let number = 0;
+    vi.spyOn(Math, "random").mockImplementation(() => {
+      number = (number + 0.0001) % 0.2;
+      return number;
+    });
+    openApp("?animationSpeed=100");
+    openTab("Practise");
+    fireEvent.click(screen.getByText("Start training"));
+    await wait(100);
+  };
+
+  const turn = async (moves) => {
+    for (const move of moves.split(" ")) {
+      const button = screen.getByLabelText(`Turn ${move.replace("2", "")}`);
+      fireEvent.click(button);
+      if (move.endsWith("2")) fireEvent.click(button);
+    }
+    await wait(moves.split(" ").length * 200 + 500);
+  };
+
+  const getResults = () =>
+    JSON.parse(window.localStorage.getItem("rubiks-cube-trainer")).results;
+
+  it("times a case and remembers a clean solve", async () => {
+    await openTrainer(["yellowFace/sune"]);
+    expect(
+      screen.getByText("Turn all the yellow stickers up.")
+    ).toBeInTheDocument();
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    await turn(SUNE);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(screen.getByText("Sune")).toBeInTheDocument();
+    expect(screen.getByText("Known: 1 of 4")).toBeInTheDocument();
+    const { level, best } = getResults()["yellowFace/sune"];
+    expect(level).toBe(1);
+
+    // The clock stopped at the last turn.
+    const time = screen.getByRole("timer").textContent;
+    expect(Number(time)).toBeCloseTo(best / 1000, 0);
+    await wait(300);
+    expect(screen.getByRole("timer")).toHaveTextContent(time);
+
+    fireEvent.click(screen.getByText("Next"));
+    await wait(100);
+    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    await goBack();
+    fireEvent.click(screen.getByText("Choose the cases"));
+    expect(screen.getByText(/^Known: 1 of 4 · Best: /)).toBeInTheDocument();
+  });
+
+  it("does not count a solve with too many turns", async () => {
+    await openTrainer(["yellowFace/sune"]);
+    await turn(`U U' U U' U U' ${SUNE}`);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(screen.getByText(/^Solved in 14 turns/)).toBeInTheDocument();
+    expect(getResults()).toEqual({});
+  });
+
+  it("explains a case and does not count it as known", async () => {
+    await openTrainer(["yellowFace/sune"]);
+    fireEvent.click(screen.getByText("Show me"));
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Let me try"));
+    await wait(100);
+    await turn(SUNE);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getResults()["yellowFace/sune"]).toEqual({ level: 0, best: null });
+  });
+
+  it("only trains the chosen cases", async () => {
+    openApp();
+    openTab("Practise");
+    fireEvent.click(screen.getByText("Choose the cases"));
+    expect(screen.getByText("3 of 16 cases chosen")).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
+    fireEvent.click(screen.getByText("Antisune"));
+    expect(screen.getByText("4 of 16 cases chosen")).toBeInTheDocument();
+    for (const name of ["Line", "L shape", "Only the centre", "Antisune"]) {
+      fireEvent.click(screen.getByText(name));
+    }
+    expect(screen.getByText("Start training")).toBeDisabled();
+  });
+});
+
 describe("main menu", () => {
   it("stops the cube and allows another one to be opened", async () => {
     await openScreen("3x3 cube");

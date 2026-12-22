@@ -12,6 +12,11 @@ export const StyledMoveList = styled.ol`
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem;
+
+  /* Next to the turn buttons there is no room for more. */
+  &[data-one-row="true"] {
+    max-height: 2.75rem;
+  }
 `;
 
 export const StyledMove = styled.button`

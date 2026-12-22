@@ -15,13 +15,19 @@ const getShownRange = (playerState) => {
     : { start: 0, end: playerState.notations.length };
 };
 
-const MoveList = ({ playerState }) => {
+const MoveList = ({ playerState, isOneRow = false }) => {
   const { notations, currentIndex } = playerState;
   const threeAppActions = useThreeAppActions();
   const currentMoveRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    currentMoveRef.current?.scrollIntoView?.({ block: "nearest" });
+    if (currentMoveRef.current) {
+      currentMoveRef.current.scrollIntoView?.({ block: "nearest" });
+    } else if (listRef.current) {
+      // After the last move, so show that one.
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
   }, [currentIndex]);
 
   if (notations.length === 0) return null;
@@ -29,7 +35,7 @@ const MoveList = ({ playerState }) => {
   const { start, end } = getShownRange(playerState);
 
   return (
-    <StyledMoveList aria-label="Moves">
+    <StyledMoveList ref={listRef} aria-label="Moves" data-one-row={isOneRow}>
       {notations.slice(start, end).map((notation, offset) => {
         const index = start + offset;
         return (

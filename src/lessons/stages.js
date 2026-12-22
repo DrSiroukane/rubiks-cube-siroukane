@@ -92,7 +92,7 @@ const nameAfterCentres = (view) => {
 export const locateStickers = (cube) => nameAfterCentres(viewStickers(cube));
 
 // A sticker list has whole pieces ("UF") and single stickers ("UF:U").
-const parseSticker = (entry) => {
+export const parseSticker = (entry) => {
   const [name, letters = name] = entry.split(":");
   return [sortLetters(name), [...letters]];
 };
