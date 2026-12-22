@@ -10,6 +10,14 @@ On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then wa
 
 You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
 
+## Swipe
+
+Swipe on the cube to turn the layer under your finger, in the direction of the swipe. One swipe is a quarter turn. Drag beside the cube to look at it from another side, and pinch beside it to zoom.
+
+In a lesson you can swipe when it is your turn. While you watch the moves, dragging only looks around.
+
+## Controls
+
 The cube is held with white below and yellow on top.
 
 | Control                          | Keyboard                                        | Action                                                                                   |

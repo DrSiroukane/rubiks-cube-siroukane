@@ -295,7 +295,8 @@ export const lessons = {
         title: "Practise",
         text: [
           "Make the moves below, from left to right. If you get them right, the cube is solved.",
-          "Use the buttons, or the letters on your keyboard with Shift for `'`. For a `2`, turn twice. Made a mistake? Go back one move.",
+          "Swipe on the cube to turn a layer, like you push it with a finger. Drag beside the cube to look around.",
+          "You can also use the buttons, or the letters on a keyboard with Shift for `'`. For a `2`, turn twice. Made a mistake? Go back one move.",
         ],
       },
     },

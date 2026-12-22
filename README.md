@@ -18,7 +18,7 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 ## What you can do
 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
-- **Practise** — solve random cases yourself. The app notices when you get it right, and helps from wherever you are.
+- **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way.
 - **Keep your place** — your progress is saved in the browser.
 

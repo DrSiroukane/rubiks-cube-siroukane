@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast } from "./lessons/fastSolver";
+import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
   formatMove,
@@ -101,6 +102,7 @@ const threeApp = ({
     playerHasSolution: false,
     solutionParts: [],
     shownCase: undefined,
+    canSwipe: true,
     solveMethod: "beginner",
     disposed: false,
   };
@@ -466,10 +468,12 @@ const threeApp = ({
     parts = [],
     isStickerShown,
     isFromBelow,
+    canSwipe,
   }) => {
     player.cancel();
     globals.solutionParts = parts;
     globals.shownCase = id;
+    globals.canSwipe = canSwipe;
     globals.cube = makeCube(setup);
     resetUiPieces(globals.cube);
     paintPieces(isStickerShown);
@@ -711,6 +715,15 @@ const threeApp = ({
     globals.controls.dampingFactor = 0.9;
     globals.controls.autoRotate = autoRotate;
     globals.controls.autoRotateSpeed = autoRotateSpeed;
+    if (playerEnabled) {
+      globals.stopListeningToSwipes = listenToSwipes({
+        container,
+        camera: globals.camera,
+        controls: globals.controls,
+        isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
+        onTurn: turn,
+      });
+    }
 
     globals.timer = new THREE.Timer();
     globals.timer.connect(document);
@@ -753,6 +766,7 @@ const threeApp = ({
     player.cancel();
     window.removeEventListener("resize", onWindowResize);
     globals.resizeObserver?.disconnect();
+    globals.stopListeningToSwipes?.();
     document.removeEventListener("keydown", onDocumentKeyDown);
     eventEmitter.removeAllListeners();
     pieceMaterial.dispose();

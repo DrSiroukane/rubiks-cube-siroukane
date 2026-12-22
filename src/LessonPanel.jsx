@@ -179,6 +179,8 @@ const LessonPanel = ({ onBack }) => {
       parts: isYourTurn ? [] : currentCase.parts,
       isStickerShown: makeStickerFilter(step.shown),
       isFromBelow: step.view === "below",
+      // Only look around while watching, so that a swipe cannot spoil the moves.
+      canSwipe: isYourTurn,
     });
   }, [threeAppActions, view, currentCase, isYourTurn, step]);
 
@@ -252,11 +254,6 @@ const LessonPanel = ({ onBack }) => {
                 <LessonText>{paragraph}</LessonText>
               </p>
             ))}
-            {step.showCaseMoves && (
-              <p>
-                {ui.makeTheseMoves} <code>{currentCase.solution}</code>
-              </p>
-            )}
           </StyledLessonText>
           {step.showStages && (
             <StageList
@@ -279,6 +276,11 @@ const LessonPanel = ({ onBack }) => {
           {(isYourTurn || hasMovesToWatch) && (
             <>
               <MoveList playerState={playerState} />
+              {step.showCaseMoves && (
+                <StyledLessonText>
+                  {ui.makeTheseMoves} <code>{currentCase.solution}</code>
+                </StyledLessonText>
+              )}
               {isYourTurn && (
                 <TurnButtons isNarrow hasFastLayers={lesson.level === 2} />
               )}

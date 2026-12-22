@@ -19,6 +19,7 @@ You need the Node.js version in `.nvmrc`.
 | --------------------------------------- | --------------------------------------------------------------- |
 | `src/three-app.js`                      | The 3D cube: drawing, animation and turning                     |
 | `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player    |
+| `src/swipe.js`                          | Turns a swipe over the cube into a move                         |
 | `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons |
 | `src/home/`                             | The four tabs of the main menu                                  |
 | `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the 3×3 screen     |

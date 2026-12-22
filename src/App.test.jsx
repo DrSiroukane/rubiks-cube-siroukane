@@ -428,6 +428,39 @@ describe("move player", () => {
     expect(screen.getByText("2. Corner and edge pairs")).toBeInTheDocument();
   }, 30_000);
 
+  it("turns the layer under a swipe, but not beside the cube", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 400,
+    });
+    await openScreen("3x3 cube", "?animationSpeed=100");
+    const container = document.querySelector("#visualisation-container");
+    const swipe = async (x, y, dx, dy) => {
+      const pointer = { isPrimary: true, button: 0 };
+      const at = { clientX: x + dx, clientY: y + dy };
+      fireEvent.pointerDown(container, { ...pointer, clientX: x, clientY: y });
+      // Many small steps are still a single turn.
+      fireEvent.pointerMove(document, { ...pointer, ...at });
+      fireEvent.pointerMove(document, { ...pointer, ...at });
+      fireEvent.pointerUp(document, { ...pointer, ...at });
+      await wait(300);
+    };
+    const getNames = () => getMoves().map((move) => move.textContent);
+
+    await swipe(185, 210, 0, -50);
+    expect(getNames()).toEqual(["M'"]);
+    await swipe(185, 210, 50, 0);
+    expect(getNames()).toEqual(["M'", "E"]);
+    // Beside the cube, and too short to be a swipe.
+    await swipe(10, 10, 60, 0);
+    await swipe(185, 210, 5, 0);
+    expect(getNames()).toEqual(["M'", "E"]);
+  });
+
   it("is only shown on the 3x3x3 screen", async () => {
     await openScreen("4x4 cube");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();

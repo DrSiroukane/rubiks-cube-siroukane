@@ -11,7 +11,7 @@ export const getPlayerStatus = (
   isSolving
 ) => {
   if (isSolving) return "Finding a solution…";
-  if (total === 0) return "Scramble the cube, or turn a face";
+  if (total === 0) return "Scramble the cube, or swipe to turn it";
   if (direction < 0) {
     return `Undoing move ${currentIndex + 1} of ${total}: ${notations[currentIndex]}`;
   }
