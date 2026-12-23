@@ -21,6 +21,7 @@ import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
+import { createFrontLabel } from "./frontLabel";
 import { hasClock } from "./lessons/clock";
 import { createTurnArrows } from "./turnArrows";
 import { createTurnClock } from "./turnClock";
@@ -207,6 +208,10 @@ const threeApp = ({
     playerStartCube: undefined,
     playerHasSolution: false,
     solutionParts: [],
+    // Where play stops, until the user goes on.
+    stops: [],
+    // The moves before those of the player.
+    setup: "",
     shownCase: undefined,
     canSwipe: true,
     canTap: false,
@@ -245,6 +250,9 @@ const threeApp = ({
 
   const turnArrows = createTurnArrows();
   const turnClock = createTurnClock();
+  const frontLabel = createFrontLabel();
+
+  const setFrontLabel = (text) => frontLabel.setText(text, globals.container);
 
   const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
@@ -481,6 +489,7 @@ const threeApp = ({
     globals.controls.update(delta);
     globals.animationMixer.update(delta);
     globals.renderer.render(globals.scene, globals.camera);
+    frontLabel.update(globals);
   };
 
   const movePiecesBetweenGroups = (uiPieces, fromGroup, toGroup) => {
@@ -874,9 +883,34 @@ const threeApp = ({
   // Shows a cube mixed up by the setup, for the user to turn or to solve.
   const showSetup = (setup) => {
     player.cancel();
+    globals.setup = setup;
     globals.cube = cubeMoves.makeCube(setup);
     resetUiPieces(globals.cube);
     loadPlayer([]);
+  };
+
+  // The moves that lead from a solved cube to the one that is shown now.
+  const getSetup = () => {
+    const { notations, position } = getPlayerState();
+    return [globals.setup, ...notations.slice(0, position)].join(" ").trim();
+  };
+
+  // Other moves for the same cube, and the position to go to.
+  const replaceSolution = ({ moves, parts, position }) => {
+    player.cancel();
+    globals.cube = globals.playerStartCube;
+    globals.solutionParts = parts;
+    loadPlayer(cubeMoves.parseAlgorithm(moves.join(" ")), true);
+    player.seek(position);
+  };
+
+  const setStops = (positions) => {
+    globals.stops = positions;
+  };
+
+  const play = () => {
+    const position = player.getRestingPosition();
+    player.play(globals.stops.find((stop) => stop > position));
   };
 
   // Finds a solution for the cube as it is now.
@@ -884,6 +918,7 @@ const threeApp = ({
     if (globals.scrambleEnabled) return;
     player.seek(player.getRestingPosition());
     if (getPlayerState().isSolved) return;
+    globals.setup = getSetup();
     loadPlayer([]);
     globals.scrambleEnabled = true;
     emitSettingsChanged();
@@ -1343,6 +1378,7 @@ const threeApp = ({
     // Browsers only allow a limited number of live WebGL contexts, so release this one now.
     globals.renderer.forceContextLoss();
     globals.renderer.domElement.remove();
+    setFrontLabel(null);
   };
 
   const addAxesHelper = () => {
@@ -1461,9 +1497,13 @@ const threeApp = ({
     turn,
     solve,
     setSolveMethod,
+    setFrontLabel,
     showSetup,
+    getSetup,
+    replaceSolution,
+    setStops,
     setTurnMode,
-    play: watch(player.play),
+    play: watch(play),
     pause,
     stepForward: skipLook(watch(player.stepForward)),
     stepBack: skipLook(watch(player.stepBack)),

@@ -160,6 +160,7 @@ export const StyledSide = styled.div`
 
 export const StyledColours = styled.div`
   grid-area: colours;
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
@@ -169,6 +170,11 @@ export const StyledColours = styled.div`
     min-height: 3rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+  ${LOW} {
+    button {
+      min-height: 2.25rem;
+    }
   }
   button[data-over="true"] {
     outline: 3px solid var(--bad);

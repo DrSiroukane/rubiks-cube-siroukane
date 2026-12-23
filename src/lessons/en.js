@@ -39,6 +39,8 @@ export const ui = {
     "Remove all the ticks, the trainer results and your solve times? This cannot be undone.",
   back: "Back",
   next: "Next",
+  // A label on the cube.
+  front: "Front",
   yourTurn: "Your turn",
   solveForTick: "Solve it to get the ✓",
   watchForTick: "Watch it all to get the ✓",
@@ -443,10 +445,60 @@ export const own = {
       "All the pieces are there, but two of them have changed places, and no turn can do that. Compare each side with your cube again. If all is right, somebody has taken the cube apart. Take out any two edges, swap them, and correct their colours here.",
     failed: "That did not work. Please try again.",
   },
-  holdToSolve: {
-    normal:
-      "Hold your cube with green in front and yellow on top. Then make the same moves.",
-    mini: "Hold your cube with the side that you chose in front, as at the start. Then make the same moves.",
+  finished: "This cube is solved. To solve another one, change the colours.",
+  holdColours: {
+    U: "yellow",
+    D: "white",
+    F: "green",
+    B: "blue",
+    R: "orange",
+    L: "red",
+  },
+  // From time to time, somebody with a real cube compares it with the one on the screen.
+  check: {
+    title: "Does yours look like this?",
+    hold: (front, top) =>
+      `Hold your cube with ${front} in front and ${top} on top.`,
+    holdMiniAtStart:
+      "Hold your cube with the side that you chose in front, as at the start.",
+    holdMini: "Hold your cube the same way as this one.",
+    look: "Compare all the sides that you see. The button beside the cube shows the others.",
+    broken:
+      "It looks mixed up now. That is normal here, and it comes back at the end. But yours must look the same.",
+    same: "Yes, go on",
+    different: "It looks different",
+    endTitle: "Is yours solved too?",
+    solved: "Yes, solved!",
+    helpTitle: "No problem, that happens to everybody",
+    help: "Look at it again like this. Is it the same now? If you stopped in the middle, look at the last moves again.",
+    seeAgain: "See the moves again",
+    stillDifferent: "Still different",
+    nowSame: "Now it is the same",
+    typeTitle: "Let us find out what happened",
+    sides: {
+      F: "Hold it like before. Which colours do you see in front? Tap them in.",
+      R: "That is not enough yet. Turn the whole cube to the left, and tap in the side that comes to the front.",
+      B: "One more side. Turn the whole cube to the left again.",
+      L: "The last side. Turn the whole cube to the left again.",
+    },
+    back: "Back",
+    findIt: "Find it",
+    foundTitle: "Found it!",
+    found: "This is how your cube must look now. Is it the same?",
+    slips: {
+      same: () => "Your cube is right: it has the same colours as this one.",
+      stopped: (moves) => `These moves are still missing: \`${moves}\`.`,
+      leftOut: (moves) => `It seems that \`${moves}\` was left out.`,
+      instead: (moves, needed) =>
+        `It seems that you made \`${moves}\` instead of \`${needed}\`.`,
+      extra: (moves) => `It seems that \`${moves}\` was made once too often.`,
+    },
+    mine: "Yes, help me go on",
+    notMine: "No",
+    lostTitle: "Then we start from your cube",
+    lost: "It is not a single wrong move. That does not matter: type in all the colours again, and the app finds the way from there.",
+    tryAgain: "Try again",
+    typeAll: "Type in the colours",
   },
   changeColours: "Change colours",
 };
@@ -544,6 +596,10 @@ const bigExplanations = makeBigExplanations(
 export const questions = makeQuestions(nameColours);
 
 export const explanations = {
+  slip: () => "These are the moves that you made.",
+  goBack: () =>
+    "These moves lead back to where everything was right. Then the solution goes on.",
+
   whiteBelow: () => "Hold the cube with white below and yellow on top.",
 
   lift: ({ piece }) =>
@@ -602,8 +658,8 @@ export const explanations = {
 
   twist: ({ count }) =>
     count === 2
-      ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice."
-      : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times.",
+      ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice. The rest will look broken until the last corner. That is normal."
+      : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times. The rest will look broken until the last corner. That is normal.",
   twistSameWay: ({ moves }) =>
     `Turn only the top to bring the next twisted corner to the same spot. Then repeat the same moves, \`${moves}\`, until its yellow sticker is on top.`,
   finishTwist: ({ moves }) =>

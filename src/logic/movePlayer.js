@@ -104,7 +104,7 @@ export const createMovePlayer = ({
     replaceNext,
     seek,
     cancel,
-    play: () => goTo(total, true),
+    play: (end = total) => goTo(end, true),
     pause: () => goTo(getRestingPosition(), false),
     stepForward: () => goTo(getRestingPosition() + 1, false),
     stepBack: () => goTo(getRestingPosition() - 1, false),

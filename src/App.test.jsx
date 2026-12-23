@@ -12,6 +12,10 @@ import {
 import { Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { solveLikeBeginner } from "./lessons/beginnerSolver";
+import { makeCube } from "./logic/moves3x3";
+import { findChecks } from "./own/checks";
+import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import { STEPS } from "./lessons/lessons";
@@ -2134,6 +2138,7 @@ describe("main menu", () => {
 
   it("solves the user's own cube from its colours", async () => {
     const click = (text) => fireEvent.click(screen.getByText(text));
+    const slow = { timeout: 15_000 };
     await openScreen("My own cube");
     // A solved cube after R, as somebody sees it from side to side.
     const sides = [
@@ -2179,13 +2184,15 @@ describe("main menu", () => {
     fireEvent.click(screen.getByLabelText("Sticker 1: Red"));
     paint("W");
     click("Solve it");
-    await waitFor(
-      () => expect(screen.getByText(/^Next move 1 of/)).toBeInTheDocument(),
-      { timeout: 15_000 }
-    );
+    // First, both cubes must be the same.
+    expect(
+      await screen.findByText("Does yours look like this?", {}, slow)
+    ).toBeInTheDocument();
     expect(document.body).toHaveTextContent(
       "Hold your cube with green in front and yellow on top."
     );
+    click("Yes, go on");
+    expect(screen.getByText(/^Next move 1 of/)).toBeInTheDocument();
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "computer" },
@@ -2201,6 +2208,70 @@ describe("main menu", () => {
       await screen.findByLabelText("White, 0 left", {}, { timeout: 5_000 })
     ).toBeInTheDocument();
   }, 40_000);
+
+  it("finds out what went wrong with the real cube", async () => {
+    const click = (text) => fireEvent.click(screen.getByText(text));
+    const see = (text) => screen.findByText(text, {}, { timeout: 15_000 });
+    const stickers = readStickers(makeCube("R U2 F' L D B2 R' U F2 L'"));
+    window.localStorage.setItem(
+      "rubiks-cube-own",
+      JSON.stringify({ cubeSize: 3, stickers: { 3: stickers } })
+    );
+    await openScreen("My own cube", "?animationSpeed=10");
+    click("Solve it");
+    await see("Does yours look like this?");
+    click("Yes, go on");
+    // It stops by itself where the cubes must be compared.
+    fireEvent.click(screen.getByLabelText("Play"));
+    await see("Does yours look like this?");
+
+    const { setups } = JSON.parse(
+      window.localStorage.getItem("rubiks-cube-own")
+    );
+    const solutionParts = solveLikeBeginner(makeCube(setups[3]));
+    const notations = solutionParts.flatMap(({ moves }) => moves.split(" "));
+    const [end] = findChecks({ solutionParts, notations });
+    // The user made the second move twice.
+    const made = notations.slice(0, end);
+    made.splice(1, 0, made[1]);
+    const real = readStickers(makeCube(`${setups[3]} ${made.join(" ")}`));
+
+    click("It looks different");
+    click("Still different");
+    const names = {
+      F: "Green",
+      R: "Orange",
+      B: "Blue",
+      L: "Red",
+      U: "Yellow",
+      D: "White",
+    };
+    for (const side of "FRBL") {
+      getSpots(3, side)
+        .filter((spot) => !isCentre(spot))
+        .forEach((spot) =>
+          fireEvent.click(
+            within(
+              screen.getByRole("group", { name: "Colours" })
+            ).getByLabelText(names[real[spot]])
+          )
+        );
+      click("Find it");
+      if (screen.queryByText("Found it!")) break;
+    }
+    expect(screen.getByText("Found it!")).toBeInTheDocument();
+    expect(document.body).toHaveTextContent(
+      /It seems that you made .* instead of/
+    );
+
+    // Back to where it was right, and then on with the solution.
+    click("Yes, help me go on");
+    expect(document.body).toHaveTextContent(/These moves lead back/);
+    fireEvent.click(screen.getByLabelText("Play"));
+    await see("Does yours look like this?");
+    click("Yes, go on");
+    expect(document.body).toHaveTextContent("1. White cross");
+  }, 60_000);
 
   it("shows the names that cubers use", async () => {
     openApp();

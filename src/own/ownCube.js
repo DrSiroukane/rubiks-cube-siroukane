@@ -10,6 +10,8 @@ import {
   completeFacelets,
   findRotation,
   makeEmpty,
+  readStickers,
+  readStickersHeldNormally,
 } from "./facelets.js";
 
 export const OWN_SIZES = [3, 2];
@@ -84,3 +86,13 @@ export const findSetup = async (stickers, cubeSize) => {
 };
 
 export const saveSetup = (setup) => saveOf("setups", setup);
+
+// How far the user is with the real cube, to go on from there after a pause.
+export const saveCube = (cube, setup) => {
+  saveSetup(setup);
+  if (getOwnCube().cubeSize === 2) {
+    saveOf("stickers", readStickers(cube, 2));
+  } else {
+    saveOf("stickers", readStickersHeldNormally(cube));
+  }
+};

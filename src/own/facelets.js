@@ -1,3 +1,6 @@
+import { exportFacelets } from "../logic/notation.js";
+import { parseAlgorithm } from "../logic/moves3x3.js";
+
 // The colours of a real cube, as somebody typed them in. There are 54 stickers, face
 // after face (U R F D L B) and row after row, like the solver reads them. Each colour
 // has the letter of the face where it is on the cube of the app: yellow is U, green F.
@@ -61,6 +64,21 @@ export const countColour = (stickers, colour) =>
   stickers.filter((sticker) => sticker === colour).length;
 
 export const getNumOfColour = (cubeSize) => cubeSize * cubeSize;
+
+// The stickers of a cube of the app, in the order of this file. exportFacelets reads
+// the top from front to back.
+export const readStickers = (cube, cubeSize = 3) => {
+  const facelets = exportFacelets(cube);
+  const [front, middle, back] = [0, 3, 6].map((start) =>
+    facelets.slice(start, start + 3)
+  );
+  return [...back, ...middle, ...front, ...facelets.slice(FACE_SIZE)].map(
+    (colour, index) =>
+      cubeSize === 2 && !CORNER_SPOTS.includes(index % FACE_SIZE)
+        ? null
+        : colour
+  );
+};
 
 const readPlaces = (stickers, places) =>
   places.map((spots) => ({
@@ -198,11 +216,27 @@ export const completeFacelets = (stickers, cubeSize) => {
   return full.join("");
 };
 
-// The rotation of the whole cube, from how the app holds it to how a 2x2 was held.
-const ROTATIONS = ["", "x", "x2", "x'", "z", "z'"].flatMap((tilt) =>
+// Every way to hold a cube.
+export const ROTATIONS = ["", "x", "x2", "x'", "z", "z'"].flatMap((tilt) =>
   ["", "y", "y2", "y'"].map((turn) => `${tilt} ${turn}`.trim())
 );
 
+const rotate = (cube, rotation) =>
+  parseAlgorithm(rotation).reduce(
+    (turned, move) => move.makeMove(turned),
+    cube
+  );
+
+// The stickers of a 3x3 when it is held with yellow on top and green in front.
+export const readStickersHeldNormally = (cube) =>
+  ROTATIONS.map((rotation) => readStickers(rotate(cube, rotation))).find(
+    (stickers) =>
+      stickers.every((colour, index) =>
+        isCentre(index) ? colour === getFace(index) : true
+      )
+  );
+
+// The rotation of the whole cube, from how the app holds it to how a 2x2 was held.
 export const findRotation = (stickers, cubeSize, readCentres) => {
   if (cubeSize === 3) return "";
   const centres = findCentres(stickers);

@@ -14,6 +14,10 @@ import { own, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
+import { useFrontLabel } from "./useFrontLabel";
+import { useWakeLock } from "./useWakeLock";
+import RealCubeCheck from "./own/RealCubeCheck";
+import { useRealCube } from "./own/useRealCube";
 
 const METHODS = {
   2: ["beginner", "fast", "computer"],
@@ -50,7 +54,22 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
-  usePieceFocus({ cubeSize: settings.cubeSize, playerState });
+  const { cubeSize } = settings;
+  const realCube = useRealCube({ isOn: isOwnCube, cubeSize, playerState });
+  usePieceFocus({ cubeSize, playerState, isPlain: realCube.isAsking });
+  useWakeLock(isOwnCube);
+  useFrontLabel(isOwnCube || settings.solveMethod === "beginner");
+
+  if (realCube.isAsking) {
+    return (
+      <RealCubeCheck
+        realCube={realCube}
+        playerState={playerState}
+        cubeSize={cubeSize}
+        onChangeColours={onChangeColours}
+      />
+    );
+  }
 
   return (
     <StyledPanel>
@@ -62,10 +81,8 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
         >
           {getPlayerStatus(playerState, isSolving)}
         </Typography>
-        {isOwnCube && playerState.hasSolution && playerState.position === 0 && (
-          <Typography sx={{ textAlign: "center" }}>
-            {own.holdToSolve[settings.cubeSize === 2 ? "mini" : "normal"]}
-          </Typography>
+        {isOwnCube && playerState.isSolved && (
+          <Typography sx={{ textAlign: "center" }}>{own.finished}</Typography>
         )}
         {playerState.solutionParts.length > 0 && (
           <SolutionGuide playerState={playerState} />
@@ -111,7 +128,10 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
                 cubeSize={settings.cubeSize}
                 value={settings.solveMethod}
                 disabled={isSolving}
-                onChange={threeAppActions.setSolveMethod}
+                onChange={(method) => {
+                  realCube.keepConfirmed();
+                  threeAppActions.setSolveMethod(method);
+                }}
               />
             )}
           </StyledRow>

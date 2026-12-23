@@ -1,0 +1,62 @@
+// One side of a real cube to type in, and the colours for it.
+import { own } from "../lessons/words";
+import { StyledColours, StyledSide } from "./OwnCubeScreen.styles";
+import { COLOURS, isCentre } from "./facelets";
+import { getPaint } from "./paint";
+
+// spots: the stickers of this side. spot: the one that gets the next colour.
+export const SideEditor = ({
+  stickers,
+  cubeSize,
+  side,
+  spots,
+  spot,
+  wrongSpots = [],
+  onChoose,
+}) => (
+  <StyledSide
+    role="group"
+    aria-label={own.sides[side]}
+    data-size={cubeSize}
+    style={{ gridTemplateColumns: `repeat(${cubeSize}, auto)` }}
+  >
+    {spots.map((one, index) => (
+      <button
+        key={one}
+        type="button"
+        aria-label={own.sticker(
+          index + 1,
+          own.colours[stickers[one]] ?? own.noColour
+        )}
+        aria-pressed={one === spot}
+        data-empty={!stickers[one]}
+        data-wrong={wrongSpots.includes(one)}
+        disabled={cubeSize === 3 && isCentre(one)}
+        style={getPaint(stickers[one])}
+        onClick={() => onChoose(one)}
+      />
+    ))}
+  </StyledSide>
+);
+
+// getNumLeft: how many stickers of a colour are missing, if that matters.
+export const ColourButtons = ({ getNumLeft, onPaint }) => (
+  <StyledColours role="group" aria-label={own.chooseColour}>
+    {COLOURS.map((colour) => {
+      const name = own.colours[colour];
+      const numLeft = getNumLeft?.(colour);
+      return (
+        <button
+          key={colour}
+          type="button"
+          aria-label={getNumLeft ? own.colourLeft(name, numLeft) : name}
+          data-over={numLeft < 0}
+          style={getPaint(colour)}
+          onClick={() => onPaint(colour)}
+        >
+          {numLeft}
+        </button>
+      );
+    })}
+  </StyledColours>
+);

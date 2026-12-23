@@ -1,18 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { exportFacelets } from "../logic/notation.js";
 import {
   isMiniSolved,
   isSolvedHoweverHeld,
   makeCube,
 } from "../logic/moves3x3.js";
 import { solveLikeBeginner } from "../lessons/beginnerSolver.js";
+import { solveFast } from "../lessons/fastSolver.js";
 import { solveMini } from "../lessons/miniSolver.js";
+import { findChecks } from "./checks.js";
 import {
   COLOURS,
-  FACES,
+  ROTATIONS,
   findProblem,
   getSpots,
   makeEmpty,
+  readStickers,
+  readStickersHeldNormally,
 } from "./facelets.js";
 import {
   chooseOwnSize,
@@ -21,6 +24,7 @@ import {
   getOwnCube,
   setSticker,
 } from "./ownCube.js";
+import { addWayBack, findSlips, matchSlips } from "./slips.js";
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -31,18 +35,8 @@ const makeScramble = () =>
   ).join(" ");
 
 // What somebody sees who looks at each side of this cube.
-const readCube = (algorithm, cubeSize = 3) => {
-  const facelets = exportFacelets(makeCube(algorithm));
-  // The up face is read from front to back.
-  const seen = [
-    ...facelets.slice(6, 9),
-    ...facelets.slice(3, 6),
-    ...facelets.slice(0, 3),
-    ...facelets.slice(9),
-  ];
-  const spots = FACES.flatMap((face) => getSpots(cubeSize, face));
-  return seen.map((colour, index) => (spots.includes(index) ? colour : null));
-};
+const readCube = (algorithm, cubeSize = 3) =>
+  readStickers(makeCube(algorithm), cubeSize);
 
 const swap = (stickers, ...pairs) =>
   pairs.reduce((current, [a, b]) => {
@@ -154,9 +148,146 @@ describe("the solution of a real cube", () => {
     }
   }, 30_000);
 
+  it("starts from any moment of it, however it is held", () => {
+    const stickers = readStickersHeldNormally(makeCube("R U y F x' D"));
+    expect([stickers[4], stickers[22]]).toEqual(["U", "F"]);
+    expect(findProblem(stickers, 3)).toBeNull();
+  });
+
   it("needs no moves for a solved one", async () => {
     expect(await findSetup(readCube(""), 3)).toBe("");
     expect(await findSetup(readCube("y", 2), 2)).toBe("y");
+  });
+});
+
+const split = (algorithm) => algorithm.split(" ").filter(Boolean);
+
+describe("a slip on the way", () => {
+  // The moves between two checks of a real solution.
+  const makeSection = (solve = solveLikeBeginner) => {
+    const scramble = makeScramble();
+    const solutionParts = solve(makeCube(scramble));
+    const notations = solutionParts.flatMap(({ moves }) => split(moves));
+    const checks = findChecks({ solutionParts, notations });
+    const index = Math.floor(Math.random() * checks.length);
+    const start = checks[index - 1] ?? 0;
+    const before = [scramble, ...notations.slice(0, start)].join(" ");
+    const moves = notations.slice(start, checks[index]);
+    return { solutionParts, notations, start, before, moves };
+  };
+
+  it("is asked about between the parts, and at the end", () => {
+    for (let i = 0; i < 10; i++) {
+      const solutionParts = solveLikeBeginner(makeCube(makeScramble()));
+      const notations = solutionParts.flatMap(({ moves }) => split(moves));
+      const checks = findChecks({ solutionParts, notations });
+      expect(checks.at(-1)).toBe(notations.length);
+      expect(checks.length).toBeGreaterThan(8);
+      expect(checks.length).toBeLessThan(28);
+      expect(checks).toEqual([...new Set(checks)].sort((a, b) => a - b));
+    }
+    const notations = split("R U F2 D L B U2");
+    expect(findChecks({ solutionParts: [], notations })).toEqual([5, 7]);
+  });
+
+  it("is found from the colours of the sides", () => {
+    const numSides = [0, 0, 0, 0];
+    for (let i = 0; i < 40; i++) {
+      const { before, moves } = makeSection();
+      const index = Math.floor(Math.random() * moves.length);
+      const others = [..."UDLRFB"].flatMap((face) => [face, `${face}'`]);
+      const made = [...moves];
+      // Another move, or none.
+      made.splice(index, 1, ...(i % 2 ? [pickRandom(others)] : []));
+      const slips = findSlips(makeCube(before), moves);
+
+      // The user turns the whole cube until the centres are like on the screen.
+      const wanted = readCube([before, ...moves].join(" "));
+      const centres = [4, 22];
+      const turn = ROTATIONS.find((rotation) => {
+        const stickers = readCube([before, ...made, rotation].join(" "));
+        return centres.every((spot) => stickers[spot] === wanted[spot]);
+      });
+      const real = readCube([before, ...made, turn].join(" "));
+
+      const typed = makeEmpty(2);
+      const sides = [..."FRBL"];
+      let matches = slips;
+      let count = 0;
+      while (matches.length > 1 && count < sides.length) {
+        getSpots(3, sides[count++]).forEach((spot) => {
+          typed[spot] = real[spot];
+        });
+        matches = matchSlips(slips, typed);
+      }
+      numSides[count - 1] += 1;
+      expect(matches).toHaveLength(1);
+      const [slip] = matches;
+      expect(slip.stickers).toEqual(real);
+      // The way back really leads back.
+      const fixed = [before, ...slip.made, ...slip.back].join(" ");
+      expect(readCube(fixed)).toEqual(
+        readCube([before, ...moves.slice(0, slip.numRight)].join(" "))
+      );
+    }
+    // One side is nearly always enough.
+    expect(numSides[0]).toBeGreaterThan(20);
+  }, 60_000);
+
+  it("is told in the way that it happened", () => {
+    const find = (moves, made) =>
+      findSlips(makeCube("R2 U F"), split(moves)).find(
+        ({ stickers }) => stickers.join() === readCube(`R2 U F ${made}`).join()
+      );
+    const moves = "R U R' F";
+    expect(find(moves, moves)).toMatchObject({ id: "same", back: [] });
+    expect(find(moves, "R U")).toMatchObject({
+      id: "stopped",
+      moves: "R' F",
+      back: [],
+      numRight: 2,
+    });
+    expect(find(moves, "R U R F")).toMatchObject({
+      id: "instead",
+      moves: "R",
+      needed: "R'",
+      back: ["F'", "R'"],
+    });
+    expect(find(moves, "R R' F")).toMatchObject({ id: "leftOut", moves: "U" });
+    expect(find(moves, "R U R' F D")).toMatchObject({
+      id: "extra",
+      moves: "D",
+      back: ["D'"],
+      numRight: 4,
+    });
+    // Once too often.
+    expect(find("U R U R' U'", "U R U R' U' R U R' U'")).toMatchObject({
+      id: "extra",
+      moves: "R U R' U'",
+    });
+  });
+
+  it("puts the way back into the solution", () => {
+    for (let i = 0; i < 20; i++) {
+      const section = makeSection(i % 2 ? solveFast : undefined);
+      const { solutionParts, notations, start, before, moves } = section;
+      const slips = findSlips(makeCube(before), moves).filter(
+        ({ back }) => back.length > 0
+      );
+      const slip = pickRandom(slips);
+      const parts = addWayBack({ solutionParts, notations, start, slip });
+      expect(parts.every((part) => part.moves && part.stage)).toBe(true);
+      const all = parts.map((part) => part.moves).join(" ");
+      const scramble = before.split(" ").slice(0, 25).join(" ");
+      expect(isSolvedHoweverHeld(makeCube(`${scramble} ${all}`))).toBe(true);
+      const position = start + slip.made.length;
+      const checks = findChecks({
+        solutionParts: parts,
+        notations: split(all),
+      });
+      expect(checks).toContain(position);
+      expect(checks).toContain(position + slip.back.length);
+    }
   });
 });
 

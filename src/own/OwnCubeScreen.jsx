@@ -6,23 +6,20 @@ import LessonText from "../LessonText";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { app, own } from "../lessons/words";
+import { ColourButtons, SideEditor } from "./SideEditor";
 import {
-  StyledColours,
   StyledHowTo,
   StyledNet,
   StyledOwnButtons,
   StyledOwnCube,
-  StyledSide,
   StyledSize,
 } from "./OwnCubeScreen.styles";
 import {
-  COLOURS,
   countColour,
   findProblem,
   getFace,
   getNumOfColour,
   getSpots,
-  isCentre,
 } from "./facelets";
 import {
   OWN_SIZES,
@@ -34,16 +31,7 @@ import {
   setSticker,
   subscribeToOwnCube,
 } from "./ownCube";
-
-const PAINT = {
-  U: { background: "#ffe500", color: "#16202c" },
-  D: { background: "#ffffff", color: "#16202c" },
-  F: { background: "#0a8a2a", color: "#ffffff" },
-  B: { background: "#1450d8", color: "#ffffff" },
-  R: { background: "#ff8c00", color: "#16202c" },
-  L: { background: "#d80000", color: "#ffffff" },
-};
-const EMPTY_PAINT = { background: "#4a4f57", color: "#ffffff" };
+import { getPaint } from "./paint";
 
 // Around the cube first, as that needs no thinking about what is up.
 const ORDER = [..."FRBLUD"];
@@ -84,7 +72,7 @@ const Net = ({ stickers, cubeSize, side, wrongSpots, onSelect }) => (
                 height={0.8 * scale}
                 rx={0.15}
                 data-wrong={wrongSpots.includes(spot)}
-                fill={(PAINT[stickers[spot]] ?? EMPTY_PAINT).background}
+                fill={getPaint(stickers[spot]).background}
               />
             ))}
             <rect data-frame x={x} y={y} width={2.9} height={2.9} rx={0.3} />
@@ -189,47 +177,21 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
           </LessonText>
         </StyledLessonText>
       </StyledHowTo>
-      <StyledSide
-        role="group"
-        aria-label={own.sides[side]}
-        data-size={cubeSize}
-        style={{ gridTemplateColumns: `repeat(${cubeSize}, auto)` }}
-      >
-        {spots.map((one, index) => (
-          <button
-            key={one}
-            type="button"
-            aria-label={own.sticker(
-              index + 1,
-              own.colours[stickers[one]] ?? own.noColour
-            )}
-            aria-pressed={one === spot}
-            data-empty={!stickers[one]}
-            data-wrong={wrongSpots.includes(one)}
-            disabled={cubeSize === 3 && isCentre(one)}
-            style={PAINT[stickers[one]] ?? EMPTY_PAINT}
-            onClick={() => setChosenSpot(one)}
-          />
-        ))}
-      </StyledSide>
-      <StyledColours role="group" aria-label={own.chooseColour}>
-        {COLOURS.map((colour) => {
-          const numLeft =
-            getNumOfColour(cubeSize) - countColour(stickers, colour);
-          return (
-            <button
-              key={colour}
-              type="button"
-              aria-label={own.colourLeft(own.colours[colour], numLeft)}
-              data-over={numLeft < 0}
-              style={PAINT[colour]}
-              onClick={() => paint(colour)}
-            >
-              {numLeft}
-            </button>
-          );
-        })}
-      </StyledColours>
+      <SideEditor
+        stickers={stickers}
+        cubeSize={cubeSize}
+        side={side}
+        spots={spots}
+        spot={spot}
+        wrongSpots={wrongSpots}
+        onChoose={setChosenSpot}
+      />
+      <ColourButtons
+        getNumLeft={(colour) =>
+          getNumOfColour(cubeSize) - countColour(stickers, colour)
+        }
+        onPaint={paint}
+      />
       <StyledOwnButtons>
         <StyledRow data-spread="true">
           <Button onClick={clear}>{own.clear}</Button>

@@ -40,6 +40,8 @@ export const ui = {
     "Supprimer toutes les coches, les résultats de l'entraîneur et tes temps ? C'est définitif.",
   back: "Retour",
   next: "Suivant",
+  // A label on the cube.
+  front: "Devant",
   yourTurn: "À toi",
   solveForTick: "Résous-le pour avoir la ✓",
   watchForTick: "Regarde tout pour avoir la ✓",
@@ -453,10 +455,61 @@ export const own = {
       "Toutes les pièces sont là, mais deux d'entre elles ont échangé leurs places, et aucun mouvement ne peut faire ça. Compare encore chaque face avec ton cube. Si tout est juste, quelqu'un a démonté le cube. Sors deux arêtes, échange-les, et corrige leurs couleurs ici.",
     failed: "Ça n'a pas marché. Essaie encore une fois.",
   },
-  holdToSolve: {
-    normal:
-      "Tiens ton cube avec le vert devant et le jaune en haut. Puis fais les mêmes mouvements.",
-    mini: "Tiens ton cube avec la face que tu as choisie devant, comme au début. Puis fais les mêmes mouvements.",
+  finished:
+    "Ce cube est résolu. Pour en résoudre un autre, change les couleurs.",
+  holdColours: {
+    U: "le jaune",
+    D: "le blanc",
+    F: "le vert",
+    B: "le bleu",
+    R: "l'orange",
+    L: "le rouge",
+  },
+  check: {
+    title: "Le tien est-il comme celui-ci ?",
+    hold: (front, top) =>
+      `Tiens ton cube avec ${front} devant et ${top} en haut.`,
+    holdMiniAtStart:
+      "Tiens ton cube avec la face que tu as choisie devant, comme au début.",
+    holdMini: "Tiens ton cube de la même façon que celui-ci.",
+    look: "Compare toutes les faces que tu vois. Le bouton à côté du cube montre les autres.",
+    broken:
+      "Il a l'air mélangé maintenant. C'est normal ici, et tout revient à la fin. Mais le tien doit être pareil.",
+    same: "Oui, continuer",
+    different: "Il est différent",
+    endTitle: "Le tien est-il résolu aussi ?",
+    solved: "Oui, résolu !",
+    helpTitle: "Pas de problème, ça arrive à tout le monde",
+    help: "Regarde-le encore une fois comme ça. Est-il pareil maintenant ? Si tu t'es arrêté au milieu, regarde encore les derniers mouvements.",
+    seeAgain: "Revoir les mouvements",
+    stillDifferent: "Toujours différent",
+    nowSame: "Maintenant, il est pareil",
+    typeTitle: "Cherchons ce qui s'est passé",
+    sides: {
+      F: "Tiens-le comme avant. Quelles couleurs vois-tu devant ? Entre-les.",
+      R: "Ça ne suffit pas encore. Tourne tout le cube vers la gauche, et entre la face qui arrive devant.",
+      B: "Encore une face. Tourne encore tout le cube vers la gauche.",
+      L: "La dernière face. Tourne encore tout le cube vers la gauche.",
+    },
+    back: "Retour",
+    findIt: "Chercher",
+    foundTitle: "Trouvé !",
+    found: "Voici comment ton cube doit être maintenant. Est-il pareil ?",
+    slips: {
+      same: () => "Ton cube est juste : il a les mêmes couleurs que celui-ci.",
+      stopped: (moves) => `Il manque encore ces mouvements : \`${moves}\`.`,
+      leftOut: (moves) => `On dirait que \`${moves}\` a été oublié.`,
+      instead: (moves, needed) =>
+        `On dirait que tu as fait \`${moves}\` au lieu de \`${needed}\`.`,
+      extra: (moves) =>
+        `On dirait que \`${moves}\` a été fait une fois de trop.`,
+    },
+    mine: "Oui, aide-moi à continuer",
+    notMine: "Non",
+    lostTitle: "Alors on repart de ton cube",
+    lost: "Ce n'est pas un seul mouvement faux. Ce n'est pas grave : entre encore toutes les couleurs, et l'application trouve le chemin à partir de là.",
+    tryAgain: "Réessayer",
+    typeAll: "Entrer les couleurs",
   },
   changeColours: "Changer les couleurs",
 };
@@ -553,6 +606,10 @@ const bigExplanations = makeBigExplanations(
 export const questions = makeQuestions(nameColours);
 
 export const explanations = {
+  slip: () => "Ce sont les mouvements que tu as faits.",
+  goBack: () =>
+    "Ces mouvements ramènent là où tout était juste. Ensuite, la solution continue.",
+
   whiteBelow: () => "Tiens le cube avec le blanc en bas et le jaune en haut.",
 
   lift: ({ piece }) =>
@@ -612,8 +669,8 @@ export const explanations = {
 
   twist: ({ count }) =>
     count === 2
-      ? "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune regarde à droite : fais `R' D' R D` deux fois."
-      : "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune est face à toi : fais `R' D' R D` quatre fois.",
+      ? "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune regarde à droite : fais `R' D' R D` deux fois. Le reste aura l'air cassé jusqu'au dernier coin. C'est normal."
+      : "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune est face à toi : fais `R' D' R D` quatre fois. Le reste aura l'air cassé jusqu'au dernier coin. C'est normal.",
   twistSameWay: ({ moves }) =>
     `Tourne seulement le haut pour amener le prochain coin mal orienté au même endroit. Puis répète les mêmes mouvements, \`${moves}\`, jusqu'à ce que son autocollant jaune soit en haut.`,
   finishTwist: ({ moves }) =>

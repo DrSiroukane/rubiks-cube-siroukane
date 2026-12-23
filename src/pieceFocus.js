@@ -16,6 +16,7 @@ import { getCubeSize, getMovesOfSize, solveFrom } from "./lessons/lessons";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { getStage, getStagesOf } from "./lessons/stages";
 import { findBestSide, findTurnedSide } from "./lessons/viewSide";
+import { GO_BACK, SLIP } from "./own/checks";
 import { hasFocus, subscribeToWatching } from "./watching";
 
 const makeMoves = (cubeSize, cube, algorithm) =>
@@ -113,12 +114,23 @@ const findFocusOfPart = (cubeSize, playerState) => {
 export const canFocus = ({ lesson, focus }) =>
   lesson.level > 0 && focus?.length !== 0;
 
+const isWayBack = (playerState) => {
+  const { solutionParts } = playerState;
+  const groups = solutionParts.map(({ moves }) => moves);
+  const { note } = solutionParts[getGroupIndex(groups, playerState)];
+  return [SLIP, GO_BACK].includes(note.id);
+};
+
 const findWatchedFocus = (cubeSize, playerState, step) => {
   const { hasSolution, solutionParts, position, total, direction } =
     playerState;
   // At the end everything can be seen again.
   if (!hasSolution || (position === total && direction === 0)) return null;
-  if (solutionParts.length > 0) return findFocusOfPart(cubeSize, playerState);
+  if (solutionParts.length > 0) {
+    const focus = findFocusOfPart(cubeSize, playerState);
+    // On the way back after a slip, no pieces are more important than others.
+    return isWayBack(playerState) ? { ...focus, ids: [], shownIds: [] } : focus;
+  }
   return step ? findFocusOfStep(cubeSize, playerState, step) : null;
 };
 
@@ -134,6 +146,7 @@ const findSideOfUser = (playerState, startSide) => {
 // step: only for a lesson, as a solution says itself what its parts are about.
 // hint: when the user turns the cube.
 // startSide: where to look from before the first move of the user.
+// isPlain: nothing stands out, as the user compares all the colours.
 // isTimed: the cube is only seen from another side if the user wants that.
 export const usePieceFocus = ({
   cubeSize,
@@ -142,10 +155,11 @@ export const usePieceFocus = ({
   step,
   hint,
   startSide = "right",
+  isPlain = false,
   isTimed = false,
 }) => {
   const threeAppActions = useThreeAppActions();
-  const isOn = useSyncExternalStore(subscribeToWatching, hasFocus);
+  const isOn = useSyncExternalStore(subscribeToWatching, hasFocus) && !isPlain;
   const { shownCase } = playerState;
   // Until the new cube is shown, the player is still about the previous one.
   const watched =
@@ -153,11 +167,12 @@ export const usePieceFocus = ({
   const focus = hint ?? (isOn ? watched : null);
   const key = focus?.ids.join();
   const shownKey = focus?.shownIds.join();
-  const side =
+  const usualSide =
     (hint ?? watched)?.side ??
     (shownCase === view && !isTimed
       ? findSideOfUser(playerState, startSide)
       : null);
+  const side = isPlain ? startSide : usualSide;
 
   useEffect(
     () => threeAppActions.setArrowsEnabled(isOn),

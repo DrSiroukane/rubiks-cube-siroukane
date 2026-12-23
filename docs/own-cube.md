@@ -30,10 +30,24 @@ The [computer solver](solving.md#the-computer-solver) finds a solution first. It
 
 For a 2×2, the corner at the back, on the left and at the bottom tells which colours the missing centres would have. The solver also needs edges, so it gets solved ones, with two of them swapped if the corners need that.
 
+## With the real cube in the hand
+
+The app cannot see the real cube. So it stops after every eight turns or more, always at the end of a part, and asks "Does yours look like this?". There, all the colours can be seen. The computer method stops after every five turns.
+
+If yours looks different, the app first says how to hold it, and offers to play the last moves again. If that does not help, the user taps in the side in front. `findSlips` then tries every way to make one mistake since the last check: a move that was left out, made twice, or made in another way, and also a few moves together. It keeps those that give the colours that the user sees. One side is nearly always enough. If not, it asks for the next one. Then it shows that cube and says what probably happened, such as "It seems that you made `R2` instead of `R`". The way back becomes a part of the solution.
+
+For more than one mistake, and for a 2×2, which has no centres that say how it is held, the user types in the colours again.
+
+At every check, the browser saves how far the cube is. After a phone call, the solution goes on from there.
+
 ## Files
 
 | File                        | What it does                                                |
 | --------------------------- | ----------------------------------------------------------- |
 | `src/own/facelets.js`       | The stickers, the checks, and the 2×2 as a 3×3              |
 | `src/own/ownCube.js`        | What the browser remembers, and the moves that mix the cube |
-| `src/own/OwnCubeScreen.jsx` | The screen                                                  |
+| `src/own/OwnCubeScreen.jsx` | The screen for the colours                                  |
+| `src/own/checks.js`         | Where to stop and compare                                   |
+| `src/own/slips.js`          | Finds the mistake, and the way back                         |
+| `src/own/useRealCube.js`    | What is asked, and what the answers do                      |
+| `src/own/RealCubeCheck.jsx` | The questions                                               |

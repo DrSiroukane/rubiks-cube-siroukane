@@ -73,6 +73,7 @@ import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
 import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
+import { useFrontLabel } from "./useFrontLabel";
 import { useWatched } from "./useWatched";
 
 const STAGES_BY_LEVEL = {
@@ -191,6 +192,9 @@ const StageList = ({ cube, stages }) => {
   );
 };
 
+// Where beginners still have to get used to how the cube is held.
+const FRONT_LEVELS = [0, 1, 5];
+
 // The buttons of the furthest stage that this cube got to, up to the goal. The
 // centres come apart in the middle of many algorithms, and then the buttons must
 // not change.
@@ -225,6 +229,7 @@ const LessonPanel = ({ onBack }) => {
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
+  useFrontLabel(FRONT_LEVELS.includes(lesson.level) && !step.hasClock);
   const names = useMemo(
     () => findNames(getPuzzleSteps(settings.cubeSize).slice(0, stepIndex)),
     [settings.cubeSize, stepIndex]
