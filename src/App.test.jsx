@@ -51,7 +51,9 @@ vi.mock("three/examples/jsm/controls/OrbitControls", () => ({
     addEventListener(name, listener) {
       this.listeners[name] = listener;
     }
-    update() {}
+    update() {
+      this.camera.lookAt(0, 0, 0);
+    }
     reset() {}
     dispose() {}
   },
@@ -1240,6 +1242,41 @@ describe("lessons", () => {
     expect(getPlaces()).not.toEqual(places);
   }, 20_000);
 
+  it("shows all sides before an exercise, until the first turn", async () => {
+    await openLesson("placeCorners");
+    for (let i = 0; i < 4; i++) click("Next");
+    let seenBack = false;
+    for (let i = 0; i < 11; i++) {
+      await wait(500);
+      seenBack ||= Math.abs(getCameraAngle()) > 2.5;
+    }
+    expect(seenBack).toBe(true);
+    expect(getCameraAngle()).toBeCloseTo(Math.atan2(4, 12));
+
+    click("Try another");
+    await wait(2300);
+    expect(Math.abs(getCameraAngle())).toBeGreaterThan(1);
+    const places = getPlaces();
+    turn("R");
+    await wait(600);
+    expect(getPlaces()).not.toEqual(places);
+    await wait(1500);
+    expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
+  }, 20_000);
+
+  it("turns the layer under a swipe while the cube shows its sides", async () => {
+    mockSize();
+    await openLesson("placeCorners");
+    for (let i = 0; i < 4; i++) click("Next");
+    await wait(2500);
+    // The back is in front now.
+    expect(Math.abs(getCameraAngle())).toBeGreaterThan(1.5);
+    await swipe(200, 150, 50, 0);
+    expect(screen.getByLabelText("Moves")).toHaveTextContent(/^U'$/);
+    await wait(1500);
+    expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
+  }, 20_000);
+
   it("does not wait for that look when the learner goes on", async () => {
     await openLesson("yellowEdges");
     click("Next");
@@ -1457,9 +1494,9 @@ describe("lessons", () => {
       mockSize();
       await openLesson(lesson);
       for (let i = 0; i < numSteps; i++) click("Next");
-      // Until the cube is seen from the right again.
+      // Until the cube is seen from the right again, after showing all its sides.
       await wait(100);
-      await wait(900);
+      await wait(isLocked ? 900 : 5900);
       await swipe(185, 210, 0, -50);
       const hint = screen.queryByText(/^You do not need the middle layers/);
       if (isLocked) {

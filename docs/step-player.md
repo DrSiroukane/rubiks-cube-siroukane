@@ -59,7 +59,7 @@ In an exercise, the light bulb is a hint: it lights up the pieces to solve next,
 
 The front and the top can always be seen, and also the right side or the left one. The camera goes to the side where most happens: to the left for `L' U L`, and to the right for `R U R'`. For a piece at the back it goes a bit further around. It only does so between two parts, never in the middle of an algorithm, and it is only the camera that moves, so every layer keeps its letter. When you make the moves yourself, it follows your turns, but not while the clock of the trainer is running. If you turn the cube to look from another side, that view stays until the next cube. Only a hint about pieces that you cannot see from there turns it again.
 
-On the last layer, what to do often depends on the back. So in those lessons the cube shows all its sides once before the moves are played, and **Play** waits for it. In some steps it does that again before a later part. **Next move** does not wait.
+On the last layer, what to do often depends on the back. So in those lessons the cube shows all its sides once before the moves are played, and **Play** waits for it. In some steps it does that again before a later part. **Next move** does not wait. The exercises that start on the last layer begin with the same look, and your first turn ends it.
 
 The button in the corner beside the cube shows the other side at any time, and you can still drag beside the cube.
 

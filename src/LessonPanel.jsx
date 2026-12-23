@@ -41,7 +41,10 @@ import {
   needsMiddle,
   solveFrom,
 } from "./lessons/lessons";
-import { findLookPositions } from "./lessons/lookRound";
+import {
+  findLookPositions,
+  findLookPositionsOfPractice,
+} from "./lessons/lookRound";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
 import {
@@ -238,7 +241,9 @@ const LessonPanel = ({ onBack }) => {
       isStickerShown: makeStickerFilter(currentCase.shown ?? step.shown),
       isFromBelow: step.view === "below",
       tour,
-      lookPositions: isYourTurn ? [] : findLookPositions(step, currentCase),
+      lookPositions: isYourTurn
+        ? findLookPositionsOfPractice(step)
+        : findLookPositions(step, currentCase),
       // Only look around while watching, so that a swipe cannot spoil the moves.
       canSwipe: isYourTurn,
       canTap: Boolean(question),

@@ -797,6 +797,7 @@ const threeApp = ({
     if (globals.scrambleEnabled || globals.canTap) return;
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
+    endLook();
     globals.isUserTurning = true;
     globals.hintedMove = null;
     const move = cubeMoves.parseMove(notation);
@@ -996,12 +997,15 @@ const threeApp = ({
   };
 
   // The user does not want to wait.
+  const endLook = () => {
+    if (!isLookingRound()) return;
+    if (globals.waitingMove) player.seek(player.getState().position);
+    globals.tour = null;
+    setSide(globals.side, { isAgain: true });
+  };
+
   const skipLook = (action) => () => {
-    if (isLookingRound()) {
-      if (globals.waitingMove) player.seek(player.getState().position);
-      globals.tour = null;
-      setSide(globals.side, { isAgain: true });
-    }
+    endLook();
     action();
   };
 

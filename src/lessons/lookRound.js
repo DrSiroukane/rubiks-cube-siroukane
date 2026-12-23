@@ -19,6 +19,11 @@ const getGroupsToLookAt = (step, parts) => {
   return step.lookRound ?? [0];
 };
 
+// For an exercise, before the user starts. Those that begin with an earlier stage
+// have the last layer much later, when the user is already turning.
+export const findLookPositionsOfPractice = ({ mixedStage, goal }) =>
+  doSidesMatter(mixedStage ?? goal) ? [0] : [];
+
 // The positions in the list of moves, for a step or for the solution of a case.
 export const findLookPositions = (step, { solution, parts }) => {
   if (!solution) return [];

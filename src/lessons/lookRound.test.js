@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { getPuzzleSteps, makeCase } from "./lessons";
-import { findLookPositions } from "./lookRound";
+import { findLookPositions, findLookPositionsOfPractice } from "./lookRound";
 
 const findStep = (lessonId, stepId) =>
   [...getPuzzleSteps(3), ...getPuzzleSteps(2)].find(
@@ -28,6 +28,17 @@ it("does not look when the front says enough, or nothing gets solved", () => {
   expect(lookAt("yellowCross", "line")).toEqual([]);
   expect(lookAt("lastEdges", "middle")).toEqual([]);
   expect(lookAt("yellowEdges", "goal")).toEqual([]);
+});
+
+it("looks before an exercise that starts on the last layer", () => {
+  const look = (...ids) => findLookPositionsOfPractice(findStep(...ids));
+  expect(look("yellowEdges", "practice")).toEqual([0]);
+  expect(look("twistCorners", "mixed")).toEqual([0]);
+  expect(look("miniEnds", "mixed")).toEqual([0]);
+  expect(look("corners", "practice")).toEqual([]);
+  // These end with the last layer.
+  expect(look("solve", "full")).toEqual([]);
+  expect(look("miniSolve", "full")).toEqual([]);
 });
 
 it("looks once for each such stage of a solution", () => {
