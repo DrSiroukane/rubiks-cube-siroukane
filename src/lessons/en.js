@@ -58,6 +58,8 @@ export const ui = {
   goToStage: (title) => `Go to stage ${title}`,
   method: "Method",
   speed: (name) => `Speed: ${name}`,
+  whichCube: "Which cube",
+  cubeSize: (size) => `${size}x${size}`,
   methods: {
     beginner: "Beginner",
     fast: "Faster",
@@ -125,7 +127,6 @@ export const trainer = {
   intro:
     "Solve random cases against the clock. The ones that you find hard come back more often.",
   start: "Start training",
-  whichCube: "Which cube to train",
   chooseCases: "Choose the cases",
   chosen: (count, total) => `${count} of ${total} cases chosen`,
   all: "All",
@@ -222,6 +223,7 @@ export const review = {
 
 export const timer = {
   title: "Solve timer",
+  titleOf: (size) => `${size}x${size} timer`,
   intro:
     "Mix your own cube, solve it, and see how fast you are. It keeps your best time and averages.",
   start: "Start the timer",
@@ -267,7 +269,13 @@ export const timer = {
       "Now the number of moves counts. Putting the corners and the edges in together saves the most, and then the last layer.",
     moreAlgorithms:
       "You are fast. Every case that you solve with one algorithm instead of two saves a second or more.",
+    bothLayers:
+      "Now each stage should be one algorithm. Turning the whole top yellow at once, and then finishing both layers together, saves the most.",
+    bigStages:
+      "Most of the time goes into the centres and the edges, not into the 3x3 at the end. Look for the next pieces while your hands still turn.",
     next: (title) => `Next: ${title}`,
+    allDoneBig:
+      "You did all the lessons for this cube. From here, more solves make you faster.",
     allDone:
       "You did all the lessons for this. Train the cases that are still slow.",
     train: "Train the cases",

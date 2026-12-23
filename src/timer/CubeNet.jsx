@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { exportSolverFacelets, makeCube } from "../logic/moves3x3";
 import { timer } from "../lessons/en";
+import { readFaces } from "./timerScramble";
 
 // Scrambles are made with white on top and green in front.
 const COLOURS = {
@@ -12,7 +12,7 @@ const COLOURS = {
   B: "#0050ff",
 };
 
-// Where each face is when the cube is folded open, in the order of the facelets.
+// Where each face is when the cube is folded open, in the order of readFaces.
 const FACES = [
   [3, 0], // U
   [6, 3], // R
@@ -24,26 +24,28 @@ const FACES = [
 const FACE_GAP = 0.08;
 
 // All six faces of the mixed cube, to compare with a real one.
-const CubeNet = ({ scramble }) => {
-  const facelets = useMemo(
-    () => exportSolverFacelets(makeCube(scramble)),
-    [scramble]
+const CubeNet = ({ cubeSize, scramble }) => {
+  const faces = useMemo(
+    () => readFaces(cubeSize, scramble),
+    [cubeSize, scramble]
   );
+  // Every cube is as big as a 3x3 in the picture.
+  const scale = 3 / cubeSize;
   return (
     <svg viewBox="-0.1 -0.1 12.4 9.3" role="img" aria-label={timer.picture}>
-      {[...facelets].map((facelet, index) => {
-        const [x, y] = FACES[Math.floor(index / 9)];
-        return (
+      {faces.flatMap((colours, face) => {
+        const [x, y] = FACES[face];
+        return colours.map((colour, index) => (
           <rect
-            key={index}
-            x={x * (1 + FACE_GAP / 3) + (index % 3)}
-            y={y * (1 + FACE_GAP / 3) + (Math.floor(index / 3) % 3)}
-            width={0.9}
-            height={0.9}
+            key={`${face} ${index}`}
+            x={x * (1 + FACE_GAP / 3) + (index % cubeSize) * scale}
+            y={y * (1 + FACE_GAP / 3) + Math.floor(index / cubeSize) * scale}
+            width={0.9 * scale}
+            height={0.9 * scale}
             rx={0.1}
-            fill={COLOURS[facelet]}
+            fill={COLOURS[colour]}
           />
-        );
+        ));
       })}
     </svg>
   );

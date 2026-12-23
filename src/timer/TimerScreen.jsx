@@ -19,6 +19,7 @@ import { makeTimerScramble } from "./timerScramble";
 import {
   addSolve,
   deleteLastSolve,
+  getTimerSize,
   getTimerSolves,
   subscribeToTimer,
   toggleLastPenalty,
@@ -43,6 +44,7 @@ const confirmAndDelete = () => {
 const TimerScreen = ({ onBack }) => {
   const [timer] = useState(() => createSolveTimer());
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
+  const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
   const [scramble, setScramble] = useState(null);
   const [hasSolved, setHasSolved] = useState(false);
@@ -56,14 +58,14 @@ const TimerScreen = ({ onBack }) => {
     let isCurrent = true;
     // Making the first one can take a second. Show the screen before that.
     const timeoutId = setTimeout(async () => {
-      const newScramble = await makeTimerScramble();
+      const newScramble = await makeTimerScramble(cubeSize);
       if (isCurrent) setScramble(newScramble);
     }, 50);
     return () => {
       isCurrent = false;
       clearTimeout(timeoutId);
     };
-  }, [scramble]);
+  }, [scramble, cubeSize]);
 
   useEffect(() => {
     // Says whether there was something to stop.
@@ -133,7 +135,7 @@ const TimerScreen = ({ onBack }) => {
 
   return (
     <StyledScreen data-busy={isBusy}>
-      <TopBar title={texts.title} onBack={onBack} />
+      <TopBar title={texts.titleOf(cubeSize)} onBack={onBack} />
       <StyledTimer data-busy={isBusy}>
         <StyledScramble>
           <Typography variant="body2" color="text.secondary">
@@ -142,13 +144,17 @@ const TimerScreen = ({ onBack }) => {
           <Typography
             aria-label={texts.scramble}
             role="group"
-            sx={{ fontSize: "1.35rem", lineHeight: 1.4, wordSpacing: "0.3em" }}
+            sx={{
+              fontSize: cubeSize > 3 ? "1rem" : "1.35rem",
+              lineHeight: cubeSize > 3 ? 1.3 : 1.4,
+              wordSpacing: "0.3em",
+            }}
           >
             {scramble ?? texts.mixing}
           </Typography>
         </StyledScramble>
         <StyledPicture>
-          {scramble && <CubeNet scramble={scramble} />}
+          {scramble && <CubeNet cubeSize={cubeSize} scramble={scramble} />}
         </StyledPicture>
         <StyledPad
           data-phase={phase}

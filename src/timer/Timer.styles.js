@@ -39,9 +39,12 @@ export const StyledTimer = styled.div`
 
 export const StyledScramble = styled.div`
   grid-area: scramble;
-  min-height: 0;
-  overflow-y: auto;
   text-align: center;
+
+  ${LOW} {
+    min-height: 0;
+    overflow-y: auto;
+  }
 `;
 
 // Keeps its height while there is no picture, so that nothing jumps.

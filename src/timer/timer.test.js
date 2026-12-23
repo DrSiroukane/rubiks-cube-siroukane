@@ -8,18 +8,22 @@ import {
   it,
   vi,
 } from "vitest";
-import { exportSolverFacelets, makeCube } from "../logic/moves3x3.js";
+import { isMiniSolved, makeCube } from "../logic/moves3x3.js";
+import { getBigMoves } from "../logic/bigMoves.js";
 import { timer as texts } from "../lessons/en.js";
-import { STEPS } from "../lessons/lessons.js";
+import { STEPS, getCubeSize } from "../lessons/lessons.js";
 import { getAdvice } from "./advice.js";
 import { HOLD_TIME, STOPPED_TIME, createSolveTimer } from "./solveTimer.js";
 import {
   addSolve,
+  chooseTimerSize,
   clearSolves,
   deleteLastSolve,
   getTimerSolves,
+  hasSolves,
   toggleLastPenalty,
 } from "./timerSolves.js";
+import { TIMER_SIZES, makeTimerScramble, readFaces } from "./timerScramble.js";
 import {
   DNF,
   PLUS_TWO,
@@ -44,8 +48,65 @@ describe("picture of the mixed cube", () => {
   beforeAll(() => initSolver(), 60_000);
 
   it.each(["R U F", "D2 L' B R2 U' F2 D L"])("is right after %s", (moves) => {
-    const facelets = exportSolverFacelets(makeCube(moves));
-    expect(facelets).toBe(new Cube().move(moves).asString());
+    const facelets = new Cube().move(moves).asString();
+    expect(readFaces(3, moves).flat().join("")).toBe(facelets);
+    // With face turns only, the corners of each cube move like those of a 3x3.
+    const readCorners = (size) =>
+      readFaces(size, moves).map((face) => {
+        const last = size - 1;
+        return [0, last, size * last, size * size - 1].map((i) => face[i]);
+      });
+    for (const size of [2, 4, 5]) {
+      expect(readCorners(size)).toEqual(readCorners(3));
+    }
+  });
+
+  it("shows where the inner layers of a big cube go", () => {
+    // The two layers on the right bring the front up and the bottom to the front.
+    const [up, right, front] = readFaces(4, "Rw");
+    const repeat = (row) => Array(4).fill(row).join("");
+    expect(up.join("")).toBe(repeat("UUFF"));
+    expect(front.join("")).toBe(repeat("FFDD"));
+    expect(right.join("")).toBe("R".repeat(16));
+    const [, , turned] = readFaces(5, "Uw");
+    expect(turned.join("")).toBe("R".repeat(10) + "F".repeat(15));
+    const [, side] = readFaces(5, "Fw");
+    expect(side.join("")).toBe("UURRR".repeat(5));
+  });
+});
+
+describe("mixes", () => {
+  const LAYERS = {
+    2: /^[URF][2']?$/,
+    4: /^([UDLRFB]|[URF]w)[2']?$/,
+    5: /^[UDLRFB]w?[2']?$/,
+  };
+  const LENGTHS = { 2: [4, 11], 4: [40, 40], 5: [60, 60] };
+
+  it.each([2, 4, 5])("of a %dx%d are long enough", async (size) => {
+    const scrambles = new Set();
+    for (let i = 0; i < 10; i++) {
+      const scramble = await makeTimerScramble(size);
+      scrambles.add(scramble);
+      const turns = scramble.split(" ");
+      expect(turns.every((turn) => LAYERS[size].test(turn))).toBe(true);
+      expect(turns.length).toBeGreaterThanOrEqual(LENGTHS[size][0]);
+      expect(turns.length).toBeLessThanOrEqual(LENGTHS[size][1]);
+      // No turn is wasted.
+      turns.slice(1).forEach((turn, index) => {
+        expect(turn.replace(/['2]$/, "")).not.toBe(
+          turns[index].replace(/['2]$/, "")
+        );
+      });
+      const isSolved =
+        size === 2
+          ? isMiniSolved(makeCube(scramble))
+          : getBigMoves(size).isSolvedHoweverHeld(
+              getBigMoves(size).makeCube(scramble)
+            );
+      expect(isSolved).toBe(false);
+    }
+    expect(scrambles.size).toBe(10);
   });
 });
 
@@ -163,13 +224,13 @@ describe("what to learn next", () => {
       ({ key }) => key
     );
   const getNext = (seconds, doneSteps = []) => {
-    const { step } = getAdvice(makeSolves(seconds), doneSteps);
+    const { step } = getAdvice(makeSolves(seconds), doneSteps, 3);
     return step && [step.lesson.level, step.key];
   };
 
   it("needs five solves", () => {
-    expect(getAdvice(makeSolves(60, 4), [])).toBeNull();
-    expect(getAdvice(makeSolves(60), [])).toMatchObject({ average: 60_000 });
+    expect(getAdvice(makeSolves(60, 4), [], 3)).toBeNull();
+    expect(getAdvice(makeSolves(60), [], 3)).toMatchObject({ average: 60_000 });
   });
 
   it("depends on how fast the solves are", () => {
@@ -195,15 +256,26 @@ describe("what to learn next", () => {
 
   it("also works when no solve was finished", () => {
     const solves = makeSolves(20).map((solve) => ({ ...solve, penalty: DNF }));
-    const { id, average } = getAdvice(solves, []);
+    const { id, average } = getAdvice(solves, [], 3);
     expect(average).toBe(Infinity);
     expect(id).toBe("knowTheMoves");
   });
 
   it("has words for each case", () => {
-    for (const seconds of [200, 60, 30]) {
-      const { id } = getAdvice(makeSolves(seconds), []);
-      expect(texts.advice[id]).toEqual(expect.any(String));
+    for (const size of TIMER_SIZES) {
+      for (const seconds of [200, 60, 30, 10]) {
+        const { id } = getAdvice(makeSolves(seconds), [], size);
+        expect(texts.advice[id]).toEqual(expect.any(String));
+      }
+    }
+  });
+
+  it("only suggests lessons for the same cube", () => {
+    for (const size of TIMER_SIZES) {
+      for (const seconds of [200, 60, 30, 10]) {
+        const { step } = getAdvice(makeSolves(seconds), [], size);
+        expect(getCubeSize(step.lesson)).toBe(size);
+      }
     }
   });
 });
@@ -226,6 +298,25 @@ describe("saved solves", () => {
     toggleLastPenalty(DNF);
     deleteLastSolve();
     expect(getTimerSolves()).toEqual([]);
+  });
+
+  it("are kept apart for each cube", () => {
+    // Saved when the timer was only for the 3x3.
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({ solves: makeSolves(20) })
+    );
+    expect(getTimerSolves()).toEqual(makeSolves(20));
+    chooseTimerSize(4);
+    expect(getTimerSolves()).toEqual([]);
+    addSolve(90_000, "Rw");
+    chooseTimerSize(3);
+    expect(getTimerSolves()).toEqual(makeSolves(20));
+    deleteLastSolve();
+    expect(getTimerSolves()).toEqual([]);
+    expect(hasSolves()).toBe(true);
+    clearSolves();
+    expect(hasSolves()).toBe(false);
   });
 
   it.each(["nonsense", '{"solves":3}', '{"solves":[null,{"time":"1"}]}'])(

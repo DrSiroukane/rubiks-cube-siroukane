@@ -14,11 +14,10 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { app, lessons as lessonTexts, trainer } from "../lessons/en";
+import CubeSizePicker from "../CubeSizePicker";
+import { lessons as lessonTexts, trainer } from "../lessons/en";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import CaseIcon from "./CaseIcon";
 import { formatTime } from "./stopwatch";
@@ -119,26 +118,11 @@ const TrainerCard = ({ onStart }) => {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           {trainer.intro}
         </Typography>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          size="small"
-          color="primary"
+        <CubeSizePicker
+          sizes={TRAINER_SIZES}
           value={cubeSize}
-          aria-label={trainer.whichCube}
-          sx={{ mb: 1.5 }}
-          onChange={(_event, size) => size && chooseCubeSize(size)}
-        >
-          {TRAINER_SIZES.map((size) => (
-            <ToggleButton
-              key={size}
-              value={size}
-              sx={{ minHeight: 44, textTransform: "none" }}
-            >
-              {app.puzzle(size)}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+          onChange={chooseCubeSize}
+        />
         <Button
           fullWidth
           size="large"

@@ -940,7 +940,7 @@ describe("algorithm trainer", () => {
     mockRandom();
     openApp("?animationSpeed=100");
     openTab("Practise");
-    fireEvent.click(screen.getByText("2x2 cube", { selector: "button" }));
+    fireEvent.click(screen.getAllByText("2x2", { selector: "button" })[0]);
     fireEvent.click(screen.getByText("Choose the cases"));
     expect(screen.getByText("7 of 12 cases chosen")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Choose none: 2. Yellow face"));
@@ -955,7 +955,7 @@ describe("algorithm trainer", () => {
     expect(getResults()["miniTop/sune"].level).toBe(1);
 
     await goBack();
-    fireEvent.click(screen.getByText("3x3 cube", { selector: "button" }));
+    fireEvent.click(screen.getAllByText("3x3", { selector: "button" })[0]);
     fireEvent.click(screen.getByText("Choose the cases"));
     expect(screen.getByText("3 of 82 cases chosen")).toBeInTheDocument();
   });
@@ -1196,13 +1196,17 @@ describe("solve timer", () => {
   const getPad = () => screen.getByTestId("timer-pad");
   const getTime = () => screen.getByRole("timer").textContent;
   const getSolves = () =>
-    JSON.parse(window.localStorage.getItem("rubiks-cube-timer")).solves;
+    Object.values(
+      JSON.parse(window.localStorage.getItem("rubiks-cube-timer")).solves
+    ).flat();
   const getScramble = () =>
     screen.getByLabelText("Turns to mix your cube").textContent;
 
-  const openTimer = async () => {
+  const openTimer = async (size = "3x3") => {
     openApp();
     openTab("Practise");
+    // The first one is in the card of the trainer.
+    fireEvent.click(screen.getAllByText(size, { selector: "button" }).at(-1));
     fireEvent.click(screen.getByText("Start the timer"));
     await screen.findByLabelText(/^The mixed cube/, {}, { timeout: 15_000 });
   };
@@ -1236,6 +1240,24 @@ describe("solve timer", () => {
     fireEvent.click(screen.getByText("Delete"));
     expect(getSolves()).toEqual([]);
     expect(getTime()).toBe("0.00");
+  });
+
+  it("times other cubes too, each with its own results", async () => {
+    await openTimer("4x4");
+    expect(screen.getByText("4x4 timer")).toBeInTheDocument();
+    expect(getScramble().split(" ")).toHaveLength(40);
+    fireEvent.keyDown(document.body, { code: "Space" });
+    await wait(400);
+    fireEvent.keyUp(document.body, { code: "Space" });
+    await wait(100);
+    fireEvent.keyDown(document.body, { code: "KeyA" });
+    expect(getSolves()).toHaveLength(1);
+    fireEvent.keyUp(document.body, { code: "KeyA" });
+    await wait(700);
+    await goBack();
+    expect(screen.getByText(/^1 solve · Best: /)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("5x5", { selector: "button" }));
+    expect(screen.queryByText(/^1 solve · Best: /)).not.toBeInTheDocument();
   });
 
   it("says what to learn next", async () => {

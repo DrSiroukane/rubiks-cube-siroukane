@@ -21,11 +21,7 @@ import {
   getTrainerState,
   subscribeToTrainer,
 } from "../trainer/trainerResults";
-import {
-  clearSolves,
-  getTimerSolves,
-  subscribeToTimer,
-} from "../timer/timerSolves";
+import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
 import { StyledLicense } from "./Home.styles";
 
 const LevelProgress = ({ title, lessons, doneSteps }) => {
@@ -57,11 +53,9 @@ const confirmAndClearProgress = () => {
 const MeTab = () => {
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
   const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
-  const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const isTimed = useSyncExternalStore(subscribeToTimer, hasSolves);
   const isEmpty =
-    doneSteps.length === 0 &&
-    Object.keys(results).length === 0 &&
-    solves.length === 0;
+    doneSteps.length === 0 && Object.keys(results).length === 0 && !isTimed;
 
   return (
     <>

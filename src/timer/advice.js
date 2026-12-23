@@ -6,18 +6,26 @@ export const SOLVES_NEEDED = 5;
 
 // From the slowest. Someone this fast knows the levels before these, no matter
 // where they learned them.
-const ADVICE = [
-  { id: "knowTheMoves", from: 120_000, levels: [1, 2] },
-  { id: "fewerMoves", from: 45_000, levels: [2, 3, 4] },
-  { id: "moreAlgorithms", from: 0, levels: [3, 4, 2] },
-];
+const ADVICE = {
+  2: [
+    { id: "knowTheMoves", from: 30_000, levels: [5, 6] },
+    { id: "bothLayers", from: 0, levels: [6, 5] },
+  ],
+  3: [
+    { id: "knowTheMoves", from: 120_000, levels: [1, 2] },
+    { id: "fewerMoves", from: 45_000, levels: [2, 3, 4] },
+    { id: "moreAlgorithms", from: 0, levels: [3, 4, 2] },
+  ],
+  4: [{ id: "bigStages", from: 0, levels: [7] }],
+  5: [{ id: "bigStages", from: 0, levels: [8] }],
+};
 
 // Gives nothing until there are enough solves. The step is missing when all the
 // lessons are done.
-export const getAdvice = (solves, doneSteps) => {
+export const getAdvice = (solves, doneSteps, cubeSize) => {
   const average = getAverage(solves, SOLVES_NEEDED);
   if (average === null) return null;
-  const { id, levels } = ADVICE.find(({ from }) => average >= from);
+  const { id, levels } = ADVICE[cubeSize].find(({ from }) => average >= from);
   const lesson = levels
     .flatMap((level) => LESSONS.filter((lesson) => lesson.level === level))
     .find((lesson) => !isLessonDone(lesson, doneSteps));
