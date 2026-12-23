@@ -7,9 +7,6 @@ export const StyledPath = styled.ol`
   --path-done-lip: #0b7a56;
   --path-next: #2563eb;
   --path-next-lip: #1a429c;
-  --path-open: #3a3f4a;
-  --path-open-lip: #262a32;
-  --path-line: #565c68;
 
   list-style: none;
   max-width: 24rem;
@@ -56,7 +53,7 @@ export const StyledLessonButton = styled.button`
     filter: brightness(1.15);
   }
   &:focus-visible {
-    outline: 2px solid #90caf9;
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
   /* It goes down like a real button. */
@@ -81,17 +78,19 @@ export const StyledNode = styled.span`
   border-radius: 50%;
   background: var(--face);
   box-shadow: 0 5px 0 var(--lip);
-  color: #ffffff;
+  color: var(--path-open-text);
   font-size: 1.35rem;
   font-weight: 700;
 
   &[data-state="done"] {
     --face: var(--path-done);
     --lip: var(--path-done-lip);
+    color: #ffffff;
   }
   &[data-state="next"] {
     --face: var(--path-next);
     --lip: var(--path-next-lip);
+    color: #ffffff;
   }
   > svg:first-of-type {
     font-size: 2.25rem;
@@ -103,7 +102,7 @@ export const StyledNode = styled.span`
     position: absolute;
     inset: -0.4rem;
     border-radius: 50%;
-    box-shadow: 0 0 0 0.2rem #90caf9;
+    box-shadow: 0 0 0 0.2rem var(--accent);
     animation: path-glow 2.4s ease-in-out infinite;
   }
   @keyframes path-glow {

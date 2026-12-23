@@ -102,6 +102,8 @@ const CaseIcon = ({ trainerCase }) => {
       width="52"
       height="52"
       aria-hidden="true"
+      stroke="var(--sticker-line)"
+      strokeWidth={trainerCase.cubeSize > 3 ? 0.02 : 0.05}
     >
       {STICKERS.get(trainerCase.id).map(({ key, letter, points, ...rect }) =>
         points ? (

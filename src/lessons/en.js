@@ -176,6 +176,15 @@ export const ui = {
 // Everything around the lessons.
 export const app = {
   mainMenu: "Main menu",
+  settings: {
+    title: "Settings",
+    close: "Close",
+    colours: "Colours",
+    themes: { system: "Automatic", light: "Light", dark: "Dark" },
+    system: "Automatic follows your phone or computer.",
+    textSize: "Text size",
+    textSizes: { normal: "Normal", large: "Large", largest: "Very large" },
+  },
   backToMenu: "Back to the menu",
   tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
 

@@ -172,6 +172,15 @@ export const ui = {
 
 export const app = {
   mainMenu: "القائمة الرئيسية",
+  settings: {
+    title: "الإعدادات",
+    close: "إغلاق",
+    colours: "الألوان",
+    themes: { system: "تلقائي", light: "فاتح", dark: "داكن" },
+    system: "الوضع التلقائي يتبع هاتفك أو حاسوبك.",
+    textSize: "حجم النص",
+    textSizes: { normal: "عادي", large: "كبير", largest: "كبير جدًا" },
+  },
   backToMenu: "العودة إلى القائمة",
   tabs: { learn: "تعلّم", practise: "تدرّب", solve: "حُلّ", me: "أنا" },
 

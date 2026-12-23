@@ -72,7 +72,7 @@ export const StyledMoveList = styled.ol`
 
 export const StyledMove = styled.button`
   color: inherit;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--soft);
   border: 1px solid transparent;
   border-radius: 0.25rem;
   min-width: 2.25rem;
@@ -86,11 +86,12 @@ export const StyledMove = styled.button`
 
   &[aria-current] {
     background: #1565c0;
-    border-color: #ffffff;
+    border-color: var(--current-line);
+    color: #ffffff;
   }
 
   &:hover:enabled {
-    border-color: #ffffff;
+    border-color: var(--current-line);
   }
 
   &:disabled {
@@ -107,19 +108,19 @@ export const StyledMove = styled.button`
 // Moves that belong together, between brackets. Those that come back in many algorithms
 // always have the same colour, which is none of the cube.
 export const PART_COLOURS = `
-  --part: rgba(255, 255, 255, 0.6);
+  --part: var(--part-plain);
 
   &[data-colour="rightHand"] {
-    --part: #ce93d8;
+    --part: var(--part-right-hand);
   }
   &[data-colour="leftHand"] {
-    --part: #80cbc4;
+    --part: var(--part-left-hand);
   }
   &[data-colour="hammer"] {
-    --part: #f48fb1;
+    --part: var(--part-hammer);
   }
   &[data-colour="lift"] {
-    --part: #90caf9;
+    --part: var(--part-lift);
   }
 `;
 
@@ -155,14 +156,14 @@ export const StyledTimes = styled.span`
   margin-inline-start: 0.5rem;
   padding: 0 0.4rem;
   border-radius: 1rem;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--soft);
   font-weight: 700;
   text-align: center;
   white-space: nowrap;
 
   &[data-started="true"] {
-    background: #90caf9;
-    color: #000000;
+    background: var(--accent);
+    color: var(--on-accent);
   }
 `;
 
@@ -295,15 +296,15 @@ export const StyledSteps = styled(StyledStageButtons)`
         display: block;
         height: 0.375rem;
         border-radius: 0.25rem;
-        background: rgba(255, 255, 255, 0.25);
+        background: var(--soft-strong);
       }
 
       &[data-state="done"]::before {
-        background: #66bb6a;
+        background: var(--step-done);
       }
 
       &[aria-current]::before {
-        background: #90caf9;
+        background: var(--accent);
         height: 0.625rem;
       }
     }

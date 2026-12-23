@@ -17,10 +17,10 @@ export const StyledLessonText = styled.div`
   }
 
   strong {
-    color: #fff;
+    color: var(--text);
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: #90caf9;
+    text-decoration-color: var(--accent);
     text-underline-offset: 0.2em;
   }
 
@@ -44,8 +44,37 @@ export const StyledLessonText = styled.div`
     color: #ff6b5e;
   }
 
+  /* On a light background, they look like the stickers. */
+  [data-theme="light"] & [data-colour]:where(:not(code *)) {
+    padding: 0 0.25em;
+    border-radius: 0.25em;
+    color: #ffffff;
+  }
+  [data-theme="light"] & [data-colour="white"] {
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--line);
+    color: #16202c;
+  }
+  [data-theme="light"] & [data-colour="yellow"] {
+    background: #ffe500;
+    color: #16202c;
+  }
+  [data-theme="light"] & [data-colour="green"] {
+    background: #0a7d27;
+  }
+  [data-theme="light"] & [data-colour="blue"] {
+    background: #1450d8;
+  }
+  [data-theme="light"] & [data-colour="orange"] {
+    background: #ff9a1f;
+    color: #16202c;
+  }
+  [data-theme="light"] & [data-colour="red"] {
+    background: #d01f1f;
+  }
+
   code {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--soft);
     border-radius: 0.25rem;
     padding: 0.1rem 0.3rem;
     font-size: 1.05em;
@@ -58,16 +87,16 @@ export const StyledLessonText = styled.div`
 
 // Keeps its height, so that the controls do not move from note to note.
 export const StyledNote = styled.div`
-  border-left: 3px solid #90caf9;
+  border-left: 3px solid var(--accent);
   padding: 0.25rem 0.75rem;
   min-height: 3rem;
   align-self: stretch;
 
   &[data-status="right"] {
-    border-color: #30ff50;
+    border-color: var(--good);
   }
   &[data-status="wrong"] {
-    border-color: #ff6b5e;
+    border-color: var(--bad);
   }
 `;
 

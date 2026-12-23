@@ -1180,7 +1180,11 @@ const threeApp = ({
     globals.container = container;
     const w = container.offsetWidth;
     const h = container.offsetHeight;
-    globals.renderer = new THREE.WebGLRenderer({ antialias: true });
+    globals.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      // The page behind it can be light or dark.
+      alpha: true,
+    });
     globals.renderer.setPixelRatio(window.devicePixelRatio);
     globals.renderer.setSize(w, h);
     container.appendChild(globals.renderer.domElement);
@@ -1193,7 +1197,6 @@ const threeApp = ({
     }
 
     globals.scene = new THREE.Scene();
-    globals.scene.background = new THREE.Color(0x000000);
     globals.camera = new THREE.PerspectiveCamera(34, w / h, 1, 100);
     if (w && h) fitCamera(w, h);
     positionCamera();

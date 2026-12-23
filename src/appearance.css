@@ -1,0 +1,78 @@
+/* The colours of the app. Everything that is not from MUI takes them from here. */
+:root {
+  color-scheme: dark;
+  --screen: #000000;
+  --text: #ffffff;
+  --soft: rgba(255, 255, 255, 0.12);
+  --soft-strong: rgba(255, 255, 255, 0.25);
+  --line: #555555;
+  --accent: #90caf9;
+  --on-accent: #000000;
+  --glow: rgba(144, 202, 249, 0.45);
+  --current-line: #ffffff;
+  --good: #30ff50;
+  --bad: #ff6b5e;
+  --step-done: #66bb6a;
+
+  /* The parts of algorithms, in none of the colours of the cube. */
+  --part-plain: rgba(255, 255, 255, 0.6);
+  --part-right-hand: #ce93d8;
+  --part-left-hand: #80cbc4;
+  --part-hammer: #f48fb1;
+  --part-lift: #90caf9;
+
+  /* Around the stickers of a picture. */
+  --sticker-line: transparent;
+
+  /* How much of a phone the cube takes. */
+  --cube-height: 34vh;
+
+  --path-open: #3a3f4a;
+  --path-open-lip: #262a32;
+  --path-open-text: #ffffff;
+  --path-line: #565c68;
+}
+
+/* Larger text needs some of the room of the cube. */
+:root[data-text-size="large"] {
+  --cube-height: 29vh;
+}
+
+:root[data-text-size="largest"] {
+  --cube-height: 25vh;
+}
+
+@media (max-height: 700px) {
+  :root[data-text-size="largest"] {
+    --cube-height: 22vh;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --screen: #f1f4f9;
+  --text: #16202c;
+  --soft: rgba(20, 40, 70, 0.1);
+  --soft-strong: rgba(20, 40, 70, 0.22);
+  --line: #8b95a5;
+  --accent: #1565c0;
+  --on-accent: #ffffff;
+  --glow: rgba(21, 101, 192, 0.3);
+  --current-line: #0b2f5c;
+  --good: #1b8f3a;
+  --bad: #c62828;
+  --step-done: #2e9e4a;
+
+  --part-plain: rgba(20, 40, 70, 0.65);
+  --part-right-hand: #8e24aa;
+  --part-left-hand: #00796b;
+  --part-hammer: #c2185b;
+  --part-lift: #1565c0;
+
+  --sticker-line: #6b7686;
+
+  --path-open: #dde4ee;
+  --path-open-lip: #b9c4d3;
+  --path-open-text: #34404f;
+  --path-line: #a3afbf;
+}

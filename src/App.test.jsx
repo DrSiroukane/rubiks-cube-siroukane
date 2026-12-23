@@ -6,11 +6,13 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import { STEPS } from "./lessons/lessons";
 import { loadWords } from "./lessons/words";
@@ -2034,6 +2036,43 @@ describe("main menu", () => {
       await loadWords("en");
     }
   }, 30_000);
+
+  it("changes the colours and the size of the text", async () => {
+    window.history.replaceState(null, "", "/");
+    render(
+      <AppearanceProvider>
+        <App />
+      </AppearanceProvider>
+    );
+    await waitForMenu();
+    const { documentElement } = document;
+    expect(documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(screen.getByLabelText("Settings"));
+    const choose = (name) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+
+    choose("Light");
+    expect(documentElement.dataset.theme).toBe("light");
+    expect(screen.getByRole("button", { name: "Light" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    // The same one again changes nothing.
+    choose("Light");
+    expect(documentElement.dataset.theme).toBe("light");
+
+    choose("Very large");
+    expect(documentElement.style.fontSize).toBe("120%");
+    choose("Normal");
+    expect(documentElement.style.fontSize).toBe("100%");
+    choose("Dark");
+    expect(documentElement.dataset.theme).toBe("dark");
+
+    fireEvent.click(screen.getByLabelText("Close"));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
+  });
 
   it("stops the cube and allows another one to be opened", async () => {
     await openScreen("3x3 cube");

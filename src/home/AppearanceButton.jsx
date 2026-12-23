@@ -1,0 +1,123 @@
+import { useState, useSyncExternalStore } from "react";
+import {
+  Close as CloseIcon,
+  Settings as SettingsIcon,
+} from "@mui/icons-material";
+import {
+  Drawer,
+  IconButton,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
+import {
+  TEXT_SIZES,
+  THEMES,
+  chooseTextSize,
+  chooseTheme,
+  getAppearance,
+  subscribeToAppearance,
+} from "../appearance";
+import { app } from "../lessons/words";
+import { StyledSettings } from "./Home.styles";
+
+const Choice = ({ title, options, names, value, onChange }) => (
+  <div>
+    <Typography component="h3" variant="body1" sx={{ mb: 0.75 }}>
+      {title}
+    </Typography>
+    <ToggleButtonGroup
+      exclusive
+      fullWidth
+      color="primary"
+      value={value}
+      aria-label={title}
+      // Nothing if the current one is tapped again.
+      onChange={(_event, option) => option && onChange(option)}
+    >
+      {options.map((option) => (
+        <ToggleButton
+          key={option}
+          value={option}
+          sx={{ minHeight: 48, textTransform: "none", lineHeight: 1.2 }}
+        >
+          {names[option]}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  </div>
+);
+
+// What it changes can be seen at once behind it.
+const AppearanceButton = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { theme, textSize } = useSyncExternalStore(
+    subscribeToAppearance,
+    getAppearance
+  );
+  const words = app.settings;
+
+  return (
+    <>
+      <IconButton
+        color="inherit"
+        aria-label={words.title}
+        title={words.title}
+        aria-haspopup="dialog"
+        onClick={() => setIsOpen(true)}
+      >
+        <SettingsIcon />
+      </IconButton>
+      <Drawer
+        anchor="bottom"
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        slotProps={{
+          paper: {
+            role: "dialog",
+            "aria-label": words.title,
+            sx: {
+              maxWidth: "40rem",
+              mx: "auto",
+              borderRadius: "1.5rem 1.5rem 0 0",
+            },
+          },
+        }}
+      >
+        <StyledSettings>
+          <header>
+            <Typography variant="h6" component="h2">
+              {words.title}
+            </Typography>
+            <IconButton
+              color="inherit"
+              aria-label={words.close}
+              onClick={() => setIsOpen(false)}
+            >
+              <CloseIcon />
+            </IconButton>
+          </header>
+          <Choice
+            title={words.colours}
+            options={THEMES}
+            names={words.themes}
+            value={theme}
+            onChange={chooseTheme}
+          />
+          <Typography variant="body2" color="text.secondary">
+            {words.system}
+          </Typography>
+          <Choice
+            title={words.textSize}
+            options={Object.keys(TEXT_SIZES)}
+            names={words.textSizes}
+            value={textSize}
+            onChange={chooseTextSize}
+          />
+        </StyledSettings>
+      </Drawer>
+    </>
+  );
+};
+
+export default AppearanceButton;

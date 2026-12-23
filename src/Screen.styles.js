@@ -14,8 +14,8 @@ export const StyledScreen = styled.div`
   box-sizing: border-box;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
-  color: #ffffff;
-  background: #000000;
+  color: var(--text);
+  background: var(--screen);
   display: grid;
   grid-template:
     "bar" auto
@@ -41,7 +41,7 @@ export const StyledScreen = styled.div`
     &[data-layout] {
       grid-template:
         "bar" auto
-        "cube" clamp(9rem, 34vh, 26rem)
+        "cube" clamp(144px, var(--cube-height), 26rem)
         "panel" minmax(0, 1fr)
         / minmax(0, 1fr);
     }
@@ -135,9 +135,10 @@ export const StyledPanel = styled.section`
   scroll-padding-bottom: 4rem;
   /* A glow above that row as long as there is more behind it, like for the words. */
   background:
-    linear-gradient(#000, #000) bottom / 100% 5.5rem no-repeat local,
-    linear-gradient(transparent, rgba(144, 202, 249, 0.45)) 0
-      calc(100% - 3rem) / 100% 1.25rem no-repeat scroll;
+    linear-gradient(var(--screen), var(--screen)) bottom / 100% 5.5rem no-repeat
+      local,
+    linear-gradient(transparent, var(--glow)) 0 calc(100% - 3rem) / 100% 1.25rem
+      no-repeat scroll;
 
   ${SHORT} {
     padding-bottom: 0.25rem;
@@ -154,12 +155,13 @@ export const StyledWords = styled.div`
   flex: 1 1 0;
   min-height: 4.5rem;
   overflow-y: auto;
-  /* A blue glow at the bottom as long as there is more to read. The black part
+  /* A blue glow at the bottom as long as there is more to read. The dark part
      moves along with the words, and covers it at their end. */
   background:
-    linear-gradient(transparent, #000 60%) bottom / 100% 3rem no-repeat local,
-    linear-gradient(transparent, rgba(144, 202, 249, 0.45)) bottom / 100%
-      1.25rem no-repeat scroll;
+    linear-gradient(transparent, var(--screen) 60%) bottom / 100% 3rem no-repeat
+      local,
+    linear-gradient(transparent, var(--glow)) bottom / 100% 1.25rem no-repeat
+      scroll;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
@@ -168,6 +170,13 @@ export const StyledWords = styled.div`
   /* Scroll instead of squeezing the parts into each other. */
   > * {
     flex-shrink: 0;
+  }
+
+  /* Very large words need the room of the row above them. */
+  @media (max-height: 700px) and (orientation: portrait) {
+    [data-text-size="largest"] & > [data-steps] {
+      order: 1;
+    }
   }
 
   /* The words come first, and the title is not much bigger than them. */
@@ -222,9 +231,9 @@ const AT_BOTTOM = `
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background: #000;
+  background: var(--screen);
   /* Also covers the edge of the panel below it. */
-  box-shadow: 0 1rem #000;
+  box-shadow: 0 1rem var(--screen);
 `;
 
 // The rows at the bottom, next to each other if the screen is low and wide. The last

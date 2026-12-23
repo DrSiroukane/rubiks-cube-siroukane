@@ -30,6 +30,22 @@ export const StyledHeading = styled.header`
   margin: -0.25rem 0;
 `;
 
+export const StyledSettings = styled.div`
+  padding: 0.75rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 1rem;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  /* It belongs to the choice above it. */
+  > p {
+    margin-top: -0.5rem;
+  }
+`;
+
 // A row with a puzzle, its name and how much of it is done.
 export const StyledPuzzleHeader = styled.div`
   display: flex;

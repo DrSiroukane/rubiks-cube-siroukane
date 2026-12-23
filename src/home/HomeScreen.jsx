@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { app } from "../lessons/words";
 import { StyledHeading, StyledHome } from "./Home.styles";
+import AppearanceButton from "./AppearanceButton";
 import LanguageButton from "./LanguageButton";
 import LearnTab from "./LearnTab";
 import MeTab from "./MeTab";
@@ -42,7 +43,10 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
           <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
             {app.tabs[tab]}
           </Typography>
-          <LanguageButton />
+          <div>
+            <LanguageButton />
+            <AppearanceButton />
+          </div>
         </StyledHeading>
         <TabContent onOpenScreen={onOpenScreen} onOpenStep={onOpenStep} />
       </main>

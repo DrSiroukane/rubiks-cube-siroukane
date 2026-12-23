@@ -43,6 +43,8 @@ const CubeNet = ({ cubeSize, scramble }) => {
             width={0.9 * scale}
             height={0.9 * scale}
             rx={0.1}
+            stroke="var(--sticker-line)"
+            strokeWidth={0.06}
             fill={COLOURS[colour]}
           />
         ));

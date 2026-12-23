@@ -14,6 +14,20 @@
       name="description"
       content="Learn to solve the cube step by step, on a cube that you can turn"
     />
+    <script>
+      // The same as in src/appearance.js, before anything is shown.
+      try {
+        const saved = localStorage.getItem("rubiks-cube-appearance");
+        const { theme } = JSON.parse(saved) ?? {};
+        const isLight =
+          theme === "light" ||
+          (theme === "system" &&
+            matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      } catch {
+        // Then it stays dark.
+      }
+    </script>
     <title>Rubik's Cube</title>
     <style>
       html,
@@ -22,6 +36,11 @@
         padding: 0;
         background-color: #000000;
         overscroll-behavior: none;
+      }
+
+      [data-theme="light"],
+      [data-theme="light"] body {
+        background-color: #f1f4f9;
       }
 
       button,

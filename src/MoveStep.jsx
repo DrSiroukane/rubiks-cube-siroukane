@@ -40,7 +40,7 @@ const MoveStep = () => {
         letterSpacing: "0.05em",
         pointerEvents: "none",
         userSelect: "none",
-        color: "common.white",
+        color: "text.primary",
       }}
     >
       {formatMoveStepLabel(moveStep)}

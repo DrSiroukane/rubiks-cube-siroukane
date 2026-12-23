@@ -72,7 +72,7 @@ export const StyledPad = styled.div`
   align-items: center;
   justify-content: center;
   text-align: center;
-  border: 1px solid #555555;
+  border: 1px solid var(--line);
   border-radius: 0.75rem;
   cursor: pointer;
   touch-action: none;
@@ -93,11 +93,11 @@ export const StyledPad = styled.div`
   }
 
   &[data-phase="holding"] [role="timer"] {
-    color: #ff6b60;
+    color: var(--bad);
   }
 
   &[data-phase="ready"] [role="timer"] {
-    color: #4cd964;
+    color: var(--good);
   }
 
   &[data-phase="running"],

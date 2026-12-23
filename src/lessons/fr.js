@@ -174,6 +174,15 @@ export const ui = {
 
 export const app = {
   mainMenu: "Menu principal",
+  settings: {
+    title: "Réglages",
+    close: "Fermer",
+    colours: "Couleurs",
+    themes: { system: "Automatique", light: "Clair", dark: "Sombre" },
+    system: "Automatique suit ton téléphone ou ton ordinateur.",
+    textSize: "Taille du texte",
+    textSizes: { normal: "Normale", large: "Grande", largest: "Très grande" },
+  },
   backToMenu: "Retour au menu",
   tabs: {
     learn: "Apprendre",

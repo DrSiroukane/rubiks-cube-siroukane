@@ -19,6 +19,8 @@ const PuzzleIcon = ({ size }) => (
           width={1 - GAP}
           height={1 - GAP}
           rx={GAP}
+          stroke="var(--sticker-line)"
+          strokeWidth={0.04}
           fill={COLOURS[((index % size) * 2 + row * 3) % COLOURS.length]}
         />
       );

@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 
 export const StyledSettingsIcon = styled.button`
-  color: #ffffff;
+  color: var(--text);
   opacity: 0.5;
   cursor: pointer;
   display: flex;
