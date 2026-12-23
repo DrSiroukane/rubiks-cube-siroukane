@@ -412,7 +412,10 @@ const LessonPanel = ({ onBack }) => {
             : hasMovesToWatch && <FocusButton />
         }
       >
-        <StyledStepInBar data-step={ui.step(step.number, lesson.steps.length)}>
+        <StyledStepInBar
+          data-step={ui.step(step.number, lesson.steps.length)}
+          data-short-step={`${step.number}/${lesson.steps.length}`}
+        >
           <LessonPicker
             levels={PUZZLE_LEVELS[settings.cubeSize]}
             lessonId={lesson.id}
@@ -492,6 +495,7 @@ const LessonPanel = ({ onBack }) => {
                   solution={currentCase.solution}
                   playerState={playerState}
                   isDone={isDone}
+                  isInTitle={step.cases.length === 1}
                 />
               )}
               {!lesson.hidesLetters && !(isYourTurn && step.isMemory) && (

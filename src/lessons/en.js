@@ -198,6 +198,18 @@ export const ui = {
 // Everything around the lessons.
 export const app = {
   mainMenu: "Main menu",
+  // The progress in a file.
+  backup: {
+    title: "Keep your progress safe",
+    why: "Your progress is only in this browser. A new phone or a cleared browser does not have it. So save it in a file from time to time, and keep that file.",
+    save: "Save my progress",
+    saved: "The file is with your downloads. You can also send it to yourself.",
+    bringBack: "Bring it back",
+    isBack:
+      "Your progress is back! It was added to what was already here, and nothing was lost.",
+    wrongFile:
+      "This file is not from this app. Choose the one that begins with rubiks-cube.",
+  },
   // How many days the learner practised. The number never goes down.
   days: {
     today: (count) => `Day ${count} of practice. Well done!`,

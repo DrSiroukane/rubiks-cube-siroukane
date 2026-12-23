@@ -196,6 +196,19 @@ export const ui = {
 
 export const app = {
   mainMenu: "Menu principal",
+  // La progression dans un fichier.
+  backup: {
+    title: "Mets ta progression à l'abri",
+    why: "Ta progression est seulement dans ce navigateur. Un nouveau téléphone ou un navigateur vidé ne l'a pas. Alors, enregistre-la de temps en temps dans un fichier, et garde ce fichier.",
+    save: "Enregistrer ma progression",
+    saved:
+      "Le fichier est dans tes téléchargements. Tu peux aussi te l'envoyer.",
+    bringBack: "La récupérer",
+    isBack:
+      "Ta progression est de retour ! Elle s'ajoute à ce qui était déjà là, et rien n'est perdu.",
+    wrongFile:
+      "Ce fichier ne vient pas de cette application. Choisis celui qui commence par rubiks-cube.",
+  },
   // Le nombre de jours d'entraînement, qui ne diminue jamais.
   days: {
     today: (count) => `Jour ${count} d'entraînement. Bravo !`,

@@ -27,13 +27,15 @@ const isReview = ([id, review]) =>
   Number.isInteger(review.dueDay) &&
   Number.isInteger(review.firstDay);
 
-const { get, save, subscribe } = createSavedState(
+const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-reviews",
   EMPTY,
   ({ reviews }) => ({
     reviews: Object.fromEntries(Object.entries(reviews).filter(isReview)),
   })
 );
+
+export const getReviewState = get;
 
 export const getReviews = () => get().reviews;
 
@@ -43,6 +45,17 @@ export const clearReviews = () => save(EMPTY);
 
 const saveReview = (id, review) =>
   save({ reviews: { ...getReviews(), [id]: review } });
+
+// From a file. The one that was reviewed last counts.
+export const addSavedReviews = (value) => {
+  const reviews = { ...getReviews() };
+  for (const [id, saved] of Object.entries(clean(value).reviews)) {
+    const old = reviews[id];
+    const getLastDay = ({ step, dueDay }) => dueDay - (INTERVALS[step] ?? 0);
+    if (!old || getLastDay(saved) > getLastDay(old)) reviews[id] = saved;
+  }
+  save({ reviews });
+};
 
 // Practising more on the same day is fine, but it does not count as a review.
 export const saveReviewed = (id, today = getDay()) => {

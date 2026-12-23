@@ -6,6 +6,7 @@ const NARROW = "@media (max-width: 800px)";
 export const LOW = "@media (max-height: 500px) and (orientation: landscape)";
 // A small phone, or one where the bar of the browser takes room.
 const SHORT = "@media (max-height: 600px) and (orientation: portrait)";
+export const SMALL = "@media (max-height: 700px) and (orientation: portrait)";
 
 // A cube, with a bar on top and maybe a panel with everything about the cube.
 export const StyledScreen = styled.div`
@@ -157,6 +158,14 @@ export const StyledStepInBar = styled.div`
       font-size: 0.75rem;
     }
   }
+
+  ${SMALL} {
+    &::after {
+      content: attr(data-short-step);
+      flex-shrink: 0;
+      font-size: 0.875rem;
+    }
+  }
 `;
 
 // The words can scroll, but the buttons below them always stay in reach.
@@ -213,10 +222,14 @@ export const StyledWords = styled.div`
     flex-shrink: 0;
   }
 
-  /* Very large words need the room of the row above them. */
-  @media (max-height: 700px) and (orientation: portrait) {
-    [data-text-size="largest"] & > [data-steps] {
+  /* The words need the room of the row above them. The bar says which step it is. */
+  ${SMALL} {
+    > [data-steps] {
       order: 1;
+    }
+    > h1 {
+      font-size: 1.1rem;
+      line-height: 1.4;
     }
   }
 

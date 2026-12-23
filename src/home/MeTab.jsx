@@ -22,8 +22,13 @@ import {
   subscribeToTrainer,
 } from "../trainer/trainerResults";
 import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
+import BackupCard from "./BackupCard";
 import { StyledLicense } from "./Home.styles";
-import { clearPracticeDays } from "./practiceDays";
+import {
+  clearPracticeDays,
+  getPracticeDays,
+  subscribeToPracticeDays,
+} from "./practiceDays";
 
 const LevelProgress = ({ title, lessons, doneSteps }) => {
   const numSteps = lessons.flatMap(({ steps }) => steps).length;
@@ -56,8 +61,15 @@ const MeTab = () => {
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
   const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
   const isTimed = useSyncExternalStore(subscribeToTimer, hasSolves);
+  const { count } = useSyncExternalStore(
+    subscribeToPracticeDays,
+    getPracticeDays
+  );
   const isEmpty =
-    doneSteps.length === 0 && Object.keys(results).length === 0 && !isTimed;
+    count === 0 &&
+    doneSteps.length === 0 &&
+    Object.keys(results).length === 0 &&
+    !isTimed;
 
   return (
     <>
@@ -84,6 +96,7 @@ const MeTab = () => {
           </Button>
         </CardContent>
       </Card>
+      <BackupCard isEmpty={isEmpty} />
       <Card>
         <CardContent>
           <Typography variant="h6" component="h2">

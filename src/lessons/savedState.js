@@ -15,9 +15,18 @@ export const createSavedState = (storageKey, emptyState, parse) => {
     }
   };
 
+  // Makes a valid state of anything, such as of what a file has.
+  const clean = (value) => {
+    try {
+      return parse(value);
+    } catch {
+      return emptyState;
+    }
+  };
+
   const parseText = (text) => {
     try {
-      return parse(JSON.parse(text));
+      return clean(JSON.parse(text));
     } catch {
       return emptyState;
     }
@@ -54,5 +63,5 @@ export const createSavedState = (storageKey, emptyState, parse) => {
     };
   };
 
-  return { get, save, subscribe };
+  return { get, save, subscribe, clean };
 };

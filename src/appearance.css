@@ -42,7 +42,14 @@
   --cube-height: 25vh;
 }
 
+/* On a small phone, the words need some of the room of the cube. */
 @media (max-height: 700px) {
+  :root {
+    --cube-height: 30vh;
+  }
+  :root[data-text-size="large"] {
+    --cube-height: 26vh;
+  }
   :root[data-text-size="largest"] {
     --cube-height: 22vh;
   }

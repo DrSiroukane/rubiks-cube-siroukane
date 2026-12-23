@@ -38,7 +38,7 @@ const parseSetup = (setup) => {
   }
 };
 
-const { get, save, subscribe } = createSavedState(
+const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-own",
   EMPTY,
   ({ cubeSize, stickers, setups }) => ({
@@ -92,6 +92,22 @@ export const findSetup = async (stickers, cubeSize) => {
   const solution = isSolved ? [] : await solveFacelets(facelets);
   const mix = invertAlgorithm(solution.map(formatMove).join(" "));
   return `${findRotation(stickers, cubeSize, readCentres)} ${mix}`.trim();
+};
+
+// From a file, for a cube that has no colours here yet.
+export const addSavedOwnCube = (value) => {
+  const saved = clean(value);
+  const current = get();
+  const isEmpty = (size) =>
+    current.stickers[size].join() === makeEmpty(size).join();
+  const pick = (key) =>
+    Object.fromEntries(
+      OWN_SIZES.map((size) => [
+        size,
+        (isEmpty(size) ? saved : current)[key][size],
+      ])
+    );
+  save({ ...current, stickers: pick("stickers"), setups: pick("setups") });
 };
 
 export const saveSetup = (setup) => saveOf("setups", setup);

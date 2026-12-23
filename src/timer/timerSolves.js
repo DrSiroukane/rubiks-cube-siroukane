@@ -12,7 +12,7 @@ const isSolve = (solve) =>
   solve.time >= 0 &&
   [null, PLUS_TWO, DNF].includes(solve.penalty);
 
-const { get, save, subscribe } = createSavedState(
+const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-timer",
   EMPTY,
   ({ cubeSize, solves }) => {
@@ -29,6 +29,8 @@ const { get, save, subscribe } = createSavedState(
     };
   }
 );
+
+export const getTimerState = get;
 
 // The cube to time. Everything else here is about this one.
 export const getTimerSize = () => get().cubeSize;
@@ -72,5 +74,31 @@ export const toggleLastPenalty = (penalty) => {
 };
 
 export const deleteLastSolve = () => saveSolves(getTimerSolves().slice(0, -1));
+
+// From a file. The same solve is not counted twice.
+export const addSavedSolves = (value) => {
+  const saved = clean(value);
+  const { solves, ...current } = get();
+  const getKey = ({ date, time, scramble }) => [date, time, scramble].join();
+  const join = (size) => {
+    const own = solves[size] ?? [];
+    const known = new Set(own.map(getKey));
+    return [
+      ...own,
+      ...(saved.solves[size] ?? []).filter(
+        (solve) => !known.has(getKey(solve))
+      ),
+    ]
+      .sort((one, other) => (one.date ?? 0) - (other.date ?? 0))
+      .slice(-MAX_SOLVES);
+  };
+  const sizes = TIMER_SIZES.filter(
+    (size) => solves[size] || saved.solves[size]
+  );
+  save({
+    ...current,
+    solves: Object.fromEntries(sizes.map((size) => [size, join(size)])),
+  });
+};
 
 export const clearSolves = () => save({ ...get(), solves: {} });

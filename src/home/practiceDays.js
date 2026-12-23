@@ -8,7 +8,7 @@ const EMPTY = { count: 0, lastDays: [] };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const { get, save, subscribe } = createSavedState(
+const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-days",
   EMPTY,
   ({ count, lastDays }) => {
@@ -44,6 +44,25 @@ export const markPracticeDay = (now = new Date()) => {
   save({
     count: count + 1,
     lastDays: [...lastDays, today].sort().slice(-DAYS_SHOWN),
+  });
+};
+
+// From a file. Nobody knows which of the older days are the same, so this is the least
+// that it can be.
+export const addSavedDays = (value) => {
+  const saved = clean(value);
+  const current = get();
+  const all = [...new Set([...current.lastDays, ...saved.lastDays])].sort();
+  const isMissing = ({ lastDays }) =>
+    all.filter(
+      (day) => !lastDays.includes(day) && day > (lastDays.at(-1) ?? "")
+    ).length;
+  save({
+    count: Math.max(
+      current.count + isMissing(current),
+      saved.count + isMissing(saved)
+    ),
+    lastDays: all.slice(-DAYS_SHOWN),
   });
 };
 

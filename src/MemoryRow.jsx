@@ -4,8 +4,8 @@ import { getMemoryTask, recall } from "./lessons/memory";
 import { ui } from "./lessons/words";
 
 // The places of the moves of an algorithm, which fill in as the learner makes them.
-// solution: all its moves.
-const MemoryRow = ({ solution, playerState, isDone }) => {
+// solution: all its moves. isInTitle: the title of the step already has its name.
+const MemoryRow = ({ solution, playerState, isDone, isInTitle }) => {
   const { notations, position } = playerState;
   const { id, times, parts } = getMemoryTask(solution);
   const { numRight, isWrong } = recall(solution, notations.slice(0, position));
@@ -31,7 +31,7 @@ const MemoryRow = ({ solution, playerState, isDone }) => {
       <Typography component="div" aria-live="polite">
         {isWrong && !isDone ? (
           ui.memory.wrong
-        ) : (
+        ) : isInTitle && times === 1 ? null : (
           <>
             <bdi>{ui.algorithms[id]}</bdi>
             {times > 1 && <StyledTimes>×{times}</StyledTimes>}

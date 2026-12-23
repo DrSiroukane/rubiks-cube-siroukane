@@ -4,7 +4,7 @@ import { createSavedState } from "./savedState.js";
 // aloneSteps: whole cubes that were solved without any help.
 const EMPTY = { lastStep: null, doneSteps: [], aloneSteps: [] };
 
-const { get, save, subscribe } = createSavedState(
+const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-lessons",
   EMPTY,
   ({ lastStep, doneSteps, aloneSteps }) => ({
@@ -32,6 +32,26 @@ const addTo = (list, key) => {
 export const markStepDone = (key) => addTo("doneSteps", key);
 
 export const markSolvedAlone = (key) => addTo("aloneSteps", key);
+
+// From a file. What is done in one of them is done.
+export const addSavedProgress = (value) => {
+  const saved = clean(value);
+  const current = getProgress();
+  const join = (list) => [
+    ...new Set([
+      ...current[list],
+      ...saved[list].filter((key) => typeof key === "string"),
+    ]),
+  ];
+  // Somebody who has already done more here goes on here.
+  const goesOnHere = current.doneSteps.length > saved.doneSteps.length;
+  const [first, second] = goesOnHere ? [current, saved] : [saved, current];
+  save({
+    lastStep: first.lastStep ?? second.lastStep,
+    doneSteps: join("doneSteps"),
+    aloneSteps: join("aloneSteps"),
+  });
+};
 
 export const clearProgress = () =>
   save({ ...EMPTY, lastStep: getProgress().lastStep });

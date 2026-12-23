@@ -2356,6 +2356,64 @@ describe("main menu", () => {
     expect(screen.getByText(/^Welcome back!/)).toBeInTheDocument();
   });
 
+  it("saves the progress in a file and brings it back", async () => {
+    const urls = [];
+    vi.stubGlobal(
+      "URL",
+      Object.assign(window.URL, {
+        createObjectURL: (blob) => {
+          urls.push(blob);
+          return "blob:test";
+        },
+        revokeObjectURL: () => {},
+      })
+    );
+    const download = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+    openApp();
+    openTab("Me");
+    expect(screen.getByText("Save my progress")).toBeDisabled();
+    cleanup();
+
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ lastStep: "meet/faces", doneSteps: ["meet/faces"] })
+    );
+    openApp();
+    openTab("Me");
+    fireEvent.click(screen.getByText("Save my progress"));
+    expect(download).toHaveBeenCalledOnce();
+    expect(
+      screen.getByText(/^The file is with your downloads/)
+    ).toBeInTheDocument();
+    cleanup();
+
+    window.localStorage.clear();
+    openApp();
+    openTab("Me");
+    const input = document.querySelector("input[type=file]");
+    const choose = (text) =>
+      fireEvent.change(input, {
+        target: { files: [{ text: async () => text }] },
+      });
+    choose("a picture");
+    expect(
+      await screen.findByText(/^This file is not from this app/)
+    ).toBeInTheDocument();
+    const saved = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsText(urls[0]);
+    });
+    choose(saved);
+    expect(
+      await screen.findByText(/^Your progress is back!/)
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 of 18 steps")).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   describe("with a camera", () => {
     const PAINT = {
       U: [240, 215, 30],
