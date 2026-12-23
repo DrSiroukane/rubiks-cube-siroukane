@@ -306,8 +306,11 @@ export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
         notations.slice(0, position),
         current?.stage
       );
-      // The pieces of this one can be right before the algorithm ends.
-      if (next && isStillNeeded(next, cubeSize, playerState)) {
+      if (!next) return;
+      // The pieces can be right before the algorithm ends. Until then they stay lit,
+      // as the last moves still have to be made.
+      const hasPieces = next.ids.length > 0 || !current;
+      if (hasPieces && isStillNeeded(next, cubeSize, playerState)) {
         setHint({ ...next, view });
       }
     }, 20);

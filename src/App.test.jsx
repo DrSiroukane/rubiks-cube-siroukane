@@ -1202,6 +1202,8 @@ describe("lessons", () => {
       await wait(450);
       await wait(100);
       expect(getGreyPieces()).toEqual(grey);
+      // Also when only the last move of a round is left.
+      expect(getLitPieces()).not.toEqual([]);
     }
   }, 30_000);
 
