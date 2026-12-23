@@ -138,9 +138,18 @@ const TOURS = {
   }),
 };
 
-// Once around the cube before the moves go on, in seconds.
-const ROUND_TIME = 5;
+// Once around the cube before the moves go on. It stops at each side for a moment, so
+// that there is time to see it. In seconds.
+const QUARTER_TIME = 1.8;
+const REST_TIME = 0.7;
 const ROUND = "round";
+
+const countQuarters = (time) => {
+  const numDone = Math.floor(time / (QUARTER_TIME + REST_TIME));
+  const timeLeft = time - numDone * (QUARTER_TIME + REST_TIME);
+  const part = THREE.MathUtils.smoothstep(timeLeft, 0, QUARTER_TIME);
+  return Math.min(4, numDone + part);
+};
 
 // How far the user must move the camera to have chosen where to look from.
 const MIN_LOOK = 0.05;
@@ -1005,9 +1014,9 @@ const threeApp = ({
     globals.tour.time += step;
     const { kind, from, time } = globals.tour;
     if (kind === ROUND) {
-      const part = THREE.MathUtils.smoothstep(time, 0, ROUND_TIME);
-      setLook({ ...from, angle: from.angle + 2 * Math.PI * part });
-      if (part === 1) globals.tour = null;
+      const numQuarters = countQuarters(time);
+      setLook({ ...from, angle: from.angle + (Math.PI / 2) * numQuarters });
+      if (numQuarters === 4) globals.tour = null;
       return;
     }
     setLook(TOURS[kind](from, easeIn(time)));

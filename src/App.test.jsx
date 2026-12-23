@@ -1361,7 +1361,7 @@ describe("lessons", () => {
     fireEvent.click(screen.getByLabelText("Play"));
     const places = getPlaces();
     let seenBack = false;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 17; i++) {
       await wait(500);
       seenBack ||= Math.abs(getCameraAngle()) > 2.5;
       expect(getPlaces()).toEqual(places);
@@ -1369,16 +1369,30 @@ describe("lessons", () => {
       expect(findArrows()).toHaveLength(0);
     }
     expect(seenBack).toBe(true);
-    await wait(2500);
+    await wait(2800);
     expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
     expect(getPlaces()).not.toEqual(places);
-  }, 20_000);
+  }, 30_000);
+
+  it("stops at each side for a moment when it shows them all", async () => {
+    await openLesson("placeCorners");
+    for (let i = 0; i < 4; i++) click("Next");
+    const angles = [];
+    for (let i = 0; i < 46; i++) {
+      await wait(200);
+      angles.push(getCameraAngle());
+    }
+    const rests = angles.filter((angle, i) => i > 0 && angle === angles[i - 1]);
+    expect(
+      new Set(rests.map((angle) => angle.toFixed(2))).size
+    ).toBeGreaterThanOrEqual(3);
+  }, 30_000);
 
   it("shows all sides before an exercise, until the first turn", async () => {
     await openLesson("placeCorners");
     for (let i = 0; i < 4; i++) click("Next");
     let seenBack = false;
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 20; i++) {
       await wait(500);
       seenBack ||= Math.abs(getCameraAngle()) > 2.5;
     }
@@ -1394,13 +1408,13 @@ describe("lessons", () => {
     expect(getPlaces()).not.toEqual(places);
     await wait(1500);
     expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
-  }, 20_000);
+  }, 30_000);
 
   it("turns the layer under a swipe while the cube shows its sides", async () => {
     mockSize();
     await openLesson("placeCorners");
     for (let i = 0; i < 4; i++) click("Next");
-    await wait(2500);
+    await wait(4600);
     // The back is in front now.
     expect(Math.abs(getCameraAngle())).toBeGreaterThan(1.5);
     await swipe(200, 150, 50, 0);
@@ -1628,7 +1642,7 @@ describe("lessons", () => {
       for (let i = 0; i < numSteps; i++) click("Next");
       // Until the cube is seen from the right again, after showing all its sides.
       await wait(100);
-      await wait(isLocked ? 900 : 5900);
+      await wait(isLocked ? 900 : 9900);
       await swipe(185, 210, 0, -50);
       const hint = screen.queryByText(/^You do not need the middle layers/);
       if (isLocked) {
@@ -1638,7 +1652,8 @@ describe("lessons", () => {
         expect(hint).not.toBeInTheDocument();
         expect(screen.getByLabelText("Moves")).toHaveTextContent("M'");
       }
-    }
+    },
+    20_000
   );
 
   it("restarts a step after the learner made other moves", async () => {
