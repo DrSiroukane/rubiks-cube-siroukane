@@ -899,18 +899,17 @@ describe("algorithm trainer", () => {
     // three.js makes its ids from them.
     let number = 0;
     vi.spyOn(Math, "random").mockImplementation(() => {
-      number = (number + 0.0001) % 0.2;
+      number = (number + 0.0001) % 0.03;
       return number;
     });
   };
 
   const turn = async (moves) => {
-    for (const move of moves.split(" ")) {
-      const button = screen.getByLabelText(`Turn ${move.replace("2", "")}`);
-      fireEvent.click(button);
-      if (move.endsWith("2")) fireEvent.click(button);
+    const quarterTurns = moves.replace(/(\S+)2/g, "$1 $1").split(" ");
+    for (const move of quarterTurns) {
+      fireEvent.click(screen.getByLabelText(`Turn ${move}`));
     }
-    await wait(moves.split(" ").length * 200 + 500);
+    await wait(quarterTurns.length * 200 + 500);
   };
 
   const getResults = () =>
@@ -942,13 +941,14 @@ describe("algorithm trainer", () => {
     ).toBeInTheDocument();
   });
 
-  it("repeats cases of the 3x3 and the 2x2 in one review", async () => {
+  it("repeats cases of three cubes in one review", async () => {
     window.localStorage.setItem(
       "rubiks-cube-trainer",
       JSON.stringify({
         results: {
           "yellowFace/sune": { level: 1, best: null },
           "miniEnds/noPairs": { level: 1, best: null },
+          "yauRest/swap": { level: 1, best: null },
         },
       })
     );
@@ -959,26 +959,29 @@ describe("algorithm trainer", () => {
     const solutions = {
       "Turn all the yellow stickers up.": SUNE,
       "Finish both layers with one algorithm.": "R2 F2 R2",
+      "Finish the cube.": "r2 F2 U2 r2 R2 U2 F2 r2",
     };
     const goals = new Set();
-    for (const left of [2, 1]) {
+    for (const left of [3, 2, 1]) {
       expect(screen.getByText(`${left} to go`)).toBeInTheDocument();
-      const isMini = !screen.queryByText("Turn all the yellow stickers up.");
-      const goal = Object.keys(solutions)[isMini ? 1 : 0];
-      expect(screen.getByText(goal)).toBeInTheDocument();
+      const goal = Object.keys(solutions).find((text) =>
+        screen.queryByText(text)
+      );
       // A 2x2 has no middle layers.
-      expect(Boolean(screen.queryByLabelText("Turn M"))).toBe(!isMini);
+      expect(Boolean(screen.queryByLabelText("Turn M"))).toBe(
+        !goal.includes("both layers")
+      );
       await turn(solutions[goal]);
       expect(screen.getByText("Well done!")).toBeInTheDocument();
       goals.add(goal);
       fireEvent.click(screen.getByText("Next"));
       await wait(100);
     }
-    expect(goals.size).toBe(2);
+    expect(goals.size).toBe(3);
     expect(screen.getByText("All done for today!")).toBeInTheDocument();
   });
 
-  it("trains the cases of the 2x2", async () => {
+  it("trains the cases of the 2x2 and the 4x4", async () => {
     mockRandom();
     openApp("?animationSpeed=100");
     openTab("Practise");
@@ -995,6 +998,19 @@ describe("algorithm trainer", () => {
     await turn(SUNE);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
     expect(getResults()["miniTop/sune"].level).toBe(1);
+
+    await goBack();
+    fireEvent.click(screen.getAllByText("4x4", { selector: "button" })[0]);
+    fireEvent.click(screen.getByText("Choose the cases"));
+    expect(screen.getByText("2 of 5 cases chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Choose none: 3. Pair the edges"));
+    fireEvent.click(screen.getByText("Two edges are swapped"));
+    fireEvent.click(screen.getByText("Start training"));
+    await wait(100);
+    expect(screen.getByText("Finish the cube.")).toBeInTheDocument();
+    await turn("r2 F2 U2 r2 R2 U2 F2 r2");
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getResults()["yauRest/swap"].level).toBe(1);
 
     await goBack();
     fireEvent.click(screen.getAllByText("3x3", { selector: "button" })[0]);
@@ -1308,7 +1324,7 @@ describe("solve timer", () => {
     await wait(700);
     await goBack();
     expect(screen.getByText(/^1 solve · Best: /)).toBeInTheDocument();
-    fireEvent.click(screen.getByText("5x5", { selector: "button" }));
+    fireEvent.click(screen.getAllByText("5x5", { selector: "button" })[1]);
     expect(screen.queryByText(/^1 solve · Best: /)).not.toBeInTheDocument();
   });
 

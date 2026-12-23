@@ -159,6 +159,12 @@ export const trainer = {
     topCorners: "Turn the top yellow and solve its corners in one go.",
     miniTop: "Turn the whole top yellow.",
     miniEnds: "Finish both layers with one algorithm.",
+    bigEdges: "Complete the last two edges.",
+    yauRest: "Finish the cube.",
+    hugeSides: "Complete the last two centres.",
+    hugeLast: "Complete the last edges.",
+    hugeYauSides: "Complete the centres and keep the white edges together.",
+    hugeYauRest: "Put the last edges in their places.",
   },
   cases: {
     "fastYellowCross/line": "Line",
@@ -217,6 +223,22 @@ export const trainer = {
     "miniEnds/twoPairs": "A pair in both layers",
     "miniEnds/pairAbove": "A pair in only one layer",
     "miniEnds/noPairs": "No pair in both layers",
+    "bigEdges/pair": "Both halves are up",
+    "bigEdges/over": "One half is up, one is down",
+    "yauRest/flip": "One edge is flipped",
+    "yauRest/swap": "Two edges are swapped",
+    "yauRest/both": "One is flipped, then two are swapped",
+    "hugeSides/corner": "One corner piece",
+    "hugeSides/side": "One side piece",
+    "hugeLast/exchange": "Exchange two outer parts",
+    "hugeLast/over": "Turn an edge over, then exchange",
+    "hugeLast/flip": "Outer parts upside down",
+    "hugeYauSides/back": "Wrong piece in front on the right",
+    "hugeYauSides/front": "Wrong piece at the back on the left",
+    "hugeYauRest/frontToRight": "Front goes right",
+    "hugeYauRest/frontToLeft": "Front goes left",
+    "hugeYauRest/opposite": "Opposite sides",
+    "hugeYauRest/neighbours": "Neighbours",
   },
 };
 
@@ -289,8 +311,6 @@ export const timer = {
     whiteEdgesFirst:
       "Now fewer turns count. Joining three white edges before the other centres saves about 100 of them.",
     next: (title) => `Next: ${title}`,
-    allDoneBig:
-      "You did all the lessons for this cube. From here, more solves make you faster.",
     allDone:
       "You did all the lessons for this. Train the cases that are still slow.",
     train: "Train the cases",

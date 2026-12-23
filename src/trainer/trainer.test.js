@@ -1,9 +1,15 @@
 import { LESSONS } from "../lessons/lessons.js";
 import { beforeEach, describe, expect, it } from "vitest";
-import { makeCube } from "../logic/moves3x3.js";
 import { explanations, trainer as trainerTexts } from "../lessons/en.js";
-import { STEPS, getCubeSize, isGoalReached } from "../lessons/lessons.js";
+import {
+  STEPS,
+  getCubeSize,
+  getLayersOfStage,
+  getMovesOfSize,
+  isGoalReached,
+} from "../lessons/lessons.js";
 import { countStages, getStagesOf } from "../lessons/stages.js";
+import { getBigStickers } from "./bigIcon.js";
 import { createStopwatch, formatTime } from "./stopwatch.js";
 import {
   TRAINER_CASES,
@@ -32,8 +38,8 @@ describe("trainer cases", () => {
   it("are the algorithms of the lessons, with their words", () => {
     const countCases = (size) =>
       TRAINER_CASES.filter(({ cubeSize }) => cubeSize === size).length;
-    expect(TRAINER_SIZES.map(countCases)).toEqual([12, 115]);
-    expect(IDS).toHaveLength(127);
+    expect(TRAINER_SIZES.map(countCases)).toEqual([12, 115, 5, 11]);
+    expect(IDS).toHaveLength(143);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)
@@ -56,7 +62,8 @@ describe("trainer cases", () => {
   it.each(TRAINER_CASES.map((trainerCase) => [trainerCase.id, trainerCase]))(
     "%s starts unfinished from every side and is solved by its algorithm",
     (_id, trainerCase) => {
-      const { stageId, algorithm } = trainerCase;
+      const { stageId, algorithm, cubeSize } = trainerCase;
+      const { makeCube } = getMovesOfSize(cubeSize);
       const stages = getStagesOf([stageId]);
       const setups = new Set();
       const index = stages.findIndex(({ id }) => id === stageId);
@@ -77,7 +84,28 @@ describe("trainer cases", () => {
           expect(explanations[note.id](note)).toBeTruthy();
         }
       }
-      expect(setups.size).toBe(stageId === "miniEnds" ? 32 : 4);
+      expect(setups.size).toBe({ miniEnds: 32, hugeSides: 2 }[stageId] ?? 4);
+    }
+  );
+
+  const BIG_CASES = TRAINER_CASES.filter(({ cubeSize }) => cubeSize > 3);
+
+  it.each(BIG_CASES.map((trainerCase) => [trainerCase.id, trainerCase]))(
+    "%s has a button for every turn, and its own picture",
+    (_id, trainerCase) => {
+      const { stageId, algorithm, cubeSize } = trainerCase;
+      const layers = getLayersOfStage(stageId);
+      for (const move of algorithm.split(" ")) {
+        expect(layers).toContain(move[0]);
+      }
+      const stickers = getBigStickers(trainerCase);
+      expect(stickers).toHaveLength(3 * cubeSize ** 2);
+      const others = BIG_CASES.filter(
+        (other) => other.stageId === stageId && other !== trainerCase
+      );
+      for (const other of others) {
+        expect(getBigStickers(other)).not.toEqual(stickers);
+      }
     }
   );
 
@@ -97,7 +125,7 @@ describe("trainer cases", () => {
     // Every case can be reached this way.
     const allSteps = STEPS.map(({ key }) => key);
     expect(
-      [3, 2].flatMap((cubeSize) => getDefaultCases(allSteps, cubeSize))
+      [3, 2, 4, 5].flatMap((cubeSize) => getDefaultCases(allSteps, cubeSize))
     ).toEqual(IDS);
   });
 });

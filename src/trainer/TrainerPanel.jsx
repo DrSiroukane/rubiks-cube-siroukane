@@ -15,7 +15,11 @@ import TurnButtons from "../TurnButtons";
 import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
 import { review, trainer, ui } from "../lessons/en";
-import { isGoalReached, needsMiddle } from "../lessons/lessons";
+import {
+  getLayersOfStage,
+  isGoalReached,
+  needsMiddle,
+} from "../lessons/lessons";
 import { getProgress } from "../lessons/progress";
 import { countQuarterTurns } from "../lessons/solverTools";
 import { getStage, makeStickerFilter } from "../lessons/stages";
@@ -87,6 +91,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
   const [result, setResult] = useState(null);
   const { trainerCase, isShowingMoves, hadHelp } = view;
   const { id, stageId, cubeSize } = trainerCase;
+  const isBig = cubeSize > 3;
 
   useEffect(() => {
     const { cube } = view;
@@ -158,7 +163,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
         )}
       </TopBar>
       <TurnMode
-        mode={needsMiddle({ id: stageId }) ? "layers" : "faces"}
+        mode={isBig || needsMiddle({ id: stageId }) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
       />
       <StyledPanel>
@@ -201,7 +206,12 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
           )}
           <MoveList playerState={playerState} isOneRow={!isShowingMoves} />
           {!isShowingMoves && !isDone && (
-            <TurnButtons isNarrow hasFastLayers cubeSize={cubeSize} />
+            <TurnButtons
+              isNarrow
+              hasFastLayers
+              cubeSize={cubeSize}
+              layers={isBig ? getLayersOfStage(stageId) : undefined}
+            />
           )}
           <StyledRow>
             <PlayerControls

@@ -61,6 +61,7 @@ import {
   YELLOW_EDGES,
   countStages,
   getStage,
+  getStagesOf,
   isReachedInView,
   isStageReached,
   viewStickers,
@@ -1418,6 +1419,13 @@ const BIG_LAYERS = {
 export const getStageLayers = (level, numDone) =>
   BIG_LAYERS[level][numDone] ?? BIG_LAYERS[level].at(-1);
 
+// The same for one stage, which has a lesson with its name.
+export const getLayersOfStage = (stageId) =>
+  getStageLayers(
+    LESSONS.find(({ id }) => id === stageId).level,
+    getStagesOf([stageId]).findIndex(({ id }) => id === stageId)
+  );
+
 export const isLessonDone = (lesson, doneSteps) =>
   lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
 
@@ -1474,10 +1482,10 @@ const SOLVERS = {
   11: solveHugeYau,
 };
 
-const getMoves = (lesson) => {
-  const size = getCubeSize(lesson);
-  return size > 3 ? getBigCube(size) : moves3x3;
-};
+export const getMovesOfSize = (size) =>
+  size > 3 ? getBigCube(size) : moves3x3;
+
+const getMoves = (lesson) => getMovesOfSize(getCubeSize(lesson));
 
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {

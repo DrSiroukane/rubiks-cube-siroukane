@@ -1,31 +1,44 @@
 // The cases of the algorithm trainer: the last layer of Levels 2 to 4 and of the
-// extra level, and the faster method of the 2x2.
-import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
+// extra level, the faster method of the 2x2, and what only big cubes have.
 import {
+  ADD_CORNER_PIECE,
+  FLIP_EDGE,
+  FLIP_OUTER_PARTS,
+  INSERT_CORNER_PIECE,
+  INSERT_SIDE_PIECE,
   LAST_EDGES,
   LAST_PIECES,
   MINI_ENDS,
   MINI_TOP,
+  PAIR_EDGES,
+  SINGLE_LAST_EDGES,
   SWAP_DIAGONAL_CORNERS,
+  SWAP_EDGES,
   SWAP_RIGHT_CORNERS,
+  TURN_EDGE_OVER,
   WIDE_YELLOW_CROSS,
   YELLOW_CROSS,
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
+import { solveBig } from "../lessons/bigSolver.js";
 import {
   solveFast,
   solveFully,
   solveSmoothly,
   solveTopCorners,
 } from "../lessons/fastSolver.js";
+import { solveHuge } from "../lessons/hugeSolver.js";
+import { solveHugeYau } from "../lessons/hugeYauSolver.js";
 import {
   CORNER_PACK_NAMES,
   PACKS,
   TOP_PACK_NAMES,
+  getMovesOfSize,
 } from "../lessons/lessons.js";
 import { solveMiniFast } from "../lessons/miniSolver.js";
 import { TOP_CORNERS } from "../lessons/topCorners.js";
 import { WHOLE_TOP } from "../lessons/wholeTop.js";
+import { solveYau } from "../lessons/yauSolver.js";
 import {
   HOLDS,
   TOP_TURNS,
@@ -48,11 +61,32 @@ const SETS = {
   topCorners: TOP_CORNERS,
   miniTop: MINI_TOP,
   miniEnds: MINI_ENDS,
+  bigEdges: {
+    pair: PAIR_EDGES,
+    over: join(TURN_EDGE_OVER, PAIR_EDGES),
+  },
+  yauRest: {
+    flip: FLIP_EDGE,
+    swap: SWAP_EDGES,
+    both: join(FLIP_EDGE, SWAP_EDGES),
+  },
+  hugeSides: { corner: INSERT_CORNER_PIECE, side: INSERT_SIDE_PIECE },
+  hugeLast: {
+    exchange: PAIR_EDGES,
+    over: join(TURN_EDGE_OVER, PAIR_EDGES),
+    flip: FLIP_OUTER_PARTS,
+  },
+  hugeYauSides: ADD_CORNER_PIECE,
+  hugeYauRest: SINGLE_LAST_EDGES,
 };
 
-export const TRAINER_SIZES = [2, 3];
+export const TRAINER_SIZES = [2, 3, 4, 5];
 
-const getSize = (stageId) => (stageId.startsWith("mini") ? 2 : 3);
+// How the names of the stages start, if they are not for a 3x3.
+const SIZES = { mini: 2, big: 4, yau: 4, huge: 5 };
+
+const getSize = (stageId) =>
+  SIZES[Object.keys(SIZES).find((start) => stageId.startsWith(start))] ?? 3;
 
 export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
   stageId,
@@ -73,6 +107,7 @@ const SET_PACKS = {
   lastPieces: PACKS,
   wholeTop: TOP_PACK_NAMES,
   topCorners: CORNER_PACK_NAMES,
+  yauRest: { bigFlip: ["flip"], bigSwap: ["swap", "both"] },
 };
 
 const findSteps = ([stageId, packs]) =>
@@ -86,6 +121,18 @@ const findSteps = ([stageId, packs]) =>
 const LESSON_STEPS = {
   "fastYellowCross/line": "yellowCross/line",
   ...Object.assign({}, ...Object.entries(SET_PACKS).map(findSteps)),
+  "yauRest/flip": "bigFlip/moves",
+  "yauRest/swap": "bigSwap/moves",
+  "yauRest/both": "bigSwap/moves",
+  "hugeSides/corner": "hugeSides/lastTwo",
+  "hugeSides/side": "hugeSides/lastTwo",
+  "hugeLast/over": "hugeLast/exchange",
+  "hugeYauSides/back": "hugeYauSides/corner",
+  "hugeYauSides/front": "hugeYauSides/corner",
+  "hugeYauRest/frontToRight": "hugeYauRest/lastEdges",
+  "hugeYauRest/frontToLeft": "hugeYauRest/others",
+  "hugeYauRest/opposite": "hugeYauRest/others",
+  "hugeYauRest/neighbours": "hugeYauRest/others",
 };
 
 export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;
@@ -150,11 +197,32 @@ const SOLVERS = {
   topCorners: solveTopCorners,
   miniTop: solveMiniFast,
   miniEnds: solveMiniFast,
+  bigEdges: solveBig,
+  yauRest: solveYau,
+  hugeSides: solveHuge,
+  hugeLast: solveHuge,
+  hugeYauSides: solveHugeYau,
+  hugeYauRest: solveHugeYau,
 };
 
+// Everywhere else, the case is the same however the top is turned.
+const TURNS = {
+  // The corners must stay above their centres for the last edges.
+  lastEdges: HOLDS,
+  bigEdges: HOLDS,
+  hugeLast: HOLDS,
+  hugeYauRest: HOLDS,
+  // From the other two sides, the moves would be mirrored.
+  hugeSides: ["", "x'"],
+  hugeYauSides: ["", "x", "x'", "x2"],
+};
+
+// The other four centres are built with white on the left.
+const WHITE_LEFT = { hugeSides: "z", hugeYauSides: "z" };
+
 // The algorithm backwards, seen from any side.
-const getSetups = (algorithm, stageId) => {
-  const mix = invertAlgorithm(algorithm);
+export const getSetups = ({ algorithm, stageId, cubeSize }) => {
+  const mix = getMovesOfSize(cubeSize).invertAlgorithm(algorithm);
   // Both layers count, so each of them can be the one with the pair, and the
   // top does not have to fit the bottom.
   if (stageId === "miniEnds") {
@@ -162,19 +230,16 @@ const getSetups = (algorithm, stageId) => {
       TOP_TURNS_AND_HOLDS.map((turns) => join(flip, mix, flip, turns))
     );
   }
-  // The corners must stay above their centres for the last edges.
-  const turns = stageId === "lastEdges" ? HOLDS : TOP_TURNS;
-  return turns.map((turn) => join(mix, turn));
+  const turns = TURNS[stageId] ?? TOP_TURNS;
+  return turns.map((turn) => join(WHITE_LEFT[stageId], mix, turn));
 };
 
 // Mixes the cube so that this case is left, seen from any side.
-export const makeTrainerCube = (
-  { algorithm, stageId },
-  random = Math.random
-) => {
-  const setup = pickRandom(getSetups(algorithm, stageId), random);
+export const makeTrainerCube = (trainerCase, random = Math.random) => {
+  const { stageId, cubeSize } = trainerCase;
+  const setup = pickRandom(getSetups(trainerCase), random);
   const solve = SOLVERS[stageId] ?? solveFast;
-  const parts = solve(makeCube(setup), stageId);
+  const parts = solve(getMovesOfSize(cubeSize).makeCube(setup), stageId);
   return {
     setup,
     parts,

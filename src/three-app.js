@@ -121,15 +121,12 @@ const threeApp = ({
 
   const getLogicSize = () => (isMini ? 3 : globals.cubeSize);
 
-  const {
-    formatMove,
-    getOppositeMove,
-    isSolvedHoweverHeld,
-    makeCube,
-    parseAlgorithm,
-    parseMove,
-    splitHalfTurn,
-  } = playerEnabled && cubeSize > 3 ? getBigMoves(cubeSize) : moves3x3;
+  const pickMoves = () =>
+    playerEnabled && globals.cubeSize > 3
+      ? getBigMoves(globals.cubeSize)
+      : moves3x3;
+
+  let cubeMoves = pickMoves();
 
   const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
@@ -441,7 +438,10 @@ const threeApp = ({
   const player = createMovePlayer({
     animateMove: (index, direction, onDone) => {
       const move = globals.playerMoves[index];
-      return animateMove(direction > 0 ? move : getOppositeMove(move), onDone);
+      return animateMove(
+        direction > 0 ? move : cubeMoves.getOppositeMove(move),
+        onDone
+      );
     },
     showPosition: (position) => {
       globals.cube = L.makeMoves(
@@ -458,14 +458,16 @@ const threeApp = ({
     const state = player.getState();
     return {
       ...state,
-      notations: globals.playerMoves.map(formatMove),
+      notations: globals.playerMoves.map(cubeMoves.formatMove),
       cube: globals.cube,
       shownCase: globals.shownCase,
       hasSolution: globals.playerHasSolution,
       solutionParts: globals.playerHasSolution ? globals.solutionParts : [],
       isSolved:
         state.direction === 0 &&
-        (isMini ? moves3x3.isMiniSolved : isSolvedHoweverHeld)(globals.cube),
+        (isMini ? moves3x3.isMiniSolved : cubeMoves.isSolvedHoweverHeld)(
+          globals.cube
+        ),
     };
   };
 
@@ -497,11 +499,12 @@ const threeApp = ({
       });
   };
 
-  // The daily review can go from a 3x3 to a 2x2 and back.
+  // The trainer and the daily review can go from any cube to any other.
   const showCubeSize = (value) => {
     if (value === globals.cubeSize) return;
     globals.cubeSize = value;
     isMini = value === 2;
+    cubeMoves = pickMoves();
     changeCubeSize();
     emitSettingsChanged();
   };
@@ -523,12 +526,12 @@ const threeApp = ({
     globals.solutionParts = parts;
     globals.shownCase = id;
     globals.canSwipe = canSwipe;
-    globals.cube = makeCube(setup);
+    globals.cube = cubeMoves.makeCube(setup);
     resetUiPieces(globals.cube);
     paintPieces(isStickerShown);
     globals.controls.reset();
     positionCamera(isFromBelow);
-    loadPlayer(parseAlgorithm(moves), moves !== "");
+    loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
   };
 
   const turnBySwipe = (swipedNotation) => {
@@ -543,14 +546,14 @@ const threeApp = ({
     if (globals.scrambleEnabled) return;
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
-    const move = parseMove(notation);
+    const move = cubeMoves.parseMove(notation);
     const position = player.getRestingPosition();
     const nextMove = globals.playerMoves[position];
     if (nextMove?.id === move.id) {
       player.stepForward();
       return;
     }
-    const quarterTurns = nextMove && splitHalfTurn(nextMove, move);
+    const quarterTurns = nextMove && cubeMoves.splitHalfTurn(nextMove, move);
     if (!quarterTurns) globals.playerHasSolution = false;
     globals.playerMoves = [
       ...globals.playerMoves.slice(0, position),
@@ -576,12 +579,12 @@ const threeApp = ({
     globals.solutionParts = [];
     if (globals.solveMethod === "computer") {
       return isMini
-        ? parseAlgorithm(solveMiniShortest(globals.cube))
+        ? cubeMoves.parseAlgorithm(solveMiniShortest(globals.cube))
         : solveCube(globals.cube);
     }
     const solveInParts = SOLVERS[globals.cubeSize][globals.solveMethod];
     globals.solutionParts = solveInParts(globals.cube);
-    return parseAlgorithm(
+    return cubeMoves.parseAlgorithm(
       globals.solutionParts.map(({ moves }) => moves).join(" ")
     );
   };
@@ -615,7 +618,7 @@ const threeApp = ({
         // The user may have left the screen while the solver was loading.
         if (globals.disposed) return;
         console.log(
-          `solution moves: ${solutionMoves.map(formatMove).join(" ")}`
+          `solution moves: ${solutionMoves.map(cubeMoves.formatMove).join(" ")}`
         );
         animateSolution(solutionMoves, scrambleMoves);
         return;

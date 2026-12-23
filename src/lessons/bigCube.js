@@ -167,6 +167,7 @@ const describeCube = (size) => {
   return {
     size,
     ...moves,
+    PLACES,
     numCentres,
     CENTRES,
     EDGES,

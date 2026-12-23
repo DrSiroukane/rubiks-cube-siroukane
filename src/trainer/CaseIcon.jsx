@@ -1,9 +1,11 @@
 import { invertAlgorithm } from "../logic/moves3x3";
 import { ALL_STICKERS, getStage, parseSticker } from "../lessons/stages";
 import { turnStickers } from "../lessons/stickerMoves";
+import { getBigStickers } from "./bigIcon";
 
 const COLOURS = {
   U: "#ffff00",
+  D: "#ffffff",
   F: "#008000",
   R: "#ff8c00",
   B: "#0000ff",
@@ -76,8 +78,17 @@ const getCubeStickers = ({ algorithm, stageId }) =>
       }));
     });
 
-const getStickers = (trainerCase) =>
-  (trainerCase.cubeSize === 2 ? getMiniStickers : getCubeStickers)(trainerCase);
+const getStickers = (trainerCase) => {
+  if (trainerCase.cubeSize > 3) return getBigStickers(trainerCase);
+  return trainerCase.cubeSize === 2
+    ? getMiniStickers(trainerCase)
+    : getCubeStickers(trainerCase);
+};
+
+const getViewBox = ({ cubeSize, stageId }) => {
+  if (cubeSize > 3) return "-1.05 -1.05 2.1 2.1";
+  return stageId === "miniEnds" ? "-0.9 -0.9 4.7 4.7" : "-0.5 -0.5 3.9 3.9";
+};
 
 const STICKERS = new Map();
 
@@ -87,18 +98,18 @@ const CaseIcon = ({ trainerCase }) => {
   }
   return (
     <svg
-      viewBox={
-        trainerCase.stageId === "miniEnds"
-          ? "-0.9 -0.9 4.7 4.7"
-          : "-0.5 -0.5 3.9 3.9"
-      }
+      viewBox={getViewBox(trainerCase)}
       width="52"
       height="52"
       aria-hidden="true"
     >
-      {STICKERS.get(trainerCase.id).map(({ key, ...rect }) => (
-        <rect key={key} rx={0.08} {...rect} />
-      ))}
+      {STICKERS.get(trainerCase.id).map(({ key, letter, points, ...rect }) =>
+        points ? (
+          <polygon key={key} points={points} fill={COLOURS[letter] ?? HIDDEN} />
+        ) : (
+          <rect key={key} rx={0.08} {...rect} />
+        )
+      )}
     </svg>
   );
 };

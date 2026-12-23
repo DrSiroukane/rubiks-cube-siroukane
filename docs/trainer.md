@@ -2,11 +2,20 @@
 
 [← Back to the README](../README.md)
 
-The trainer is on the **Practise** tab. Choose the 3x3 or the 2x2. It shows a random case of the last layer, and you solve it on the cube by swiping or with the buttons.
+The trainer is on the **Practise** tab. Choose a cube from 2x2 to 5x5. It shows a random case, and you solve it on the cube by swiping or with the buttons.
 
 ## Which cases
 
-There are 115 cases of the 3x3, the ones that [Level 2 to Level 4 and the extra level](lessons.md) teach, and the 12 cases of the faster method of the 2x2. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the first pack if you have not seen any. Each cube has its own choice.
+| Cube | Cases | What they are                                                                          |
+| ---- | ----- | -------------------------------------------------------------------------------------- |
+| 3x3  | 115   | The last layer, as [Level 2 to Level 4 and the extra level](lessons.md) teach it       |
+| 2x2  | 12    | Both stages of the faster method after the first face                                  |
+| 4x4  | 5     | The last two edges, a flipped edge and two swapped edges                               |
+| 5x5  | 11    | The last centre pieces, the last edges, and the end of the cube without a middle layer |
+
+The big cubes only have what is special about them. Their last layer is the same as on the 3x3, so train that there.
+
+Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the first pack if you have not seen any. Each cube has its own choice.
 
 Each case has a level from 0 to 4:
 
@@ -28,7 +37,7 @@ The **Learn** tab shows a card when there are cases to repeat. A case takes part
 
 Each time you solve a case without help, it takes longer to come back: 1 day, then 3, 7, 14, 30 and 60 days. If you ask for help, it comes again on the same day and starts again at 1 day. Practising more on the same day does not change this. At most 5 cases are new on a day.
 
-One review can have cases of both cubes. It stays with one cube as long as there is another case of it, then the cube on the screen changes.
+One review can have cases of several cubes. It stays with one cube as long as there is another case of it, then the cube on the screen changes.
 
 Clearing your progress on the **Me** tab also clears the reviews.
 
@@ -37,6 +46,7 @@ Clearing your progress on the **Me** tab also clears the reviews.
 | File                            | Contents                                          |
 | ------------------------------- | ------------------------------------------------- |
 | `src/trainer/trainerCases.js`   | The cases, and how the next one is picked         |
+| `src/trainer/bigIcon.js`        | The pictures of the cases of the big cubes        |
 | `src/trainer/trainerResults.js` | What the browser remembers                        |
 | `src/trainer/TrainerPanel.jsx`  | The exercise next to the cube                     |
 | `src/trainer/reviews.js`        | When each case comes back                         |
