@@ -8,12 +8,7 @@ import {
 import { Button, IconButton } from "@mui/material";
 import { useThreeAppActions } from "./context";
 import { ui } from "./lessons/words";
-
-const SPEEDS = [
-  { id: "slow", value: 1200 },
-  { id: "normal", value: 400 },
-  { id: "fast", value: 150 },
-];
+import { SPEEDS, saveWatchingSpeed } from "./watching";
 
 const getSpeedIndex = (animationSpeed) =>
   SPEEDS.findLastIndex(({ value }) => value >= animationSpeed);
@@ -81,7 +76,10 @@ const PlayerControls = ({
       {!isYourTurn && (
         <SpeedButton
           animationSpeed={animationSpeed}
-          onChange={threeAppActions.setAnimationSpeed}
+          onChange={(speed) => {
+            saveWatchingSpeed(speed);
+            threeAppActions.setAnimationSpeed(speed);
+          }}
         />
       )}
     </>

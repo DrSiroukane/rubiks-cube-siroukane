@@ -24,10 +24,14 @@ const MoveList = ({ playerState, isOneRow = false }) => {
 
   useEffect(() => {
     if (currentMoveRef.current) {
-      currentMoveRef.current.scrollIntoView?.({ block: "nearest" });
+      currentMoveRef.current.scrollIntoView?.({
+        block: "nearest",
+        inline: "center",
+      });
     } else if (listRef.current) {
       // After the last move, so show that one.
       listRef.current.scrollTop = listRef.current.scrollHeight;
+      listRef.current.scrollLeft = listRef.current.scrollWidth;
     }
   }, [currentIndex]);
 

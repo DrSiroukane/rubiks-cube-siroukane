@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button, Typography } from "@mui/material";
+import { FocusButton } from "../FocusButton";
 import MoveList from "../MoveList";
 import PlayerControls from "../PlayerControls";
 import PracticeStatus from "../PracticeStatus";
 import {
+  StyledButtonRows,
   StyledControls,
   StyledPanel,
   StyledRow,
@@ -23,7 +25,9 @@ import {
 import { getProgress } from "../lessons/progress";
 import { countQuarterTurns } from "../lessons/solverTools";
 import { getStage, makeStickerFilter } from "../lessons/stages";
+import { usePieceFocus } from "../pieceFocus";
 import { usePlayer } from "../usePlayer";
+import { getWatchingSpeed } from "../watching";
 import ReviewDone from "./ReviewDone";
 import { saveForgotten, saveReviewed } from "./reviews";
 import { createStopwatch, formatTime } from "./stopwatch";
@@ -39,8 +43,8 @@ import { readDueCases, useReviews } from "./useReviews";
 // Turning the top and the cube first can always be done in other ways.
 const EXTRA_TURNS = 4;
 
+// While the clock is running.
 const FAST = 150;
-const NORMAL = 400;
 
 // A review can have cases of two cubes. Stay with one of them as long as there is
 // another case of it.
@@ -95,7 +99,9 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
 
   useEffect(() => {
     const { cube } = view;
-    threeAppActions.setAnimationSpeed(isShowingMoves ? NORMAL : FAST);
+    threeAppActions.setAnimationSpeed(
+      isShowingMoves ? getWatchingSpeed() : FAST
+    );
     threeAppActions.showCase({
       id: view,
       cubeSize,
@@ -141,6 +147,8 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
     };
   }, [threeAppActions, view, isShowingMoves, stageId, cubeSize]);
 
+  usePieceFocus({ cubeSize, playerState, view });
+
   const isDone = result?.view === view;
   const time = isDone ? result.time : clock.view === view ? clock.time : 0;
 
@@ -157,7 +165,11 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
 
   return (
     <>
-      <TopBar title={isReview ? review.title : trainer.title} onBack={onBack}>
+      <TopBar
+        title={isReview ? review.title : trainer.title}
+        onBack={onBack}
+        actions={isShowingMoves && <FocusButton />}
+      >
         {isReview && (
           <Typography variant="body2">{review.left(due.length)}</Typography>
         )}
@@ -213,34 +225,36 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
               layers={isBig ? getLayersOfStage(stageId) : undefined}
             />
           )}
-          <StyledRow>
-            <PlayerControls
-              playerState={playerState}
-              animationSpeed={settings.animationSpeed}
-              onRestart={restart}
-              isYourTurn={!isShowingMoves}
-            />
-            {!isShowingMoves && (
-              <Button size="small" disabled={isDone} onClick={showMoves}>
-                {ui.showMoves}
+          <StyledButtonRows>
+            <StyledRow>
+              <PlayerControls
+                playerState={playerState}
+                animationSpeed={settings.animationSpeed}
+                onRestart={restart}
+                isYourTurn={!isShowingMoves}
+              />
+              {!isShowingMoves && (
+                <Button size="small" disabled={isDone} onClick={showMoves}>
+                  {ui.showMoves}
+                </Button>
+              )}
+            </StyledRow>
+            <StyledRow data-spread="true">
+              {isShowingMoves ? (
+                <Button variant="outlined" onClick={tryAgain}>
+                  {ui.tryMyself}
+                </Button>
+              ) : (
+                <PracticeStatus isDone={isDone} />
+              )}
+              <Button
+                variant="contained"
+                onClick={() => setView(makeView(isReview, trainerCase))}
+              >
+                {ui.next}
               </Button>
-            )}
-          </StyledRow>
-          <StyledRow data-spread="true">
-            {isShowingMoves ? (
-              <Button variant="outlined" onClick={tryAgain}>
-                {ui.tryMyself}
-              </Button>
-            ) : (
-              <PracticeStatus isDone={isDone} />
-            )}
-            <Button
-              variant="contained"
-              onClick={() => setView(makeView(isReview, trainerCase))}
-            >
-              {ui.next}
-            </Button>
-          </StyledRow>
+            </StyledRow>
+          </StyledButtonRows>
         </StyledControls>
       </StyledPanel>
     </>

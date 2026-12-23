@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
+import { FocusButton } from "./FocusButton";
 import LessonPanel from "./LessonPanel";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
@@ -23,6 +24,7 @@ const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
       {options.playerEnabled && options.cubeSize > 2 && (
         <TurnModeButton cubeSize={options.cubeSize} />
       )}
+      {options.playerEnabled && <FocusButton />}
       {showSettings && (
         <SettingsButton
           showSettings={showSettings}

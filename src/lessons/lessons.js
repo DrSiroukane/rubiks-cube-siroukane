@@ -237,7 +237,10 @@ const MINI_LESSONS = [
   {
     id: "miniMeet",
     level: 5,
-    steps: [{ id: "onlyCorners" }, { id: "halves", moves: ["R", "L'"] }],
+    steps: [
+      { id: "onlyCorners" },
+      { id: "halves", focus: [], moves: ["R", "L'"] },
+    ],
   },
   makeStageLesson(
     "miniLayer",
@@ -402,7 +405,7 @@ const BIG_LESSONS = [
     level: 7,
     steps: [
       { id: "pieces" },
-      { id: "wide", moves: ["r", "r'", "u", "u'"] },
+      { id: "wide", focus: [], moves: ["r", "r'", "u", "u'"] },
       { id: "plan", shown: getStage("bigEdges").shown },
     ],
   },
@@ -479,11 +482,13 @@ const BIG_LESSONS = [
       {
         id: "moves",
         goal: "bigRest",
+        focus: getStage("yellowCross").shown,
         moves: ["r U2 x", "r U2 r U2 r'", "U2 l U2 r'", "U2 r U2 r'", "U2 r'"],
       },
       {
         id: "practice",
         goal: "bigRest",
+        focus: getStage("yellowCross").shown,
         cases: ["", "U ", "U' ", "U2 ", "y "].map(
           (turn) => `${turn}${FLIP_EDGE}`
         ),
@@ -608,7 +613,14 @@ const YAU_LESSONS = [
   ),
   makeStageLesson(
     "yauRest",
-    [{ id: "single", moves: ["F", "U R U' R'", "F'"] }, { id: "wrong" }],
+    [
+      {
+        id: "single",
+        focus: getStage("yellowCross").shown,
+        moves: ["F", "U R U' R'", "F'"],
+      },
+      { id: "wrong" },
+    ],
     9
   ),
   {
@@ -632,7 +644,7 @@ const HUGE_LESSONS = [
     level: 8,
     steps: [
       { id: "pieces" },
-      { id: "moves", moves: ["r", "r'", "l'", "l", "M'", "M"] },
+      { id: "moves", focus: [], moves: ["r", "r'", "l'", "l", "M'", "M"] },
       { id: "plan", shown: getStage("hugeEdges").shown },
     ],
   },
@@ -1096,7 +1108,13 @@ export const LESSONS = [
   makeStageLesson(
     "fastYellowCross",
     [
-      { id: "wide", goal: undefined, shown: ALL_STICKERS, moves: ["f", "f'"] },
+      {
+        id: "wide",
+        goal: undefined,
+        shown: ALL_STICKERS,
+        focus: [],
+        moves: ["f", "f'"],
+      },
       { id: "angle", moves: ["f", REPEATED, "f'"] },
       { id: "dot", moves: [YELLOW_CROSS, WIDE_YELLOW_CROSS] },
       {
@@ -1160,7 +1178,7 @@ export const LESSONS = [
   makeStageLesson(
     "lastEdges",
     [
-      { id: "middle", goal: undefined, moves: ["M", "M'", "M2"] },
+      { id: "middle", goal: undefined, focus: [], moves: ["M", "M'", "M2"] },
       { id: "frontToRight", moves: ["M2 U M", "U2", "M' U M2"] },
       { id: "frontToLeft", moves: ["M2 U' M", "U2", "M' U' M2"] },
       { id: "opposite", moves: ["M2 U M2", "U2", "M2 U M2"] },

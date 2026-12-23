@@ -66,12 +66,13 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons                   |
 | `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share                 |
 | `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together                  |
+| `src/lessons/focus.js`          | Finds the pieces that a part of a solution is about             |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
 
 ## Add a step
 
-1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves.
+1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves. The app finds the pieces to light up by itself, among the stickers of `shown`. If it lights up the wrong ones, list the right ones in `focus`, or leave it empty (`[]`) for a step that solves nothing.
 2. Add its words to `src/lessons/en.js`, and to the other languages, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
 3. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
 

@@ -4,7 +4,7 @@ import FullscreenButton from "./FullscreenButton";
 import { StyledTopBar } from "./Screen.styles";
 import { app } from "./lessons/words";
 
-const TopBar = ({ title, onBack, children }) => (
+const TopBar = ({ title, onBack, actions, children }) => (
   <StyledTopBar>
     <IconButton
       color="inherit"
@@ -23,6 +23,7 @@ const TopBar = ({ title, onBack, children }) => (
       {!title && children}
     </div>
     {title && children}
+    {actions}
     <FullscreenButton />
   </StyledTopBar>
 );

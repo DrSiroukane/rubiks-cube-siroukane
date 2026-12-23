@@ -7,13 +7,17 @@ The following query params can be added. They work in every cube screen, except 
 | Query Param     | Description                                    | Values      | Default |
 | --------------- | ---------------------------------------------- | ----------- | ------- |
 | cubeSize        | The initial size of the cube (playground only) | 2–5         | 3       |
-| animationSpeed  | How quickly to animate the moves               | 100–5000 ms | 400 ms  |
+| animationSpeed  | How quickly to animate the moves (see below)   | 100–5000 ms | 400 ms  |
 | scrambleMoves   | Number of scramble moves                       | 10–100      | 75      |
 | beforeDelay     | Pause after scramble before solving            | 0–5000 ms   | 2000 ms |
 | autoRotate      | Auto-rotate the cube                           | bool        | false   |
 | autoRotateSpeed | Camera orbit speed (see below)                 | 0–10        | 1       |
 | axesEnabled     | Draw the X, Y and Z axes                       | bool        | false   |
 | showMoveLabels  | Show current move in the corner overlay        | bool        | true    |
+
+## animationSpeed
+
+The default of 400 ms is for the playground. Everywhere else the app starts with the speed that you chose last, or 1200 ms.
 
 ## autoRotateSpeed
 

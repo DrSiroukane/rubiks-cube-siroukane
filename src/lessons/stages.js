@@ -79,6 +79,14 @@ const getFace = (piece, localFace) => {
 const NUM_PIECES_3X3 = 26;
 const NUM_PIECES_4X4 = 56;
 
+// Which face each sticker of a piece is on, e.g. { D: "U", F: "F" }.
+export const getStickerFaces = (piece) =>
+  Object.fromEntries(
+    Object.entries(piece.faces)
+      .filter(([, letter]) => letter !== "-")
+      .map(([localFace, letter]) => [letter, getFace(piece, localFace)])
+  );
+
 // Says which face each sticker is on as the cube is held now,
 // e.g. { DF: { D: "U", F: "F" }, ... }. On a big cube several pieces have the
 // same name, so there it gives the colours of all the places instead.
@@ -88,14 +96,7 @@ export const viewStickers = (cube) => {
     return { colours: readColours(cube) };
   }
   return Object.fromEntries(
-    cube.map((piece) => [
-      getPieceName(piece),
-      Object.fromEntries(
-        Object.entries(piece.faces)
-          .filter(([, letter]) => letter !== "-")
-          .map(([localFace, letter]) => [letter, getFace(piece, localFace)])
-      ),
-    ])
+    cube.map((piece) => [getPieceName(piece), getStickerFaces(piece)])
   );
 };
 

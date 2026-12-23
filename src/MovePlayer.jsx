@@ -11,6 +11,7 @@ import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
 import { ui } from "./lessons/words";
+import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
 
@@ -48,6 +49,7 @@ const MovePlayer = () => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
+  usePieceFocus({ cubeSize: settings.cubeSize, playerState });
 
   return (
     <StyledPanel>

@@ -6,6 +6,7 @@ import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
 import TimerScreen from "./timer/TimerScreen";
 import { useQueryParams } from "./useQueryParams";
+import { getWatchingSpeed } from "./watching";
 
 const SCREENS = [
   { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
@@ -26,11 +27,16 @@ const TABS = ["learn", "practise", "solve", "me"];
 
 // The example app takes its cube size from the URL and lets the user change it.
 // The other screens are each dedicated to a single cube size.
-const getScreenOptions = ({ isExample, cubeSize, hasPlayer }, options) =>
+const getScreenOptions = (
+  { isExample, cubeSize, hasPlayer },
+  options,
+  hasOwnSpeed
+) =>
   isExample
     ? options
     : {
         ...options,
+        ...(!hasOwnSpeed && { animationSpeed: getWatchingSpeed() }),
         cubeSize,
         cubeSizeLocked: true,
         playerEnabled: Boolean(hasPlayer),
@@ -55,7 +61,11 @@ const App = () => {
     <CubeScreen
       key={screen.id}
       screenId={screen.id}
-      options={getScreenOptions(screen, getCubeOptions(queryParams))}
+      options={getScreenOptions(
+        screen,
+        getCubeOptions(queryParams),
+        queryParams.has("animationSpeed")
+      )}
       showSettings={Boolean(screen.isExample)}
       showLessons={Boolean(screen.hasLessons)}
       showTrainer={Boolean(screen.hasTrainer)}

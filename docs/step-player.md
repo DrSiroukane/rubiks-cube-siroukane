@@ -42,7 +42,17 @@ The cube is held with white below and yellow on top.
 | **Play / Pause**                 | `Space`                                         | Play the rest of the solution, or stop                                                   |
 | **Restart**                      |                                                 | Go back to the scrambled cube                                                            |
 | A move in the list               |                                                 | Jump to just before that move                                                            |
-| **Slow** → **Normal** → **Fast** |                                                 | 1200, 400 or 150 ms per quarter turn                                                     |
+| **Slow** → **Normal** → **Fast** |                                                 | How fast the app turns: 1200, 400 or 150 ms per quarter turn                             |
 | **U**, **U'**, **D**… **z'**     | `u` `d` `l` `r` `f` `b` `m` `e` `s` `x` `y` `z` | Turn a face, a middle layer or the whole cube. Hold `Shift` to turn it counter-clockwise |
+
+The app starts slowly, so that you can follow the pieces, and the browser remembers another speed. Your own turns never take longer than 400 ms.
+
+## Pieces that light up
+
+While the app makes the moves, the pieces that the current part is about get a bright rim, and the others get darker. The light bulb at the top turns this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution but the one of the computer, which is not about certain pieces.
+
+In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. When they are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+
+`src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens.
 
 On the playground, which has no step player, other keys apply: see [URL options](url-options.md#keyboard-shortcuts).

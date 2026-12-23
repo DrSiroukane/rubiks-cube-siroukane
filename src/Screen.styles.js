@@ -50,7 +50,7 @@ export const StyledScreen = styled.div`
       grid-template:
         "cube bar" auto
         "cube panel" minmax(0, 1fr)
-        / minmax(0, 1fr) minmax(0, 26rem);
+        / minmax(0, 1fr) minmax(0, 28rem);
     }
   }
 
@@ -98,7 +98,7 @@ export const StyledPanel = styled.section`
   gap: 0.5rem;
 
   ${LOW} {
-    padding-bottom: 0.25rem;
+    padding: 0 0.5rem 0.25rem;
     gap: 0.25rem;
   }
 `;
@@ -145,6 +145,24 @@ export const StyledControls = styled.div`
   }
 `;
 
+// The rows at the bottom, next to each other if the screen is low and wide.
+export const StyledButtonRows = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  ${LOW} {
+    flex-flow: row wrap;
+    gap: 0.25rem;
+
+    > div {
+      flex: 1 1 auto;
+      width: auto;
+    }
+  }
+`;
+
 // Parts next to each other, with buttons that are easy to touch.
 export const StyledRow = styled.div`
   width: 100%;
@@ -167,6 +185,14 @@ export const StyledRow = styled.div`
 
     .MuiInputBase-root {
       min-height: 2.75rem;
+    }
+  }
+
+  ${LOW} {
+    column-gap: 0.25rem;
+
+    .MuiIconButton-root {
+      min-width: 2.5rem;
     }
   }
 `;

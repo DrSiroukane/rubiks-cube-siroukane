@@ -55,6 +55,16 @@ export const ui = {
     faces: "The middle is locked. Tap the lock to open it.",
     wide: "Swipe on an outer layer to turn two.",
   },
+  focus: {
+    label: "Light up the pieces of each step",
+    on: "The pieces of each step light up.",
+    off: "All the pieces look the same again.",
+  },
+  hint: {
+    label: "Hint: which pieces?",
+    on: "These pieces are next. Not in sight? Drag beside the cube to look around.",
+    off: "The hint is off.",
+  },
   middleNotNeeded: "You do not need the middle layers here.",
   pauses: (count, time) =>
     `${count} ${count === 1 ? "move" : "moves"} · Longest pause: ${time} s`,

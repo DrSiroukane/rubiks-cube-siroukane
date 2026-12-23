@@ -5,6 +5,7 @@ import {
   StyledNote,
   StyledStages,
 } from "./LessonPanel.styles";
+import { FocusButton, HintButton } from "./FocusButton";
 import LessonText from "./LessonText";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
@@ -12,6 +13,7 @@ import PauseMeter from "./PauseMeter";
 import PlayerControls from "./PlayerControls";
 import PracticeStatus from "./PracticeStatus";
 import {
+  StyledButtonRows,
   StyledControls,
   StyledPanel,
   StyledRow,
@@ -55,6 +57,7 @@ import {
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
+import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
 import { usePlayer } from "./usePlayer";
 
 const STAGES_BY_LEVEL = {
@@ -215,6 +218,25 @@ const LessonPanel = ({ onBack }) => {
     if (isDone || !isPractice(step)) markStepDone(step.key);
   }, [step, isDone]);
 
+  // Only for the cube that it was asked for.
+  const hintKey = `${step.key} ${currentCase.setup}`;
+  const [hintedKey, setHintedKey] = useState(null);
+  const isHintOn = isYourTurn && hintedKey === hintKey;
+  const hint = useHint({
+    isOn: isHintOn && !isDone,
+    view,
+    step,
+    currentCase,
+    playerState,
+  });
+  usePieceFocus({
+    cubeSize: settings.cubeSize,
+    playerState,
+    view,
+    step,
+    hint,
+  });
+
   const goToStep = (index) =>
     setView({
       stepIndex: index,
@@ -260,7 +282,21 @@ const LessonPanel = ({ onBack }) => {
 
   return (
     <>
-      <TopBar onBack={onBack}>
+      <TopBar
+        onBack={onBack}
+        actions={
+          canFocus(step) &&
+          (isYourTurn ? (
+            <HintButton
+              key={hintKey}
+              isOn={isHintOn}
+              onToggle={() => setHintedKey(isHintOn ? null : hintKey)}
+            />
+          ) : (
+            hasMovesToWatch && <FocusButton />
+          ))
+        }
+      >
         <LessonPicker
           levels={PUZZLE_LEVELS[settings.cubeSize]}
           lessonId={lesson.id}
@@ -334,6 +370,10 @@ const LessonPanel = ({ onBack }) => {
                     hasFastLayers={lesson.level >= 2}
                   />
                 ))}
+            </>
+          )}
+          <StyledButtonRows>
+            {(isYourTurn || hasMovesToWatch) && (
               <StyledRow>
                 <PlayerControls
                   playerState={playerState}
@@ -352,36 +392,36 @@ const LessonPanel = ({ onBack }) => {
                   </div>
                 )}
               </StyledRow>
-            </>
-          )}
-          <StyledRow data-spread="true">
-            <Button
-              disabled={stepIndex === 0}
-              onClick={() => goToStep(stepIndex - 1)}
-            >
-              {ui.back}
-            </Button>
-            {isYourTurn && (
-              <PracticeStatus
-                isDone={isDone}
-                task={
-                  doneSteps.includes(step.key) ? ui.yourTurn : ui.solveForTick
-                }
-              />
             )}
-            {isShowingMoves && (
-              <Button variant="outlined" onClick={tryMyself}>
-                {ui.tryMyself}
+            <StyledRow data-spread="true">
+              <Button
+                disabled={stepIndex === 0}
+                onClick={() => goToStep(stepIndex - 1)}
+              >
+                {ui.back}
               </Button>
-            )}
-            <Button
-              variant="contained"
-              disabled={stepIndex === steps.length - 1}
-              onClick={() => goToStep(stepIndex + 1)}
-            >
-              {ui.next}
-            </Button>
-          </StyledRow>
+              {isYourTurn && (
+                <PracticeStatus
+                  isDone={isDone}
+                  task={
+                    doneSteps.includes(step.key) ? ui.yourTurn : ui.solveForTick
+                  }
+                />
+              )}
+              {isShowingMoves && (
+                <Button variant="outlined" onClick={tryMyself}>
+                  {ui.tryMyself}
+                </Button>
+              )}
+              <Button
+                variant="contained"
+                disabled={stepIndex === steps.length - 1}
+                onClick={() => goToStep(stepIndex + 1)}
+              >
+                {ui.next}
+              </Button>
+            </StyledRow>
+          </StyledButtonRows>
         </StyledControls>
       </StyledPanel>
     </>

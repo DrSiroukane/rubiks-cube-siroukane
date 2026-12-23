@@ -57,6 +57,13 @@ const PLAYER_COLOR_TABLE = {
   hidden: new THREE.Color(0x555555),
 };
 
+// The pieces to watch get a bright rim, and the others get darker.
+const FOCUS_COLOR = new THREE.Color(0xff40ff);
+const FADED = 0.3;
+
+// The turns of the user are never slower than this, however slowly they watch.
+const USER_SPEED = 400;
+
 // For each size of cube.
 const SOLVERS = {
   2: { beginner: solveMini, fast: solveMiniFast },
@@ -111,6 +118,9 @@ const threeApp = ({
     solutionParts: [],
     shownCase: undefined,
     canSwipe: true,
+    isUserTurning: false,
+    isStickerShown: () => true,
+    focusedIds: null,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -249,6 +259,14 @@ const threeApp = ({
     return colorTable["-"];
   };
 
+  const addFocus = (piece, color) => {
+    if (!globals.focusedIds) return color;
+    if (!globals.focusedIds.includes(piece.id)) {
+      return color.clone().multiplyScalar(FADED);
+    }
+    return color === colorTable["-"] ? FOCUS_COLOR : color;
+  };
+
   const setGeometryVertexColors = (piece) => {
     const pieceGeoemtry = globals.pieceGeometry.clone();
     const normalAttribute = pieceGeoemtry.getAttribute("normal");
@@ -265,7 +283,10 @@ const threeApp = ({
       const normalY = normalAttribute.array[baseIndex + 1];
       const normalZ = normalAttribute.array[baseIndex + 2];
 
-      const color = lookupColorForFaceNormal(piece, normalX, normalY, normalZ);
+      const color = addFocus(
+        piece,
+        lookupColorForFaceNormal(piece, normalX, normalY, normalZ)
+      );
 
       colors.push(color.r, color.g, color.b);
       colors.push(color.r, color.g, color.b);
@@ -318,8 +339,11 @@ const threeApp = ({
     uiPiece.setRotationFromMatrix(makeRotationMatrix4(piece.accTransform3));
   };
 
+  // While a layer turns, its pieces are in the other group.
   const findUiPiece = (piece) =>
-    globals.puzzleGroup.children.find((child) => child.userData === piece.id);
+    [globals.puzzleGroup, globals.animationGroup]
+      .flatMap((group) => group.children)
+      .find((child) => child.userData === piece.id);
 
   const resetUiPieces = (cube) => {
     cube.filter(isDrawn).forEach((piece) => {
@@ -344,10 +368,15 @@ const threeApp = ({
     }
   };
 
+  const getAnimationSpeed = () =>
+    globals.isUserTurning
+      ? Math.min(USER_SPEED, globals.animationSpeed)
+      : globals.animationSpeed;
+
   const createAnimationClip = (move) => {
     const numTurns = move.numTurns;
     const t0 = 0;
-    const t1 = numTurns * (globals.animationSpeed / 1000);
+    const t1 = numTurns * (getAnimationSpeed() / 1000);
     const times = [t0, t1];
     const values = [];
     const startQuaternion = new THREE.Quaternion();
@@ -481,7 +510,8 @@ const threeApp = ({
   };
 
   // Greys out the stickers that do not matter.
-  const paintPieces = (isStickerShown) => {
+  const paintPieces = () => {
+    const { isStickerShown } = globals;
     L.getSolvedCube(getLogicSize())
       .filter(isDrawn)
       .forEach((piece) => {
@@ -497,6 +527,13 @@ const threeApp = ({
         uiPiece.geometry.dispose();
         uiPiece.geometry = setGeometryVertexColors({ ...piece, faces });
       });
+  };
+
+  // Lights up these pieces, or none of them.
+  const setFocus = (ids) => {
+    if (String(ids) === String(globals.focusedIds)) return;
+    globals.focusedIds = ids;
+    paintPieces();
   };
 
   // The trainer and the daily review can go from any cube to any other.
@@ -528,7 +565,9 @@ const threeApp = ({
     globals.canSwipe = canSwipe;
     globals.cube = cubeMoves.makeCube(setup);
     resetUiPieces(globals.cube);
-    paintPieces(isStickerShown);
+    globals.isStickerShown = isStickerShown;
+    globals.focusedIds = null;
+    paintPieces();
     globals.controls.reset();
     positionCamera(isFromBelow);
     loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
@@ -546,6 +585,7 @@ const threeApp = ({
     if (globals.scrambleEnabled) return;
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
+    globals.isUserTurning = true;
     const move = cubeMoves.parseMove(notation);
     const position = player.getRestingPosition();
     const nextMove = globals.playerMoves[position];
@@ -562,6 +602,12 @@ const threeApp = ({
         : [move]),
     ];
     player.replaceNext(globals.playerMoves.length);
+  };
+
+  // Without a solution, all the moves are those of the user.
+  const watch = (action) => () => {
+    globals.isUserTurning = !globals.playerHasSolution;
+    action();
   };
 
   // Finds a solution for the cube as it is now.
@@ -947,16 +993,17 @@ const threeApp = ({
     removePlayerChangedListener,
     getPlayerState,
     showCase,
+    setFocus,
     addLockedSwipeListener,
     removeLockedSwipeListener,
     turn,
     solve,
     setSolveMethod,
     setTurnMode,
-    play: player.play,
+    play: watch(player.play),
     pause: player.pause,
-    stepForward: player.stepForward,
-    stepBack: player.stepBack,
+    stepForward: watch(player.stepForward),
+    stepBack: watch(player.stepBack),
     seek: player.seek,
     setCubeSize,
     setAnimationSpeed,

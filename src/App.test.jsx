@@ -71,6 +71,9 @@ vi.mock("@mui/icons-material", async () => ({
   FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
   FullscreenExit: (await import("@mui/icons-material/FullscreenExit")).default,
+  Lightbulb: (await import("@mui/icons-material/Lightbulb")).default,
+  LightbulbOutlined: (await import("@mui/icons-material/LightbulbOutlined"))
+    .default,
   Lock: (await import("@mui/icons-material/Lock")).default,
   LockOpen: (await import("@mui/icons-material/LockOpen")).default,
   Pause: (await import("@mui/icons-material/Pause")).default,
@@ -102,6 +105,23 @@ const countPieces = () => {
   return count;
 };
 
+// The ids of the pieces that light up.
+const getLitPieces = () => {
+  const ids = [];
+  lastRenderer().scene.traverse((object) => {
+    if (!object.isMesh) return;
+    const { array } = object.geometry.getAttribute("color");
+    for (let i = 0; i < array.length; i += 3) {
+      const [red, green, blue] = array.slice(i, i + 3);
+      if (red === 1 && blue === 1 && green < 0.1) {
+        ids.push(object.userData);
+        return;
+      }
+    }
+  });
+  return ids;
+};
+
 const hasAxes = () =>
   lastRenderer().scene.children.some((child) => child.type === "AxesHelper");
 
@@ -131,6 +151,16 @@ const openLessons = async (search) => {
   openApp(search);
   fireEvent.click(screen.getByText(/^(Start|Continue)$/));
   await wait(100);
+};
+
+// Always the first case, and the same side of the cube in front. The numbers must
+// differ, as three.js makes its ids from them.
+const mockRandom = () => {
+  let number = 0;
+  vi.spyOn(Math, "random").mockImplementation(() => {
+    number = (number + 0.0001) % 0.03;
+    return number;
+  });
 };
 
 // jsdom has no layout.
@@ -434,6 +464,31 @@ describe("move player", () => {
     expect(screen.queryByText("3. Middle layer")).not.toBeInTheDocument();
   }, 30_000);
 
+  it("lights up the pieces of each part of a solution", async () => {
+    await openScreen("3x3 cube", "?scrambleMoves=30&animationSpeed=300");
+    expect(getLitPieces()).toEqual([]);
+    fireEvent.click(screen.getByText("Scramble"));
+    await screen.findByText("1. White cross", {}, { timeout: 15_000 });
+    expect(getLitPieces().length).toBeGreaterThan(0);
+
+    // Also in the middle of a move, when some pieces are in another group.
+    click("Next move");
+    await wait(100);
+    click("Light up the pieces of each step");
+    expect(getLitPieces()).toEqual([]);
+    expect(
+      screen.getByText("All the pieces look the same again.")
+    ).toBeInTheDocument();
+    click("Light up the pieces of each step");
+    expect(getLitPieces().length).toBeGreaterThan(0);
+
+    // A solution without words is not about certain pieces.
+    await wait(500);
+    selectMethod("computer");
+    await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
+    expect(getLitPieces()).toEqual([]);
+  }, 30_000);
+
   it("explains a faster solution and has its turns", async () => {
     await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=30");
     expect(screen.queryByLabelText("Turn r")).not.toBeInTheDocument();
@@ -647,6 +702,98 @@ describe("lessons", () => {
     fireEvent.click(screen.getByLabelText("Next move"));
     await wait(300);
     expect(screen.getByText(/is the left face/)).toBeInTheDocument();
+  });
+
+  it("lights up the pieces that the moves are about", async () => {
+    await openLesson("moves");
+    // Nothing gets solved there.
+    expect(
+      screen.queryByLabelText("Light up the pieces of each step")
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "pairs" },
+    });
+    click("Next");
+    expect(getLitPieces()).toHaveLength(2);
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByLabelText("Next move"));
+    }
+    await wait(1000);
+    // Everything can be seen again at the end.
+    expect(getLitPieces()).toEqual([]);
+
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    await wait(300);
+    expect(getLitPieces()).toHaveLength(2);
+    fireEvent.click(screen.getByLabelText("Light up the pieces of each step"));
+    expect(getLitPieces()).toEqual([]);
+    // It stays off.
+    click("Next");
+    expect(getLitPieces()).toEqual([]);
+  });
+
+  it("gives a hint, which goes on when those pieces are solved", async () => {
+    await openLesson("cross");
+    for (let i = 0; i < 6; i++) click("Next");
+    const hint = () => screen.getByLabelText("Hint: which pieces?");
+    expect(hint()).toHaveAttribute("aria-pressed", "false");
+    expect(getLitPieces()).toEqual([]);
+    fireEvent.click(hint());
+    await wait(300);
+    const lit = getLitPieces();
+    expect(lit).toHaveLength(1);
+    // It is about the same piece after a move that does not solve it.
+    turn("y");
+    await wait(300);
+    expect(getLitPieces()).toEqual(lit);
+
+    // Another cube starts without a hint.
+    click("Try another");
+    expect(hint()).toHaveAttribute("aria-pressed", "false");
+    await wait(100);
+    expect(getLitPieces()).toEqual([]);
+  });
+
+  it("turns off a hint when the exercise is solved", async () => {
+    mockRandom();
+    await openLesson("yellowCross");
+    for (let i = 0; i < 4; i++) click("Next");
+    fireEvent.click(screen.getByLabelText("Hint: which pieces?"));
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(2);
+    turn("F R U R' U' F'");
+    await wait(1200);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getLitPieces()).toEqual([]);
+  });
+
+  it("makes its own moves slowly, but not those of the learner", async () => {
+    await openLessons();
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "yellowCross" },
+    });
+    click("Next");
+    const getPosition = () =>
+      within(screen.getByLabelText("Moves"))
+        .getAllByRole("button")
+        .findIndex((move) => move.hasAttribute("aria-current"));
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(700);
+    expect(getPosition()).toBe(0);
+    await wait(900);
+    expect(getPosition()).toBe(1);
+
+    // The right move, made by the learner.
+    turn("R");
+    await wait(700);
+    expect(getPosition()).toBe(2);
+
+    // The browser remembers another speed.
+    click("Slow");
+    expect(screen.getByText("Normal")).toBeInTheDocument();
+    cleanup();
+    await openLessons();
+    expect(screen.getByText("Normal")).toBeInTheDocument();
   });
 
   it("notices when the learner makes the right moves", async () => {
@@ -899,16 +1046,6 @@ describe("algorithm trainer", () => {
     await wait(100);
   };
 
-  const mockRandom = () => {
-    // Always the same side of the cube in front. The numbers must differ, as
-    // three.js makes its ids from them.
-    let number = 0;
-    vi.spyOn(Math, "random").mockImplementation(() => {
-      number = (number + 0.0001) % 0.03;
-      return number;
-    });
-  };
-
   const turn = async (moves) => {
     const quarterTurns = moves.replace(/(\S+)2/g, "$1 $1").split(" ");
     for (const move of quarterTurns) {
@@ -1069,10 +1206,13 @@ describe("algorithm trainer", () => {
     await wait(100);
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
     expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+    expect(getLitPieces()).toHaveLength(3);
     fireEvent.click(screen.getByText("Let me try"));
     await wait(100);
     await turn(SUNE);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
+    // The time runs, so there is no hint.
+    expect(getLitPieces()).toEqual([]);
     expect(getResults()["yellowFace/sune"]).toEqual({ level: 0, best: null });
   });
 

@@ -3,8 +3,8 @@ import {
   Lock as LockIcon,
   LockOpen as LockOpenIcon,
 } from "@mui/icons-material";
-import { IconButton, Snackbar, Typography } from "@mui/material";
-import { LOW } from "./Screen.styles";
+import { IconButton, Typography } from "@mui/material";
+import CubeMessage from "./CubeMessage";
 import { useThreeAppActions } from "./context";
 import { ui } from "./lessons/words";
 import {
@@ -13,21 +13,6 @@ import {
   getTurnModes,
   subscribeToTurnMode,
 } from "./turnModes";
-
-const HINT_TIME = 3000;
-
-// Between the top bar and the cube, which must stay in sight.
-const ABOVE_CUBE = {
-  "&.MuiSnackbar-root": { top: "calc(3.5rem + env(safe-area-inset-top))" },
-  [LOW]: {
-    "&.MuiSnackbar-root": {
-      top: "calc(0.5rem + env(safe-area-inset-top))",
-      left: "calc(0.5rem + env(safe-area-inset-left))",
-      transform: "none",
-    },
-  },
-  "& .MuiSnackbarContent-root": { minWidth: 0, flexGrow: 0, py: 0, px: 1.5 },
-};
 
 // Sets what a swipe turns, and says why when a swipe turns nothing.
 export const TurnMode = ({ mode, hint, message, onClose }) => {
@@ -44,23 +29,16 @@ export const TurnMode = ({ mode, hint, message, onClose }) => {
     return () => threeAppActions.removeLockedSwipeListener(showHint);
   }, [threeAppActions]);
 
-  const close = (_event, reason) => {
-    // The next swipe starts with a touch, and must not hide it at once.
-    if (reason === "clickaway") return;
+  const close = () => {
     setIsHintShown(false);
     onClose?.();
   };
 
   return (
-    <Snackbar
+    <CubeMessage
       key={message ?? hint}
-      open={Boolean(message || (hint && isHintShown))}
+      isOpen={Boolean(message || (hint && isHintShown))}
       message={message ?? hint}
-      autoHideDuration={HINT_TIME}
-      anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      sx={ABOVE_CUBE}
-      // It must not get in the way of the next swipe.
-      style={{ pointerEvents: "none" }}
       onClose={close}
     />
   );

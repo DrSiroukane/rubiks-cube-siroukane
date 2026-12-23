@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { TOUCH } from "./Screen.styles";
+import { LOW, TOUCH } from "./Screen.styles";
 
 export const StyledMoveList = styled.ol`
   list-style: none;
@@ -16,6 +16,15 @@ export const StyledMoveList = styled.ol`
   /* Next to the turn buttons there is no room for more. */
   &[data-one-row="true"] {
     max-height: 2.75rem;
+  }
+
+  /* One row that scrolls sideways, to leave room for the words. */
+  ${LOW} {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow: auto hidden;
+    scrollbar-width: none;
   }
 `;
 
@@ -105,6 +114,7 @@ export const StyledStageButtons = styled.div`
   div {
     display: flex;
     gap: 0.25rem;
+    max-width: 100%;
   }
 
   button {
@@ -112,9 +122,11 @@ export const StyledStageButtons = styled.div`
     padding: 0;
   }
 
+  /* Smaller if there are too many for one row. */
   ${TOUCH} {
     button {
-      min-width: 2.75rem;
+      width: 2.75rem;
+      min-width: 0;
     }
   }
 `;

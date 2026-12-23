@@ -56,6 +56,16 @@ export const ui = {
     faces: "Le milieu est bloqué. Touche le cadenas pour l'ouvrir.",
     wide: "Glisse sur une couche extérieure pour en tourner deux.",
   },
+  focus: {
+    label: "Éclairer les pièces de chaque étape",
+    on: "Les pièces de chaque étape s'éclairent.",
+    off: "Toutes les pièces ont de nouveau le même aspect.",
+  },
+  hint: {
+    label: "Indice : quelles pièces ?",
+    on: "Voici les prochaines pièces. Tu ne les vois pas ? Glisse à côté du cube pour en faire le tour.",
+    off: "L'indice est désactivé.",
+  },
   middleNotNeeded: "Ici, tu n'as pas besoin des tranches du milieu.",
   pauses: (count, time) =>
     `${plural(count, "mouvement", "mouvements")} · Plus longue pause : ${time} s`,
