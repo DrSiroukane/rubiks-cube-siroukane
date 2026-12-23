@@ -34,6 +34,7 @@ import {
   sortLetters,
   viewStickers,
 } from "./stages.js";
+import { makeCube } from "../logic/moves3x3.js";
 import { turnStickers } from "./stickerMoves.js";
 
 const sorted = (names) => names.map(sortLetters);
@@ -289,10 +290,35 @@ const solvePlaceCornersPart = (view) => {
     : { note: { id: "cornerPlaced" }, moves: join(hold, CORNER_CYCLE) };
 };
 
-export const solveTwistCornersPart = (view) => {
+// The four moves work at any corner of the top, and in four ways. The lessons teach
+// the first one, but someone who looks from another side uses the others.
+const makeTwists = () => {
+  const turnNames = (text) =>
+    text.replace(/[FRBL]/g, (face) => NAMES_AFTER_HOLD["y'"][face]);
+  const solved = viewStickers(makeCube(""));
+  let place = "URF";
+  let ways = [CORNER_TWIST, "R' D R D'", "F D F' D'", "F D' F' D"];
+  return HOLDS.flatMap(() => {
+    const twists = ways.map((moves) => {
+      const turned = turnStickers(solved, moves);
+      // A corner below that stays right, for a cube without centres.
+      const still = whiteCorners.find((name) => isHome(turned, name));
+      return { moves, place, still };
+    });
+    place = turnNames(place);
+    ways = ways.map(turnNames);
+    return twists;
+  });
+};
+
+let savedTwists = null;
+const getTwists = () => (savedTwists ??= makeTwists());
+
+export const solveTwistCornersPart = (view, twist = getTwists()[0]) => {
+  const { moves, place } = twist;
   const turn = findTurns(view, TOP_TURNS, (view) =>
     yellowCorners.some(
-      (name) => isOn(view, name, "URF") && view[name].U !== "U"
+      (name) => isOn(view, name, place) && view[name].U !== "U"
     )
   );
   if (turn === undefined) {
@@ -302,11 +328,15 @@ export const solveTwistCornersPart = (view) => {
     return { note: { id: "lastTurn" }, moves: lastTurn };
   }
   const turned = turnStickers(view, turn);
-  const name = yellowCorners.find((corner) => isOn(turned, corner, "URF"));
-  const count = turned[name].U === "R" ? 2 : 4;
+  const name = yellowCorners.find((corner) => isOn(turned, corner, place));
+  const isTwiceEnough = turnStickers(turned, repeat(moves, 2))[name].U === "U";
+  const count = isTwiceEnough ? 2 : 4;
   return {
-    note: { id: "twist", count },
-    moves: join(turn, repeat(CORNER_TWIST, count)),
+    note:
+      moves === CORNER_TWIST
+        ? { id: "twist", count }
+        : { id: "twistSameWay", moves },
+    moves: join(turn, repeat(moves, count)),
   };
 };
 
@@ -322,20 +352,26 @@ const PART_SOLVERS = {
   twistCorners: solveTwistCornersPart,
 };
 
-const TWIST_MOVES = CORNER_TWIST.split(" ");
-
 // The rest of the four moves that a learner may be in the middle of. An odd
 // number of rounds leaves the corner below, and one more brings it back.
-const TWIST_ENDINGS = ["", CORNER_TWIST].flatMap((round) =>
-  TWIST_MOVES.map((_, index) =>
-    join(index === 0 ? "" : TWIST_MOVES.slice(index).join(" "), round)
-  )
-);
+const getTwistEndings = (moves) =>
+  ["", moves].flatMap((round) =>
+    moves
+      .split(" ")
+      .map((_, index, all) =>
+        join(index === 0 ? "" : all.slice(index).join(" "), round)
+      )
+  );
+
+// Twisting leaves the rest of the top as it is, so most cubes can be ruled out at once.
+const isTopYellow = (view, stages) =>
+  yellowCorners.every((name) => isInTopLayer(view, name)) &&
+  (stages !== STAGES || yellowEdges.every((name) => view[name].U === "U"));
 
 // Twisting the corners mixes the rest of the cube until the last one is right.
 // Someone who is in the middle of it must go on, and not start again. Gives
 // nothing if that does not solve the cube. A view can need some work after each
-// part, as the 2x2 has no centres.
+// part, as the 2x2 has no centres. It gets a corner that is right.
 export const finishTwisting = (
   start,
   stages = STAGES,
@@ -343,21 +379,29 @@ export const finishTwisting = (
 ) => {
   const stage = stages.at(-1).id;
   const isSolved = (view) => countStagesInView(view, stages) === stages.length;
-  if (countStagesInView(start, stages) >= stages.length - 1) return null;
+  const twists = getTwists();
+  const numDone = countStagesInView(prepare(start, twists[0].still), stages);
+  if (numDone >= stages.length - 1) return null;
 
-  for (const ending of TWIST_ENDINGS) {
+  const ways = twists.flatMap((twist) =>
+    getTwistEndings(twist.moves).map((ending) => ({ twist, ending }))
+  );
+  for (const { twist, ending } of ways) {
     const parts = [];
-    let view = start;
+    let view = prepare(start, twist.still);
     const add = (part) => {
       parts.push({ stage, ...part });
-      view = prepare(turnStickers(view, part.moves));
+      view = prepare(turnStickers(view, part.moves), twist.still);
     };
 
-    if (ending) add({ note: { id: "finishTwist" }, moves: ending });
+    if (ending) {
+      add({ note: { id: "finishTwist", moves: twist.moves }, moves: ending });
+    }
+    if (!isTopYellow(view, stages)) continue;
     // Four corners at most, and the last turn of the top.
     for (let i = 0; i <= yellowCorners.length; i++) {
       if (isSolved(view)) return parts;
-      const part = solveTwistCornersPart(view);
+      const part = solveTwistCornersPart(view, twist);
       if (part.moves === undefined) break;
       add(part);
     }

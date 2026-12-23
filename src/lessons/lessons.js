@@ -88,6 +88,10 @@ import {
 // tour is "around" it goes all the way around the cube, and if it is "aside" it
 // looks at both sides and the back, but always comes back to the front.
 //
+// On the last layer the camera goes once around the cube before the moves, to show the
+// back too. lookRound has the groups of moves before which it does that. Without it,
+// that is only the first one.
+//
 // showPauses tells the user how long they stopped between two moves.
 //
 // shown lists the stickers that keep their colour. Practice ends at the goal.
@@ -105,12 +109,18 @@ const BELOW = "below";
 
 // Most lessons are named after the stage that they teach.
 const makeStageLesson = (id, steps, level = 1, stageId = id, goal = {}) => {
-  const { shown, isBelow } = getStage(stageId);
+  const { shown, isBelow, sidesMatter } = getStage(stageId);
   return {
     id,
     level,
     steps: [
-      { id: "goal", shown, view: isBelow ? BELOW : undefined, ...goal },
+      {
+        id: "goal",
+        shown,
+        view: isBelow ? BELOW : undefined,
+        tour: sidesMatter ? "aside" : undefined,
+        ...goal,
+      },
       ...steps.map((step) => ({ shown, goal: stageId, ...step })),
       { id: "mixed", shown, goal: stageId, mixedStage: stageId },
     ],
@@ -280,7 +290,11 @@ const MINI_LESSONS = [
     "miniPlaces",
     [
       { id: "one", moves: ["U", CORNER_CYCLE] },
-      { id: "none", moves: [CORNER_CYCLE, "y'", CORNER_CYCLE] },
+      {
+        id: "none",
+        lookRound: [0, 1],
+        moves: [CORNER_CYCLE, "y'", CORNER_CYCLE],
+      },
       {
         id: "practice",
         cases: [
@@ -1132,6 +1146,7 @@ export const LESSONS = [
     { id: "neighbours", moves: [YELLOW_EDGE, "U"] },
     {
       id: "opposite",
+      lookRound: [0, 2],
       moves: [YELLOW_EDGE, "U2", "y", YELLOW_EDGE, "U"],
     },
     { id: "quiz", questions: ["matchingEdge", "matchingEdge"] },
@@ -1149,7 +1164,7 @@ export const LESSONS = [
     "placeCorners",
     [
       { id: "cycle", moves: [CORNER_CYCLE] },
-      { id: "twice", moves: repeat(CORNER_CYCLE, 2) },
+      { id: "twice", lookRound: [0, 1], moves: repeat(CORNER_CYCLE, 2) },
       { id: "quiz", questions: ["placedCorner", "placedCorner"] },
       {
         id: "practice",

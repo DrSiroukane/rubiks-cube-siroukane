@@ -207,6 +207,7 @@ const SHOWN_LAST_CORNERS = [...SHOWN_YELLOW_CROSS, ...YELLOW_CORNERS];
 
 // shown: the stickers that matter during the stage.
 // isBelow: when it is done, that is best seen from below.
+// sidesMatter: the back can say what to do, so the camera shows it before the moves.
 // mixers: what can mix up the cube without undoing the stages before.
 export const STAGES = [
   {
@@ -237,12 +238,14 @@ export const STAGES = [
   },
   {
     id: "yellowEdges",
+    sidesMatter: true,
     shown: SHOWN_YELLOW_EDGES,
     isReached: areSolved(SHOWN_YELLOW_EDGES),
     mixers: [...TOP_TURNS, ...fromEachSide([YELLOW_EDGE, CORNER_CYCLE])],
   },
   {
     id: "placeCorners",
+    sidesMatter: true,
     shown: ALL_STICKERS,
     isReached: (locations) =>
       areSolved(SHOWN_YELLOW_EDGES)(locations) &&
@@ -251,6 +254,7 @@ export const STAGES = [
   },
   {
     id: "twistCorners",
+    sidesMatter: true,
     shown: ALL_STICKERS,
     isReached: areSolved(ALL_STICKERS),
     mixers: fromEachSide([
@@ -282,12 +286,14 @@ export const FAST_STAGES = [
   },
   {
     id: "yellowFace",
+    sidesMatter: true,
     shown: SHOWN_YELLOW_FACE,
     isReached: areSolved(SHOWN_YELLOW_FACE),
     mixers: [...TOP_TURNS, ...fromEachSide(Object.values(YELLOW_FACE))],
   },
   {
     id: "lastCorners",
+    sidesMatter: true,
     shown: SHOWN_LAST_CORNERS,
     isReached: areSolved(SHOWN_LAST_CORNERS),
     mixers: [
@@ -297,6 +303,7 @@ export const FAST_STAGES = [
   },
   {
     id: "lastEdges",
+    sidesMatter: true,
     shown: ALL_STICKERS,
     isReached: areSolved(ALL_STICKERS),
     mixers: fromEachSide(Object.values(LAST_EDGES)),
@@ -308,6 +315,7 @@ export const PLL_STAGES = [
   ...FAST_STAGES.slice(0, 4),
   {
     id: "lastPieces",
+    sidesMatter: true,
     shown: ALL_STICKERS,
     isReached: areSolved(ALL_STICKERS),
     mixers: [
@@ -327,6 +335,7 @@ export const FULL_STAGES = [
   ...FAST_STAGES.slice(0, 2),
   {
     id: "wholeTop",
+    sidesMatter: true,
     shown: SHOWN_YELLOW_FACE,
     isReached: areSolved(SHOWN_YELLOW_FACE),
     mixers: [
@@ -345,6 +354,7 @@ export const CORNER_STAGES = [
   ...FAST_STAGES.slice(0, 3),
   {
     id: "topCorners",
+    sidesMatter: true,
     shown: SHOWN_LAST_CORNERS,
     isReached: areSolved(SHOWN_LAST_CORNERS),
     mixers: [
@@ -406,6 +416,7 @@ export const MINI_STAGES = [
   },
   {
     id: "miniPlaces",
+    sidesMatter: true,
     shown: ALL_CORNERS,
     isReached: amongCorners(
       (locations) =>
@@ -416,6 +427,7 @@ export const MINI_STAGES = [
   },
   {
     id: "miniTwist",
+    sidesMatter: true,
     shown: ALL_CORNERS,
     isReached: amongCorners(areSolved(ALL_CORNERS)),
     mixers: getMixers("twistCorners"),
@@ -433,6 +445,7 @@ export const FAST_MINI_STAGES = [
   },
   {
     id: "miniTop",
+    sidesMatter: true,
     shown: WHITE_AND_YELLOW_FACE,
     isReached: amongCorners(areSolved(WHITE_AND_YELLOW_FACE)),
     mixers: [
@@ -446,6 +459,7 @@ export const FAST_MINI_STAGES = [
   },
   {
     id: "miniEnds",
+    sidesMatter: true,
     shown: ALL_CORNERS,
     isReached: amongCorners(areSolved(ALL_CORNERS)),
     mixers: [...TOP_TURNS, ...fromEachSide(Object.values(MINI_ENDS))],

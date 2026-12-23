@@ -43,7 +43,14 @@ vi.mock("three", async (importOriginal) => {
 
 vi.mock("three/examples/jsm/controls/OrbitControls", () => ({
   OrbitControls: class {
-    addEventListener() {}
+    constructor(camera) {
+      this.camera = camera;
+      this.listeners = {};
+      fake.controls = this;
+    }
+    addEventListener(name, listener) {
+      this.listeners[name] = listener;
+    }
     update() {}
     reset() {}
     dispose() {}
@@ -163,10 +170,31 @@ const getGreyPieces = () => {
     .sort((a, b) => a - b);
 };
 
+// Where all the pieces are, also while a layer turns.
+const getPlaces = () =>
+  Object.fromEntries(
+    findPieces().map((piece) => [
+      piece.userData,
+      piece.getWorldPosition(new Vector3()).toArray(),
+    ])
+  );
+
 // Positive on the right side, and negative on the left.
 const getCameraAngle = () => {
   const { x, z } = lastRenderer().camera.position;
   return Math.atan2(x, z);
+};
+
+// Like a drag beside the cube.
+const lookFromAngle = (angle, { isBelow = false } = {}) => {
+  const { camera, listeners } = fake.controls;
+  const { x, y, z } = camera.position;
+  const distance = Math.hypot(x, z);
+  listeners.start();
+  camera.position.x = distance * Math.sin(angle);
+  camera.position.y = isBelow ? -Math.abs(y) : y;
+  camera.position.z = distance * Math.cos(angle);
+  listeners.end();
 };
 
 const hasAxes = () =>
@@ -1118,6 +1146,111 @@ describe("lessons", () => {
     await wait(900);
     expect(getCameraAngle()).toBeGreaterThan(0.2);
   });
+
+  it("keeps the view that the learner has chosen", async () => {
+    await openLesson("freePairs");
+    for (let i = 0; i < 6; i++) click("Next");
+    await wait(900);
+    lookFromAngle(0.6);
+    turn("U L'");
+    await wait(400);
+    await wait(900);
+    expect(getCameraAngle()).toBeCloseTo(0.6);
+    // The next cube starts from the front again.
+    click("Try another");
+    await wait(100);
+    expect(getCameraAngle()).toBeCloseTo(Math.atan2(4, 12));
+  });
+
+  it("keeps the pieces of a hint in sight", async () => {
+    await openLesson("corners");
+    for (let i = 0; i < 6; i++) click("Next");
+    // The first exercise, with the corner in front on the right.
+    mockRandom();
+    click("Next");
+    await wait(900);
+    expect(getLitPieces()).toHaveLength(1);
+    // The corner is on top, so it can be seen from the back, but not from below.
+    for (const isBelow of [false, true]) {
+      lookFromAngle(-2.7, { isBelow });
+      // The next move, no hint, and a new hint.
+      for (let i = 0; i < 3; i++) {
+        const icon = screen.getByTestId(/^Lightbulb/);
+        fireEvent.click(icon.closest("button"));
+        await wait(100);
+      }
+      await wait(1000);
+      await wait(1000);
+      if (isBelow) expect(Math.abs(getCameraAngle())).toBeLessThan(1);
+      else expect(getCameraAngle()).toBeCloseTo(-2.7);
+    }
+  });
+
+  it("follows a learner who twists the corner where it is", async () => {
+    await openLesson("twistCorners");
+    for (let i = 0; i < 6; i++) click("Next");
+    await wait(300);
+    const [id] = getLitPieces();
+    const [x, , z] = getPlaces()[id];
+    // In front on the right it is the F of the first one, and so on around the cube.
+    const face = x > 0 ? (z > 0 ? "R" : "B") : z > 0 ? "F" : "L";
+    const way = `${face}' D ${face} D'`;
+    const grey = getGreyPieces();
+    // The corner is right before the last move of the second or the fourth round.
+    for (const move of Array(4).fill(way).join(" ").split(" ")) {
+      turn(move);
+      await wait(450);
+      await wait(100);
+      expect(getGreyPieces()).toEqual(grey);
+    }
+  }, 30_000);
+
+  it("gives a hint about the same stage in the middle of an algorithm", async () => {
+    await openLesson("lastCorners");
+    for (let i = 0; i < 4; i++) click("Next");
+    await wait(300);
+    const grey = getGreyPieces();
+    turn("R U R' U' R'");
+    await wait(2300);
+    await wait(100);
+    fireEvent.click(screen.getByLabelText("Hint: which pieces?"));
+    await wait(300);
+    expect(getLitPieces()).not.toEqual([]);
+    expect(getGreyPieces()).toEqual(grey);
+  }, 20_000);
+
+  it("shows all sides of the last layer before it makes the moves", async () => {
+    await openLesson("yellowEdges");
+    click("Next");
+    fireEvent.click(screen.getByLabelText("Play"));
+    const places = getPlaces();
+    let seenBack = false;
+    for (let i = 0; i < 9; i++) {
+      await wait(500);
+      seenBack ||= Math.abs(getCameraAngle()) > 2.5;
+      expect(getPlaces()).toEqual(places);
+      // Nothing hides the stickers.
+      expect(findArrows()).toHaveLength(0);
+    }
+    expect(seenBack).toBe(true);
+    await wait(2500);
+    expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
+    expect(getPlaces()).not.toEqual(places);
+  }, 20_000);
+
+  it("does not wait for that look when the learner goes on", async () => {
+    await openLesson("yellowEdges");
+    click("Next");
+    fireEvent.click(screen.getByLabelText("Play"));
+    await wait(1500);
+    // Pausing leaves the cube as it is.
+    fireEvent.click(screen.getByLabelText("Pause"));
+    expect(screen.getByLabelText("Previous move")).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(1700);
+    expect(screen.getByLabelText("Previous move")).toBeEnabled();
+    expect(Math.abs(getCameraAngle())).toBeLessThan(0.8);
+  }, 20_000);
 
   it("keeps the colours of what matters while the others get grey", async () => {
     await openLesson("pairs");

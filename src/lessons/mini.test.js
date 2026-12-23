@@ -195,6 +195,22 @@ describe("2x2 solvers", () => {
     }
   }, 30_000);
 
+  it("goes on when the corners are twisted from another side", () => {
+    for (const way of ["B' D B D'", "L' D' L D", "R D' R' D", "F D F' D'"]) {
+      const twice = `${way} ${way}`;
+      const algorithm = `${twice} U ${twice} ${twice} U'`;
+      const moves = algorithm.split(" ");
+      for (let numMade = 1; numMade < moves.length; numMade++) {
+        const made = `${invertAlgorithm(algorithm)} ${moves.slice(0, numMade).join(" ")}`;
+        const parts = solveMini(makeCube(made));
+        expect(isMiniSolved(makeCube(`${made} ${joinMoves(parts)}`))).toBe(
+          true
+        );
+        expect(parts.every(({ stage }) => stage === "miniTwist")).toBe(true);
+      }
+    }
+  }, 30_000);
+
   it("says the right thing about each white sticker", () => {
     const seen = new Set();
     for (let i = 0; i < 80; i++) {

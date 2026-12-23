@@ -500,8 +500,10 @@ export const explanations = {
     count === 2
       ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice."
       : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times.",
-  finishTwist: () =>
-    "You are in the middle of twisting a corner. The rest of the cube looks broken, but it comes back. Finish `R' D' R D` until the corner is in front on top again.",
+  twistSameWay: ({ moves }) =>
+    `Turn only the top to bring the next twisted corner to the same spot. Then repeat the same moves, \`${moves}\`, until its yellow sticker is on top.`,
+  finishTwist: ({ moves }) =>
+    `You are in the middle of twisting a corner. The rest of the cube looks broken, but it comes back. Finish \`${moves}\` until the corner is on top again.`,
   lastTurn: () => "Every corner is right. Turn the top until it matches.",
 
   bringPair: ({ piece }) =>
@@ -1067,6 +1069,7 @@ export const lessons = {
         title: "The goal",
         text: [
           "The yellow edges must match the centres on their sides. Then only the corners are left.",
+          "From now on, the back matters too. So the cube first shows you all its sides, and then makes the moves. With your own cube, look all around it too.",
         ],
       },
       neighbours: {

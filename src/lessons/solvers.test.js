@@ -447,6 +447,46 @@ describe("help in the middle of twisting the corners", () => {
   );
 });
 
+describe("twisting the corners from another side", () => {
+  const WAYS = ["R' D' R D", "R' D R D'", "F D F' D'", "F D' F' D"];
+  // The corner that the learner sees in front can be at any place.
+  const turnNames = (moves, count) =>
+    moves.replace(
+      /[FRBL]/g,
+      (face) => "FRBL"[("FRBL".indexOf(face) + count) % 4]
+    );
+  const ways = [0, 1, 2, 3].flatMap((count) =>
+    WAYS.map((way) => turnNames(way, count))
+  );
+
+  it.each(ways)("goes on with %s", (way) => {
+    const rounds = (count) => Array(count).fill(way).join(" ");
+    const solution = `${rounds(2)} U ${rounds(4)} U'`;
+    const setup = invertAlgorithm(solution);
+    const moves = solution.split(" ");
+    for (let numMade = 1; numMade < moves.length; numMade++) {
+      const start = `${setup} ${moves.slice(0, numMade).join(" ")}`;
+      const parts = solveLikeBeginner(makeCube(start));
+      expect(parts.every(({ stage }) => stage === "twistCorners")).toBe(true);
+      const rest = parts.map((part) => part.moves).join(" ");
+      expect(rest.split(" ").length).toBeLessThanOrEqual(moves.length + 8);
+      expect(countStages(makeCube(`${start} ${rest}`))).toBe(STAGES.length);
+    }
+  });
+
+  it("only has one move left for the corner that is already right", () => {
+    const setup = invertAlgorithm(
+      "B' D B D' B' D B D' U B' D B D' B' D B D' B' D B D' B' D B D' U'"
+    );
+    const parts = solveLikeBeginner(makeCube(`${setup} B' D B D' B' D B`));
+    expect(parts[0]).toMatchObject({
+      note: { id: "finishTwist", moves: "B' D B D'" },
+      moves: "D'",
+    });
+    expect(parts[1].note).toEqual({ id: "twistSameWay", moves: "B' D B D'" });
+  });
+});
+
 describe("lessons with locked middle layers", () => {
   it("never need them", () => {
     const moves = STEPS.filter(({ lesson }) => !needsMiddle(lesson))

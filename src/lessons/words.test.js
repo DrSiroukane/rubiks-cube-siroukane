@@ -47,6 +47,7 @@ const makeNotes = (id) =>
               colour: "UDLRF"[count - 1],
               letter: "UDLRFB"[is ? count : count - 1],
               numCentres: isOther ? 9 : 4,
+              moves: is ? "R' D' R D" : "B' D B D'",
               algorithm: is ? "u' R U R' u" : "d R U R' d'",
               joined: pieces.map((piece, index) => ({
                 piece,

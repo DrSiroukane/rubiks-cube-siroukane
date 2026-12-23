@@ -512,8 +512,10 @@ export const explanations = {
     count === 2
       ? "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune regarde à droite : fais `R' D' R D` deux fois."
       : "Tourne seulement le haut pour amener un coin mal orienté devant à droite. Son autocollant jaune est face à toi : fais `R' D' R D` quatre fois.",
-  finishTwist: () =>
-    "Tu es en train de pivoter un coin. Le reste du cube a l'air cassé, mais il va revenir. Termine `R' D' R D` jusqu'à ce que le coin soit de nouveau devant, en haut.",
+  twistSameWay: ({ moves }) =>
+    `Tourne seulement le haut pour amener le prochain coin mal orienté au même endroit. Puis répète les mêmes mouvements, \`${moves}\`, jusqu'à ce que son autocollant jaune soit en haut.`,
+  finishTwist: ({ moves }) =>
+    `Tu es en train de pivoter un coin. Le reste du cube a l'air cassé, mais il va revenir. Termine \`${moves}\` jusqu'à ce que le coin soit de nouveau en haut.`,
   lastTurn: () =>
     "Tous les coins sont bons. Tourne le haut jusqu'à ce que tout corresponde.",
 
@@ -1083,6 +1085,7 @@ export const lessons = {
         title: "Le but",
         text: [
           "Les arêtes jaunes doivent correspondre aux centres de leurs côtés. Après ça, il ne reste que les coins.",
+          "À partir de maintenant, l'arrière compte aussi. Le cube te montre donc d'abord tous ses côtés, puis il fait les mouvements. Avec ton propre cube, regarde aussi tout autour.",
         ],
       },
       neighbours: {

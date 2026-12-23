@@ -14,7 +14,7 @@ import {
 import { findNextMove } from "./lessons/nextMove";
 import { getCubeSize, getMovesOfSize, solveFrom } from "./lessons/lessons";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
-import { getStage } from "./lessons/stages";
+import { getStage, getStagesOf } from "./lessons/stages";
 import { findBestSide, findTurnedSide } from "./lessons/viewSide";
 import { hasFocus, subscribeToWatching } from "./watching";
 
@@ -166,9 +166,17 @@ export const usePieceFocus = ({
     threeAppActions.setFocus(ids.length > 0 ? { ids, shownIds } : null);
   }, [threeAppActions, key, shownKey, shownCase]);
 
+  const isUsersTurn = !watched;
   useEffect(() => {
-    if (side) threeAppActions.setSide(side);
-  }, [threeAppActions, side, shownCase]);
+    if (side) threeAppActions.setSide(side, { isUsersTurn });
+  }, [threeAppActions, side, shownCase, isUsersTurn]);
+
+  const hintKey = hint?.ids.join();
+  const hintSide = hint?.side ?? "right";
+  useEffect(() => {
+    if (!hintKey) return;
+    threeAppActions.keepInSight(hintKey.split(",").map(Number), hintSide);
+  }, [threeAppActions, hintKey, hintSide]);
 
   const hintedMove = hint?.nextMove?.notation;
   useEffect(() => {
@@ -197,6 +205,7 @@ const findNextPart = (step, currentCase, movesMade) => {
           moves: part.moves,
           cubes: [before, after],
         }),
+        stage: part.stage,
         moves,
         endCube: after,
         plan: { start: movesMade.length, moves: solution },
@@ -211,7 +220,31 @@ const findNextPart = (step, currentCase, movesMade) => {
 // at. If not, only what comes next.
 const MAX_PIECES = 4;
 
-const findHint = (step, currentCase, movesMade) => {
+const isBefore = (stageId, otherId) => {
+  const ids = getStagesOf([stageId, otherId])?.map(({ id }) => id) ?? [];
+  return ids.indexOf(stageId) < ids.indexOf(otherId);
+};
+
+// In the middle of an algorithm, or after a wrong turn, the cube looks as if the
+// earlier stages were lost. Do not start again from there, but help with the stage
+// that the user is in, from the last moment when that could be seen.
+const MAX_MOVES_BACK = 14;
+const MAX_SIZE_BACK = 3;
+
+const findPartOfStage = (step, currentCase, movesMade, stageId) => {
+  const now = findNextPart(step, currentCase, movesMade);
+  if (!now || !stageId || !isBefore(now.stage, stageId)) return now;
+  if (getCubeSize(step.lesson) > MAX_SIZE_BACK) return now;
+  const first = Math.max(0, movesMade.length - MAX_MOVES_BACK);
+  for (let length = movesMade.length - 1; length >= first; length--) {
+    const part = findNextPart(step, currentCase, movesMade.slice(0, length));
+    if (part && !isBefore(part.stage, stageId)) return part;
+  }
+  return now;
+};
+
+// stageId: the stage of the last hint, if there was one.
+const findHint = (step, currentCase, movesMade, stageId = step.mixedStage) => {
   if (!step.mixedStage) {
     const cubeSize = getCubeSize(step.lesson);
     const cube = getMovesOfSize(cubeSize).makeCube(currentCase.setup);
@@ -221,7 +254,7 @@ const findHint = (step, currentCase, movesMade) => {
       return { ...focus, plan: { start: 0, moves: currentCase.solution } };
     }
   }
-  return findNextPart(step, currentCase, movesMade);
+  return findPartOfStage(step, currentCase, movesMade, stageId);
 };
 
 const isStillNeeded = (hint, cubeSize, { cube, notations, position }) =>
@@ -267,8 +300,16 @@ export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
     if (current && isStillNeeded(current, cubeSize, playerState)) return;
     // Let the cube be drawn first, as solving a big one takes a moment.
     const timeoutId = setTimeout(() => {
-      const next = findHint(step, currentCase, notations.slice(0, position));
-      if (next) setHint({ ...next, view });
+      const next = findHint(
+        step,
+        currentCase,
+        notations.slice(0, position),
+        current?.stage
+      );
+      // The pieces of this one can be right before the algorithm ends.
+      if (next && isStillNeeded(next, cubeSize, playerState)) {
+        setHint({ ...next, view });
+      }
     }, 20);
     return () => clearTimeout(timeoutId);
   }, [isOn, view, step, currentCase, playerState, current]);

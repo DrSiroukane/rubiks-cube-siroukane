@@ -32,7 +32,7 @@ const PAIR_NOTES = [
 ];
 
 // Twisting a corner mixes up the layers below for a while. That is not the point.
-const TWIST_NOTES = ["twist", "finishTwist"];
+const TWIST_NOTES = ["twist", "twistSameWay", "finishTwist"];
 
 // Here the whole cube turns, to bring the white centre to its place.
 const HOLD_NOTES = ["whiteBelow", "yauWhiteLeft"];

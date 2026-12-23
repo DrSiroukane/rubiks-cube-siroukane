@@ -84,19 +84,18 @@ const PART_SOLVERS = {
   miniTwist: solveTwistCornersPart,
 };
 
-// In the middle of twisting, only this place is always right.
-const aroundBackLeft = (view) =>
+// In the middle of twisting, only one place is always right.
+const aroundPlace = (view, place) =>
   placeCentres(
     view,
-    [...whiteCorners, ...yellowCorners].find((name) => isOn(view, name, "DLB"))
+    [...whiteCorners, ...yellowCorners].find((name) => isOn(view, name, place))
   );
 
 export const solveMini = (cube, lastStage = MINI_STAGES.at(-1).id) => {
   const view = viewStickers(cube);
   const canTwist = lastStage === MINI_STAGES.at(-1).id;
   return (
-    (canTwist &&
-      finishTwisting(aroundBackLeft(view), MINI_STAGES, aroundBackLeft)) ||
+    (canTwist && finishTwisting(view, MINI_STAGES, aroundPlace)) ||
     solveInStages(
       cube,
       MINI_STAGES,

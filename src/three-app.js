@@ -133,6 +133,16 @@ const TOURS = {
   }),
 };
 
+// Once around the cube before the moves go on, in seconds.
+const ROUND_TIME = 5;
+const ROUND = "round";
+
+// How far the user must move the camera to have chosen where to look from.
+const MIN_LOOK = 0.05;
+
+// Below this part of the distance to the camera, a face is seen too much from aside.
+const MIN_IN_SIGHT = 0.1;
+
 // Starts slowly.
 const easeIn = (time) => (time < 1 ? time ** 2 / 2 : time - 0.5);
 
@@ -195,6 +205,11 @@ const threeApp = ({
     side: "right",
     glide: null,
     tour: null,
+    // Where to look at all sides before the move, and the move that waits for it.
+    lookPositions: new Set(),
+    waitingMove: null,
+    isLookShown: false,
+    hasUserLook: false,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -575,10 +590,13 @@ const threeApp = ({
   const player = createMovePlayer({
     animateMove: (index, direction, onDone) => {
       const move = globals.playerMoves[index];
-      return animateMove(
-        direction > 0 ? move : cubeMoves.getOppositeMove(move),
-        onDone
-      );
+      const start = () =>
+        animateMove(
+          direction > 0 ? move : cubeMoves.getOppositeMove(move),
+          onDone
+        );
+      if (direction > 0) lookRoundAt(index);
+      return isLookingRound() ? waitForLook(start) : start();
     },
     showPosition: (position) => {
       globals.cube = L.makeMoves(
@@ -599,6 +617,8 @@ const threeApp = ({
   // The move that comes next, or the one that is being made. For a user who makes
   // the moves, only the next one of a hint.
   const getArrowMove = () => {
+    // They would hide what there is to see on the sides.
+    if (globals.isLookShown) return undefined;
     const { position, direction } = player.getState();
     if (direction === 0 && globals.hintedMove) return globals.hintedMove;
     if (!areArrowsShown() || direction < 0) return undefined;
@@ -715,6 +735,7 @@ const threeApp = ({
     isStickerShown,
     isFromBelow,
     tour,
+    lookPositions = [],
     canSwipe,
     canTap = false,
   }) => {
@@ -735,6 +756,10 @@ const threeApp = ({
     if (FACE_LOOKS[globals.side]) globals.side = "right";
     positionCamera(isFromBelow);
     if (tour && !prefersLessMotion()) globals.tour = { kind: tour, time: 0 };
+    globals.hasUserLook = false;
+    globals.lookPositions = new Set(prefersLessMotion() ? [] : lookPositions);
+    // While the user reads what the moves are for.
+    lookRoundAt(0);
     loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
   };
 
@@ -940,7 +965,50 @@ const threeApp = ({
     globals.tour.from ??= getLook();
     globals.tour.time += step;
     const { kind, from, time } = globals.tour;
+    if (kind === ROUND) {
+      const part = THREE.MathUtils.smoothstep(time, 0, ROUND_TIME);
+      setLook({ ...from, angle: from.angle + 2 * Math.PI * part });
+      if (part === 1) globals.tour = null;
+      return;
+    }
     setLook(TOURS[kind](from, easeIn(time)));
+  };
+
+  const isLookingRound = () => globals.tour?.kind === ROUND;
+
+  // Shows all the sides, but only once for each of these positions.
+  const lookRoundAt = (position) => {
+    if (!globals.lookPositions.delete(position)) return;
+    globals.tour = { kind: ROUND, time: 0 };
+  };
+
+  // Returns a function that cancels the move, whether it has started or not.
+  const waitForLook = (startMove) => {
+    let cancelMove = null;
+    globals.waitingMove = () => {
+      globals.waitingMove = null;
+      cancelMove = startMove();
+    };
+    return () => {
+      if (!cancelMove) globals.waitingMove = null;
+      cancelMove?.();
+    };
+  };
+
+  // The user does not want to wait.
+  const skipLook = (action) => () => {
+    if (isLookingRound()) {
+      if (globals.waitingMove) player.seek(player.getState().position);
+      globals.tour = null;
+      setSide(globals.side, { isAgain: true });
+    }
+    action();
+  };
+
+  // Stops at once, and does not make the move that is waiting.
+  const pause = () => {
+    if (globals.waitingMove) player.seek(player.getState().position);
+    else player.pause();
   };
 
   const updateCamera = (delta) => {
@@ -950,13 +1018,22 @@ const threeApp = ({
     const step = Math.min(delta, MAX_GLIDE_STEP);
     if (globals.glide) updateGlide(step);
     else if (globals.tour) updateTour(step);
+    if (globals.isLookShown !== isLookingRound()) {
+      globals.isLookShown = isLookingRound();
+      updateArrows();
+    }
+    if (!isLookingRound()) globals.waitingMove?.();
   };
 
   // Shows the cube from another side. Only the camera moves, so every layer keeps
-  // its letter. isAgain turns back to it if the user has looked around since.
-  const setSide = (side, { isAgain = false } = {}) => {
+  // its letter. isAgain turns back to it if the user has looked around since. When it
+  // is the user's turn, the side that they have chosen stays.
+  const setSide = (side, { isAgain = false, isUsersTurn = false } = {}) => {
     if (side === globals.side && !isAgain) return;
+    if (isUsersTurn && globals.hasUserLook) return;
     globals.side = side;
+    // Go there first, and then around the cube.
+    if (isLookingRound()) globals.tour = { kind: ROUND, time: 0 };
     const from = getLook();
     const to = { ...from, ...getSideLook() };
     const distance = Math.hypot(to.angle - from.angle, to.height - from.height);
@@ -964,8 +1041,43 @@ const threeApp = ({
     globals.glide = { from, to, duration, time: 0 };
   };
 
+  const isInSight = ({ x, y, z }) => {
+    const { position } = globals.camera;
+    const edge = (globals.cubeSize - 1) / 2;
+    return Object.entries({ x, y, z }).some(
+      ([axis, value]) =>
+        Math.abs(value) > edge - 0.1 &&
+        Math.sign(value) * position[axis] - globals.cubeSize / 2 >
+          MIN_IN_SIGHT * position.length()
+    );
+  };
+
+  // For a hint about pieces that cannot be seen from where the user looks.
+  const keepInSight = (ids, side) => {
+    if (!globals.hasUserLook) return;
+    const pieces = globals.cube.filter(({ id }) => ids.includes(id));
+    if (pieces.map(findUiPiece).every(({ position }) => isInSight(position))) {
+      return;
+    }
+    setSide(side, { isAgain: true });
+  };
+
+  const startLooking = () => {
+    stopCamera();
+    globals.lookBefore = getLook();
+  };
+
+  // Zooming is not looking from another side.
+  const stopLooking = () => {
+    const before = globals.lookBefore;
+    const { angle, height } = getLook();
+    const distance = Math.hypot(angle - before.angle, height - before.height);
+    if (distance > MIN_LOOK) globals.hasUserLook = true;
+  };
+
   const lookFromOtherSide = () => {
     stopCamera();
+    globals.hasUserLook = true;
     // On the way around the cube, it can be on another side than where it began.
     globals.side = null;
     setSide(getLook().angle < 0 ? "right" : "left");
@@ -1092,7 +1204,8 @@ const threeApp = ({
     globals.controls.autoRotateSpeed = autoRotateSpeed;
     if (playerEnabled) {
       // The user looks around, so do not take that away.
-      globals.controls.addEventListener("start", stopCamera);
+      globals.controls.addEventListener("start", startLooking);
+      globals.controls.addEventListener("end", stopLooking);
       globals.stopListeningToSwipes = listenToSwipes({
         container,
         camera: globals.camera,
@@ -1277,6 +1390,7 @@ const threeApp = ({
     setArrowsEnabled,
     setHintedMove,
     setSide,
+    keepInSight,
     lookFromOtherSide,
     addLockedSwipeListener,
     removeLockedSwipeListener,
@@ -1285,9 +1399,9 @@ const threeApp = ({
     setSolveMethod,
     setTurnMode,
     play: watch(player.play),
-    pause: player.pause,
-    stepForward: watch(player.stepForward),
-    stepBack: watch(player.stepBack),
+    pause,
+    stepForward: skipLook(watch(player.stepForward)),
+    stepBack: skipLook(watch(player.stepBack)),
     seek: player.seek,
     setCubeSize,
     setAnimationSpeed,
