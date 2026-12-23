@@ -1,7 +1,8 @@
 import { Snackbar } from "@mui/material";
 import { LOW } from "./Screen.styles";
 
-const SHOWN_TIME = 3000;
+// Long enough to read it.
+const getShownTime = (message) => Math.max(3000, 70 * (message?.length ?? 0));
 
 // Between the top bar and the cube, which must stay in sight.
 const ABOVE_CUBE = {
@@ -23,7 +24,7 @@ const CubeMessage = ({ isOpen, message, onClose }) => (
   <Snackbar
     open={isOpen}
     message={message}
-    autoHideDuration={SHOWN_TIME}
+    autoHideDuration={getShownTime(message)}
     anchorOrigin={{ vertical: "top", horizontal: "center" }}
     sx={ABOVE_CUBE}
     // It must not get in the way of the next swipe.

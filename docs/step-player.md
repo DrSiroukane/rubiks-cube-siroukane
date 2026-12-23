@@ -53,8 +53,8 @@ While the app makes the moves, the pieces that the current part is about get a b
 
 The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
 
-In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how, so there are no arrows. When they are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 
-`src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens. `src/turnArrows.js` draws the arrows.
+`src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens. `src/turnArrows.js` draws the arrows, and `src/lessons/nextMove.js` finds the next move of a hint.
 
 On the playground, which has no step player, other keys apply: see [URL options](url-options.md#keyboard-shortcuts).

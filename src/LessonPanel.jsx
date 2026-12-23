@@ -222,7 +222,7 @@ const LessonPanel = ({ onBack }) => {
   const hintKey = `${step.key} ${currentCase.setup}`;
   const [hintedKey, setHintedKey] = useState(null);
   const isHintOn = isYourTurn && hintedKey === hintKey;
-  const hint = useHint({
+  const { hint, showNextMove } = useHint({
     isOn: isHintOn && !isDone,
     view,
     step,
@@ -289,8 +289,11 @@ const LessonPanel = ({ onBack }) => {
             ? canFocus(step) && (
                 <HintButton
                   key={hintKey}
-                  isOn={isHintOn}
-                  onToggle={() => setHintedKey(isHintOn ? null : hintKey)}
+                  isOn={isHintOn && !isDone}
+                  disabled={isDone}
+                  nextMove={hint?.nextMove}
+                  onChange={(isOn) => setHintedKey(isOn ? hintKey : null)}
+                  onShowMove={showNextMove}
                 />
               )
             : hasMovesToWatch && <FocusButton />

@@ -63,7 +63,12 @@ export const ui = {
   },
   hint: {
     label: "Indice : quelles pièces ?",
-    on: "Voici les prochaines pièces. Tu ne les vois pas ? Glisse à côté du cube pour en faire le tour.",
+    moveLabel: "Indice : quel mouvement ?",
+    offLabel: "Désactiver l'indice",
+    on: "Voici les prochaines pièces. Glisse à côté du cube pour en faire le tour, ou touche encore pour voir le mouvement.",
+    move: (notation) => `Le prochain mouvement : ${notation}`,
+    back: (notation) =>
+      `Ce n'était pas le bon chemin. Reviens avec ${notation}`,
     off: "L'indice est désactivé.",
   },
   middleNotNeeded: "Ici, tu n'as pas besoin des tranches du milieu.",

@@ -9,11 +9,11 @@ import { ui } from "./lessons/words";
 import { hasFocus, subscribeToWatching, toggleFocus } from "./watching";
 
 // Shows what matters now.
-const LightButton = ({ isOn, label, message, onToggle }) => {
+const LightButton = ({ isOn, disabled, label, message, onClick }) => {
   const [isMessageShown, setIsMessageShown] = useState(false);
 
-  const toggle = (event) => {
-    onToggle();
+  const click = (event) => {
+    onClick();
     setIsMessageShown(true);
     // Let the keyboard turn the cube again.
     event.currentTarget.blur();
@@ -24,18 +24,21 @@ const LightButton = ({ isOn, label, message, onToggle }) => {
       <IconButton
         color={isOn ? "warning" : "inherit"}
         size="large"
+        disabled={disabled}
         aria-label={label}
         aria-pressed={isOn}
         title={label}
-        onClick={toggle}
+        onClick={click}
       >
         {isOn ? <OnIcon /> : <OffIcon />}
       </IconButton>
-      <CubeMessage
-        isOpen={isMessageShown}
-        message={message}
-        onClose={() => setIsMessageShown(false)}
-      />
+      {message && (
+        <CubeMessage
+          isOpen={isMessageShown}
+          message={message}
+          onClose={() => setIsMessageShown(false)}
+        />
+      )}
     </>
   );
 };
@@ -48,17 +51,51 @@ export const FocusButton = () => {
       isOn={isOn}
       label={ui.focus.label}
       message={isOn ? ui.focus.on : ui.focus.off}
-      onToggle={toggleFocus}
+      onClick={toggleFocus}
     />
   );
 };
 
-// While it is the user's turn. Each exercise starts without it.
-export const HintButton = ({ isOn, onToggle }) => (
-  <LightButton
-    isOn={isOn}
-    label={ui.hint.label}
-    message={isOn ? ui.hint.on : ui.hint.off}
-    onToggle={onToggle}
-  />
-);
+const getHintLabel = (isOn, nextMove) => {
+  if (!isOn) return ui.hint.label;
+  return nextMove ? ui.hint.offLabel : ui.hint.moveLabel;
+};
+
+// While it is the user's turn: first the pieces, then an arrow for the next move,
+// and then nothing. Each exercise starts without it.
+export const HintButton = ({
+  isOn,
+  disabled,
+  nextMove,
+  onChange,
+  onShowMove,
+}) => {
+  const [message, setMessage] = useState("off");
+  const { on, off, move, back } = ui.hint;
+  const messages = {
+    on,
+    off,
+    // It goes away with the arrow.
+    move: nextMove && (nextMove.isBack ? back : move)(nextMove.notation),
+  };
+
+  const goOn = () => {
+    if (isOn && !nextMove) {
+      setMessage("move");
+      onShowMove();
+    } else {
+      setMessage(isOn ? "off" : "on");
+      onChange(!isOn);
+    }
+  };
+
+  return (
+    <LightButton
+      isOn={isOn}
+      disabled={disabled}
+      label={getHintLabel(isOn, nextMove)}
+      message={messages[message]}
+      onClick={goOn}
+    />
+  );
+};

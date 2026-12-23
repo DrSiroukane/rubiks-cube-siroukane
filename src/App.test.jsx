@@ -807,6 +807,7 @@ describe("lessons", () => {
     await openLesson("cross");
     for (let i = 0; i < 6; i++) click("Next");
     const hint = () => screen.getByLabelText("Hint: which pieces?");
+    const button = hint();
     expect(hint()).toHaveAttribute("aria-pressed", "false");
     expect(getLitPieces()).toEqual([]);
     fireEvent.click(hint());
@@ -818,11 +819,70 @@ describe("lessons", () => {
     await wait(300);
     expect(getLitPieces()).toEqual(lit);
 
-    // Another cube starts without a hint.
+    // Again without a hint.
+    fireEvent.click(button);
+    await wait(100);
+    expect(findArrows()).not.toEqual([]);
+    fireEvent.click(button);
+    expect(findArrows()).toEqual([]);
+    expect(getLitPieces()).toEqual([]);
+    expect(button).toHaveAttribute("aria-pressed", "false");
+
+    // Another cube starts without a hint too.
+    fireEvent.click(button);
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(1);
     click("Try another");
     expect(hint()).toHaveAttribute("aria-pressed", "false");
     await wait(100);
     expect(getLitPieces()).toEqual([]);
+  });
+
+  it("shows the next move of a hint until the learner turns", async () => {
+    mockRandom();
+    await openLesson("yellowCross");
+    for (let i = 0; i < 4; i++) click("Next");
+    const tap = async (label) => {
+      fireEvent.click(screen.getByLabelText(label));
+      await wait(100);
+    };
+    await tap("Hint: which pieces?");
+    expect(findArrows()).toEqual([]);
+    // The solution is F R U R' U' F'.
+    await tap("Hint: which move?");
+    expect(screen.getByText("The next move: F")).toBeInTheDocument();
+    expect(getArrowDirections("y")).toEqual(["1,0,0"]);
+    expect(getLitPieces()).toHaveLength(2);
+
+    turn("F");
+    expect(findArrows()).toEqual([]);
+    await wait(300);
+    expect(findArrows()).toEqual([]);
+    expect(screen.queryByText("The next move: F")).not.toBeInTheDocument();
+    expect(getLitPieces()).toHaveLength(2);
+    await tap("Hint: which move?");
+    expect(screen.getByText("The next move: R")).toBeInTheDocument();
+
+    // A wrong move, and then another move in its place.
+    turn("D");
+    await wait(300);
+    await tap("Hint: which move?");
+    expect(
+      screen.getByText("That leads away. Go back with D'")
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    await wait(300);
+    turn("R");
+    await wait(300);
+    expect(findArrows()).toEqual([]);
+    await tap("Hint: which move?");
+    expect(screen.getByText("The next move: U")).toBeInTheDocument();
+
+    turn("U R' U' F'");
+    await wait(1000);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(findArrows()).toEqual([]);
+    expect(screen.getByLabelText("Hint: which pieces?")).toBeDisabled();
   });
 
   it("turns off a hint when the exercise is solved", async () => {

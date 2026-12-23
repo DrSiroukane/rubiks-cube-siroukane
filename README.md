@@ -18,7 +18,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 ## What you can do
 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
-- **See what matters** — the pieces of each step light up, and arrows show the next turn, while the app turns the cube slowly. In an exercise, the light bulb shows which ones come next.
+- **See what matters** — the pieces of each step light up, and arrows show the next turn, while the app turns the cube slowly. In an exercise, the light bulb shows which ones come next, and with a second tap the next move.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.

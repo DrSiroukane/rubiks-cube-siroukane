@@ -62,7 +62,11 @@ export const ui = {
   },
   hint: {
     label: "Hint: which pieces?",
-    on: "These pieces are next. Not in sight? Drag beside the cube to look around.",
+    moveLabel: "Hint: which move?",
+    offLabel: "Turn off the hint",
+    on: "These pieces are next. Drag beside the cube to look around, or tap again to see the next move.",
+    move: (notation) => `The next move: ${notation}`,
+    back: (notation) => `That leads away. Go back with ${notation}`,
     off: "The hint is off.",
   },
   middleNotNeeded: "You do not need the middle layers here.",

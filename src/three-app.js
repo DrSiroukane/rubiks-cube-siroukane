@@ -127,6 +127,7 @@ const threeApp = ({
     isStickerShown: () => true,
     focusedIds: null,
     areArrowsEnabled: false,
+    hintedMove: null,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -515,12 +516,19 @@ const threeApp = ({
   const areArrowsShown = () =>
     globals.areArrowsEnabled && globals.playerHasSolution;
 
-  // Shows the move that comes next, or the one that is being made. They are in the
-  // group that turns, so they turn along with the layers.
-  const updateArrows = () => {
+  // The move that comes next, or the one that is being made. For a user who makes
+  // the moves, only the next one of a hint.
+  const getArrowMove = () => {
     const { position, direction } = player.getState();
-    const move = globals.playerMoves[position];
-    if (!areArrowsShown() || !move || direction < 0) {
+    if (direction === 0 && globals.hintedMove) return globals.hintedMove;
+    if (!areArrowsShown() || direction < 0) return undefined;
+    return globals.playerMoves[position];
+  };
+
+  // The arrows are in the group that turns, so they turn along with the layers.
+  const updateArrows = () => {
+    const move = getArrowMove();
+    if (!move) {
       turnArrows.hide();
       return;
     }
@@ -533,6 +541,12 @@ const threeApp = ({
       numTurns: move.numTurns,
     });
     globals.animationGroup.add(turnArrows.group);
+  };
+
+  // Shows an arrow for this move, or for none.
+  const setHintedMove = (notation) => {
+    globals.hintedMove = notation ? cubeMoves.parseMove(notation) : null;
+    updateArrows();
   };
 
   const setArrowsEnabled = (value) => {
@@ -624,6 +638,7 @@ const threeApp = ({
     resetUiPieces(globals.cube);
     globals.isStickerShown = isStickerShown;
     globals.focusedIds = null;
+    globals.hintedMove = null;
     paintPieces();
     globals.controls.reset();
     positionCamera(isFromBelow);
@@ -643,6 +658,7 @@ const threeApp = ({
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
     globals.isUserTurning = true;
+    globals.hintedMove = null;
     const move = cubeMoves.parseMove(notation);
     const position = player.getRestingPosition();
     const nextMove = globals.playerMoves[position];
@@ -1053,6 +1069,7 @@ const threeApp = ({
     showCase,
     setFocus,
     setArrowsEnabled,
+    setHintedMove,
     addLockedSwipeListener,
     removeLockedSwipeListener,
     turn,

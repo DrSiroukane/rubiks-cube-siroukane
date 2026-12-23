@@ -1,5 +1,6 @@
 // Which pieces light up on the cube: those of the part that is being watched, or
-// those that a hint is about. While watching, arrows also show the next turn.
+// those that a hint is about. Arrows show the next turn while watching, and for a
+// hint if the user asks for it.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useThreeAppActions } from "./context";
 import {
@@ -8,6 +9,7 @@ import {
   findPartFocus,
   getDrawnPieces,
 } from "./lessons/focus";
+import { findNextMove } from "./lessons/nextMove";
 import { getCubeSize, getMovesOfSize, solveFrom } from "./lessons/lessons";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { hasFocus, subscribeToWatching } from "./watching";
@@ -114,12 +116,17 @@ export const usePieceFocus = ({ cubeSize, playerState, view, step, hint }) => {
   useEffect(() => {
     threeAppActions.setFocus(key ? key.split(",").map(Number) : null);
   }, [threeAppActions, key, shownCase]);
+
+  const hintedMove = hint?.nextMove?.notation;
+  useEffect(() => {
+    threeAppActions.setHintedMove(hintedMove);
+  }, [threeAppActions, hintedMove, shownCase]);
 };
 
 // The next part of a random cube that has something to solve.
 const findNextPart = (step, currentCase, movesMade) => {
   const cubeSize = getCubeSize(step.lesson);
-  const { setup, parts } = solveFrom(step, currentCase, movesMade);
+  const { setup, solution, parts } = solveFrom(step, currentCase, movesMade);
   let cube = getMovesOfSize(cubeSize).makeCube(setup);
   let moves = "";
   for (const part of parts) {
@@ -134,7 +141,7 @@ const findNextPart = (step, currentCase, movesMade) => {
         ids: findPartFocus(part, before, after),
         moves,
         endCube: after,
-        numMoves: movesMade.length,
+        plan: { start: movesMade.length, moves: solution },
       };
     }
     cube = endCube;
@@ -152,25 +159,45 @@ const findHint = (step, currentCase, movesMade) => {
     const cube = getMovesOfSize(cubeSize).makeCube(currentCase.setup);
     const groups = [currentCase.solution];
     const [ids] = findFocusOfGroups(cubeSize, cube, groups, getShown(step));
-    if (ids.length <= MAX_PIECES) return { ids };
+    if (ids.length <= MAX_PIECES) {
+      return { ids, plan: { start: 0, moves: currentCase.solution } };
+    }
   }
   return findNextPart(step, currentCase, movesMade);
 };
 
 const isStillNeeded = (hint, cubeSize, { cube, notations, position }) =>
   !hint.endCube ||
-  position === hint.numMoves ||
-  (position > hint.numMoves &&
+  position === hint.plan.start ||
+  (position > hint.plan.start &&
     !areInPlace(
       hint.ids,
       getDrawnPieces(cubeSize, cube),
       hint.endCube,
-      notations.slice(hint.numMoves, position).join(" "),
+      notations.slice(hint.plan.start, position).join(" "),
       hint.moves
     ));
 
+// Adds the next move to a hint. If it belongs to a new solution, the pieces do too.
+const addNextMove = (hint, step, currentCase, movesMade) => {
+  let newPart = null;
+  const next = findNextMove(hint.plan, movesMade, () => {
+    newPart = findNextPart(step, currentCase, movesMade);
+    return newPart?.plan;
+  });
+  if (!next) return hint;
+  const { plan, notation, isBack } = next;
+  const isNew = plan !== hint.plan;
+  return {
+    ...hint,
+    ...(isNew && (hint.endCube ? newPart : { plan })),
+    nextMove: { notation, isBack, movesMade: movesMade.join(" ") },
+  };
+};
+
 // What to solve next in an exercise. It stays the same until those pieces are in
-// place, as the cube looks mixed up in the middle of an algorithm.
+// place, as the cube looks mixed up in the middle of an algorithm. The next move
+// is only shown when the user asks for it, and until they turn.
 export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
   const [hint, setHint] = useState(null);
   const current = hint?.view === view ? hint : null;
@@ -188,5 +215,24 @@ export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
     return () => clearTimeout(timeoutId);
   }, [isOn, view, step, currentCase, playerState, current]);
 
-  return isOn ? current : null;
+  const { position, direction, notations } = playerState;
+  const movesMade = notations.slice(0, position);
+
+  const showNextMove = () => {
+    if (direction !== 0) return;
+    setTimeout(() => {
+      const shown = current ?? findHint(step, currentCase, movesMade);
+      if (!shown) return;
+      setHint({ ...addNextMove(shown, step, currentCase, movesMade), view });
+    }, 20);
+  };
+
+  if (!isOn || !current) return { hint: null, showNextMove };
+  const { nextMove } = current;
+  const isShown =
+    direction === 0 && nextMove?.movesMade === movesMade.join(" ");
+  return {
+    hint: { ...current, nextMove: isShown ? nextMove : null },
+    showNextMove,
+  };
 };
