@@ -4,7 +4,11 @@ import { LOW } from "./Screen.styles";
 import { ui } from "./lessons/words";
 
 // Next to the buttons at the bottom, so that it is always in sight.
-const PracticeStatus = ({ isDone, task = ui.yourTurn }) => (
+const PracticeStatus = ({
+  isDone,
+  praise = ui.wellDone,
+  task = ui.yourTurn,
+}) => (
   <Typography
     role="status"
     sx={{
@@ -19,7 +23,7 @@ const PracticeStatus = ({ isDone, task = ui.yourTurn }) => (
     }}
   >
     {isDone && <DoneIcon fontSize="small" />}
-    {isDone ? ui.wellDone : task}
+    {isDone ? praise : task}
   </Typography>
 );
 

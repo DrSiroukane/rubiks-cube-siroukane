@@ -43,6 +43,8 @@ export const ui = {
   next: "التالي",
   yourTurn: "دورك",
   solveForTick: "حُلّه لتحصل على ✓",
+  watchForTick: "شاهد كل الحركات لتحصل على ✓",
+  watched: "شاهدتها كلها",
   turnMode: (name) => `ما الذي يديره إصبعك: ${name}`,
   turnModes: {
     faces: "الأوجه فقط، والوسط مقفل",

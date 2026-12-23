@@ -35,7 +35,7 @@ The cube shows what the words are about. While you read, the camera moves around
 
 Most lessons of Level 0 and Level 1 have a step with small questions, such as "Tap a corner" or "Where is it when the cube is solved? Tap that place.". You answer by tapping the cube, and dragging still looks around it. A wrong answer says what you tapped and what to look for. After two wrong answers, or with **Show me**, the right one lights up, and the question comes back at the end with another cube.
 
-Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
+Your progress is saved in the browser. A step with moves gets a tick when you have watched all of them. Going straight to the last one does not count. A step that only has words gets it when you open it, and an exercise when you have solved it yourself. You can always go on without a tick. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
 
 ## Files
 

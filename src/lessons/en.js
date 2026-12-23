@@ -41,6 +41,8 @@ export const ui = {
   next: "Next",
   yourTurn: "Your turn",
   solveForTick: "Solve it to get the ✓",
+  watchForTick: "Watch it all to get the ✓",
+  watched: "All watched",
   turnMode: (name) => `What a swipe turns: ${name}`,
   turnModes: {
     faces: "Faces only, the middle is locked",

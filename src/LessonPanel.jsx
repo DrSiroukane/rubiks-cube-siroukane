@@ -72,6 +72,7 @@ import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
 import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
+import { useWatched } from "./useWatched";
 
 const STAGES_BY_LEVEL = {
   2: FAST_STAGES,
@@ -262,11 +263,14 @@ const LessonPanel = ({ onBack }) => {
   const isQuizDone =
     answer.isRight && !answer.hadHelp && view.questions.length === 1;
 
-  // Reading a step is enough, but an exercise must be solved.
+  const isWatched = useWatched(view) && !isExercise(step);
+  const isOnlyRead = !step.moves && !isExercise(step);
+
+  // An exercise must be solved, and moves must be watched. Words can only be read.
   useEffect(() => {
     saveLastStep(step.key);
-    if (isDone || isQuizDone || !isExercise(step)) markStepDone(step.key);
-  }, [step, isDone, isQuizDone]);
+    if (isDone || isQuizDone || isWatched || isOnlyRead) markStepDone(step.key);
+  }, [step, isDone, isQuizDone, isWatched, isOnlyRead]);
 
   // Only for the cube that it was asked for.
   const hintKey = `${step.key} ${currentCase.setup}`;
@@ -500,6 +504,13 @@ const LessonPanel = ({ onBack }) => {
                       ? ui.yourTurn
                       : ui.question.forTick
                   }
+                />
+              )}
+              {step.moves && (isWatched || !doneSteps.includes(step.key)) && (
+                <PracticeStatus
+                  isDone={isWatched}
+                  praise={ui.watched}
+                  task={ui.watchForTick}
                 />
               )}
               {isShowingMoves && (

@@ -1711,7 +1711,7 @@ export const findNextLesson = (lastLesson, doneSteps) => {
 export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);
 
-// Reading these is not enough for a tick.
+// Reading or watching these is not enough for a tick.
 export const isExercise = (step) => isPractice(step) || Boolean(step.questions);
 
 export const isGoalReached = (goal, cube) =>

@@ -42,6 +42,8 @@ export const ui = {
   next: "Suivant",
   yourTurn: "À toi",
   solveForTick: "Résous-le pour avoir la ✓",
+  watchForTick: "Regarde tout pour avoir la ✓",
+  watched: "Tout est vu",
   turnMode: (name) => `Ce que tourne ton doigt : ${name}`,
   turnModes: {
     faces: "Seulement les faces, le milieu est bloqué",

@@ -1673,8 +1673,8 @@ describe("lessons", () => {
   it("only ticks an exercise that the learner solved", async () => {
     await openLesson("corners");
     for (let i = 0; i < 7; i++) click("Next");
-    // Neither the questions are done, as they were skipped.
-    expect(getStepButtons().slice(-4)).toEqual(["✓", "7", "8", "9"]);
+    // Neither the moves nor the questions are done, as they were skipped.
+    expect(getStepButtons().slice(-4)).toEqual(["6", "7", "8", "9"]);
 
     // Watching the answer does not count, not even after going back.
     click("Show me");
@@ -1715,19 +1715,59 @@ describe("lessons", () => {
     ).toBeInTheDocument();
   }, 30_000);
 
+  it("only ticks moves that the learner watched", async () => {
+    await openLesson("yellowCross");
+    click("Next");
+    await wait(100);
+    expect(screen.getByText("Watch it all to get the ✓")).toBeInTheDocument();
+    const nextMove = () => screen.getByLabelText("Next move");
+
+    // Not by going to the last move.
+    fireEvent.click(
+      within(screen.getByLabelText("Moves")).getAllByRole("button").at(-1)
+    );
+    while (!nextMove().disabled) {
+      fireEvent.click(nextMove());
+      await wait(300);
+    }
+    expect(getStepButtons()[1]).toBe("2");
+
+    fireEvent.click(screen.getByLabelText("Restart"));
+    await wait(100);
+    fireEvent.click(nextMove());
+    await wait(400);
+    // Looking at a move again does no harm.
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    await wait(400);
+    expect(getStepButtons()[1]).toBe("2");
+    fireEvent.click(screen.getByLabelText("Play"));
+    for (let i = 0; i < 60 && getStepButtons()[1] !== "✓"; i++) await wait(200);
+    expect(getStepButtons()[1]).toBe("✓");
+    expect(screen.getByText("All watched")).toBeInTheDocument();
+
+    // It stays like that, and nothing asks for it again.
+    click("Next");
+    click("Back");
+    await wait(100);
+    expect(getStepButtons()[1]).toBe("✓");
+    expect(
+      screen.queryByText("Watch it all to get the ✓")
+    ).not.toBeInTheDocument();
+  }, 30_000);
+
   it("continues where the learner stopped", async () => {
     await openLesson("meet");
     for (let i = 0; i < 8; i++) click("Next");
-    expect(getStepButtons()).toEqual([...Array(9).fill("✓"), "10"]);
+    // The others have moves to watch, or are an exercise.
+    const buttons = ["✓", "2", "✓", "4", "✓", "6", "✓", "8", "9", "10"];
+    expect(getStepButtons()).toEqual(buttons);
     cleanup();
 
     await openLessons();
     expect(screen.getByText("Solve layers, not faces")).toBeInTheDocument();
 
     await goBack();
-    expect(
-      screen.getByText("9 of 10 steps · 1 exercise to solve")
-    ).toBeInTheDocument();
+    expect(screen.getByText("4 of 10 steps")).toBeInTheDocument();
     openTab("Me");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     click("Clear progress");
