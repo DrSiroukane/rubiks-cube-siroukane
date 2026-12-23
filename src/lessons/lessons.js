@@ -1697,6 +1697,17 @@ export const getNextStep = (lesson, doneSteps) => {
   return steps.find(({ key }) => !doneSteps.includes(key)) ?? steps[0];
 };
 
+// Where to go on after a lesson: with itself if it is not done, or else with the next
+// one of the same cube. Before the last one comes what was left out.
+export const findNextLesson = (lastLesson, doneSteps) => {
+  const levels = PUZZLE_LEVELS[getCubeSize(lastLesson)];
+  const lessons = LESSONS.filter(({ level }) => levels.includes(level));
+  const index = lessons.indexOf(lastLesson);
+  return [...lessons.slice(index), ...lessons.slice(0, index)].find(
+    (lesson) => !isLessonDone(lesson, doneSteps)
+  );
+};
+
 export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);
 

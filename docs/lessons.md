@@ -2,6 +2,8 @@
 
 [← Back to the README](../README.md)
 
+On the **Learn** tab, the lessons of a level are on a winding path. A green button is done, a ring shows how much of a lesson is done, and the star is where to go on: with the last lesson, or with the next one if that is done. Nothing is locked, as some people already know the first lessons. `src/home/LessonPath.jsx` draws it, and `findNextLesson` in `src/lessons/lessons.js` finds the star.
+
 The 3×3 has five levels, and two extra ones:
 
 - **Level 0** — how the cube works, and how moves are written. It needs no knowledge at all: it explains what a piece, a sticker, a centre, an edge, a corner and a layer are, and ends with exercises of one and two moves.

@@ -15,8 +15,10 @@ import {
 import { getBigCube } from "./bigCube.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
+  LESSONS,
   SOLVED,
   STEPS,
+  findNextLesson,
   getCubeSize,
   isGoalReached,
   isPractice,
@@ -781,6 +783,31 @@ describe("what the lessons say", () => {
       );
     }
   );
+});
+
+describe("findNextLesson", () => {
+  const find = (id) => LESSONS.find((lesson) => lesson.id === id);
+  const findNext = (id, ...doneIds) =>
+    findNextLesson(
+      find(id),
+      doneIds.flatMap((doneId) =>
+        find(doneId).steps.map((step) => `${doneId}/${step.id}`)
+      )
+    )?.id;
+
+  it("goes on with the same lesson, or with the next one", () => {
+    expect(findNext("meet")).toBe("meet");
+    expect(findNext("cross")).toBe("cross");
+    expect(findNext("cross", "cross")).toBe("corners");
+    expect(findNext("cross", "cross", "corners")).toBe("middle");
+  });
+
+  it("stays with the same cube, and comes back for what was left out", () => {
+    const mini = LESSONS.filter((lesson) => getCubeSize(lesson) === 2);
+    const ids = mini.map(({ id }) => id);
+    expect(findNext(ids.at(-1), ...ids.slice(1))).toBe(ids[0]);
+    expect(findNext(ids.at(-1), ...ids)).toBe(undefined);
+  });
 });
 
 describe("getGroupIndex", () => {

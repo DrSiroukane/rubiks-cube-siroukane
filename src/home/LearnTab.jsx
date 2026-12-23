@@ -8,7 +8,6 @@ import {
   Card,
   CardContent,
   LinearProgress,
-  List,
   Typography,
 } from "@mui/material";
 import { app, lessons as lessonTexts, ui } from "../lessons/words";
@@ -18,6 +17,7 @@ import {
   STEPS,
   countDoneSteps,
   countExercisesLeft,
+  findNextLesson,
   getNextStep,
   isExtra,
   isLessonDone,
@@ -25,8 +25,8 @@ import {
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import ReviewCard from "../trainer/ReviewCard";
 import { StyledPuzzleHeader } from "./Home.styles";
+import LessonPath from "./LessonPath";
 import PuzzleIcon from "./PuzzleIcon";
-import StepRow from "./StepRow";
 
 const SIZES = [3, 2, 4, 5];
 
@@ -69,7 +69,14 @@ const describeLesson = (lesson, doneSteps) => {
   ].join(" · ");
 };
 
-const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
+const Level = ({
+  title,
+  lessons,
+  nextLesson,
+  doneSteps,
+  isOpen,
+  onOpenStep,
+}) => {
   const numDone = lessons.filter((lesson) =>
     isLessonDone(lesson, doneSteps)
   ).length;
@@ -84,23 +91,30 @@ const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
         </div>
       </AccordionSummary>
       <AccordionDetails sx={{ p: 0 }}>
-        <List disablePadding>
-          {lessons.map((lesson) => (
-            <StepRow
-              key={lesson.id}
-              title={lessonTexts[lesson.id].title}
-              details={describeLesson(lesson, doneSteps)}
-              isDone={isLessonDone(lesson, doneSteps)}
-              onClick={() => onOpenStep(getNextStep(lesson, doneSteps))}
-            />
-          ))}
-        </List>
+        <LessonPath
+          lessons={lessons.map((lesson) => ({
+            id: lesson.id,
+            title: lessonTexts[lesson.id].title,
+            details: describeLesson(lesson, doneSteps),
+            isDone: isLessonDone(lesson, doneSteps),
+            isNext: lesson === nextLesson,
+            part: countDoneSteps([lesson], doneSteps) / lesson.steps.length,
+          }))}
+          onSelect={(id) =>
+            onOpenStep(
+              getNextStep(
+                lessons.find((lesson) => lesson.id === id),
+                doneSteps
+              )
+            )
+          }
+        />
       </AccordionDetails>
     </Accordion>
   );
 };
 
-const PuzzleCard = ({ size, lastLevel, doneSteps, onOpenStep }) => {
+const PuzzleCard = ({ size, openLevel, nextLesson, doneSteps, onOpenStep }) => {
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[size].includes(level)
   );
@@ -131,7 +145,8 @@ const PuzzleCard = ({ size, lastLevel, doneSteps, onOpenStep }) => {
           title={ui.levels[level]}
           lessons={lessons.filter((lesson) => lesson.level === level)}
           doneSteps={doneSteps}
-          isOpen={level === lastLevel}
+          nextLesson={nextLesson}
+          isOpen={level === openLevel}
           onOpenStep={onOpenStep}
         />
       ))}
@@ -144,8 +159,9 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
     subscribeToProgress,
     getProgress
   );
-  const lastLevel =
-    STEPS.find(({ key }) => key === lastStep)?.lesson.level ?? 0;
+  const lastLesson =
+    STEPS.find(({ key }) => key === lastStep)?.lesson ?? STEPS[0].lesson;
+  const nextLesson = findNextLesson(lastLesson, doneSteps);
 
   return (
     <>
@@ -155,7 +171,8 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
         <PuzzleCard
           key={size}
           size={size}
-          lastLevel={lastLevel}
+          openLevel={(nextLesson ?? lastLesson).level}
+          nextLesson={nextLesson}
           doneSteps={doneSteps}
           onOpenStep={onOpenStep}
         />

@@ -77,6 +77,7 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader", async () => {
 vi.mock("@mui/icons-material", async () => ({
   ArrowBack: (await import("@mui/icons-material/ArrowBack")).default,
   CheckCircle: (await import("@mui/icons-material/CheckCircle")).default,
+  Check: (await import("@mui/icons-material/Check")).default,
   ChevronRight: (await import("@mui/icons-material/ChevronRight")).default,
   Close: (await import("@mui/icons-material/Close")).default,
   ExpandMore: (await import("@mui/icons-material/ExpandMore")).default,
@@ -96,6 +97,7 @@ vi.mock("@mui/icons-material", async () => ({
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
+  Star: (await import("@mui/icons-material/Star")).default,
   ThreeSixty: (await import("@mui/icons-material/ThreeSixty")).default,
   Translate: (await import("@mui/icons-material/Translate")).default,
   ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
@@ -2099,6 +2101,36 @@ describe("main menu", () => {
     await wait(100);
     expect(screen.getByLabelText("Lesson")).toHaveValue("meet");
     expect(screen.getByText("Step 2 of 10")).toBeInTheDocument();
+  });
+
+  it("marks the lesson to go on with on the path", async () => {
+    const allOf = (...lessonIds) =>
+      STEPS.filter(({ lesson }) => lessonIds.includes(lesson.id)).map(
+        ({ key }) => key
+      );
+    const open = (lastStep, doneSteps) => {
+      cleanup();
+      window.localStorage.setItem(
+        "rubiks-cube-lessons",
+        JSON.stringify({ lastStep, doneSteps })
+      );
+      openApp();
+      const isMarked = (button) =>
+        button.getAttribute("aria-current") === "step";
+      const marked = screen
+        .getAllByRole("button", { hidden: true })
+        .filter(isMarked);
+      return marked.map(({ textContent }) => textContent);
+    };
+    expect(open(null, [])).toEqual(["Meet the cube 0 of 10 steps"]);
+    // This one is done, so it is the next one, also in another level.
+    expect(open("moves/practice", allOf("meet", "moves"))).toEqual([
+      "1. White cross 0 of 10 steps",
+    ]);
+    // Nothing is locked.
+    fireEvent.click(screen.getByRole("button", { name: /^4\. Yellow cross/ }));
+    await wait(100);
+    expect(screen.getByLabelText("Lesson")).toHaveValue("yellowCross");
   });
 
   it("says when only the exercises of a lesson are left", () => {

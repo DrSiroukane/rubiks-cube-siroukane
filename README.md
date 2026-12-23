@@ -8,7 +8,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 
 [![CI/CD](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml)
 
-<img src="docs/images/learn.png" width="200" alt="The Learn tab, with a button to continue and the lessons by level" />
+<img src="docs/images/learn.png" width="200" alt="The Learn tab, with the lessons along a winding path" />
 <img src="docs/images/lesson.png" width="200" alt="A lesson that plays the moves of an algorithm and lights up the pieces that they are about, with an arrow for the next turn" />
 <img src="docs/images/practise.png" width="200" alt="An exercise on a 5×5, with buttons to turn the cube" />
 <img src="docs/images/solve.png" width="200" alt="A solution of a 4×4 with the reason for each part" />
