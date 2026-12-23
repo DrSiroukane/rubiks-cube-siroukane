@@ -104,13 +104,8 @@ const threeApp = ({
   axesEnabled = false,
   showMoveLabels = true,
 } = {}) => {
-  const pieceMaterial = new THREE.MeshPhysicalMaterial({
-    vertexColors: true,
-    metalness: 0.5,
-    roughness: 0.1,
-    clearcoat: 0.1,
-    reflectivity: 0.5,
-  });
+  // Not shiny, as a light that shines on a sticker makes it look white.
+  const pieceMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const globals = {
     container: undefined,
@@ -918,7 +913,8 @@ const threeApp = ({
     globals.scene.add(globals.camera);
 
     const LIGHT_COLOR = 0xffffff;
-    const LIGHT_INTENSITY = 2 * Math.PI;
+    // Each face gets exactly its own colour, wherever it is seen from.
+    const LIGHT_INTENSITY = Math.PI;
     const LIGHT_DISTANCE = 4;
 
     const light1 = new THREE.DirectionalLight(LIGHT_COLOR, LIGHT_INTENSITY);
