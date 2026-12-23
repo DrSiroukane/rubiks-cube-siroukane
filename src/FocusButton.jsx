@@ -8,7 +8,7 @@ import CubeMessage from "./CubeMessage";
 import { ui } from "./lessons/words";
 import { hasFocus, subscribeToWatching, toggleFocus } from "./watching";
 
-// Lights up the pieces that matter now.
+// Shows what matters now.
 const LightButton = ({ isOn, label, message, onToggle }) => {
   const [isMessageShown, setIsMessageShown] = useState(false);
 
@@ -40,7 +40,7 @@ const LightButton = ({ isOn, label, message, onToggle }) => {
   );
 };
 
-// While the app makes the moves. The browser remembers this.
+// While the app makes the moves: the pieces and the arrows. The browser remembers this.
 export const FocusButton = () => {
   const isOn = useSyncExternalStore(subscribeToWatching, hasFocus);
   return (

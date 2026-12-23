@@ -19,6 +19,7 @@ import * as N from "./logic/notation";
 import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
+import { createTurnArrows } from "./turnArrows";
 import { getSwipedTurn } from "./turnModes";
 
 const url = new URL(document.location);
@@ -63,6 +64,10 @@ const FADED = 0.3;
 
 // The turns of the user are never slower than this, however slowly they watch.
 const USER_SPEED = 400;
+
+// While playing, each move waits a little so that its arrow can be seen first.
+// This is a part of the time of a quarter turn.
+const ARROW_TIME = 0.4;
 
 // For each size of cube.
 const SOLVERS = {
@@ -121,6 +126,7 @@ const threeApp = ({
     isUserTurning: false,
     isStickerShown: () => true,
     focusedIds: null,
+    areArrowsEnabled: false,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -137,6 +143,8 @@ const threeApp = ({
       : moves3x3;
 
   let cubeMoves = pickMoves();
+
+  const turnArrows = createTurnArrows();
 
   const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
@@ -307,6 +315,7 @@ const threeApp = ({
   };
 
   const clearUiPieces = () => {
+    turnArrows.hide();
     for (const group of [globals.puzzleGroup, globals.animationGroup]) {
       group.children.forEach((uiPiece) => uiPiece.geometry.dispose());
       group.clear();
@@ -373,17 +382,35 @@ const threeApp = ({
       ? Math.min(USER_SPEED, globals.animationSpeed)
       : globals.animationSpeed;
 
+  const makeQuaternion = ({ rotationMatrix3 }) =>
+    new THREE.Quaternion().setFromRotationMatrix(
+      makeRotationMatrix4(rotationMatrix3)
+    );
+
+  // A half turn ends the same in both directions. With the player it goes the same
+  // way as a quarter turn with that letter.
+  const getTurnQuaternion = (move) => {
+    const quaternion = makeQuaternion(move);
+    if (!playerEnabled || move.numTurns !== 2) return quaternion;
+    const letter = cubeMoves.formatMove(move).replace("2", "");
+    const quarterTurn = makeQuaternion(cubeMoves.parseMove(letter));
+    const { x, y, z } = quarterTurn;
+    const isOpposite =
+      quaternion.x * x + quaternion.y * y + quaternion.z * z < 0;
+    return isOpposite ? quaternion.conjugate() : quaternion;
+  };
+
   const createAnimationClip = (move) => {
     const numTurns = move.numTurns;
-    const t0 = 0;
-    const t1 = numTurns * (getAnimationSpeed() / 1000);
-    const times = [t0, t1];
+    const quarterTurnTime = getAnimationSpeed() / 1000;
+    const isArrowNew = areArrowsShown() && player.getState().isPlaying;
+    const t0 = isArrowNew ? ARROW_TIME * quarterTurnTime : 0;
+    const t1 = t0 + numTurns * quarterTurnTime;
+    const times = [0, t0, t1];
     const values = [];
     const startQuaternion = new THREE.Quaternion();
-    const endQuaternion = new THREE.Quaternion();
-    const rotationMatrix3 = move.rotationMatrix3;
-    const rotationMatrix4 = makeRotationMatrix4(rotationMatrix3);
-    endQuaternion.setFromRotationMatrix(rotationMatrix4);
+    const endQuaternion = getTurnQuaternion(move);
+    startQuaternion.toArray(values, values.length);
     startQuaternion.toArray(values, values.length);
     endQuaternion.toArray(values, values.length);
     const duration = -1;
@@ -479,9 +506,39 @@ const threeApp = ({
       );
       resetUiPieces(globals.cube);
     },
-    onChange: () =>
-      eventEmitter.emit(PLAYER_CHANGED_EVENT_NAME, getPlayerState()),
+    onChange: () => {
+      updateArrows();
+      eventEmitter.emit(PLAYER_CHANGED_EVENT_NAME, getPlayerState());
+    },
   });
+
+  const areArrowsShown = () =>
+    globals.areArrowsEnabled && globals.playerHasSolution;
+
+  // Shows the move that comes next, or the one that is being made. They are in the
+  // group that turns, so they turn along with the layers.
+  const updateArrows = () => {
+    const { position, direction } = player.getState();
+    const move = globals.playerMoves[position];
+    if (!areArrowsShown() || !move || direction < 0) {
+      turnArrows.hide();
+      return;
+    }
+    turnArrows.show({
+      quaternion: getTurnQuaternion(move),
+      positions: L.getPieces(globals.cube, move.coordsList)
+        .filter(isDrawn)
+        .map((piece) => findUiPiece(piece).position),
+      cubeSize: globals.cubeSize,
+      numTurns: move.numTurns,
+    });
+    globals.animationGroup.add(turnArrows.group);
+  };
+
+  const setArrowsEnabled = (value) => {
+    globals.areArrowsEnabled = value;
+    updateArrows();
+  };
 
   const getPlayerState = () => {
     const state = player.getState();
@@ -994,6 +1051,7 @@ const threeApp = ({
     getPlayerState,
     showCase,
     setFocus,
+    setArrowsEnabled,
     addLockedSwipeListener,
     removeLockedSwipeListener,
     turn,

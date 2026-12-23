@@ -56,9 +56,9 @@ export const ui = {
     wide: "Swipe on an outer layer to turn two.",
   },
   focus: {
-    label: "Light up the pieces of each step",
-    on: "The pieces of each step light up.",
-    off: "All the pieces look the same again.",
+    label: "Show the pieces and the next turn",
+    on: "The pieces of each step light up, and arrows show the next turn.",
+    off: "No lights and no arrows.",
   },
   hint: {
     label: "Hint: which pieces?",

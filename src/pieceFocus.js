@@ -1,5 +1,5 @@
 // Which pieces light up on the cube: those of the part that is being watched, or
-// those that a hint is about.
+// those that a hint is about. While watching, arrows also show the next turn.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useThreeAppActions } from "./context";
 import {
@@ -105,6 +105,11 @@ export const usePieceFocus = ({ cubeSize, playerState, view, step, hint }) => {
     hint?.ids ??
     (isWatching ? findWatchedFocus(cubeSize, playerState, step) : null);
   const key = ids?.join();
+
+  useEffect(
+    () => threeAppActions.setArrowsEnabled(isOn),
+    [threeAppActions, isOn]
+  );
 
   useEffect(() => {
     threeAppActions.setFocus(key ? key.split(",").map(Number) : null);

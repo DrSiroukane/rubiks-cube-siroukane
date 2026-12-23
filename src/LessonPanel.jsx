@@ -285,16 +285,15 @@ const LessonPanel = ({ onBack }) => {
       <TopBar
         onBack={onBack}
         actions={
-          canFocus(step) &&
-          (isYourTurn ? (
-            <HintButton
-              key={hintKey}
-              isOn={isHintOn}
-              onToggle={() => setHintedKey(isHintOn ? null : hintKey)}
-            />
-          ) : (
-            hasMovesToWatch && <FocusButton />
-          ))
+          isYourTurn
+            ? canFocus(step) && (
+                <HintButton
+                  key={hintKey}
+                  isOn={isHintOn}
+                  onToggle={() => setHintedKey(isHintOn ? null : hintKey)}
+                />
+              )
+            : hasMovesToWatch && <FocusButton />
         }
       >
         <LessonPicker

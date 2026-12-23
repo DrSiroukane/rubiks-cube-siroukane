@@ -97,29 +97,48 @@ const lastRenderer = () => fake.renderers.at(-1);
 
 const activeRenderers = () => fake.renderers.filter((r) => !r.disposed);
 
-const countPieces = () => {
-  let count = 0;
+const findMeshes = (condition) => {
+  const meshes = [];
   lastRenderer().scene.traverse((object) => {
-    if (object.isMesh) count++;
+    if (object.isMesh && condition(object)) meshes.push(object);
   });
-  return count;
+  return meshes;
+};
+
+// The arrows are meshes too, but they have no id.
+const findPieces = () =>
+  findMeshes(({ userData }) => typeof userData === "number");
+
+const countPieces = () => findPieces().length;
+
+const findArrows = () =>
+  findMeshes(({ userData }) => typeof userData !== "number");
+
+// Where the arrows on one side of the cube point to, e.g. on "z", the front.
+const getArrowDirections = (side) => {
+  const directions = findArrows()
+    .map((arrow) => {
+      arrow.updateWorldMatrix(true, false);
+      return arrow.matrixWorld;
+    })
+    .filter(({ elements }) => elements[12 + "xyz".indexOf(side)] > 1.45)
+    .map(({ elements }) => elements.slice(0, 3).map((e) => Math.round(e) + 0));
+  return [...new Set(directions.map(String))];
 };
 
 // The ids of the pieces that light up.
 const getLitPieces = () => {
-  const ids = [];
-  lastRenderer().scene.traverse((object) => {
-    if (!object.isMesh) return;
-    const { array } = object.geometry.getAttribute("color");
+  const isLit = ({ geometry }) => {
+    const { array } = geometry.getAttribute("color");
     for (let i = 0; i < array.length; i += 3) {
       const [red, green, blue] = array.slice(i, i + 3);
-      if (red === 1 && blue === 1 && green < 0.1) {
-        ids.push(object.userData);
-        return;
-      }
+      if (red === 1 && blue === 1 && green < 0.1) return true;
     }
-  });
-  return ids;
+    return false;
+  };
+  return findPieces()
+    .filter(isLit)
+    .map(({ userData }) => userData);
 };
 
 const hasAxes = () =>
@@ -297,8 +316,7 @@ describe("move player", () => {
   // Where every piece is and how it is turned.
   const getPieces = () => {
     const pieces = [];
-    lastRenderer().scene.traverse((object) => {
-      if (!object.isMesh) return;
+    findPieces().forEach((object) => {
       object.updateWorldMatrix(true, false);
       pieces[object.userData] = object.matrixWorld.elements.map(
         (element) => Math.round(element * 1000) / 1000 + 0
@@ -474,19 +492,22 @@ describe("move player", () => {
     // Also in the middle of a move, when some pieces are in another group.
     click("Next move");
     await wait(100);
-    click("Light up the pieces of each step");
+    click("Show the pieces and the next turn");
     expect(getLitPieces()).toEqual([]);
-    expect(
-      screen.getByText("All the pieces look the same again.")
-    ).toBeInTheDocument();
-    click("Light up the pieces of each step");
+    expect(screen.getByText("No lights and no arrows.")).toBeInTheDocument();
+    click("Show the pieces and the next turn");
     expect(getLitPieces().length).toBeGreaterThan(0);
 
-    // A solution without words is not about certain pieces.
+    // A solution without words is not about certain pieces, but has arrows.
     await wait(500);
     selectMethod("computer");
     await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
     expect(getLitPieces()).toEqual([]);
+    expect(findArrows()).not.toEqual([]);
+
+    // The user goes another way, so there is no next move.
+    click("Turn x");
+    expect(findArrows()).toEqual([]);
   }, 30_000);
 
   it("explains a faster solution and has its turns", async () => {
@@ -707,9 +728,7 @@ describe("lessons", () => {
   it("lights up the pieces that the moves are about", async () => {
     await openLesson("moves");
     // Nothing gets solved there.
-    expect(
-      screen.queryByLabelText("Light up the pieces of each step")
-    ).not.toBeInTheDocument();
+    expect(getLitPieces()).toEqual([]);
     fireEvent.change(screen.getByLabelText("Lesson"), {
       target: { value: "pairs" },
     });
@@ -725,11 +744,63 @@ describe("lessons", () => {
     fireEvent.click(screen.getByLabelText("Previous move"));
     await wait(300);
     expect(getLitPieces()).toHaveLength(2);
-    fireEvent.click(screen.getByLabelText("Light up the pieces of each step"));
+    fireEvent.click(screen.getByLabelText("Show the pieces and the next turn"));
     expect(getLitPieces()).toEqual([]);
     // It stays off.
     click("Next");
     expect(getLitPieces()).toEqual([]);
+  });
+
+  it("shows with arrows what turns next, and in which direction", async () => {
+    const [up, down, left, right] = ["0,1,0", "0,-1,0", "-1,0,0", "1,0,0"];
+    await openLesson("moves");
+    // The layers of F and B are seen from the top, the others from the front.
+    for (const [side, direction] of [
+      ["z", up],
+      ["z", down],
+      ["z", left],
+      ["z", right],
+      ["y", right],
+      ["y", left],
+    ]) {
+      expect(getArrowDirections(side)).toEqual([direction]);
+      fireEvent.click(screen.getByLabelText("Next move"));
+      await wait(300);
+    }
+    // Every move is made.
+    expect(findArrows()).toEqual([]);
+
+    // R, R', R2: a half turn goes the same way as a quarter turn.
+    click("Next");
+    expect(getArrowDirections("z")).toEqual([up]);
+    const next = () => fireEvent.click(screen.getByLabelText("Next move"));
+    next();
+    await wait(300);
+    expect(getArrowDirections("z")).toEqual([down]);
+    next();
+    await wait(300);
+    expect(getArrowDirections("z")).toEqual([up]);
+
+    // It turns along with the layer, but not back.
+    next();
+    await wait(100);
+    expect(findArrows()).not.toEqual([]);
+    await wait(400);
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    expect(findArrows()).toEqual([]);
+    await wait(500);
+    expect(getArrowDirections("z")).toEqual([up]);
+
+    const bulb = screen.getByLabelText("Show the pieces and the next turn");
+    fireEvent.click(bulb);
+    expect(findArrows()).toEqual([]);
+    fireEvent.click(bulb);
+    expect(findArrows()).not.toEqual([]);
+
+    // Not when it is the turn of the learner.
+    click("Next");
+    click("Next");
+    expect(findArrows()).toEqual([]);
   });
 
   it("gives a hint, which goes on when those pieces are solved", async () => {

@@ -9,7 +9,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 [![CI/CD](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/DrSiroukane/rubiks-cube-siroukane/actions/workflows/ci-cd.yml)
 
 <img src="docs/images/learn.png" width="200" alt="The Learn tab, with a button to continue and the lessons by level" />
-<img src="docs/images/lesson.png" width="200" alt="A lesson that plays the moves of an algorithm and lights up the pieces that they are about" />
+<img src="docs/images/lesson.png" width="200" alt="A lesson that plays the moves of an algorithm and lights up the pieces that they are about, with an arrow for the next turn" />
 <img src="docs/images/practise.png" width="200" alt="An exercise on a 5×5, with buttons to turn the cube" />
 <img src="docs/images/solve.png" width="200" alt="A solution of a 4×4 with the reason for each part" />
 
@@ -18,7 +18,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 ## What you can do
 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
-- **See what matters** — the pieces of each step light up while the app turns the cube slowly. In an exercise, the light bulb shows which ones come next.
+- **See what matters** — the pieces of each step light up, and arrows show the next turn, while the app turns the cube slowly. In an exercise, the light bulb shows which ones come next.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.

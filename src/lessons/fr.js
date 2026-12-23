@@ -57,9 +57,9 @@ export const ui = {
     wide: "Glisse sur une couche extérieure pour en tourner deux.",
   },
   focus: {
-    label: "Éclairer les pièces de chaque étape",
-    on: "Les pièces de chaque étape s'éclairent.",
-    off: "Toutes les pièces ont de nouveau le même aspect.",
+    label: "Montrer les pièces et le prochain mouvement",
+    on: "Les pièces de chaque étape s'éclairent, et des flèches montrent le prochain mouvement.",
+    off: "Plus de lumière ni de flèches.",
   },
   hint: {
     label: "Indice : quelles pièces ?",

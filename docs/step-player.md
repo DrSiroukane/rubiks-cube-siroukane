@@ -47,12 +47,14 @@ The cube is held with white below and yellow on top.
 
 The app starts slowly, so that you can follow the pieces, and the browser remembers another speed. Your own turns never take longer than 400 ms.
 
-## Pieces that light up
+## Pieces that light up, and arrows
 
-While the app makes the moves, the pieces that the current part is about get a bright rim, and the others get darker. The light bulb at the top turns this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution but the one of the computer, which is not about certain pieces.
+While the app makes the moves, the pieces that the current part is about get a bright rim, and the others get darker. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
 
-In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. When they are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
 
-`src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens.
+In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how, so there are no arrows. When they are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+
+`src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens. `src/turnArrows.js` draws the arrows.
 
 On the playground, which has no step player, other keys apply: see [URL options](url-options.md#keyboard-shortcuts).
