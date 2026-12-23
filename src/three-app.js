@@ -934,6 +934,7 @@ const threeApp = ({
     document.removeEventListener("keydown", onDocumentKeyDown);
     eventEmitter.removeAllListeners();
     pieceMaterial.dispose();
+    turnArrows.dispose();
 
     // init() may have failed early, e.g. if WebGL is not available.
     if (!globals.renderer) return;

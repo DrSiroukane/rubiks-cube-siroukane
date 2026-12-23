@@ -82,29 +82,36 @@ export const placeArrows = (quaternion, positions, cubeSize) => {
 
 export const createTurnArrows = () => {
   const group = new THREE.Group();
-  let resources = [];
+  // These stay, as preparing them again for each move takes time on a phone.
+  const material = new THREE.MeshBasicMaterial({
+    color: COLOR,
+    side: THREE.DoubleSide,
+  });
+  const outlineMaterial = new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    side: THREE.DoubleSide,
+  });
+  let geometries = [];
 
   const hide = () => {
     group.removeFromParent();
     group.clear();
-    resources.forEach((resource) => resource.dispose());
-    resources = [];
+    geometries.forEach((geometry) => geometry.dispose());
+    geometries = [];
+  };
+
+  const dispose = () => {
+    hide();
+    material.dispose();
+    outlineMaterial.dispose();
   };
 
   const show = ({ quaternion, positions, cubeSize, numTurns }) => {
     hide();
     const length = cubeSize * LENGTH;
-    const material = new THREE.MeshBasicMaterial({
-      color: COLOR,
-      side: THREE.DoubleSide,
-    });
-    const outlineMaterial = new THREE.MeshBasicMaterial({
-      color: 0x000000,
-      side: THREE.DoubleSide,
-    });
     const geometry = makeGeometry(length, numTurns);
     const outlineGeometry = makeGeometry(length, numTurns, OUTLINE);
-    resources = [material, outlineMaterial, geometry, outlineGeometry];
+    geometries = [geometry, outlineGeometry];
     // A bigger one in the middle is the outline, to stand out on every colour. The
     // last one is for looking from behind.
     const layers = [
@@ -125,5 +132,5 @@ export const createTurnArrows = () => {
     }
   };
 
-  return { group, show, hide };
+  return { group, show, hide, dispose };
 };
