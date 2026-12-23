@@ -1,6 +1,7 @@
 import CubeScreen from "./CubeScreen";
 import { getCubeOptions } from "./cubeOptions";
 import HomeScreen from "./home/HomeScreen";
+import { getCubeSize } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
 import TimerScreen from "./timer/TimerScreen";
@@ -8,10 +9,11 @@ import { useQueryParams } from "./useQueryParams";
 
 const SCREENS = [
   { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
+  { id: "learn2", cubeSize: 2, hasPlayer: true, hasLessons: true },
   { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
   { id: "review", cubeSize: 3, hasPlayer: true, hasReview: true },
   { id: "timer" },
-  { id: "cube2", cubeSize: 2 },
+  { id: "cube2", cubeSize: 2, hasPlayer: true },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4 },
   { id: "cube5", cubeSize: 5 },
@@ -42,7 +44,7 @@ const App = () => {
   // The lessons always open where the learner stopped.
   const openStep = (step) => {
     saveLastStep(step.key);
-    openScreen("learn3");
+    openScreen(`learn${getCubeSize(step.lesson)}`);
   };
 
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;

@@ -198,7 +198,7 @@ describe.each([2, 3, 4, 5])("%i cube screen", (size) => {
 
 describe("cube without a step player", () => {
   it("can be mixed and solved with one button", async () => {
-    await openScreen("2x2 cube", "?animationSpeed=100&scrambleMoves=10");
+    await openScreen("4x4 cube", "?animationSpeed=100&scrambleMoves=10");
     const button = screen.getByText("Scramble & Solve");
     fireEvent.click(button);
     expect(button).toBeDisabled();
@@ -508,7 +508,43 @@ describe("move player", () => {
     expect(screen.getByLabelText("Turn R")).toBeInTheDocument();
   });
 
-  it("is only shown on the 3x3x3 screen", async () => {
+  it("solves a 2x2 in three ways", async () => {
+    await openScreen("2x2 cube", "?animationSpeed=100&scrambleMoves=10");
+    expect(screen.queryByLabelText(/^What a swipe turns/)).toBeNull();
+    fireEvent.click(screen.getByText("Scramble"));
+    await wait(300);
+    expect(
+      screen.getByRole("heading", { name: "1. White layer" })
+    ).toBeInTheDocument();
+    selectMethod("fast");
+    await wait(300);
+    expect(
+      screen.getByRole("heading", { name: "1. White face" })
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Turn M")).not.toBeInTheDocument();
+    selectMethod("computer");
+    await wait(500);
+    const moves = getMoves();
+    expect(moves.length).toBeLessThanOrEqual(11);
+    fireEvent.click(moves.at(-1));
+    click("Next move");
+    await wait(500);
+    expect(screen.getByText(/^Solved in \d+ moves$/)).toBeInTheDocument();
+    expect(countPieces()).toBe(NUM_PIECES[2]);
+  });
+
+  it("turns the halves of a 2x2, and has no middle", async () => {
+    await openScreen("2x2 cube", "?animationSpeed=100");
+    fireEvent.keyDown(document, { key: "m" });
+    expect(screen.getByText(/^Scramble the cube, or/)).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "r" });
+    fireEvent.keyDown(document, { key: "l", shiftKey: true });
+    await wait(400);
+    // Both halves went the same way, so nothing is mixed.
+    expect(screen.getByText("Solved!")).toBeInTheDocument();
+  });
+
+  it("is not shown on the 4x4 screen", async () => {
     await openScreen("4x4 cube");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
   });
@@ -994,6 +1030,23 @@ describe("main menu", () => {
     expect(
       screen.getByText("3 of 4 steps · 1 exercise to solve")
     ).toBeInTheDocument();
+  });
+
+  it("has separate lessons for the 2x2", async () => {
+    openApp();
+    fireEvent.click(screen.getByText("2x2: Your first solve"));
+    fireEvent.click(screen.getByRole("button", { name: /^Meet the 2x2/ }));
+    await wait(100);
+    expect(countPieces()).toBe(NUM_PIECES[2]);
+    const lesson = screen.getByLabelText("Lesson");
+    expect(lesson).toHaveValue("miniMeet");
+    expect(within(lesson).getAllByRole("option")).toHaveLength(9);
+    expect(screen.getByText("Back")).toBeDisabled();
+    fireEvent.change(lesson, { target: { value: "miniSolveFaster" } });
+    expect(screen.getByText("Next")).toBeDisabled();
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(3);
   });
 
   it("goes straight to an exercise", async () => {

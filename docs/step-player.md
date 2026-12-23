@@ -2,12 +2,14 @@
 
 [← Back to the README](../README.md)
 
-On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are four methods:
+On the 3×3 and 2×2 screens, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are four methods:
 
 - **Beginner** — the seven stages of Level 1 of the [lessons](lessons.md), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
 - **Faster** — the same with the six stages of Level 2, in about 75 moves.
 - **Expert** — the four stages of Level 4: cross, pairs, the yellow top and the last pieces (CFOP), in about 60 moves.
 - **Computer** — [Kociemba's algorithm](solving.md#the-computer-solver), in about 20 moves.
+
+The 2×2 has three of them: **Beginner** in about 85 moves, **Faster** in about 25, and **Computer**, which finds the shortest way and never needs more than 11.
 
 You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
 
@@ -15,7 +17,7 @@ You can also turn the cube yourself. If you make the next move of the solution, 
 
 Swipe on the cube to turn the layer under your finger, in the direction of the swipe. One swipe is a quarter turn. Drag beside the cube to look at it from another side, and pinch beside it to zoom.
 
-The button at the top chooses what a swipe turns, at any moment:
+On the 3×3, the button at the top chooses what a swipe turns, at any moment:
 
 | Button      | A swipe turns                                              |
 | ----------- | ---------------------------------------------------------- |

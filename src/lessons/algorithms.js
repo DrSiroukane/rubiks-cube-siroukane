@@ -73,3 +73,25 @@ export const LAST_PIECES = {
   gRightFront: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
   nLeft: `L' U' L U' ${J_LEFT} U2 L' U L`,
 };
+
+// 2x2: turn all the yellow stickers to the top. The white ones stay below, but
+// their sides may get mixed.
+export const MINI_TOP = {
+  sune: YELLOW_FACE.sune,
+  antisune: YELLOW_FACE.antisune,
+  headlights: YELLOW_CROSS,
+  tShape: "R U R' U' R' F R F'",
+  bowTie: "F' R U R' U' R' F R",
+  twoSides: "R2 U2 R U2 R2",
+  oneSide: `F ${REPEATED} ${REPEATED} F'`,
+};
+
+// 2x2: finish both layers together. A pair is two corners with the same colour
+// on one side.
+export const MINI_ENDS = {
+  onePair: SWAP_RIGHT_CORNERS,
+  noPair: SWAP_DIAGONAL_CORNERS,
+  twoPairs: "R2 U' B2 U2 R2 U' R2",
+  pairAbove: "R U' R F2 R' U R'",
+  noPairs: "R2 F2 R2",
+};

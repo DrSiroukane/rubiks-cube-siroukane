@@ -1,30 +1,33 @@
-// Turns a swipe over the 3x3 cube into a move, like pushing a real cube with a
+// Turns a swipe over a 2x2 or 3x3 cube into a move, like pushing a real cube with a
 // finger. The cube never moves in space, only the camera goes around it.
 import * as THREE from "three";
 
-const HALF_SIZE = 1.5;
 const MIN_SWIPE = 12;
 
 const AXES = ["x", "y", "z"];
 
 // From the negative to the positive side of each axis.
-const LAYERS = { x: ["L", "M", "R"], y: ["D", "E", "U"], z: ["B", "S", "F"] };
+const LAYERS = {
+  2: { x: ["L", "R"], y: ["D", "U"], z: ["B", "F"] },
+  3: { x: ["L", "M", "R"], y: ["D", "E", "U"], z: ["B", "S", "F"] },
+};
 
 // Seen from the positive side of their axis, these turn counter-clockwise. A
 // middle layer turns like the face that it is named after: L, D and F.
 const COUNTER_CLOCKWISE = ["L", "M", "D", "E", "B"];
 
-const cubeBox = new THREE.Box3(
-  new THREE.Vector3(-HALF_SIZE, -HALF_SIZE, -HALF_SIZE),
-  new THREE.Vector3(HALF_SIZE, HALF_SIZE, HALF_SIZE)
-);
+const makeCubeBox = (cubeSize) =>
+  new THREE.Box3().setFromCenterAndSize(
+    new THREE.Vector3(),
+    new THREE.Vector3(cubeSize, cubeSize, cubeSize)
+  );
 
 // Screen positions go from -1 to 1, with y up, as three.js has them.
-export const findTouchedPoint = (camera, screenPosition) => {
+export const findTouchedPoint = (camera, screenPosition, cubeSize = 3) => {
   camera.updateMatrixWorld();
   const raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(screenPosition, camera);
-  return raycaster.ray.intersectBox(cubeBox, new THREE.Vector3());
+  return raycaster.ray.intersectBox(makeCubeBox(cubeSize), new THREE.Vector3());
 };
 
 const getAxisVector = (axis) => {
@@ -34,7 +37,7 @@ const getAxisVector = (axis) => {
 };
 
 // The swipe is in pixels, with y up.
-export const getTurn = (camera, size, point, swipe) => {
+export const getTurn = (camera, size, point, swipe, cubeSize = 3) => {
   const faceAxis = AXES.reduce((best, axis) =>
     Math.abs(point[axis]) > Math.abs(point[best]) ? axis : best
   );
@@ -62,8 +65,9 @@ export const getTurn = (camera, size, point, swipe) => {
   );
   const rotation = outwards.cross(movement);
   const turnAxis = AXES.find((axis) => Math.abs(rotation[axis]) > 0.5);
-  const index = Math.max(0, Math.min(2, Math.floor(point[turnAxis] + 1.5)));
-  const layer = LAYERS[turnAxis][index];
+  const index = Math.floor(point[turnAxis] + cubeSize / 2);
+  const layer =
+    LAYERS[cubeSize][turnAxis][Math.max(0, Math.min(cubeSize - 1, index))];
   const isClockwise =
     rotation[turnAxis] > 0 === COUNTER_CLOCKWISE.includes(layer);
   return `${layer}${isClockwise ? "" : "'"}`;
@@ -75,6 +79,7 @@ export const listenToSwipes = ({
   container,
   camera,
   controls,
+  cubeSize,
   isEnabled,
   onTurn,
 }) => {
@@ -96,7 +101,8 @@ export const listenToSwipes = ({
       new THREE.Vector2(
         ((event.clientX - left) / width) * 2 - 1,
         1 - ((event.clientY - top) / height) * 2
-      )
+      ),
+      cubeSize
     );
     if (!point) return;
     start = { x: event.clientX, y: event.clientY, point, width, height };
@@ -113,7 +119,7 @@ export const listenToSwipes = ({
     const { point } = start;
     // Wait for the finger to be lifted before the next turn.
     start.point = null;
-    onTurn(getTurn(camera, start, point, swipe));
+    onTurn(getTurn(camera, start, point, swipe, cubeSize));
   };
 
   const onPointerEnd = (event) => {

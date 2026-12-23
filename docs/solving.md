@@ -26,6 +26,8 @@ The daisy of Level 1 is easy to understand, but long. From Level 2 on, `src/less
 
 The solutions of the lessons after _Your faster solve_ also put pairs in at the back and on the left, so that the whole cube is turned less often.
 
+`src/lessons/miniSolver.js` does the same for a 2×2, in about 85 moves like a beginner and 25 the faster way.
+
 ## The computer solver
 
 3×3 solving uses [Herbert Kociemba's two-phase algorithm](https://kociemba.org/cube.htm):
@@ -35,14 +37,19 @@ The solutions of the lessons after _Your faster solve_ also put pairs in at the 
 
 The implementation is provided by [rubik-solver](https://www.npmjs.com/package/rubik-solver), a TypeScript port of the classic Kociemba search. Table initialisation takes about 1–2 seconds on first use; individual solves usually complete in under a second.
 
+For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the mixed cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
+
 ## Scrambles
 
-| Cube size         | Scramble                                                | Solution                                                                                                            |
-| ----------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **3×3**           | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
-| **2×2, 4×4, 5×5** | Random slice moves                                      | Reverse of the scramble (cheat)                                                                                     |
+| Cube size    | Scramble                                                | Solution                                                                                                            |
+| ------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **3×3**      | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
+| **2×2**      | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
+| **4×4, 5×5** | Random slice moves                                      | Reverse of the scramble (cheat)                                                                                     |
 
 For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
+
+On the playground, a 2×2 is mixed and solved like a 4×4.
 
 If the solver fails, the app falls back to reversing the scramble.
 

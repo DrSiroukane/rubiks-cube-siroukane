@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-There are five levels:
+The 3×3 has five levels:
 
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
@@ -10,31 +10,45 @@ There are five levels:
 - **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in five packs that belong together, and use as few new parts as possible. For a case that the learner does not know yet, the two steps of Level 2 always work.
 - **Level 4** — turn the whole top yellow in one go (OLL). All 57 cases, in eleven packs that are made from the same parts: the four moves, a Sune with two layers, two yellow crosses, and so on. It ends with a full solve.
 
+The 2×2 has two:
+
+- **Your first solve** — the white layer, then the yellow corners, with the moves of Level 1. New is that there are no centres, so the corners have to match each other.
+- **Solve faster** — the Ortega method in three stages: a white face, a yellow face, and then the sides of both layers together. It has 12 algorithms, and most of them are known from the 3×3.
+
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
 Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. The list of lessons says how many exercises are left.
 
 ## Files
 
-| File                            | Contents                                                        |
-| ------------------------------- | --------------------------------------------------------------- |
-| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                      |
-| `src/lessons/en.js`             | All the words. Translate this file to add a language            |
-| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`                   |
-| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts               |
-| `src/lessons/stages.js`         | The stages of both methods, and how to tell if each one is done |
-| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use             |
-| `src/lessons/progress.js`       | What the browser remembers                                      |
-| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part        |
-| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4                                 |
-| `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
-| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
+| File                            | Contents                                                  |
+| ------------------------------- | --------------------------------------------------------- |
+| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                |
+| `src/lessons/en.js`             | All the words. Translate this file to add a language      |
+| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`             |
+| `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`             |
+| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts         |
+| `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done |
+| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use       |
+| `src/lessons/progress.js`       | What the browser remembers                                |
+| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part  |
+| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4                           |
+| `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                |
+| `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                            |
+| `src/lessons/shortCross.js`     | The white cross in the fewest moves                       |
+| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause           |
 
 ## Add a step
 
 1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves.
 2. Add its words to `src/lessons/en.js`, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
 3. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
+
+## How the 2×2 works
+
+A 2×2 is a 3×3 of which only the corners count. So it uses the same moves, stages and solvers, and only the corners are drawn. The edges and the centres still exist in the data, but nothing may depend on them: `R L'` only turns the whole 2×2, while it mixes the edges and the centres. `placeCentres` in `stages.js` puts the centres where they belong around one corner, and then the rest works like on a 3×3.
+
+`PUZZLE_LEVELS` in `lessons.js` says which levels belong to which cube.
 
 ## Add a pack
 
@@ -47,4 +61,4 @@ The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their word
 
 ## Add a language
 
-Translate the values in `src/lessons/en.js` and `src/lessons/enWholeTop.js`. The app only has English for now, so a second language also needs a way to choose it.
+Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js` and `src/lessons/enMini.js`. The app only has English for now, so a second language also needs a way to choose it.

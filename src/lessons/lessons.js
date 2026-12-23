@@ -6,6 +6,8 @@ import {
   LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
+  MINI_ENDS,
+  MINI_TOP,
   PAIR_INSERTS,
   REPEATED,
   STUCK_PAIRS,
@@ -24,6 +26,7 @@ import {
   solveFully,
   solveSmoothly,
 } from "./fastSolver.js";
+import { solveMini, solveMiniFast } from "./miniSolver.js";
 import { turnStickers } from "./stickerMoves.js";
 import { TOP_PACKS, WHOLE_TOP } from "./wholeTop.js";
 import {
@@ -67,12 +70,12 @@ const BELOW = "below";
 
 // Most lessons are named after the stage that they teach.
 const makeStageLesson = (id, steps, level = 1, stageId = id) => {
-  const { shown } = getStage(stageId);
+  const { shown, isBelow } = getStage(stageId);
   return {
     id,
     level,
     steps: [
-      { id: "goal", shown },
+      { id: "goal", shown, view: isBelow ? BELOW : undefined },
       ...steps.map((step) => ({ shown, goal: stageId, ...step })),
       { id: "mixed", shown, goal: stageId, mixedStage: stageId },
     ],
@@ -139,6 +142,181 @@ const makeTopLesson = ([id, pack]) => ({
     "wholeTop"
   ),
 });
+
+// The levels of each size of cube, which are also in en.js.
+export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4] };
+
+export const getCubeSize = ({ level }) =>
+  PUZZLE_LEVELS[2].includes(level) ? 2 : 3;
+
+// Turned over, to mix up the bottom.
+const BELOW_DIAGONAL = `x2 ${SWAP_DIAGONAL_CORNERS} x2`;
+
+const TWISTED_CASES = [
+  `${TWO_TWISTS} U ${FOUR_TWISTS} U'`,
+  `${FOUR_TWISTS} U ${TWO_TWISTS} U'`,
+  `${TWO_TWISTS} U2 ${FOUR_TWISTS} U2`,
+  `y ${TWO_TWISTS} U ${TWO_TWISTS} U ${TWO_TWISTS} U2`,
+];
+
+const MINI_LESSONS = [
+  {
+    id: "miniMeet",
+    level: 5,
+    steps: [{ id: "onlyCorners" }, { id: "halves", moves: ["R", "L'"] }],
+  },
+  makeStageLesson(
+    "miniLayer",
+    [
+      { id: "neighbour", setup: invertAlgorithm(REPEATED) },
+      { id: "once", moves: ["R", "U", "R'", "U'"] },
+      { id: "threeTimes", moves: repeat(REPEATED, 3) },
+      { id: "fiveTimes", moves: repeat(REPEATED, 5) },
+      {
+        id: "practice",
+        cases: [
+          REPEATED,
+          `U ${REPEATED}`,
+          repeat(REPEATED, 3).join(" "),
+          `U' ${repeat(REPEATED, 3).join(" ")}`,
+          repeat(REPEATED, 5).join(" "),
+        ],
+      },
+    ],
+    5
+  ),
+  makeStageLesson(
+    "miniPlaces",
+    [
+      { id: "one", moves: ["U", CORNER_CYCLE] },
+      { id: "none", moves: [CORNER_CYCLE, "y'", CORNER_CYCLE] },
+      {
+        id: "practice",
+        cases: [
+          CORNER_CYCLE,
+          `U ${CORNER_CYCLE}`,
+          `U2 ${CORNER_CYCLE}`,
+          `U' ${CORNER_CYCLE}`,
+          `y U2 ${CORNER_CYCLE}`,
+          `U ${CORNER_CYCLE} ${CORNER_CYCLE}`,
+        ],
+      },
+    ],
+    5
+  ),
+  makeStageLesson(
+    "miniTwist",
+    [
+      { id: "warning" },
+      { id: "two", moves: [TWO_TWISTS, "U", FOUR_TWISTS, "U'"] },
+      { id: "practice", cases: TWISTED_CASES },
+    ],
+    5
+  ),
+  {
+    id: "miniSolve",
+    level: 5,
+    steps: [
+      {
+        id: "full",
+        goal: "miniTwist",
+        mixedStage: "miniLayer",
+        showStages: true,
+      },
+    ],
+  },
+  makeStageLesson(
+    "miniFace",
+    [
+      {
+        id: "sides",
+        shown: ALL_STICKERS,
+        view: BELOW,
+        setup: BELOW_DIAGONAL,
+      },
+      { id: "together", moves: ["R2"] },
+      { id: "front", moves: ["R'"] },
+      { id: "last", moves: ["R", "U", "R'"] },
+      { id: "stuck", moves: ["R U R'", "U'", "R U R'"] },
+      {
+        id: "practice",
+        cases: [
+          "R2",
+          "U' R2",
+          "R'",
+          "U R'",
+          "R U R'",
+          "F' U' F",
+          "U2 R U R'",
+          "R U2 R' U' R U R'",
+          "R U R' U' R U R'",
+          "R' U R'",
+          "R2 U R U R'",
+        ],
+      },
+    ],
+    6
+  ),
+  makeStageLesson(
+    "miniTop",
+    [
+      { id: "sune", moves: ["R U R' U", "R U2 R'"] },
+      { id: "antisune", moves: ["R U2 R' U'", "R U' R'"] },
+      { id: "headlights", moves: ["F", REPEATED, "F'"] },
+      { id: "oneSide", moves: ["F", REPEATED, REPEATED, "F'"] },
+      { id: "tShape", moves: [REPEATED, "R' F R F'"] },
+      { id: "bowTie", moves: ["F'", REPEATED, "R' F R"] },
+      { id: "twoSides", moves: ["R2 U2", "R", "U2 R2"] },
+      {
+        id: "practice",
+        cases: Object.values(MINI_TOP).flatMap((algorithm, index) => [
+          algorithm,
+          `${["U", "U'", "U2"][index % 3]} ${algorithm}`,
+        ]),
+      },
+    ],
+    6
+  ),
+  makeStageLesson(
+    "miniEnds",
+    [
+      { id: "look", setup: invertAlgorithm(MINI_ENDS.pairAbove) },
+      { id: "noPairs", moves: ["R2", "F2", "R2"] },
+      { id: "pairAbove", moves: ["R U' R", "F2", "R' U R'"] },
+      { id: "twoPairs", moves: ["R2 U' B2", "U2", "R2 U' R2"] },
+      {
+        id: "onePair",
+        moves: ["R U R' U'", "R' F R2", "U' R' U'", "R U R' F'"],
+      },
+      {
+        id: "noPair",
+        moves: ["F R U' R' U'", "R U R' F'", REPEATED, "R' F R F'"],
+      },
+      {
+        id: "practice",
+        cases: Object.values(MINI_ENDS).flatMap((algorithm) => [
+          algorithm,
+          `y ${algorithm} U`,
+          `x2 ${algorithm} U'`,
+        ]),
+      },
+    ],
+    6
+  ),
+  {
+    id: "miniSolveFaster",
+    level: 6,
+    steps: [
+      {
+        id: "full",
+        goal: "miniEnds",
+        mixedStage: "miniFace",
+        showStages: true,
+        showPauses: true,
+      },
+    ],
+  },
+];
 
 export const LESSONS = [
   {
@@ -269,12 +447,7 @@ export const LESSONS = [
     },
     {
       id: "practice",
-      cases: [
-        `${TWO_TWISTS} U ${FOUR_TWISTS} U'`,
-        `${FOUR_TWISTS} U ${TWO_TWISTS} U'`,
-        `${TWO_TWISTS} U2 ${FOUR_TWISTS} U2`,
-        `y ${TWO_TWISTS} U ${TWO_TWISTS} U ${TWO_TWISTS} U2`,
-      ],
+      cases: TWISTED_CASES,
     },
   ]),
   {
@@ -594,6 +767,7 @@ export const LESSONS = [
       },
     ],
   },
+  ...MINI_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -606,6 +780,9 @@ export const STEPS = LESSONS.flatMap((lesson) =>
     number: index + 1,
   }))
 );
+
+export const getPuzzleSteps = (cubeSize) =>
+  STEPS.filter(({ lesson }) => getCubeSize(lesson) === cubeSize);
 
 const LESSONS_WITH_MIDDLE = [
   "lastEdges",
@@ -670,7 +847,12 @@ const makeMixedSetup = (stageId, isAccepted) => {
   return setup;
 };
 
-const SOLVERS = { 2: solveFast, 3: solveSmoothly };
+const SOLVERS = {
+  2: solveFast,
+  3: solveSmoothly,
+  5: solveMini,
+  6: solveMiniFast,
+};
 
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {

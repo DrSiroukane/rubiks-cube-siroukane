@@ -1,5 +1,7 @@
 // All the words of the lessons. To add a language, translate this file.
-// Moves go between backticks. The words of Level 4 are in enWholeTop.js.
+// Moves go between backticks. The words of Level 4 are in enWholeTop.js, and
+// those of the 2x2 in enMini.js.
+import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 
 export const ui = {
@@ -10,6 +12,8 @@ export const ui = {
     "Level 2: Solve faster",
     "Level 3: Finish in one go",
     "Level 4: All yellow in one go",
+    "2x2: Your first solve",
+    "2x2: Solve faster",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -74,13 +78,17 @@ export const app = {
 
   screens: {
     learn3: { title: "Learn" },
+    learn2: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
     },
-    cube2: { title: "2x2 cube", details: "Watch it being solved" },
+    cube2: {
+      title: "2x2 cube",
+      details: "Only corners: mix it, turn it, and see how it is solved",
+    },
     cube4: { title: "4x4 cube", details: "Watch it being solved" },
     cube5: { title: "5x5 cube", details: "Watch it being solved" },
     example: {
@@ -399,6 +407,7 @@ export const explanations = {
     "Every side has a pair, always on the left. Do `L' U' L U'`, then the J with the left hand, then `U2 L' U L`.",
 
   ...topExplanations,
+  ...makeMiniExplanations(nameColours),
 };
 
 export const lessons = {
@@ -1890,4 +1899,5 @@ export const lessons = {
   },
 
   ...topLessons,
+  ...miniLessons,
 };

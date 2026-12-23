@@ -14,7 +14,12 @@ import { ui } from "./lessons/en";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
 
-const MethodPicker = ({ value, disabled, onChange }) => (
+const METHODS = {
+  2: ["beginner", "fast", "computer"],
+  3: ["beginner", "fast", "full", "computer"],
+};
+
+const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (
   <TextField
     id="method"
     select
@@ -29,9 +34,9 @@ const MethodPicker = ({ value, disabled, onChange }) => (
     }}
     slotProps={{ select: { native: true } }}
   >
-    {Object.entries(ui.methods).map(([method, label]) => (
+    {METHODS[cubeSize].map((method) => (
       <option key={method} value={method}>
-        {label}
+        {ui.methods[method]}
       </option>
     ))}
   </TextField>
@@ -61,7 +66,10 @@ const MovePlayer = () => {
         <TurnButtons
           disabled={isSolving}
           isOptional={playerState.hasSolution && playerState.canStepForward}
-          hasFastLayers={["fast", "full"].includes(settings.solveMethod)}
+          hasFastLayers={
+            settings.cubeSize > 2 &&
+            ["fast", "full"].includes(settings.solveMethod)
+          }
           turnMode={settings.turnMode}
         />
         <StyledRow>
@@ -87,6 +95,7 @@ const MovePlayer = () => {
               Solve
             </Button>
             <MethodPicker
+              cubeSize={settings.cubeSize}
               value={settings.solveMethod}
               disabled={isSolving}
               onChange={threeAppActions.setSolveMethod}

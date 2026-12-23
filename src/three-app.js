@@ -5,11 +5,14 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast, solveFully } from "./lessons/fastSolver";
+import { solveMiniShortest } from "./lessons/miniShortest";
+import { solveMini, solveMiniFast } from "./lessons/miniSolver";
 import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
   formatMove,
   getOppositeMove,
+  isMiniSolved,
   isSolvedHoweverHeld,
   makeCube,
   parseAlgorithm,
@@ -57,6 +60,14 @@ const PLAYER_COLOR_TABLE = {
   B: COLOR_TABLE.U,
   hidden: new THREE.Color(0x555555),
 };
+
+const SOLVERS = {
+  beginner: solveLikeBeginner,
+  fast: solveFast,
+  full: solveFully,
+};
+
+const MINI_SOLVERS = { beginner: solveMini, fast: solveMiniFast };
 
 const threeApp = ({
   cubeSize = 3,
@@ -108,6 +119,13 @@ const threeApp = ({
     solveMethod: "beginner",
     disposed: false,
   };
+
+  // With the player, a 2x2 is a 3x3 of which only the corners are drawn.
+  const isMini = playerEnabled && cubeSize === 2;
+
+  const getLogicSize = () => (isMini ? 3 : globals.cubeSize);
+
+  const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
   const SETTINGS_CHANGED_EVENT_NAME = "settings-changed";
   const MOVE_STEP_CHANGED_EVENT_NAME = "move-step-changed";
@@ -260,7 +278,7 @@ const threeApp = ({
   };
 
   const recreateUiPieces = () => {
-    globals.cube = L.getSolvedCube(globals.cubeSize);
+    globals.cube = L.getSolvedCube(getLogicSize());
     createUiPieces();
   };
 
@@ -272,7 +290,7 @@ const threeApp = ({
   };
 
   const createUiPieces = () => {
-    globals.cube.forEach((piece) => {
+    globals.cube.filter(isDrawn).forEach((piece) => {
       const uiPiece = createUiPiece(piece);
       globals.puzzleGroup.add(uiPiece);
     });
@@ -290,7 +308,7 @@ const threeApp = ({
   const resetUiPiece = (uiPiece, piece) => {
     const isEvenSizedCube = globals.cubeSize % 2 === 0;
     const adjustValue = (v) =>
-      isEvenSizedCube ? (v < 0 ? v + 0.5 : v - 0.5) : v;
+      isMini ? v / 2 : isEvenSizedCube ? (v < 0 ? v + 0.5 : v - 0.5) : v;
     uiPiece.position.x = adjustValue(piece.x);
     uiPiece.position.y = adjustValue(piece.y);
     uiPiece.position.z = adjustValue(piece.z);
@@ -301,7 +319,7 @@ const threeApp = ({
     globals.puzzleGroup.children.find((child) => child.userData === piece.id);
 
   const resetUiPieces = (cube) => {
-    cube.forEach((piece) => {
+    cube.filter(isDrawn).forEach((piece) => {
       const uiPiece = findUiPiece(piece);
       resetUiPiece(uiPiece, piece);
     });
@@ -370,7 +388,7 @@ const threeApp = ({
   // Returns a function that cancels the animation.
   const animateMove = (move, onDone) => {
     const pieces = L.getPieces(globals.cube, move.coordsList);
-    const uiPieces = pieces.map(findUiPiece);
+    const uiPieces = pieces.filter(isDrawn).map(findUiPiece);
     movePiecesBetweenGroups(
       uiPieces,
       globals.puzzleGroup,
@@ -439,7 +457,9 @@ const threeApp = ({
       shownCase: globals.shownCase,
       hasSolution: globals.playerHasSolution,
       solutionParts: globals.playerHasSolution ? globals.solutionParts : [],
-      isSolved: state.direction === 0 && isSolvedHoweverHeld(globals.cube),
+      isSolved:
+        state.direction === 0 &&
+        (isMini ? isMiniSolved : isSolvedHoweverHeld)(globals.cube),
     };
   };
 
@@ -454,19 +474,21 @@ const threeApp = ({
 
   // Greys out the stickers that do not matter.
   const paintPieces = (isStickerShown) => {
-    L.getSolvedCube(globals.cubeSize).forEach((piece) => {
-      const uiPiece = findUiPiece(piece);
-      const faces = Object.fromEntries(
-        Object.entries(piece.faces).map(([face, sticker]) => [
-          face,
-          sticker === "-" || isStickerShown(piece, sticker)
-            ? sticker
-            : "hidden",
-        ])
-      );
-      uiPiece.geometry.dispose();
-      uiPiece.geometry = setGeometryVertexColors({ ...piece, faces });
-    });
+    L.getSolvedCube(getLogicSize())
+      .filter(isDrawn)
+      .forEach((piece) => {
+        const uiPiece = findUiPiece(piece);
+        const faces = Object.fromEntries(
+          Object.entries(piece.faces).map(([face, sticker]) => [
+            face,
+            sticker === "-" || isStickerShown(piece, sticker)
+              ? sticker
+              : "hidden",
+          ])
+        );
+        uiPiece.geometry.dispose();
+        uiPiece.geometry = setGeometryVertexColors({ ...piece, faces });
+      });
   };
 
   // Shows a cube mixed up by the setup, with the moves ready in the player.
@@ -502,6 +524,8 @@ const threeApp = ({
   // the right one. If not, it replaces the moves that have not been made yet.
   const turn = (notation) => {
     if (globals.scrambleEnabled) return;
+    // A 2x2 has no middle layers.
+    if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
     const move = parseMove(notation);
     const position = player.getRestingPosition();
     const nextMove = globals.playerMoves[position];
@@ -533,10 +557,12 @@ const threeApp = ({
 
   const findPlayerSolution = async () => {
     globals.solutionParts = [];
-    if (globals.solveMethod === "computer") return solveCube(globals.cube);
-    const solveInParts =
-      { fast: solveFast, full: solveFully }[globals.solveMethod] ??
-      solveLikeBeginner;
+    if (globals.solveMethod === "computer") {
+      return isMini
+        ? parseAlgorithm(solveMiniShortest(globals.cube))
+        : solveCube(globals.cube);
+    }
+    const solveInParts = (isMini ? MINI_SOLVERS : SOLVERS)[globals.solveMethod];
     globals.solutionParts = solveInParts(globals.cube);
     return parseAlgorithm(
       globals.solutionParts.map(({ moves }) => moves).join(" ")
@@ -564,7 +590,7 @@ const threeApp = ({
   };
 
   const showSolution = async (scrambleMoves) => {
-    if (globals.cubeSize === 3) {
+    if (getLogicSize() === 3) {
       try {
         const solutionMoves = playerEnabled
           ? await findPlayerSolution()
@@ -587,16 +613,13 @@ const threeApp = ({
   const scramble = () => {
     if (playerEnabled) loadPlayer([]);
     const scrambleMoves =
-      globals.cubeSize === 3
+      getLogicSize() === 3
         ? N.generateFaceTurnScramble(globals.scrambleMoves)
         : L.generateRandomScramble(globals.cubeSize, globals.scrambleMoves);
     console.log(
-      `random moves: ${globals.cubeSize === 3 ? N.formatSingmaster(scrambleMoves) : scrambleMoves.map((move) => move.id).join(" ")}`
+      `random moves: ${getLogicSize() === 3 ? N.formatSingmaster(scrambleMoves) : scrambleMoves.map((move) => move.id).join(" ")}`
     );
-    globals.cube = L.makeMoves(
-      scrambleMoves,
-      L.getSolvedCube(globals.cubeSize)
-    );
+    globals.cube = L.makeMoves(scrambleMoves, L.getSolvedCube(getLogicSize()));
     resetUiPieces(globals.cube);
     globals.solutionTimeoutId = setTimeout(
       showSolution,
@@ -737,6 +760,7 @@ const threeApp = ({
         container,
         camera: globals.camera,
         controls: globals.controls,
+        cubeSize: globals.cubeSize,
         isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
         onTurn: turnBySwipe,
       });
@@ -750,7 +774,7 @@ const threeApp = ({
       setAxesEnabled(true);
     }
 
-    globals.cube = L.getSolvedCube(globals.cubeSize);
+    globals.cube = L.getSolvedCube(getLogicSize());
     globals.playerStartCube = globals.cube;
     const pieceGeometry = await loadGeometry(
       `${import.meta.env.BASE_URL}cube-bevelled.glb`

@@ -31,15 +31,16 @@ const isSameLayer = (move, { x, y, z }) =>
   );
 
 // Every sticker that the camera sees, in every direction that it can go.
-const makeSwipes = (camera) => {
+const makeSwipes = (camera, cubeSize) => {
+  const places = cubeSize === 2 ? [-0.5, 0.5] : [-1, 0, 1];
   const swipes = [];
   for (const [index, axis] of ["x", "y", "z"].entries()) {
     const side = Math.sign(camera.position[axis]);
     const [across, along] = ["x", "y", "z"].filter((_, i) => i !== index);
-    for (const a of [-1, 0, 1]) {
-      for (const b of [-1, 0, 1]) {
+    for (const a of places) {
+      for (const b of places) {
         const sticker = new THREE.Vector3();
-        sticker[axis] = side * 1.5;
+        sticker[axis] = (side * cubeSize) / 2;
         sticker[across] = a;
         sticker[along] = b;
         for (const direction of [across, along]) {
@@ -57,14 +58,16 @@ const makeSwipes = (camera) => {
 
 describe("swipes", () => {
   it.each([
-    ["the front, the right and the top", [4, 4, 12]],
-    ["below", [4, -4, 12]],
-    ["the back", [-5, 6, -9]],
-    ["the left", [-9, 5, 6]],
-  ])("push a sticker the way of the finger, seen from %s", (_name, place) => {
+    [3, "the front, the right and the top", [4, 4, 12]],
+    [3, "below", [4, -4, 12]],
+    [3, "the back", [-5, 6, -9]],
+    [3, "the left", [-9, 5, 6]],
+    [2, "the front, the right and the top", [3, 3, 8]],
+    [2, "the back and below", [-3, -4, -8]],
+  ])("push a sticker of a %ix cube, seen from %s", (cubeSize, _name, place) => {
     const camera = makeCamera(...place);
-    const swipes = makeSwipes(camera);
-    expect(swipes).toHaveLength(3 * 9 * 4);
+    const swipes = makeSwipes(camera, cubeSize);
+    expect(swipes).toHaveLength(3 * cubeSize ** 2 * 4);
     for (const { sticker, movement, axis } of swipes) {
       const start = toPixels(camera, sticker);
       const end = toPixels(camera, sticker.clone().add(movement));
@@ -73,14 +76,17 @@ describe("swipes", () => {
         new THREE.Vector2(
           (2 * start.x) / SIZE.width,
           (2 * start.y) / SIZE.height
-        )
+        ),
+        cubeSize
       );
       expect(touched.distanceTo(sticker)).toBeLessThan(0.001);
 
       const move = parseMove(
-        getTurn(camera, SIZE, touched, end.clone().sub(start))
+        getTurn(camera, SIZE, touched, end.clone().sub(start), cubeSize)
       );
+      // The corners of a 2x2 are those of a 3x3.
       const piece = sticker.clone();
+      if (cubeSize === 2) piece.multiplyScalar(2);
       piece[axis] = Math.sign(sticker[axis]);
       expect(isSameLayer(move, piece)).toBe(true);
 

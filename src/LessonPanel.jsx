@@ -25,7 +25,8 @@ import { useThreeAppActions } from "./context";
 import { lessons as lessonTexts, ui } from "./lessons/en";
 import {
   LESSONS,
-  STEPS,
+  PUZZLE_LEVELS,
+  getPuzzleSteps,
   isGoalReached,
   isLessonDone,
   isPractice,
@@ -41,17 +42,24 @@ import {
   subscribeToProgress,
 } from "./lessons/progress";
 import {
+  FAST_MINI_STAGES,
   FAST_STAGES,
   FULL_STAGES,
+  MINI_STAGES,
   STAGES,
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
 import { usePlayer } from "./usePlayer";
 
-const STAGES_BY_LEVEL = { 2: FAST_STAGES, 4: FULL_STAGES };
+const STAGES_BY_LEVEL = {
+  2: FAST_STAGES,
+  4: FULL_STAGES,
+  5: MINI_STAGES,
+  6: FAST_MINI_STAGES,
+};
 
-const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
+const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
   <TextField
     id="lesson"
     select
@@ -73,8 +81,8 @@ const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
       htmlInput: { "aria-label": ui.lesson },
     }}
   >
-    {ui.levels.map((title, level) => (
-      <optgroup key={title} label={title}>
+    {levels.map((level) => (
+      <optgroup key={level} label={ui.levels[level]}>
         {LESSONS.filter((lesson) => lesson.level === level).map((lesson) => (
           <option key={lesson.id} value={lesson.id}>
             {isLessonDone(lesson, doneSteps) ? "✓ " : ""}
@@ -86,7 +94,7 @@ const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
   </TextField>
 );
 
-const StepButtons = ({ step, doneSteps, onSelect }) => {
+const StepButtons = ({ steps, step, doneSteps, onSelect }) => {
   const { lesson } = step;
   return (
     <StyledSteps>
@@ -94,7 +102,7 @@ const StepButtons = ({ step, doneSteps, onSelect }) => {
         {ui.step(step.number, lesson.steps.length)}
       </Typography>
       <div role="group" aria-label={ui.steps}>
-        {STEPS.map((other, index) => {
+        {steps.map((other, index) => {
           if (other.lesson !== lesson) return null;
           const { title } = lessonTexts[lesson.id].steps[other.id];
           const isDone = doneSteps.includes(other.key);
@@ -135,19 +143,20 @@ const LessonPanel = ({ onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
+  const steps = getPuzzleSteps(settings.cubeSize);
   const [view, setView] = useState(() => {
     const { lastStep } = getProgress();
-    const lastIndex = STEPS.findIndex(({ key }) => key === lastStep);
+    const lastIndex = steps.findIndex(({ key }) => key === lastStep);
     const stepIndex = Math.max(0, lastIndex);
     return {
       stepIndex,
-      currentCase: makeCase(STEPS[stepIndex]),
+      currentCase: makeCase(steps[stepIndex]),
       isShowingMoves: false,
     };
   });
   const { stepIndex, currentCase, isShowingMoves } = view;
 
-  const step = STEPS[stepIndex];
+  const step = steps[stepIndex];
   const { lesson } = step;
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
@@ -182,12 +191,12 @@ const LessonPanel = ({ onBack }) => {
   const goToStep = (index) =>
     setView({
       stepIndex: index,
-      currentCase: makeCase(STEPS[index]),
+      currentCase: makeCase(steps[index]),
       isShowingMoves: false,
     });
 
   const goToLesson = (id) =>
-    goToStep(STEPS.findIndex((candidate) => candidate.lesson.id === id));
+    goToStep(steps.findIndex((candidate) => candidate.lesson.id === id));
 
   const tryAnother = () =>
     setView({
@@ -226,6 +235,7 @@ const LessonPanel = ({ onBack }) => {
     <>
       <TopBar onBack={onBack}>
         <LessonPicker
+          levels={PUZZLE_LEVELS[settings.cubeSize]}
           lessonId={lesson.id}
           doneSteps={doneSteps}
           onSelect={goToLesson}
@@ -237,7 +247,12 @@ const LessonPanel = ({ onBack }) => {
       />
       <StyledPanel>
         <StyledWords key={step.key}>
-          <StepButtons step={step} doneSteps={doneSteps} onSelect={goToStep} />
+          <StepButtons
+            steps={steps}
+            step={step}
+            doneSteps={doneSteps}
+            onSelect={goToStep}
+          />
           <Typography variant="h6" component="h1">
             {text.title}
           </Typography>
@@ -278,7 +293,10 @@ const LessonPanel = ({ onBack }) => {
                 </StyledLessonText>
               )}
               {isYourTurn && (
-                <TurnButtons isNarrow hasFastLayers={lesson.level >= 2} />
+                <TurnButtons
+                  isNarrow
+                  hasFastLayers={settings.cubeSize > 2 && lesson.level >= 2}
+                />
               )}
               <StyledRow>
                 <PlayerControls
@@ -322,7 +340,7 @@ const LessonPanel = ({ onBack }) => {
             )}
             <Button
               variant="contained"
-              disabled={stepIndex === STEPS.length - 1}
+              disabled={stepIndex === steps.length - 1}
               onClick={() => goToStep(stepIndex + 1)}
             >
               {ui.next}

@@ -123,7 +123,7 @@ const solveCrossPart = (view) => {
   return { note: { id: "lower", piece: name }, moves };
 };
 
-const solveCornersPart = (view) => {
+export const solveCornersPart = (view) => {
   const missing = whiteCorners.filter((name) => !isHome(view, name));
   const onTop = missing.filter((name) => isInTopLayer(view, name));
   if (onTop.length === 0) {
@@ -256,7 +256,7 @@ const solvePlaceCornersPart = (view) => {
     : { note: { id: "cornerPlaced" }, moves: join(hold, CORNER_CYCLE) };
 };
 
-const solveTwistCornersPart = (view) => {
+export const solveTwistCornersPart = (view) => {
   const turn = findTurns(view, TOP_TURNS, (view) =>
     yellowCorners.some(
       (name) => isOn(view, name, "URF") && view[name].U !== "U"
@@ -301,36 +301,45 @@ const TWIST_ENDINGS = ["", CORNER_TWIST].flatMap((round) =>
 
 // Twisting the corners mixes the rest of the cube until the last one is right.
 // Someone who is in the middle of it must go on, and not start again. Gives
-// nothing if that does not solve the cube.
-const finishTwisting = (cube, lastStage = TWIST_STAGE) => {
-  const start = viewStickers(cube);
-  const isBroken =
-    countStagesInView(start) < STAGES.findIndex(({ id }) => id === TWIST_STAGE);
-  if (lastStage !== TWIST_STAGE || !isBroken || start.D.D !== "D") return null;
+// nothing if that does not solve the cube. A view can need some work after each
+// part, as the 2x2 has no centres.
+export const finishTwisting = (
+  start,
+  stages = STAGES,
+  prepare = (view) => view
+) => {
+  const stage = stages.at(-1).id;
+  const isSolved = (view) => countStagesInView(view, stages) === stages.length;
+  if (countStagesInView(start, stages) >= stages.length - 1) return null;
 
   for (const ending of TWIST_ENDINGS) {
     const parts = [];
     let view = start;
     const add = (part) => {
-      parts.push({ stage: TWIST_STAGE, ...part });
-      view = turnStickers(view, part.moves);
+      parts.push({ stage, ...part });
+      view = prepare(turnStickers(view, part.moves));
     };
 
     if (ending) add({ note: { id: "finishTwist" }, moves: ending });
     // Four corners at most, and the last turn of the top.
     for (let i = 0; i <= yellowCorners.length; i++) {
-      if (countStagesInView(view) === STAGES.length) return parts;
+      if (isSolved(view)) return parts;
       const part = solveTwistCornersPart(view);
       if (part.moves === undefined) break;
       add(part);
     }
-    if (countStagesInView(view) === STAGES.length) return parts;
+    if (isSolved(view)) return parts;
   }
   return null;
 };
 
 // Gives the parts of a solution, up to and including the last stage wanted:
 // [{ stage: "cross", note: { id: "lift", piece: "DF" }, moves: "U R" }, ...]
-export const solveLikeBeginner = (cube, lastStage) =>
-  finishTwisting(cube, lastStage) ??
-  solveInStages(cube, STAGES, PART_SOLVERS, lastStage);
+export const solveLikeBeginner = (cube, lastStage = TWIST_STAGE) => {
+  const view = viewStickers(cube);
+  const canTwist = lastStage === TWIST_STAGE && view.D.D === "D";
+  return (
+    (canTwist && finishTwisting(view)) ||
+    solveInStages(cube, STAGES, PART_SOLVERS, lastStage)
+  );
+};

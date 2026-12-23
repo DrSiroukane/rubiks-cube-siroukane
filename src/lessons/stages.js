@@ -10,6 +10,8 @@ import {
   LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
+  MINI_ENDS,
+  MINI_TOP,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
   WIDE_YELLOW_CROSS,
@@ -91,6 +93,25 @@ const nameAfterCentres = (view) => {
   );
 };
 
+const OPPOSITE_FACES = { U: "D", D: "U", L: "R", R: "L", F: "B", B: "F" };
+
+// A 2x2 has no centres. This puts them where they belong around one corner, so
+// that everything else can work like on a 3x3. The edges are left out.
+export const placeCentres = (view, cornerName) => ({
+  ...Object.fromEntries(
+    Object.entries(view).filter(([name]) => name.length === 3)
+  ),
+  ...Object.fromEntries(
+    Object.entries(view[sortLetters(cornerName)]).flatMap(([letter, face]) => [
+      [letter, { [letter]: face }],
+      [
+        OPPOSITE_FACES[letter],
+        { [OPPOSITE_FACES[letter]]: OPPOSITE_FACES[face] },
+      ],
+    ])
+  ),
+});
+
 export const locateStickers = (cube) => nameAfterCentres(viewStickers(cube));
 
 // A sticker list has whole pieces ("UF") and single stickers ("UF:U").
@@ -158,6 +179,7 @@ const SHOWN_YELLOW_FACE = [
 const SHOWN_LAST_CORNERS = [...SHOWN_YELLOW_CROSS, ...YELLOW_CORNERS];
 
 // shown: the stickers that matter during the stage.
+// isBelow: they can only be seen from below.
 // mixers: what can mix up the cube without undoing the stages before.
 export const STAGES = [
   {
@@ -289,18 +311,95 @@ export const FULL_STAGES = [
   PLL_STAGES.at(-1),
 ];
 
+// On a 2x2 the corners only have to match each other.
+const amongCorners = (isReached) => (locations) =>
+  isReached(nameAfterCentres(placeCentres(locations, WHITE_CORNERS[0])));
+
+const ALL_CORNERS = [...WHITE_CORNERS, ...YELLOW_CORNERS];
+const WHITE_FACE = WHITE_CORNERS.map((name) => `${name}:D`);
+const WHITE_AND_YELLOW_FACE = [
+  ...WHITE_FACE,
+  ...YELLOW_CORNERS.map((name) => `${name}:U`),
+];
+const FACE_TURNS = fromEachSide(["R", "R2", "U", "F'"]);
+
+// The 2x2 like Level 1, without everything that is about edges.
+export const MINI_STAGES = [
+  {
+    id: "miniLayer",
+    shown: WHITE_CORNERS,
+    isReached: amongCorners(areSolved(WHITE_CORNERS)),
+    mixers: FACE_TURNS,
+  },
+  {
+    id: "miniPlaces",
+    shown: ALL_CORNERS,
+    isReached: amongCorners(
+      (locations) =>
+        areSolved(WHITE_CORNERS)(locations) &&
+        arePlaced(YELLOW_CORNERS)(locations)
+    ),
+    mixers: [...TOP_TURNS, ...fromEachSide([CORNER_CYCLE, YELLOW_EDGE])],
+  },
+  {
+    id: "miniTwist",
+    shown: ALL_CORNERS,
+    isReached: amongCorners(areSolved(ALL_CORNERS)),
+    mixers: getMixers("twistCorners"),
+  },
+];
+
+// The faster way: two faces first, and then all the sides at once.
+export const FAST_MINI_STAGES = [
+  {
+    id: "miniFace",
+    shown: WHITE_FACE,
+    isBelow: true,
+    isReached: amongCorners(areSolved(WHITE_FACE)),
+    mixers: FACE_TURNS,
+  },
+  {
+    id: "miniTop",
+    shown: WHITE_AND_YELLOW_FACE,
+    isReached: amongCorners(areSolved(WHITE_AND_YELLOW_FACE)),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([
+        ...Object.values(MINI_TOP),
+        MINI_ENDS.twoPairs,
+        MINI_ENDS.noPairs,
+      ]),
+    ],
+  },
+  {
+    id: "miniEnds",
+    shown: ALL_CORNERS,
+    isReached: amongCorners(areSolved(ALL_CORNERS)),
+    mixers: [...TOP_TURNS, ...fromEachSide(Object.values(MINI_ENDS))],
+  },
+];
+
 const ALL_STAGES = [
   ...STAGES,
   ...FAST_STAGES,
   PLL_STAGES.at(-1),
   FULL_STAGES[2],
+  ...MINI_STAGES,
+  ...FAST_MINI_STAGES,
 ];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
 
 // The stages of the method that has all of these.
 export const getStagesOf = (ids) =>
-  [STAGES, FAST_STAGES, PLL_STAGES, FULL_STAGES].find((stages) =>
+  [
+    STAGES,
+    FAST_STAGES,
+    PLL_STAGES,
+    FULL_STAGES,
+    MINI_STAGES,
+    FAST_MINI_STAGES,
+  ].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );
 

@@ -2,7 +2,7 @@
 
 # Learn to solve the cube
 
-From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D cube that you can turn.
+From your first look at a 3×3 cube to a fast solve, and the 2×2 too, one step at a time, on a 3D cube that you can turn.
 
 **[▶ Open the live demo](https://drsiroukane.github.io/rubiks-cube-siroukane/)**
 
@@ -21,12 +21,14 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages.
-- **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, the expert one, or the computer's shortest way. Choose what a swipe turns: only the faces, any layer, or two layers together.
+- **Solve** — mix a 3×3 or a 2×2 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, the expert one for the 3×3, or the computer's short way. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Keep your place** — your progress is saved in the browser.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.
 
 ## What it teaches
+
+The 3×3 cube:
 
 | Level | Goal               | What you learn                                                                                  |
 | ----- | ------------------ | ----------------------------------------------------------------------------------------------- |
@@ -36,7 +38,14 @@ It is made for phones first, and also works on a tablet or a computer. There is 
 | **3** | Finish in one go   | All 21 PLL cases, in five small packs                                                           |
 | **4** | All yellow at once | All 57 OLL cases, in eleven packs made from the same parts                                      |
 
-**Coming next:** lessons for the 2×2, 4×4 and 5×5. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
+The 2×2 cube:
+
+| Level | Goal             | What you learn                                                                       |
+| ----- | ---------------- | ------------------------------------------------------------------------------------ |
+| **1** | Your first solve | The corners of the beginner method, without a centre to help you                     |
+| **2** | Solve faster     | The Ortega method: two faces first, then all the sides in one go, with 12 algorithms |
+
+**Coming next:** lessons for the 4×4 and 5×5. You can already watch one being mixed and solved.
 
 ## Run it yourself
 

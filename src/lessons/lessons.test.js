@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatMove,
   invertAlgorithm,
+  isMiniSolved,
   makeCube,
   parseAlgorithm,
 } from "../logic/moves3x3.js";
@@ -15,6 +16,7 @@ import { lessons as lessonTexts } from "./en.js";
 import {
   SOLVED,
   STEPS,
+  getCubeSize,
   isGoalReached,
   isPractice,
   makeCase,
@@ -135,6 +137,8 @@ describe("steps", () => {
       const end = makeCube(`${setup} ${solution}`);
       if (step.end) {
         expect(locateStickers(end)).toEqual(locateStickers(makeCube(step.end)));
+      } else if (getCubeSize(step.lesson) === 2) {
+        expect(isMiniSolved(end)).toBe(true);
       } else {
         expect(countStages(end)).toBe(STAGES.length);
       }

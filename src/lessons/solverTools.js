@@ -55,11 +55,12 @@ export const solveInStages = (
   cube,
   stages,
   partSolvers,
-  lastStage = stages.at(-1).id
+  lastStage = stages.at(-1).id,
+  { view: startView = viewStickers(cube), firstNote } = {}
 ) => {
   const numStages = stages.findIndex(({ id }) => id === lastStage) + 1;
   const parts = [];
-  let view = viewStickers(cube);
+  let view = startView;
 
   const add = (part) => {
     if (parts.length === MAX_PARTS) throw new Error("Cannot solve this cube");
@@ -72,7 +73,8 @@ export const solveInStages = (
 
   const hold = findTurns(view, WHITE_BELOW, (held) => held.D.D === "D");
   if (hold) {
-    add({ stage: stages[numDone].id, note: { id: "whiteBelow" }, moves: hold });
+    const note = numDone === 0 && firstNote ? firstNote : { id: "whiteBelow" };
+    add({ stage: stages[numDone].id, note, moves: hold });
   }
 
   stages.slice(0, numStages).forEach(({ id }, index) => {

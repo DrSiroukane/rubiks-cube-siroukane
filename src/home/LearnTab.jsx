@@ -14,10 +14,12 @@ import {
 import { app, lessons as lessonTexts, ui } from "../lessons/en";
 import {
   LESSONS,
+  PUZZLE_LEVELS,
   STEPS,
   countDoneSteps,
   countExercisesLeft,
   getNextStep,
+  getPuzzleSteps,
   isLessonDone,
 } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
@@ -26,7 +28,8 @@ import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 import StepRow from "./StepRow";
 
-const SIZES_WITHOUT_LESSONS = [2, 4, 5];
+const SIZES_WITH_LESSONS = [3, 2];
+const SIZES_WITHOUT_LESSONS = [4, 5];
 
 const ContinueCard = ({ lastStep, onOpenStep }) => {
   const step = STEPS.find(({ key }) => key === lastStep);
@@ -98,6 +101,43 @@ const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
   );
 };
 
+const PuzzleCard = ({ size, lastLevel, doneSteps, onOpenStep }) => {
+  const lessons = LESSONS.filter(({ level }) =>
+    PUZZLE_LEVELS[size].includes(level)
+  );
+  const percentage = Math.round(
+    (100 * countDoneSteps(lessons, doneSteps)) / getPuzzleSteps(size).length
+  );
+  return (
+    <Card>
+      <StyledPuzzleHeader>
+        <PuzzleIcon size={size} />
+        <div>
+          <Typography variant="h6" component="h2">
+            {app.puzzle(size)}
+          </Typography>
+          <LinearProgress
+            variant="determinate"
+            value={percentage}
+            aria-label={app.puzzle(size)}
+          />
+        </div>
+        <Typography>{percentage}%</Typography>
+      </StyledPuzzleHeader>
+      {PUZZLE_LEVELS[size].map((level) => (
+        <Level
+          key={level}
+          title={ui.levels[level]}
+          lessons={lessons.filter((lesson) => lesson.level === level)}
+          doneSteps={doneSteps}
+          isOpen={level === lastLevel}
+          onOpenStep={onOpenStep}
+        />
+      ))}
+    </Card>
+  );
+};
+
 const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   const { lastStep, doneSteps } = useSyncExternalStore(
     subscribeToProgress,
@@ -105,40 +145,20 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   );
   const lastLevel =
     STEPS.find(({ key }) => key === lastStep)?.lesson.level ?? 0;
-  const percentage = Math.round(
-    (100 * countDoneSteps(LESSONS, doneSteps)) / STEPS.length
-  );
 
   return (
     <>
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
       <ReviewCard onStart={() => onOpenScreen("review")} />
-      <Card>
-        <StyledPuzzleHeader>
-          <PuzzleIcon size={3} />
-          <div>
-            <Typography variant="h6" component="h2">
-              {app.puzzle(3)}
-            </Typography>
-            <LinearProgress
-              variant="determinate"
-              value={percentage}
-              aria-label={app.puzzle(3)}
-            />
-          </div>
-          <Typography>{percentage}%</Typography>
-        </StyledPuzzleHeader>
-        {ui.levels.map((title, level) => (
-          <Level
-            key={title}
-            title={title}
-            lessons={LESSONS.filter((lesson) => lesson.level === level)}
-            doneSteps={doneSteps}
-            isOpen={level === lastLevel}
-            onOpenStep={onOpenStep}
-          />
-        ))}
-      </Card>
+      {SIZES_WITH_LESSONS.map((size) => (
+        <PuzzleCard
+          key={size}
+          size={size}
+          lastLevel={lastLevel}
+          doneSteps={doneSteps}
+          onOpenStep={onOpenStep}
+        />
+      ))}
       <Card sx={{ opacity: 0.6 }}>
         {SIZES_WITHOUT_LESSONS.map((size) => (
           <StyledPuzzleHeader key={size}>

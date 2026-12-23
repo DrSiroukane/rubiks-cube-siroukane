@@ -109,6 +109,14 @@ export const isSolvedHoweverHeld = (cube) =>
     [...face].every((facelet) => facelet === face[0])
   );
 
+const CORNERS_OF_FACE = [0, 2, 6, 8];
+
+// The same for a 2x2, which is the corners of a 3x3.
+export const isMiniSolved = (cube) =>
+  splitFaces(exportFacelets(cube)).every((face) =>
+    CORNERS_OF_FACE.every((index) => face[index] === face[0])
+  );
+
 const FACE_ORDER = "URFDLB";
 
 // The stickers in the order that the solver reads them. Each one is named after
