@@ -14,10 +14,24 @@
       name="description"
       content="Learn to solve the cube step by step, on a cube that you can turn"
     />
+    <script>
+      // The same as in src/appearance.js, before anything is shown.
+      try {
+        const saved = localStorage.getItem("rubiks-cube-appearance");
+        const { theme } = JSON.parse(saved) ?? {};
+        const isLight =
+          theme === "light" ||
+          (theme === "system" &&
+            matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      } catch {
+        // Then it stays dark.
+      }
+    </script>
     <title>Rubik's Cube</title>
-    <style>html,body{overscroll-behavior:none;background-color:#000;margin:0;padding:0}button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}</style>
-    <script type="module" crossorigin src="/rubiks-cube-siroukane/assets/index-DNzHqTCE.js"></script>
-    <link rel="stylesheet" crossorigin href="/rubiks-cube-siroukane/assets/index-DWq0q8no.css">
+    <style>html,body{overscroll-behavior:none;background-color:#000;margin:0;padding:0}[data-theme=light],[data-theme=light] body{background-color:#f1f4f9}button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}</style>
+    <script type="module" crossorigin src="/rubiks-cube-siroukane/assets/index-B5Gm6aid.js"></script>
+    <link rel="stylesheet" crossorigin href="/rubiks-cube-siroukane/assets/index-C22QHF1U.css">
   </head>
 
   <body>
