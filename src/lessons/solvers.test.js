@@ -12,6 +12,7 @@ import {
   STEPS,
   isGoalReached,
   makeCase,
+  needsMiddle,
   solveFrom,
 } from "./lessons.js";
 import {
@@ -176,6 +177,15 @@ describe("help in the middle of twisting the corners", () => {
   );
 });
 
+describe("lessons with locked middle layers", () => {
+  it("never need them", () => {
+    const moves = STEPS.filter(({ lesson }) => !needsMiddle(lesson))
+      .flatMap(({ moves = [], cases = [] }) => [...moves, ...cases])
+      .join(" ");
+    expect(moves).not.toMatch(/[MES]/);
+  });
+});
+
 describe("solveFrom", () => {
   it.each(
     STEPS.filter(({ mixedStage }) => mixedStage).map((step) => [
@@ -193,6 +203,7 @@ describe("solveFrom", () => {
       ]);
       expect(setup).toBe(`${start.setup} R y U`);
       expect(parts.length).toBeGreaterThan(0);
+      if (!needsMiddle(step.lesson)) expect(solution).not.toMatch(/[MES]/);
       const end = makeCube(`${setup} ${solution}`);
       expect(isGoalReached(step.goal, end)).toBe(true);
       if (step.goal === SOLVED) return;

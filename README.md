@@ -21,7 +21,7 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases against the clock. The ones you find hard come back more often.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages.
-- **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way.
+- **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way. Lock the middle layers so that a swipe cannot turn them by accident.
 - **Keep your place** — your progress is saved in the browser.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.

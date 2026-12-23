@@ -1,7 +1,5 @@
 import styled from "@emotion/styled";
-import { TOUCH } from "../Screen.styles";
-
-const LOW = "@media (max-height: 500px) and (orientation: landscape)";
+import { LOW, TOUCH } from "../Screen.styles";
 
 // Everything about the timer below the top bar. Only the time is left while it
 // runs, at the same place, so that nothing can be touched by accident.

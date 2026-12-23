@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import LessonPanel from "./LessonPanel";
+import { MiddleLockButton } from "./MiddleLock";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
 import ScrambleButton from "./ScrambleButton";
@@ -20,6 +21,7 @@ const getLayout = (playerEnabled, hasSidePanel) => {
 const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
   <>
     <TopBar title={title} onBack={backToMainMenu}>
+      {options.playerEnabled && <MiddleLockButton />}
       {showSettings && (
         <SettingsButton
           showSettings={showSettings}

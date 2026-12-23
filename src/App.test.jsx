@@ -67,6 +67,8 @@ vi.mock("@mui/icons-material", async () => ({
   FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
   FullscreenExit: (await import("@mui/icons-material/FullscreenExit")).default,
+  Lock: (await import("@mui/icons-material/Lock")).default,
+  LockOpen: (await import("@mui/icons-material/LockOpen")).default,
   Pause: (await import("@mui/icons-material/Pause")).default,
   Person: (await import("@mui/icons-material/Person")).default,
   PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
@@ -124,6 +126,30 @@ const openLessons = async (search) => {
   openApp(search);
   fireEvent.click(screen.getByText(/^(Start|Continue)$/));
   await wait(100);
+};
+
+// jsdom has no layout.
+const mockSize = () => {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 400,
+    height: 400,
+  });
+};
+
+const swipe = async (x, y, dx, dy) => {
+  const container = document.querySelector("#visualisation-container");
+  const pointer = { isPrimary: true, button: 0 };
+  const at = { clientX: x + dx, clientY: y + dy };
+  fireEvent.pointerDown(container, { ...pointer, clientX: x, clientY: y });
+  // Many small steps are still a single turn.
+  fireEvent.pointerMove(document, { ...pointer, ...at });
+  fireEvent.pointerMove(document, { ...pointer, ...at });
+  fireEvent.pointerUp(document, { ...pointer, ...at });
+  await wait(300);
 };
 
 const waitForMenu = () =>
@@ -428,28 +454,15 @@ describe("move player", () => {
     expect(screen.getByText("2. Corner and edge pairs")).toBeInTheDocument();
   }, 30_000);
 
+  const getNames = () => getMoves().map((move) => move.textContent);
+
   it("turns the layer under a swipe, but not beside the cube", async () => {
-    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
-    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(400);
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 400,
-      height: 400,
-    });
+    window.localStorage.setItem(
+      "rubiks-cube-middle-lock",
+      JSON.stringify({ isLocked: false })
+    );
+    mockSize();
     await openScreen("3x3 cube", "?animationSpeed=100");
-    const container = document.querySelector("#visualisation-container");
-    const swipe = async (x, y, dx, dy) => {
-      const pointer = { isPrimary: true, button: 0 };
-      const at = { clientX: x + dx, clientY: y + dy };
-      fireEvent.pointerDown(container, { ...pointer, clientX: x, clientY: y });
-      // Many small steps are still a single turn.
-      fireEvent.pointerMove(document, { ...pointer, ...at });
-      fireEvent.pointerMove(document, { ...pointer, ...at });
-      fireEvent.pointerUp(document, { ...pointer, ...at });
-      await wait(300);
-    };
-    const getNames = () => getMoves().map((move) => move.textContent);
 
     await swipe(185, 210, 0, -50);
     expect(getNames()).toEqual(["M'"]);
@@ -459,6 +472,30 @@ describe("move player", () => {
     await swipe(10, 10, 60, 0);
     await swipe(185, 210, 5, 0);
     expect(getNames()).toEqual(["M'", "E"]);
+  });
+
+  it("locks the middle layers for swipes until the user unlocks them", async () => {
+    mockSize();
+    await openScreen("3x3 cube", "?animationSpeed=100");
+    const lock = screen.getByLabelText("Lock the middle layers");
+    expect(lock).toHaveAttribute("aria-pressed", "true");
+    await swipe(185, 210, 0, -50);
+    expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+    expect(screen.getByText(/^The middle is locked/)).toBeInTheDocument();
+    // Another layer still turns.
+    await swipe(255, 210, 0, -50);
+    expect(getNames()).toHaveLength(1);
+    expect(getNames()[0]).toMatch(/^R/);
+
+    fireEvent.click(lock);
+    expect(lock).toHaveAttribute("aria-pressed", "false");
+    await swipe(185, 210, 0, -50);
+    expect(getNames()).toHaveLength(2);
+    expect(getNames()[1]).toBe("M'");
+
+    fireEvent.click(lock);
+    await swipe(185, 210, 0, -50);
+    expect(getNames()).toHaveLength(2);
   });
 
   it("is only shown on the 3x3x3 screen", async () => {
@@ -552,6 +589,27 @@ describe("lessons", () => {
     expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["cross", 5, true],
+    ["lastEdges", 6, false],
+  ])(
+    "locks the middle layers in %s only if it can",
+    async (lesson, numSteps, isLocked) => {
+      mockSize();
+      await openLesson(lesson);
+      for (let i = 0; i < numSteps; i++) click("Next");
+      await swipe(185, 210, 0, -50);
+      const hint = screen.queryByText(/^You do not need the middle layers/);
+      if (isLocked) {
+        expect(hint).toBeInTheDocument();
+        expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+      } else {
+        expect(hint).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Moves")).toHaveTextContent("M'");
+      }
+    }
+  );
 
   it("restarts a step after the learner made other moves", async () => {
     await openLesson("moves");

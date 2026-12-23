@@ -5,6 +5,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast } from "./lessons/fastSolver";
+import { isMiddleTurn } from "./middleLockState";
 import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
@@ -103,6 +104,7 @@ const threeApp = ({
     solutionParts: [],
     shownCase: undefined,
     canSwipe: true,
+    isMiddleLocked: false,
     solveMethod: "beginner",
     disposed: false,
   };
@@ -110,8 +112,15 @@ const threeApp = ({
   const SETTINGS_CHANGED_EVENT_NAME = "settings-changed";
   const MOVE_STEP_CHANGED_EVENT_NAME = "move-step-changed";
   const PLAYER_CHANGED_EVENT_NAME = "player-changed";
+  const LOCKED_SWIPE_EVENT_NAME = "locked-swipe";
 
   const eventEmitter = new EventEmitter();
+
+  const addLockedSwipeListener = (listener) =>
+    eventEmitter.on(LOCKED_SWIPE_EVENT_NAME, listener);
+
+  const removeLockedSwipeListener = (listener) =>
+    eventEmitter.off(LOCKED_SWIPE_EVENT_NAME, listener);
 
   const addSettingsChangedListener = (listener) =>
     eventEmitter.on(SETTINGS_CHANGED_EVENT_NAME, listener);
@@ -482,6 +491,15 @@ const threeApp = ({
     loadPlayer(parseAlgorithm(moves), moves !== "");
   };
 
+  const setMiddleLocked = (isMiddleLocked) => {
+    globals.isMiddleLocked = isMiddleLocked;
+  };
+
+  const turnBySwipe = (notation) =>
+    globals.isMiddleLocked && isMiddleTurn(notation)
+      ? eventEmitter.emit(LOCKED_SWIPE_EVENT_NAME)
+      : turn(notation);
+
   // Makes a move chosen by the user. It counts as a step of the solution if it is
   // the right one. If not, it replaces the moves that have not been made yet.
   const turn = (notation) => {
@@ -721,7 +739,7 @@ const threeApp = ({
         camera: globals.camera,
         controls: globals.controls,
         isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
-        onTurn: turn,
+        onTurn: turnBySwipe,
       });
     }
 
@@ -881,6 +899,9 @@ const threeApp = ({
     removePlayerChangedListener,
     getPlayerState,
     showCase,
+    setMiddleLocked,
+    addLockedSwipeListener,
+    removeLockedSwipeListener,
     turn,
     solve,
     setSolveMethod,

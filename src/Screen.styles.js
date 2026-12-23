@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 // Where fingers are likely, or where there is little room.
 export const TOUCH = "@media (max-width: 800px), (pointer: coarse)";
 const NARROW = "@media (max-width: 800px)";
-const LOW = "@media (max-height: 500px) and (orientation: landscape)";
+export const LOW = "@media (max-height: 500px) and (orientation: landscape)";
 
 // A cube, with a bar on top and maybe a panel with everything about the cube.
 export const StyledScreen = styled.div`

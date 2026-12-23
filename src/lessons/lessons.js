@@ -345,6 +345,11 @@ export const STEPS = LESSONS.flatMap((lesson) =>
   }))
 );
 
+const LESSONS_WITH_MIDDLE = ["lastEdges", "solveFaster"];
+
+// Everywhere else, turning a middle layer can only be a mistake.
+export const needsMiddle = ({ id }) => LESSONS_WITH_MIDDLE.includes(id);
+
 export const isLessonDone = (lesson, doneSteps) =>
   lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
 
