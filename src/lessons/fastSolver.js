@@ -1,4 +1,4 @@
-// Solves a cube the way the lessons of Level 2 to Level 4 and the extra level teach
+// Solves a cube the way the lessons of Level 2 to Level 4 and the extra levels teach
 // it.
 import {
   LAST_EDGES,
@@ -29,6 +29,7 @@ import {
   FULL_STAGES,
   MIDDLE_EDGES,
   PLL_STAGES,
+  WINTER_STAGES,
   YELLOW_CORNERS,
   YELLOW_EDGES,
   getStage,
@@ -38,6 +39,7 @@ import {
 import { turnStickers } from "./stickerMoves.js";
 import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
+import { WINTER_TOP } from "./winterTop.js";
 
 const middleEdges = MIDDLE_EDGES.map(sortLetters);
 
@@ -501,4 +503,65 @@ export const solveFully = makeFullSolver(Object.keys(WHOLE_TOP));
 export const solveWithCorners = makeFullSolver(
   Object.keys(WHOLE_TOP),
   Object.keys(TOP_CORNERS)
+);
+
+const PLAIN_INSERT = PAIR_INSERTS.joinedFront;
+
+// The cases of the second extra level, named by what the top would look like if the
+// pair only went in.
+const findWinterMoves = () =>
+  new Map(
+    Object.entries({ plain: PLAIN_INSERT, ...WINTER_TOP }).map(
+      ([name, moves]) => [
+        getTopKey(turnStickers(SOLVED_TOP, join(invert(moves), PLAIN_INSERT))),
+        { name, moves },
+      ]
+    )
+  );
+
+let winterMoves;
+
+// Gives nothing if the last pair is not joined on top, if the yellow cross is
+// missing, or if the algorithm is not known.
+const findWinterPart = (view, knownNames) => {
+  const turns = findTurns(
+    view,
+    TOP_TURNS_AND_HOLDS,
+    (turned) =>
+      areCentresOn(turned, "D", "D") &&
+      reaches("fastYellowCross", turned, PLAIN_INSERT)
+  );
+  if (turns === undefined) return null;
+  winterMoves ??= findWinterMoves();
+  const { name, moves } = winterMoves.get(
+    getTopKey(turnStickers(view, join(turns, PLAIN_INSERT)))
+  );
+  if (name === "plain") {
+    return { note: { id: "winterPlain" }, moves: join(turns, moves) };
+  }
+  if (!knownNames.includes(name)) return null;
+  return { note: { id: "winterTop", name }, moves: join(turns, moves) };
+};
+
+// If the case is not known, the pair goes in first, and then the top turns yellow
+// with the algorithms that are known.
+export const makeWinterSolver = (knownNames, knownTops = []) => {
+  const solveTop = makeWholeTopSolver(knownTops, []);
+  const partSolvers = {
+    ...PART_SOLVERS,
+    pairs: solveFreePairsPart,
+    winterTop: (view) =>
+      findWinterPart(view, knownNames) ??
+      (reaches("pairs", view, "") ? solveTop(view) : solveFreePairsPart(view)),
+    lastPieces: makeLastPiecesSolver(Object.keys(LAST_PIECES)),
+  };
+  return (cube, lastStage) =>
+    solveInStages(cube, WINTER_STAGES, partSolvers, lastStage);
+};
+
+export const solveWinterTop = makeWinterSolver(Object.keys(WINTER_TOP));
+
+export const solveWithLastPair = makeWinterSolver(
+  Object.keys(WINTER_TOP),
+  Object.keys(WHOLE_TOP)
 );

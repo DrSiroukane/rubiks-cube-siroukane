@@ -631,7 +631,7 @@ describe("lessons", () => {
       click("Next");
       numSteps++;
     }
-    expect(screen.getByText("Use what the cube gives you")).toBeInTheDocument();
+    expect(screen.getByText("Decide, then finish")).toBeInTheDocument();
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
@@ -827,6 +827,7 @@ describe("lessons", () => {
         .getAttribute("aria-valuenow");
     expect(getPercentage()).toBe("100");
     expect(screen.getByText("Extra: Corners in one go")).toBeInTheDocument();
+    expect(screen.getByText("0 of 6 lessons done")).toBeInTheDocument();
     expect(screen.getByText("0 of 9 lessons done")).toBeInTheDocument();
   });
 
@@ -1015,7 +1016,7 @@ describe("algorithm trainer", () => {
     await goBack();
     fireEvent.click(screen.getAllByText("3x3", { selector: "button" })[0]);
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 115 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 141 cases chosen")).toBeInTheDocument();
   });
 
   it("does not offer a review before there is something to repeat", () => {
@@ -1075,10 +1076,10 @@ describe("algorithm trainer", () => {
     openApp();
     openTab("Practise");
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 115 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 141 cases chosen")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
     fireEvent.click(screen.getByText("Antisune"));
-    expect(screen.getByText("4 of 115 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("4 of 141 cases chosen")).toBeInTheDocument();
     for (const name of ["Line", "L shape", "Only the centre", "Antisune"]) {
       fireEvent.click(screen.getByText(name));
     }
@@ -1086,9 +1087,9 @@ describe("algorithm trainer", () => {
 
     const pack = "Top 2: wide Sunes";
     fireEvent.click(screen.getByLabelText(`Choose all: ${pack}`));
-    expect(screen.getByText("6 of 115 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("6 of 141 cases chosen")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(`Choose none: ${pack}`));
-    expect(screen.getByText("0 of 115 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("0 of 141 cases chosen")).toBeInTheDocument();
   });
 });
 
@@ -1279,6 +1280,10 @@ describe("solve timer", () => {
     await screen.findByLabelText(/^The mixed cube/, {}, { timeout: 15_000 });
   };
 
+  // Not a fixed time, as the computer that runs the tests may be busy.
+  const waitForText = (text) =>
+    screen.findByText(text, {}, { timeout: 10_000 });
+
   it("times a solve and keeps it, with a new scramble for the next one", async () => {
     await openTimer();
     const scramble = getScramble();
@@ -1286,11 +1291,10 @@ describe("solve timer", () => {
     expect(getTime()).toBe("0.00");
 
     fireEvent.pointerDown(getPad(), { button: 0 });
-    await wait(400);
-    expect(screen.getByText("Let go to start!")).toBeInTheDocument();
+    await waitForText("Let go to start!");
     fireEvent.pointerUp(getPad());
+    await waitForText("Touch anywhere to stop");
     await wait(300);
-    expect(screen.getByText("Touch anywhere to stop")).toBeInTheDocument();
     fireEvent.pointerDown(document.body, { button: 0 });
     fireEvent.pointerUp(document.body);
 
@@ -1315,9 +1319,9 @@ describe("solve timer", () => {
     expect(screen.getByText("4x4 timer")).toBeInTheDocument();
     expect(getScramble().split(" ")).toHaveLength(40);
     fireEvent.keyDown(document.body, { code: "Space" });
-    await wait(400);
+    await waitForText("Let go to start!");
     fireEvent.keyUp(document.body, { code: "Space" });
-    await wait(100);
+    await waitForText("Touch anywhere to stop");
     fireEvent.keyDown(document.body, { code: "KeyA" });
     expect(getSolves()).toHaveLength(1);
     fireEvent.keyUp(document.body, { code: "KeyA" });
@@ -1350,11 +1354,10 @@ describe("solve timer", () => {
     button.focus();
     fireEvent.keyDown(button, { code: "Space" });
     button.blur();
-    await wait(400);
+    await waitForText("Let go to start!");
     fireEvent.keyDown(document.body, { code: "Space", repeat: true });
     fireEvent.keyUp(document.body, { code: "Space" });
-    await wait(100);
-    expect(screen.getByText("Touch anywhere to stop")).toBeInTheDocument();
+    await waitForText("Touch anywhere to stop");
     fireEvent.keyDown(document.body, { code: "KeyA" });
     expect(getSolves()).toHaveLength(1);
   });
@@ -1362,7 +1365,7 @@ describe("solve timer", () => {
   it("does not start when the window loses the focus", async () => {
     await openTimer();
     fireEvent.keyDown(document.body, { code: "Space" });
-    await wait(400);
+    await waitForText("Let go to start!");
     fireEvent.blur(window);
     fireEvent.keyUp(document.body, { code: "Space" });
     expect(screen.getByText(/^Hold here/)).toBeInTheDocument();

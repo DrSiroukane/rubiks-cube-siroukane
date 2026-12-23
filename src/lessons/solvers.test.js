@@ -423,6 +423,8 @@ describe("solveFrom", () => {
       ]);
       expect(setup).toBe(`${start.setup} R y U`);
       expect(parts.length).toBeGreaterThan(0);
+      // The guide next to the cube shows them.
+      expect(getStagesOf(parts.map(({ stage }) => stage))).toBeDefined();
       if (!needsMiddle(step.lesson)) expect(solution).not.toMatch(/[MES]/);
       const end = makeCube(`${setup} ${solution}`);
       expect(isGoalReached(step.goal, end)).toBe(true);

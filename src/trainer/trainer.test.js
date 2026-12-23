@@ -38,8 +38,8 @@ describe("trainer cases", () => {
   it("are the algorithms of the lessons, with their words", () => {
     const countCases = (size) =>
       TRAINER_CASES.filter(({ cubeSize }) => cubeSize === size).length;
-    expect(TRAINER_SIZES.map(countCases)).toEqual([12, 115, 5, 11]);
-    expect(IDS).toHaveLength(143);
+    expect(TRAINER_SIZES.map(countCases)).toEqual([12, 141, 5, 11]);
+    expect(IDS).toHaveLength(169);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)

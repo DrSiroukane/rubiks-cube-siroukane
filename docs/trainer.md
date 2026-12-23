@@ -8,7 +8,7 @@ The trainer is on the **Practise** tab. Choose a cube from 2x2 to 5x5. It shows 
 
 | Cube | Cases | What they are                                                                          |
 | ---- | ----- | -------------------------------------------------------------------------------------- |
-| 3x3  | 115   | The last layer, as [Level 2 to Level 4 and the extra level](lessons.md) teach it       |
+| 3x3  | 141   | The last layer, as [Level 2 to Level 4 and the extra levels](lessons.md) teach it      |
 | 2x2  | 12    | Both stages of the faster method after the first face                                  |
 | 4x4  | 5     | The last two edges, a flipped edge and two swapped edges                               |
 | 5x5  | 11    | The last centre pieces, the last edges, and the end of the cube without a middle layer |

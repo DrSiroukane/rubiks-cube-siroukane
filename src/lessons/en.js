@@ -1,6 +1,6 @@
 // All the words of the lessons. To add a language, translate this file.
 // Moves go between backticks. The words of Level 4 are in enWholeTop.js, those of
-// the extra level in enCorners.js, those of the 2x2 in enMini.js, those of the 4x4
+// the extra levels in enCorners.js and enWinter.js, those of the 2x2 in enMini.js, those of the 4x4
 // in enBig.js and enYau.js, and those of the 5x5 in enHuge.js and enHugeYau.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
@@ -8,6 +8,7 @@ import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
+import { winterCases, winterExplanations, winterLessons } from "./enWinter.js";
 import { makeYauExplanations, yauLessons } from "./enYau.js";
 
 export const ui = {
@@ -25,6 +26,7 @@ export const ui = {
     "4x4: Solve faster",
     "Extra: Corners in one go",
     "5x5: Solve faster",
+    "Extra: The last pair does more",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -157,6 +159,7 @@ export const trainer = {
     lastPieces: "Finish the cube with one algorithm.",
     wholeTop: "Turn the whole top yellow with one algorithm.",
     topCorners: "Turn the top yellow and solve its corners in one go.",
+    winterTop: "Put the last pair in and turn the whole top yellow.",
     miniTop: "Turn the whole top yellow.",
     miniEnds: "Finish both layers with one algorithm.",
     bigEdges: "Complete the last two edges.",
@@ -208,6 +211,12 @@ export const trainer = {
     ...Object.fromEntries(
       Object.entries(cornerCases).map(([name, { title }]) => [
         `topCorners/${name}`,
+        title,
+      ])
+    ),
+    ...Object.fromEntries(
+      Object.entries(winterCases).map(([name, { title }]) => [
+        `winterTop/${name}`,
         title,
       ])
     ),
@@ -503,6 +512,7 @@ export const explanations = {
 
   ...topExplanations,
   ...cornerExplanations,
+  ...winterExplanations,
   ...makeMiniExplanations(nameColours),
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
@@ -2000,6 +2010,7 @@ export const lessons = {
 
   ...topLessons,
   ...cornerLessons,
+  ...winterLessons,
   ...miniLessons,
   ...bigLessons,
   ...yauLessons,

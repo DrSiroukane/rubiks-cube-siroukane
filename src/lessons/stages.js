@@ -33,6 +33,7 @@ import { big, huge } from "./bigCube.js";
 import { bigWhiteEdges, hugeWhiteEdges } from "./whiteEdges.js";
 import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
+import { READY_PAIR } from "./winterTop.js";
 
 const { areThreeWhiteEdgesDone, isWhiteCrossDone } = bigWhiteEdges;
 
@@ -354,6 +355,31 @@ export const CORNER_STAGES = [
   FAST_STAGES.at(-1),
 ];
 
+const PAIRS = MIDDLE_EDGES.map((name) => [name, `D${name}`]);
+
+// The second extra level does the last pair and the yellow face together, so the
+// pairs are done when three of them are. How the edges on top are does not matter
+// for the stage, only for its algorithms.
+export const WINTER_STAGES = [
+  FAST_STAGES[0],
+  {
+    id: "pairs",
+    shown: SHOWN_TWO_LAYERS,
+    isReached: (locations) =>
+      areSolved(SHOWN_CROSS)(locations) &&
+      PAIRS.filter((pair) => areSolved(pair)(locations)).length >= 3,
+  },
+  {
+    id: "winterTop",
+    shown: SHOWN_YELLOW_FACE,
+    isReached: areSolved(SHOWN_YELLOW_FACE),
+    mixers: FAST_STAGES[3].mixers,
+    // Takes a pair out at the end, joined and ready to go in again.
+    mixEnds: ["", ...TOP_TURNS].map((turn) => `${READY_PAIR} ${turn}`),
+  },
+  PLL_STAGES.at(-1),
+];
+
 // On a 2x2 the corners only have to match each other.
 const amongCorners = (isReached) => (locations) =>
   isReached(nameAfterCentres(placeCentres(locations, WHITE_CORNERS[0])));
@@ -626,6 +652,7 @@ const ALL_STAGES = [
   PLL_STAGES.at(-1),
   FULL_STAGES[2],
   CORNER_STAGES[3],
+  WINTER_STAGES[2],
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
   ...BIG_STAGES,
@@ -644,6 +671,7 @@ export const getStagesOf = (ids) =>
     PLL_STAGES,
     FULL_STAGES,
     CORNER_STAGES,
+    WINTER_STAGES,
     MINI_STAGES,
     FAST_MINI_STAGES,
     BIG_STAGES,

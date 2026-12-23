@@ -44,11 +44,11 @@ The browser remembers the last 5000 solves of each cube. **Clear progress** on t
 
 After five solves with a cube, the card on the **Practise** tab says what would save the most time, and opens the lesson. For the 3×3:
 
-| Average of the last 5 | What it suggests                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| 2 minutes or more     | The first lesson that is not done, from Level 1                                           |
-| 45 seconds or more    | The same from Level 2, as fewer moves count the most now                                  |
-| Less                  | The algorithms of Level 3 and Level 4, then the rest of Level 2, and the extra level last |
+| Average of the last 5 | What it suggests                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| 2 minutes or more     | The first lesson that is not done, from Level 1                                            |
+| 45 seconds or more    | The same from Level 2, as fewer moves count the most now                                   |
+| Less                  | The algorithms of Level 3 and Level 4, then the rest of Level 2, and the extra levels last |
 
 For the 2×2, it starts with the beginner lessons from 30 seconds, and with the faster method below that. For the 4×4 it does the same from 3 minutes, and for the 5×5 from 6 minutes.
 

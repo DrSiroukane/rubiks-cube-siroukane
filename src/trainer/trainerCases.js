@@ -1,5 +1,5 @@
 // The cases of the algorithm trainer: the last layer of Levels 2 to 4 and of the
-// extra level, the faster method of the 2x2, and what only big cubes have.
+// extra levels, the faster method of the 2x2, and what only big cubes have.
 import {
   ADD_CORNER_PIECE,
   FLIP_EDGE,
@@ -26,6 +26,7 @@ import {
   solveFully,
   solveSmoothly,
   solveTopCorners,
+  solveWinterTop,
 } from "../lessons/fastSolver.js";
 import { solveHuge } from "../lessons/hugeSolver.js";
 import { solveHugeYau } from "../lessons/hugeYauSolver.js";
@@ -33,11 +34,13 @@ import {
   CORNER_PACK_NAMES,
   PACKS,
   TOP_PACK_NAMES,
+  WINTER_PACK_NAMES,
   getMovesOfSize,
 } from "../lessons/lessons.js";
 import { solveMiniFast } from "../lessons/miniSolver.js";
 import { TOP_CORNERS } from "../lessons/topCorners.js";
 import { WHOLE_TOP } from "../lessons/wholeTop.js";
+import { WINTER_TOP } from "../lessons/winterTop.js";
 import { solveYau } from "../lessons/yauSolver.js";
 import {
   HOLDS,
@@ -59,6 +62,7 @@ const SETS = {
   lastPieces: LAST_PIECES,
   wholeTop: WHOLE_TOP,
   topCorners: TOP_CORNERS,
+  winterTop: WINTER_TOP,
   miniTop: MINI_TOP,
   miniEnds: MINI_ENDS,
   bigEdges: {
@@ -107,6 +111,7 @@ const SET_PACKS = {
   lastPieces: PACKS,
   wholeTop: TOP_PACK_NAMES,
   topCorners: CORNER_PACK_NAMES,
+  winterTop: WINTER_PACK_NAMES,
   yauRest: { bigFlip: ["flip"], bigSwap: ["swap", "both"] },
 };
 
@@ -195,6 +200,7 @@ const SOLVERS = {
   lastPieces: solveSmoothly,
   wholeTop: solveFully,
   topCorners: solveTopCorners,
+  winterTop: solveWinterTop,
   miniTop: solveMiniFast,
   miniEnds: solveMiniFast,
   bigEdges: solveBig,

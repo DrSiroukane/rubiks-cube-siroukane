@@ -242,8 +242,9 @@ describe("what to learn next", () => {
     expect(getNext(30, finish(3))[0]).toBe(4);
     // Nothing of the easier levels is forgotten on the way.
     expect(getNext(30, finish(3, 4))[0]).toBe(2);
-    // The extra level comes last, and only for those who are fast.
+    // The extra levels come last, and only for those who are fast.
     expect(getNext(30, finish(2, 3, 4))[0]).toBe(10);
+    expect(getNext(30, finish(2, 3, 4, 10))[0]).toBe(12);
     expect(getNext(60, finish(2, 3, 4))).toBeUndefined();
   });
 
@@ -253,7 +254,7 @@ describe("what to learn next", () => {
 
   it("has no lesson when all of them are done", () => {
     for (const seconds of [200, 60, 30]) {
-      expect(getNext(seconds, finish(1, 2, 3, 4, 10))).toBeUndefined();
+      expect(getNext(seconds, finish(1, 2, 3, 4, 10, 12))).toBeUndefined();
     }
   });
 

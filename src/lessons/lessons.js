@@ -41,15 +41,18 @@ import {
   makeCornersSolver,
   makeFullSolver,
   makeSmoothSolver,
+  makeWinterSolver,
   solveFast,
   solveFully,
   solveSmoothly,
   solveWithCorners,
+  solveWithLastPair,
 } from "./fastSolver.js";
 import { solveMini, solveMiniFast } from "./miniSolver.js";
 import { turnStickers } from "./stickerMoves.js";
 import { CORNER_PACKS, TOP_CORNERS } from "./topCorners.js";
 import { TOP_PACKS, WHOLE_TOP } from "./wholeTop.js";
+import { WINTER_PACKS, WINTER_TOP } from "./winterTop.js";
 import {
   ALL_STICKERS,
   CENTRES,
@@ -182,16 +185,31 @@ const makeCornersLesson = ([id, pack]) => ({
   ),
 });
 
+export const WINTER_PACK_NAMES = Object.fromEntries(
+  Object.entries(WINTER_PACKS).map(([id, pack]) => [id, Object.keys(pack)])
+);
+
+const makeWinterLesson = ([id, pack]) => ({
+  id,
+  level: 12,
+  solve: makeWinterSolver(getKnownNames(WINTER_PACK_NAMES, id)),
+  steps: makePackSteps(
+    Object.entries(pack).map(([name, moves]) => ({ id: name, moves })),
+    Object.keys(pack).map((name) => WINTER_TOP[name]),
+    "winterTop"
+  ),
+});
+
 // The levels of each size of cube, which are also in en.js.
 export const PUZZLE_LEVELS = {
   2: [5, 6],
-  3: [0, 1, 2, 3, 4, 10],
+  3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
 };
 
 // Nobody has to do these, so a cube is finished without them.
-const EXTRA_LEVELS = [10];
+const EXTRA_LEVELS = [10, 12];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
@@ -1352,6 +1370,31 @@ export const LESSONS = [
       },
     ],
   },
+  {
+    id: "winterTop",
+    level: 12,
+    steps: [
+      { id: "goal", setup: invertAlgorithm(WINTER_TOP.upUpLeft) },
+      { id: "look", setup: invertAlgorithm(WINTER_TOP.rightRightUp) },
+      { id: "plain", goal: "winterTop", moves: ["R", "U'", "R'"] },
+    ].map((step) => ({ shown: getStage("winterTop").shown, ...step })),
+  },
+  ...Object.entries(WINTER_PACKS).map(makeWinterLesson),
+  {
+    id: "winterSolve",
+    level: 12,
+    solve: solveWithLastPair,
+    steps: [
+      {
+        id: "full",
+        goal: SOLVED,
+        mixedStage: "winterTop",
+        // The yellow cross may be missing too.
+        mixers: getStage("wholeTop").mixers,
+        showPauses: true,
+      },
+    ],
+  },
   ...MINI_LESSONS,
   ...BIG_LESSONS,
   ...YAU_LESSONS,
@@ -1381,6 +1424,7 @@ const LESSONS_WITH_MIDDLE = [
   "wholeTop",
   "solveFully",
   "solveWithCorners",
+  "winterSolve",
   ...Object.keys(TOP_PACKS).slice(
     Object.values(TOP_PACKS).findIndex((pack) =>
       Object.values(pack).flat().join().includes("M")
@@ -1462,11 +1506,16 @@ const MIXED_LENGTH = 25;
 const BIG_MIXED_LENGTH = 60;
 
 // Up to here the earlier stages are done, but not this one.
-const makeMixedSetup = (stageId, length, isAccepted) => {
-  const { mixers } = getStage(stageId);
+const makeMixedSetup = ({ mixedStage, mixers }, length, isAccepted) => {
+  const stage = getStage(mixedStage);
   let setup;
   do {
-    setup = Array.from({ length }, () => pickRandom(mixers)).join(" ");
+    setup = [
+      ...Array.from({ length }, () => pickRandom(mixers ?? stage.mixers)),
+      pickRandom(stage.mixEnds ?? [""]),
+    ]
+      .join(" ")
+      .trim();
   } while (!isAccepted(setup));
   return setup;
 };
@@ -1521,7 +1570,7 @@ export const makeCase = (step, previousCase) => {
       );
     const length = solved.colours ? BIG_MIXED_LENGTH : MIXED_LENGTH;
     return {
-      setup: makeMixedSetup(mixedStage, length, isUnfinished),
+      setup: makeMixedSetup(step, length, isUnfinished),
       solution: "",
     };
   }

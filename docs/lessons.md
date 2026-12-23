@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-The 3×3 has five levels, and an extra one:
+The 3×3 has five levels, and two extra ones:
 
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
@@ -10,6 +10,7 @@ The 3×3 has five levels, and an extra one:
 - **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in five packs that belong together, and use as few new parts as possible. For a case that the learner does not know yet, the two steps of Level 2 always work.
 - **Level 4** — turn the whole top yellow in one go (OLL). All 57 cases, in eleven packs that are made from the same parts: the four moves, a Sune with two layers, two yellow crosses, and so on. It ends with a full solve.
 - **Extra** — when the yellow cross is already there, turn the top yellow and solve its corners in one go (COLL). All 40 cases, of which seven are known from Level 2. The others come in seven packs, one for each shape. Most of them are made from the Sune, the headlights and the corner moves of Level 1. Nobody needs this level, so it does not count for the progress of the 3×3.
+- **Extra** — when the last pair is joined on top and the yellow cross is already there, put the pair in and turn the whole top yellow at once (Winter Variation). All 27 cases, of which one is the usual `R U' R'`. The others come in four packs: only inserts, an insert and a Sune, and two where another side helps. This level does not count either.
 
 The 2×2 has two:
 
@@ -32,36 +33,38 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 
 ## Files
 
-| File                            | Contents                                                  |
-| ------------------------------- | --------------------------------------------------------- |
-| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                |
-| `src/lessons/en.js`             | All the words. Translate this file to add a language      |
-| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`             |
-| `src/lessons/enCorners.js`      | The words of the extra level, which belong to `en.js`     |
-| `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`             |
-| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts         |
-| `src/lessons/topCorners.js`     | The algorithms of the extra level, split into their parts |
-| `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done |
-| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use       |
-| `src/lessons/progress.js`       | What the browser remembers                                |
-| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part  |
-| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4 and the extra level       |
-| `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                |
-| `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                            |
-| `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`             |
-| `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`      |
-| `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`             |
-| `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`      |
-| `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube    |
-| `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                      |
-| `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                            |
-| `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                            |
-| `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons             |
-| `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons             |
-| `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share           |
-| `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together            |
-| `src/lessons/shortCross.js`     | The white cross in the fewest moves                       |
-| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause           |
+| File                            | Contents                                                        |
+| ------------------------------- | --------------------------------------------------------------- |
+| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                      |
+| `src/lessons/en.js`             | All the words. Translate this file to add a language            |
+| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`                   |
+| `src/lessons/enCorners.js`      | The words of the first extra level, which belong to `en.js`     |
+| `src/lessons/enWinter.js`       | The words of the second extra level, which belong to `en.js`    |
+| `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`                   |
+| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts               |
+| `src/lessons/topCorners.js`     | The algorithms of the first extra level, split into their parts |
+| `src/lessons/winterTop.js`      | The same for the second extra level                             |
+| `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done       |
+| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use             |
+| `src/lessons/progress.js`       | What the browser remembers                                      |
+| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part        |
+| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4 and the extra levels            |
+| `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                      |
+| `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                                  |
+| `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`                   |
+| `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`            |
+| `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`                   |
+| `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`            |
+| `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube          |
+| `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                            |
+| `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                                  |
+| `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                                  |
+| `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons                   |
+| `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons                   |
+| `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share                 |
+| `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together                  |
+| `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
+| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
 
 ## Add a step
 
@@ -83,13 +86,15 @@ There are more layers than buttons that fit on a phone. So `BIG_LAYERS` in `less
 
 ## Add a pack
 
-1. Choose algorithms that have something in common, so that there is little to remember. [SpeedCubeDB](https://speedcubedb.com/a/3x3) is a good place to compare them.
+1. Choose algorithms that have something in common, so that there is little to remember. [SpeedCubeDB](https://speedcubedb.com/a/3x3) and, in French, [Francocube](https://www.francocube.com/) are good places to compare them.
 2. Add them to `LAST_PIECES` in `src/lessons/algorithms.js`. The solver, the trainer and the random cubes then use them too.
 3. Add the pack to `PACKS` and `LESSONS` in `src/lessons/lessons.js`, its words to `src/lessons/en.js`, and the names of the cases to `trainer.cases`. The help in a pack only uses the algorithms up to that pack.
 4. Write your own words, and add a test for what they say about the cube.
 
-The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their words need less, because each case has one description that the lesson, the solver and the trainer share. `wholeTop.test.js` checks that each description fits its case and no other one, out of all 215 ways the top can look. The packs of the extra level work the same way, with `CORNER_PACKS` in `src/lessons/topCorners.js`, `enCorners.js` and `topCorners.test.js`. An algorithm for them must keep the yellow cross.
+The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their words need less, because each case has one description that the lesson, the solver and the trainer share. `wholeTop.test.js` checks that each description fits its case and no other one, out of all 215 ways the top can look. The packs of the first extra level work the same way, with `CORNER_PACKS` in `src/lessons/topCorners.js`, `enCorners.js` and `topCorners.test.js`. An algorithm for them must keep the yellow cross. Those of the second one are `WINTER_PACKS` in `src/lessons/winterTop.js`. There, the name of a case says where its three corners show yellow, and its title and description are made from the name.
+
+Both sites have their own texts and licences, so only link to them. Francocube asks everything that uses its texts to have the same licence (CC BY-SA), which this project does not have.
 
 ## Add a language
 
-Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js`, `src/lessons/enHuge.js` and `src/lessons/enHugeYau.js`. The app only has English for now, so a second language also needs a way to choose it.
+Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enWinter.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js`, `src/lessons/enHuge.js` and `src/lessons/enHugeYau.js`. The app only has English for now, so a second language also needs a way to choose it.
