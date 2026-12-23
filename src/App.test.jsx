@@ -145,6 +145,24 @@ const getLitPieces = () => {
     .map(({ userData }) => userData);
 };
 
+// The ids of the pieces without any colour.
+const getGreyPieces = () => {
+  const isGrey = ({ geometry }) => {
+    const { array } = geometry.getAttribute("color");
+    for (let i = 0; i < array.length; i += 3) {
+      const [red, green, blue] = array.slice(i, i + 3);
+      if (Math.max(red, green, blue) - Math.min(red, green, blue) > 0.01) {
+        return false;
+      }
+    }
+    return true;
+  };
+  return findPieces()
+    .filter(isGrey)
+    .map(({ userData }) => userData)
+    .sort((a, b) => a - b);
+};
+
 // Positive on the right side, and negative on the left.
 const getCameraAngle = () => {
   const { x, z } = lastRenderer().camera.position;
@@ -1101,24 +1119,32 @@ describe("lessons", () => {
     expect(getCameraAngle()).toBeGreaterThan(0.2);
   });
 
-  it("keeps the colours of what is solved while the others get grey", async () => {
+  it("keeps the colours of what matters while the others get grey", async () => {
     await openLesson("pairs");
     click("Next");
     await wait(100);
-    const isGrey = ({ geometry }) => {
-      const { array } = geometry.getAttribute("color");
-      for (let i = 0; i < array.length; i += 3) {
-        const [red, green, blue] = array.slice(i, i + 3);
-        if (Math.max(red, green, blue) - Math.min(red, green, blue) > 0.01) {
-          return false;
-        }
-      }
-      return true;
-    };
     expect(getLitPieces()).toHaveLength(2);
     // The top: a centre, four edges and four corners. One corner and one edge of
     // the pair are there too.
-    expect(findPieces().filter(isGrey)).toHaveLength(8);
+    expect(getGreyPieces()).toHaveLength(8);
+  });
+
+  it("shows the same colours before, during and after a move", async () => {
+    await openLesson("corners");
+    // It says between which centres the corner belongs.
+    click("Next");
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(1);
+    const grey = getGreyPieces();
+    // The edges and corners that are solved later.
+    expect(grey).toHaveLength(8 + 4);
+    fireEvent.click(screen.getByLabelText("Next move"));
+    for (let i = 0; i < 10; i++) {
+      await wait(100);
+      expect(getGreyPieces()).toEqual(grey);
+    }
+    // The move is made, as nothing lights up any more.
+    expect(getLitPieces()).toEqual([]);
   });
 
   it("shows the next move of a hint until the learner turns", async () => {

@@ -60,10 +60,11 @@ const PLAYER_COLOR_TABLE = {
   hidden: new THREE.Color(0x555555),
 };
 
-// The pieces to watch get a bright rim. Those that are solved get darker, and the
-// others lose their colour.
+// The pieces to watch get a bright rim. The others that matter get a bit darker, but
+// their colours are still easy to tell apart. The rest loses its colour.
 const FOCUS_COLOR = new THREE.Color(0xff40ff);
-const FADED = 0.3;
+const FADED = 0.6;
+const FADED_BODY = 0.3;
 
 // The rims of the pieces of a question.
 const MARK_COLORS = {
@@ -346,11 +347,12 @@ const threeApp = ({
     const mark = globals.marks[piece.id];
     if (mark) return isBody ? MARK_COLORS[mark] : color;
     if (!globals.focus) return color;
-    const { ids, settledIds } = globals.focus;
+    const { ids, shownIds } = globals.focus;
     if (ids.includes(piece.id)) return isBody ? FOCUS_COLOR : color;
-    return isBody || settledIds.includes(piece.id)
-      ? color.clone().multiplyScalar(FADED)
-      : GREY;
+    if (isBody) return color.clone().multiplyScalar(FADED_BODY);
+    return color === colorTable.hidden || !shownIds.includes(piece.id)
+      ? GREY
+      : color.clone().multiplyScalar(FADED);
   };
 
   const setGeometryVertexColors = (piece) => {
@@ -678,8 +680,8 @@ const threeApp = ({
       });
   };
 
-  // Lights up some pieces: { ids, settledIds }. The settled ones keep a soft colour,
-  // and the others get grey. Without a focus they all look the same.
+  // Lights up some pieces: { ids, shownIds }. The shown ones keep a soft colour, and
+  // the others get grey. Without a focus they all look the same.
   const setFocus = (focus) => {
     if (JSON.stringify(focus) === JSON.stringify(globals.focus)) return;
     globals.focus = focus;

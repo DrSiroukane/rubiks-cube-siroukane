@@ -1,5 +1,5 @@
 // Which pieces light up on the cube: those of the part that is being watched, or
-// those that a hint is about. The solved ones keep a soft colour. Arrows show the
+// those that a hint is about. The others that matter keep a soft colour. Arrows show the
 // next turn while watching, and for a hint if the user asks for it. The cube is seen
 // from the side where most happens.
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -8,7 +8,7 @@ import {
   areInPlace,
   findGroupFocus,
   findPartFocus,
-  findSettled,
+  findShown,
   getDrawnPieces,
 } from "./lessons/focus";
 import { findNextMove } from "./lessons/nextMove";
@@ -35,15 +35,13 @@ const getCubeAt = (cubeSize, { cube, position, notations }, target) =>
       : notations.slice(position, target).join(" ")
   );
 
-const getShown = ({ focus, shown }) => focus ?? shown;
-
 // Everything about a part: the pieces that light up, those that keep a soft colour,
-// and the side to look from. The cubes are before and after it, and at the end.
-const describePart = ({ ids, shown, moves, laterMoves, cubes }) => {
-  const [cube, endCube, lastCube] = cubes;
+// and the side to look from. The cubes are before and after it.
+const describePart = ({ ids, shown, moves, cubes }) => {
+  const [cube, endCube] = cubes;
   return {
     ids,
-    settledIds: findSettled(cube, lastCube, shown, `${moves} ${laterMoves}`),
+    shownIds: findShown(cube, shown),
     side: findBestSide({ moves, ids, cube, endCube }),
   };
 };
@@ -54,9 +52,8 @@ const findFocusOfGroups = (cubeSize, cube, groups, step) => {
     cubes.push(makeMoves(cubeSize, cubes.at(-1), group))
   );
   const drawn = cubes.map((each) => getDrawnPieces(cubeSize, each));
-  const shown = getShown(step);
   const focus = canFocus(step)
-    ? findGroupFocus(groups, drawn, shown)
+    ? findGroupFocus(groups, drawn, step.focus ?? step.shown)
     : groups.map(() => []);
 
   // Groups about the same pieces are one algorithm, so they are seen from one side.
@@ -65,10 +62,9 @@ const findFocusOfGroups = (cubeSize, cube, groups, step) => {
     const end = focus.lastIndexOf(ids) + 1;
     const part = describePart({
       ids,
-      shown,
+      shown: step.shown,
       moves: groups.slice(start, end).join(" "),
-      laterMoves: groups.slice(end).join(" "),
-      cubes: [drawn[start], drawn[end], drawn.at(-1)],
+      cubes: [drawn[start], drawn[end]],
     });
     return { ...part, side: step.views?.[start] ?? part.side };
   });
@@ -90,18 +86,6 @@ const findFocusOfStep = (cubeSize, playerState, step) => {
   return focusByCase.get(shownCase)[getGroupIndex(groups, playerState)];
 };
 
-// A big cube takes many moves, so go to the end only once.
-const lastCubeByParts = new WeakMap();
-
-const getLastCube = (cubeSize, playerState) => {
-  const { solutionParts, notations } = playerState;
-  if (!lastCubeByParts.has(solutionParts)) {
-    const cube = getCubeAt(cubeSize, playerState, notations.length);
-    lastCubeByParts.set(solutionParts, getDrawnPieces(cubeSize, cube));
-  }
-  return lastCubeByParts.get(solutionParts);
-};
-
 const findFocusOfPart = (cubeSize, playerState) => {
   const { solutionParts, notations } = playerState;
   const groups = solutionParts.map(({ moves }) => moves);
@@ -118,8 +102,7 @@ const findFocusOfPart = (cubeSize, playerState) => {
         ids: findPartFocus(part, ...cubes),
         shown: getStage(part.stage).shown,
         moves: part.moves,
-        laterMoves: groups.slice(index + 1).join(" "),
-        cubes: [...cubes, getLastCube(cubeSize, playerState)],
+        cubes,
       })
     );
   }
@@ -166,7 +149,7 @@ export const usePieceFocus = ({
     shownCase === view ? findWatchedFocus(cubeSize, playerState, step) : null;
   const focus = hint ?? (isOn ? watched : null);
   const key = focus?.ids.join();
-  const settledKey = focus?.settledIds.join();
+  const shownKey = focus?.shownIds.join();
   const side =
     (hint ?? watched)?.side ??
     (shownCase === view && !isTimed ? findSideOfUser(playerState) : null);
@@ -177,11 +160,11 @@ export const usePieceFocus = ({
   );
 
   useEffect(() => {
-    const [ids, settledIds] = [key, settledKey].map((each) =>
+    const [ids, shownIds] = [key, shownKey].map((each) =>
       each ? each.split(",").map(Number) : []
     );
-    threeAppActions.setFocus(ids.length > 0 ? { ids, settledIds } : null);
-  }, [threeAppActions, key, settledKey, shownCase]);
+    threeAppActions.setFocus(ids.length > 0 ? { ids, shownIds } : null);
+  }, [threeAppActions, key, shownKey, shownCase]);
 
   useEffect(() => {
     if (side) threeAppActions.setSide(side);
@@ -199,7 +182,7 @@ const findNextPart = (step, currentCase, movesMade) => {
   const { setup, solution, parts } = solveFrom(step, currentCase, movesMade);
   let cube = getMovesOfSize(cubeSize).makeCube(setup);
   let moves = "";
-  for (const [index, part] of parts.entries()) {
+  for (const part of parts) {
     const endCube = makeMoves(cubeSize, cube, part.moves);
     const [before, after] = [cube, endCube].map((each) =>
       getDrawnPieces(cubeSize, each)
@@ -207,18 +190,12 @@ const findNextPart = (step, currentCase, movesMade) => {
     moves = `${moves} ${part.moves}`.trim();
     // Holding the cube in another way does not solve anything yet.
     if (/[^xyz'2 ]/.test(part.moves)) {
-      const laterMoves = parts
-        .slice(index + 1)
-        .map((later) => later.moves)
-        .join(" ");
-      const lastCube = makeMoves(cubeSize, endCube, laterMoves);
       return {
         ...describePart({
           ids: findPartFocus(part, before, after),
           shown: getStage(part.stage).shown,
           moves: part.moves,
-          laterMoves,
-          cubes: [before, after, getDrawnPieces(cubeSize, lastCube)],
+          cubes: [before, after],
         }),
         moves,
         endCube: after,

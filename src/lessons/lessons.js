@@ -1031,7 +1031,14 @@ export const LESSONS = [
       end: DAISY,
       moves: ["R"],
     },
-    { id: "room", isDemo: true, end: DAISY, moves: ["U", "R"] },
+    {
+      id: "room",
+      isDemo: true,
+      // The petals turn away, but it is about this edge.
+      focus: ["DR"],
+      end: DAISY,
+      moves: ["U", "R"],
+    },
     {
       id: "twice",
       isDemo: true,

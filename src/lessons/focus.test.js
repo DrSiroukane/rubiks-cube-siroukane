@@ -6,14 +6,20 @@ import {
   areInPlace,
   findGroupFocus,
   findPartFocus,
-  findSettled,
+  findShown,
   getDrawnPieces,
 } from "./focus";
 import { solveHuge } from "./hugeSolver";
 import { solveHugeYau } from "./hugeYauSolver";
 import { STEPS, getCubeSize, getMovesOfSize, makeCase } from "./lessons";
 import { solveMini } from "./miniSolver";
-import { CENTRES, WHITE_EDGES, getPieceName, getStage } from "./stages";
+import {
+  CENTRES,
+  WHITE_EDGES,
+  getPieceName,
+  getStage,
+  sortLetters,
+} from "./stages";
 import { solveYau } from "./yauSolver";
 
 const makeMoves = (size, cube, algorithm) =>
@@ -60,6 +66,7 @@ describe("the moves of a lesson", () => {
 
   it.each([
     ["cross/lift", [["DR"]]],
+    ["cross/room", [["DR"], ["DR"]]],
     ["cross/lower", [["DR"], ["DF"], ["DL"], ["DB"]]],
     ["corners/threeTimes", [["DRF"], ["DRF"], ["DRF"]]],
     ["middle/right", [["RF"], ["RF"]]],
@@ -135,33 +142,31 @@ describe("the parts of a solver", () => {
   });
 });
 
-describe("findSettled", () => {
-  const { makeCube } = getMovesOfSize(3);
-  const { shown } = getStage("cross");
-  const sortAll = (names) =>
-    names.map((name) => [...name].sort().join("")).sort();
-  const settle = (setup, moves) => {
-    const cube = makeCube(setup);
-    const endCube = makeCube(`${setup} ${moves}`);
-    return sortAll(nameAll(cube, findSettled(cube, endCube, shown, moves)));
+describe("findShown", () => {
+  const show = (size, setup, shown) => {
+    const cube = getMovesOfSize(size).makeCube(setup);
+    return nameAll(cube, findShown(cube, shown));
   };
+  const sortAll = (names) => names.map(sortLetters).sort();
 
-  it("has the centres and the edges that are done", () => {
-    expect(settle("R2", "R2")).toEqual(sortAll([...CENTRES, "DF", "DL", "DB"]));
-    expect(settle("", "")).toEqual(sortAll([...CENTRES, ...WHITE_EDGES]));
+  it("has all the pieces that matter, wherever they are", () => {
+    const { shown } = getStage("cross");
+    const expected = sortAll([...CENTRES, ...WHITE_EDGES]);
+    for (const setup of ["", "R2", MIXED]) {
+      expect(sortAll(show(3, setup, shown))).toEqual(expected);
+    }
   });
 
-  it("does not mind how the cube is held at the end", () => {
-    expect(settle("B2", "y R2")).toEqual(
-      sortAll([...CENTRES, "DF", "DL", "DR"])
-    );
+  it("has all the parts of a big centre", () => {
+    expect(show(4, "r", ["U"])).toEqual(["U", "U", "U", "U"]);
   });
 
-  it("does not count the pieces of a big centre that still have to move", () => {
-    const big = getMovesOfSize(4);
-    const [cube, endCube] = ["r", "r r'"].map((moves) => big.makeCube(moves));
-    const names = nameAll(cube, findSettled(cube, endCube, ["U", "L"], "r'"));
-    expect(names).toEqual(["L", "L", "L", "L", "U", "U"]);
+  // The notes say where a piece belongs by the colours of the centres.
+  it("has the centres in every step of Level 1", () => {
+    const steps = STEPS.filter(({ lesson }) => lesson.level === 1);
+    for (const { shown } of steps) {
+      expect(show(3, "", shown)).toEqual(expect.arrayContaining(CENTRES));
+    }
   });
 });
 

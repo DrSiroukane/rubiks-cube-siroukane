@@ -49,7 +49,7 @@ The app starts slowly, so that you can follow the pieces, and the browser rememb
 
 ## Pieces that light up, and arrows
 
-While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and the pieces that are solved keep a soft colour, as they show where the others belong. Everything else gets grey. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
+While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and all the other pieces that matter keep a softer colour from the beginning to the end, as they show where the pieces belong. Everything else gets grey. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
 
 The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
 
