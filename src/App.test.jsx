@@ -544,11 +544,13 @@ describe("lessons", () => {
       click("Next");
       numSteps++;
     }
-    expect(screen.getByText("Practise: random cubes")).toBeInTheDocument();
+    expect(
+      screen.getByText("Solve with everything you know")
+    ).toBeInTheDocument();
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
-  }, 30_000);
+  }, 120_000);
 
   it("explains the moves while they are played", async () => {
     await openLesson("moves");
@@ -746,6 +748,23 @@ describe("lessons", () => {
     ).toHaveLength(6);
   });
 
+  it("has the four stages of the full method", async () => {
+    await openLesson("solveFully");
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(4);
+    click("Show me");
+    expect(
+      screen.getByRole("heading", { name: "1. White cross" })
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("group", { name: "Stages" })).getByRole(
+        "button",
+        { name: "Go to stage The yellow top in one go" }
+      )
+    ).toBeInTheDocument();
+  });
+
   it("helps with a random cube the Level 2 way", async () => {
     await openLesson("yellowFace");
     for (let i = 0; i < 9; i++) click("Next");
@@ -877,14 +896,20 @@ describe("algorithm trainer", () => {
     openApp();
     openTab("Practise");
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 32 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 82 cases chosen")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
     fireEvent.click(screen.getByText("Antisune"));
-    expect(screen.getByText("4 of 32 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("4 of 82 cases chosen")).toBeInTheDocument();
     for (const name of ["Line", "L shape", "Only the centre", "Antisune"]) {
       fireEvent.click(screen.getByText(name));
     }
     expect(screen.getByText("Start training")).toBeDisabled();
+
+    const pack = "Top 2: wide Sunes";
+    fireEvent.click(screen.getByLabelText(`Choose all: ${pack}`));
+    expect(screen.getByText("6 of 82 cases chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(`Choose none: ${pack}`));
+    expect(screen.getByText("0 of 82 cases chosen")).toBeInTheDocument();
   });
 });
 
@@ -974,6 +999,7 @@ describe("main menu", () => {
   it("goes straight to an exercise", async () => {
     openApp();
     openTab("Practise");
+    fireEvent.click(screen.getByText("Level 2: Solve faster"));
     const [exercise] = screen.getAllByRole("button", {
       name: /^4. The yellow face/,
     });

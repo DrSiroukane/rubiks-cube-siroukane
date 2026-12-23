@@ -1,5 +1,6 @@
 // All the words of the lessons. To add a language, translate this file.
-// Moves go between backticks.
+// Moves go between backticks. The words of Level 4 are in enWholeTop.js.
+import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 
 export const ui = {
   lesson: "Lesson",
@@ -8,6 +9,7 @@ export const ui = {
     "Level 1: Your first solve",
     "Level 2: Solve faster",
     "Level 3: Finish in one go",
+    "Level 4: All yellow in one go",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -42,7 +44,12 @@ export const ui = {
   goToStage: (title) => `Go to stage ${title}`,
   method: "Method",
   speed: (name) => `Speed: ${name}`,
-  methods: { beginner: "Beginner", fast: "Faster", computer: "Computer" },
+  methods: {
+    beginner: "Beginner",
+    fast: "Faster",
+    full: "Expert",
+    computer: "Computer",
+  },
 };
 
 // Everything around the lessons.
@@ -58,6 +65,7 @@ export const app = {
   puzzle: (size) => `${size}x${size} cube`,
   lessonsDone: (count, total) => `${count} of ${total} lessons done`,
   stepsDone: (count, total) => `${count} of ${total} steps`,
+  exercisesDone: (count, total) => `${count} of ${total} exercises solved`,
   exercisesLeft: (count) =>
     `${count} ${count === 1 ? "exercise" : "exercises"} to solve`,
   comingSoon: "Lessons coming soon",
@@ -95,6 +103,10 @@ export const trainer = {
   start: "Start training",
   chooseCases: "Choose the cases",
   chosen: (count, total) => `${count} of ${total} cases chosen`,
+  all: "All",
+  none: "None",
+  chooseAll: (title) => `Choose all: ${title}`,
+  chooseNone: (title) => `Choose none: ${title}`,
   best: (time) => `Best: ${time} s`,
   notSolvedYet: "Not solved yet",
   level: (level, max) => `Known: ${level} of ${max}`,
@@ -111,6 +123,7 @@ export const trainer = {
     lastCorners: "Put the corners in their places.",
     lastEdges: "Put the last edges in their places.",
     lastPieces: "Finish the cube with one algorithm.",
+    wholeTop: "Turn the whole top yellow with one algorithm.",
   },
   cases: {
     "fastYellowCross/line": "Line",
@@ -145,6 +158,12 @@ export const trainer = {
     "lastPieces/gBack": "G, pair at the back (Gc)",
     "lastPieces/gRightFront": "G, pair on the right, in front (Gd)",
     "lastPieces/nLeft": "N, left hand (Nb)",
+    ...Object.fromEntries(
+      Object.entries(topCases).map(([name, { title }]) => [
+        `wholeTop/${name}`,
+        title,
+      ])
+    ),
   },
 };
 
@@ -378,6 +397,8 @@ export const explanations = {
     "One side has two matching corners: hold it on the left. The only pair is on the right side, in front, so do `R U R' U' D R2 U' R U' R' U R' U R2 D'`.",
   nLeft: () =>
     "Every side has a pair, always on the left. Do `L' U' L U'`, then the J with the left hand, then `U2 L' U L`.",
+
+  ...topExplanations,
 };
 
 export const lessons = {
@@ -1867,4 +1888,6 @@ export const lessons = {
       },
     },
   },
+
+  ...topLessons,
 };

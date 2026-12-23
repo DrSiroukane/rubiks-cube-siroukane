@@ -61,7 +61,7 @@ const MovePlayer = () => {
         <TurnButtons
           disabled={isSolving}
           isOptional={playerState.hasSolution && playerState.canStepForward}
-          hasFastLayers={settings.solveMethod === "fast"}
+          hasFastLayers={["fast", "full"].includes(settings.solveMethod)}
           turnMode={settings.turnMode}
         />
         <StyledRow>

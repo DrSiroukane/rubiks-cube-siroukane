@@ -7,7 +7,7 @@ import {
 import { LAST_PIECES } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
-import { solveFast, solveSmoothly } from "./fastSolver.js";
+import { solveFast, solveFully, solveSmoothly } from "./fastSolver.js";
 import { findShortCross } from "./shortCross.js";
 import {
   LESSONS,
@@ -22,6 +22,7 @@ import {
 import { HOLDS, join } from "./solverTools.js";
 import {
   FAST_STAGES,
+  FULL_STAGES,
   MIDDLE_EDGES,
   PLL_STAGES,
   STAGES,
@@ -145,6 +146,7 @@ describe.each([
   ["solveLikeBeginner", solveLikeBeginner, STAGES],
   ["solveFast", solveFast, FAST_STAGES],
   ["solveSmoothly", solveSmoothly, PLL_STAGES],
+  ["solveFully", solveFully, FULL_STAGES],
 ])("%s", (_name, solve, stages) => {
   it("solves any cube, stage by stage, for the reasons that it gives", () => {
     for (let i = 0; i < NUM_CUBES; i++) {

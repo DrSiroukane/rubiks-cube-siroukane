@@ -21,19 +21,20 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages.
-- **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way. Choose what a swipe turns: only the faces, any layer, or two layers together.
+- **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, the expert one, or the computer's shortest way. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Keep your place** — your progress is saved in the browser.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.
 
 ## What it teaches
 
-| Level | Goal             | What you learn                                                                                  |
-| ----- | ---------------- | ----------------------------------------------------------------------------------------------- |
-| **0** | Know the cube    | How the cube works, and how to read moves                                                       |
-| **1** | Your first solve | The beginner method, in seven stages                                                            |
-| **2** | Solve faster     | A short white cross, corner and edge pairs, 16 algorithms for the last layer, and looking ahead |
-| **3** | Finish in one go | All 21 PLL cases, in five small packs                                                           |
+| Level | Goal               | What you learn                                                                                  |
+| ----- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| **0** | Know the cube      | How the cube works, and how to read moves                                                       |
+| **1** | Your first solve   | The beginner method, in seven stages                                                            |
+| **2** | Solve faster       | A short white cross, corner and edge pairs, 16 algorithms for the last layer, and looking ahead |
+| **3** | Finish in one go   | All 21 PLL cases, in five small packs                                                           |
+| **4** | All yellow at once | All 57 OLL cases, in eleven packs made from the same parts                                      |
 
 **Coming next:** lessons for the 2×2, 4×4 and 5×5. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
 
@@ -64,7 +65,7 @@ Then open the address that it shows.
 
 This project is based on [rubiks-cube](https://github.com/taylorjg/rubiks-cube) by [Jonathan Taylor](https://github.com/taylorjg), who made the 3D cube and its animations, and who [kindly agreed](https://github.com/taylorjg/rubiks-cube/issues/4) to a new app based on it. Thank you, Jonathan!
 
-The lessons, the step player, the Level 1 and Level 2 solvers and the phone layout were added by [DrSiroukane](https://github.com/DrSiroukane).
+The lessons, the step player, the solvers for each level and the phone layout were added by [DrSiroukane](https://github.com/DrSiroukane).
 
 It is built with [three.js](https://threejs.org/), [React](https://react.dev/), [MUI](https://mui.com/) and [rubik-solver](https://www.npmjs.com/package/rubik-solver).
 

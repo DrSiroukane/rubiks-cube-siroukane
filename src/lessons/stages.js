@@ -17,6 +17,7 @@ import {
   YELLOW_EDGE,
   YELLOW_FACE,
 } from "./algorithms.js";
+import { WHOLE_TOP } from "./wholeTop.js";
 
 const FACE_LETTERS = "UDLRFB";
 
@@ -270,13 +271,36 @@ export const PLL_STAGES = [
   },
 ];
 
-const ALL_STAGES = [...STAGES, ...FAST_STAGES, PLL_STAGES.at(-1)];
+// Level 4 also turns the whole top yellow at once.
+export const FULL_STAGES = [
+  ...FAST_STAGES.slice(0, 2),
+  {
+    id: "wholeTop",
+    shown: SHOWN_YELLOW_FACE,
+    isReached: areSolved(SHOWN_YELLOW_FACE),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([
+        ...Object.values(YELLOW_FACE),
+        ...Object.values(WHOLE_TOP),
+      ]),
+    ],
+  },
+  PLL_STAGES.at(-1),
+];
+
+const ALL_STAGES = [
+  ...STAGES,
+  ...FAST_STAGES,
+  PLL_STAGES.at(-1),
+  FULL_STAGES[2],
+];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
 
 // The stages of the method that has all of these.
 export const getStagesOf = (ids) =>
-  [STAGES, FAST_STAGES, PLL_STAGES].find((stages) =>
+  [STAGES, FAST_STAGES, PLL_STAGES, FULL_STAGES].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );
 

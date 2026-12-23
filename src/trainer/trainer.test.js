@@ -1,3 +1,4 @@
+import { LESSONS } from "../lessons/lessons.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3.js";
 import { explanations, trainer as trainerTexts } from "../lessons/en.js";
@@ -6,6 +7,7 @@ import { countStages, getStagesOf } from "../lessons/stages.js";
 import { createStopwatch, formatTime } from "./stopwatch.js";
 import {
   TRAINER_CASES,
+  TRAINER_GROUPS,
   TRAINER_SETS,
   getDefaultCases,
   makeTrainerCube,
@@ -25,11 +27,22 @@ const IDS = TRAINER_CASES.map(({ id }) => id);
 
 describe("trainer cases", () => {
   it("are the 19 algorithms of the last layer, with their words", () => {
-    expect(IDS).toHaveLength(32);
+    expect(IDS).toHaveLength(82);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)
     );
+  });
+
+  it("are all in the list to choose from, in the packs of the lessons", () => {
+    const ids = TRAINER_GROUPS.flatMap(({ cases }) => cases).map(
+      ({ id }) => id
+    );
+    expect(ids.sort()).toEqual([...IDS].sort());
+    for (const { lessonId, cases } of TRAINER_GROUPS) {
+      expect(LESSONS.some(({ id }) => id === lessonId)).toBe(true);
+      expect(cases.length).toBeLessThanOrEqual(7);
+    }
   });
 
   it.each(TRAINER_CASES.map((trainerCase) => [trainerCase.id, trainerCase]))(

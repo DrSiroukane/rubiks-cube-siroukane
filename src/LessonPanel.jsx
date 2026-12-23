@@ -42,11 +42,14 @@ import {
 } from "./lessons/progress";
 import {
   FAST_STAGES,
+  FULL_STAGES,
   STAGES,
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
 import { usePlayer } from "./usePlayer";
+
+const STAGES_BY_LEVEL = { 2: FAST_STAGES, 4: FULL_STAGES };
 
 const LessonPicker = ({ lessonId, doneSteps, onSelect }) => (
   <TextField
@@ -248,7 +251,7 @@ const LessonPanel = ({ onBack }) => {
           {step.showStages && (
             <StageList
               cube={playerState.cube}
-              stages={lesson.level === 2 ? FAST_STAGES : STAGES}
+              stages={STAGES_BY_LEVEL[lesson.level] ?? STAGES}
             />
           )}
         </StyledWords>

@@ -4,7 +4,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
-import { solveFast } from "./lessons/fastSolver";
+import { solveFast, solveFully } from "./lessons/fastSolver";
 import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
@@ -535,7 +535,8 @@ const threeApp = ({
     globals.solutionParts = [];
     if (globals.solveMethod === "computer") return solveCube(globals.cube);
     const solveInParts =
-      globals.solveMethod === "fast" ? solveFast : solveLikeBeginner;
+      { fast: solveFast, full: solveFully }[globals.solveMethod] ??
+      solveLikeBeginner;
     globals.solutionParts = solveInParts(globals.cube);
     return parseAlgorithm(
       globals.solutionParts.map(({ moves }) => moves).join(" ")

@@ -24,13 +24,17 @@ import {
 } from "./solverTools.js";
 import {
   FAST_STAGES,
+  FULL_STAGES,
   MIDDLE_EDGES,
   PLL_STAGES,
+  YELLOW_CORNERS,
+  YELLOW_EDGES,
   getStage,
   isReachedInView,
   sortLetters,
 } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
+import { WHOLE_TOP } from "./wholeTop.js";
 
 const middleEdges = MIDDLE_EDGES.map(sortLetters);
 
@@ -360,3 +364,60 @@ export const makeSmoothSolver = (knownIds) => {
 };
 
 export const solveSmoothly = makeSmoothSolver(Object.keys(LAST_PIECES));
+
+// Where the yellow stickers of the last pieces are.
+const getTopKey = (view) =>
+  [...YELLOW_EDGES, ...YELLOW_CORNERS]
+    .map((name) => view[sortLetters(name)])
+    .map(({ U, ...others }) => U + sortLetters(Object.values(others)))
+    .sort()
+    .join();
+
+const SOLVED_TOP = Object.fromEntries(
+  [...YELLOW_EDGES, ...YELLOW_CORNERS]
+    .map(sortLetters)
+    .map((name) => [
+      name,
+      Object.fromEntries([...name].map((letter) => [letter, letter])),
+    ])
+);
+
+// The moves for each top, so that the solver does not have to try them all.
+const findTopMoves = () =>
+  new Map(
+    Object.entries(WHOLE_TOP).flatMap(([name, algorithm]) =>
+      TOP_TURNS.map((turn) => join(turn, algorithm)).map((moves) => [
+        getTopKey(turnStickers(SOLVED_TOP, invert(moves))),
+        { name, moves },
+      ])
+    )
+  );
+
+let topMoves;
+
+// One algorithm if it is known, or else the yellow cross first like Level 2.
+const makeWholeTopSolver = (knownNames) => (view) => {
+  topMoves ??= findTopMoves();
+  const { name, moves } = topMoves.get(getTopKey(view)) ?? {};
+  if (knownNames.includes(name)) {
+    return { note: { id: "wholeTop", name }, moves };
+  }
+  return reaches("fastYellowCross", view, "")
+    ? solveYellowFacePart(view)
+    : solveYellowCrossPart(view);
+};
+
+// Everything that the lessons teach. Only the names of the algorithms for the
+// whole top that are known.
+export const makeFullSolver = (knownNames) => {
+  const partSolvers = {
+    ...PART_SOLVERS,
+    pairs: solveFreePairsPart,
+    wholeTop: makeWholeTopSolver(knownNames),
+    lastPieces: makeLastPiecesSolver(Object.keys(LAST_PIECES)),
+  };
+  return (cube, lastStage) =>
+    solveInStages(cube, FULL_STAGES, partSolvers, lastStage);
+};
+
+export const solveFully = makeFullSolver(Object.keys(WHOLE_TOP));

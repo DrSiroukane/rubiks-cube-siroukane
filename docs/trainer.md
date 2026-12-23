@@ -6,7 +6,7 @@ The trainer is on the **Practise** tab. It shows a random case of the last layer
 
 ## Which cases
 
-There are 32 cases, the ones that [Level 2 and Level 3](lessons.md) teach. Choose the ones to train under **Choose the cases**. Until you choose, it trains the cases that you have seen in the lessons, or the yellow cross if you have not seen any.
+There are 82 cases, the ones that [Level 2 to Level 4](lessons.md) teach. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the yellow cross if you have not seen any.
 
 Each case has a level from 0 to 4:
 

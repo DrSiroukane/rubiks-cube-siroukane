@@ -23,7 +23,7 @@ import { formatTime } from "./stopwatch";
 import {
   MAX_LEVEL,
   TRAINER_CASES,
-  TRAINER_SETS,
+  TRAINER_GROUPS,
   getDefaultCases,
 } from "./trainerCases";
 import {
@@ -67,6 +67,24 @@ const CaseRow = ({ trainerCase, isChosen, result, onToggle }) => {
   );
 };
 
+const GroupHeader = ({ title, isChosen, onToggle }) => (
+  <ListSubheader
+    disableSticky
+    sx={{ display: "flex", justifyContent: "space-between" }}
+  >
+    {title}
+    <Button
+      size="small"
+      aria-label={
+        isChosen ? trainer.chooseNone(title) : trainer.chooseAll(title)
+      }
+      onClick={() => onToggle(!isChosen)}
+    >
+      {isChosen ? trainer.none : trainer.all}
+    </Button>
+  </ListSubheader>
+);
+
 const TrainerCard = ({ onStart }) => {
   const { chosenCases, results } = useSyncExternalStore(
     subscribeToTrainer,
@@ -83,6 +101,13 @@ const TrainerCard = ({ onStart }) => {
         ? current.filter((other) => other !== id)
         : [...current, id]
     );
+  };
+
+  const toggleGroup = (cases, isChosen) => {
+    const current = getTrainerState().chosenCases ?? getDefaultCases(doneSteps);
+    const ids = cases.map(({ id }) => id);
+    const others = current.filter((id) => !ids.includes(id));
+    chooseCases(isChosen ? [...others, ...ids] : others);
   };
 
   return (
@@ -119,14 +144,16 @@ const TrainerCard = ({ onStart }) => {
           </div>
         </AccordionSummary>
         <AccordionDetails sx={{ p: 0 }}>
-          {TRAINER_SETS.map(({ stageId, cases }) => (
+          {TRAINER_GROUPS.map(({ lessonId, cases }) => (
             <List
-              key={stageId}
+              key={lessonId}
               disablePadding
               subheader={
-                <ListSubheader disableSticky>
-                  {lessonTexts[stageId].title}
-                </ListSubheader>
+                <GroupHeader
+                  title={lessonTexts[lessonId].title}
+                  isChosen={cases.every(({ id }) => chosen.includes(id))}
+                  onToggle={(isChosen) => toggleGroup(cases, isChosen)}
+                />
               }
             >
               {cases.map((trainerCase) => (
