@@ -458,8 +458,8 @@ describe("move player", () => {
 
   it("turns the layer under a swipe, but not beside the cube", async () => {
     window.localStorage.setItem(
-      "rubiks-cube-middle-lock",
-      JSON.stringify({ isLocked: false })
+      "rubiks-cube-turn-mode",
+      JSON.stringify({ mode: "layers" })
     );
     mockSize();
     await openScreen("3x3 cube", "?animationSpeed=100");
@@ -474,11 +474,10 @@ describe("move player", () => {
     expect(getNames()).toEqual(["M'", "E"]);
   });
 
-  it("locks the middle layers for swipes until the user unlocks them", async () => {
+  it("lets the user choose what a swipe turns", async () => {
     mockSize();
     await openScreen("3x3 cube", "?animationSpeed=100");
-    const lock = screen.getByLabelText("Lock the middle layers");
-    expect(lock).toHaveAttribute("aria-pressed", "true");
+    const mode = screen.getByLabelText(/^What a swipe turns: Faces only/);
     await swipe(185, 210, 0, -50);
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
     expect(screen.getByText(/^The middle is locked/)).toBeInTheDocument();
@@ -487,15 +486,26 @@ describe("move player", () => {
     expect(getNames()).toHaveLength(1);
     expect(getNames()[0]).toMatch(/^R/);
 
-    fireEvent.click(lock);
-    expect(lock).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(mode);
+    expect(mode).toHaveAccessibleName(/Any layer/);
     await swipe(185, 210, 0, -50);
     expect(getNames()).toHaveLength(2);
     expect(getNames()[1]).toBe("M'");
 
-    fireEvent.click(lock);
+    // Two layers together: by swiping, with the buttons and with the keyboard.
+    fireEvent.click(mode);
+    expect(mode).toHaveAccessibleName(/Two layers together/);
     await swipe(185, 210, 0, -50);
     expect(getNames()).toHaveLength(2);
+    await swipe(255, 210, 0, -50);
+    fireEvent.click(screen.getByLabelText("Turn u'"));
+    fireEvent.keyDown(document.body, { key: "f" });
+    await wait(800);
+    expect(getNames().slice(2)).toEqual(["r", "u'", "f"]);
+    expect(screen.queryByLabelText("Turn R")).not.toBeInTheDocument();
+
+    fireEvent.click(mode);
+    expect(screen.getByLabelText("Turn R")).toBeInTheDocument();
   });
 
   it("is only shown on the 3x3x3 screen", async () => {

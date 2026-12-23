@@ -16,5 +16,9 @@ export const LAYERS = {
 // These have no key, as the small letters already turn single layers.
 export const WIDE_LAYERS = {
   r: "Right two layers",
+  l: "Left two layers",
+  u: "Top two layers",
+  d: "Bottom two layers",
   f: "Front two layers",
+  b: "Back two layers",
 };

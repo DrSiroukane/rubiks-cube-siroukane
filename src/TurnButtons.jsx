@@ -1,6 +1,7 @@
 import { StyledMove, StyledTurnButtons } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
 import { LAYERS, WIDE_LAYERS } from "./layers";
+import { widenTurn } from "./turnModes";
 
 const BASIC_LAYERS = "UDLRFBxyz";
 const FAST_LAYERS = "UDLRFByMrf";
@@ -15,11 +16,16 @@ const TurnButtons = ({
   isNarrow = false,
   isOptional = false,
   hasFastLayers = false,
+  turnMode,
 }) => {
   const threeAppActions = useThreeAppActions();
-  const notations = [...(hasFastLayers ? FAST_LAYERS : BASIC_LAYERS)].flatMap(
-    (layer) => [layer, `${layer}'`]
+  // A set, as some of the fast layers are wide already.
+  const layers = new Set(
+    [...(hasFastLayers ? FAST_LAYERS : BASIC_LAYERS)].map((layer) =>
+      widenTurn(layer, turnMode)
+    )
   );
+  const notations = [...layers].flatMap((layer) => [layer, `${layer}'`]);
 
   return (
     <StyledTurnButtons

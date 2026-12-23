@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Button, Typography } from "@mui/material";
-import { MiddleLock } from "../MiddleLock";
 import MoveList from "../MoveList";
 import PlayerControls from "../PlayerControls";
 import PracticeStatus from "../PracticeStatus";
@@ -13,6 +12,7 @@ import {
 import SolutionGuide from "../SolutionGuide";
 import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
+import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
 import { trainer, ui } from "../lessons/en";
 import { isGoalReached, needsMiddle } from "../lessons/lessons";
@@ -135,8 +135,8 @@ const TrainerPanel = ({ onBack }) => {
   return (
     <>
       <TopBar title={trainer.title} onBack={onBack} />
-      <MiddleLock
-        isLocked={!needsMiddle({ id: stageId })}
+      <TurnMode
+        mode={needsMiddle({ id: stageId }) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
       />
       <StyledPanel>

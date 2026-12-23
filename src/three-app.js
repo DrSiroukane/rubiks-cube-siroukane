@@ -5,7 +5,6 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast } from "./lessons/fastSolver";
-import { isMiddleTurn } from "./middleLockState";
 import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
 import {
@@ -21,6 +20,7 @@ import * as N from "./logic/notation";
 import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
+import { getSwipedTurn } from "./turnModes";
 
 const url = new URL(document.location);
 const searchParams = url.searchParams;
@@ -104,7 +104,7 @@ const threeApp = ({
     solutionParts: [],
     shownCase: undefined,
     canSwipe: true,
-    isMiddleLocked: false,
+    turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
   };
@@ -162,6 +162,7 @@ const threeApp = ({
       scrambleMoves: globals.scrambleMoves,
       scrambleEnabled: globals.scrambleEnabled,
       solveMethod: globals.solveMethod,
+      turnMode: globals.turnMode,
     };
   };
 
@@ -491,14 +492,11 @@ const threeApp = ({
     loadPlayer(parseAlgorithm(moves), moves !== "");
   };
 
-  const setMiddleLocked = (isMiddleLocked) => {
-    globals.isMiddleLocked = isMiddleLocked;
+  const turnBySwipe = (swipedNotation) => {
+    const notation = getSwipedTurn(swipedNotation, globals.turnMode);
+    if (notation) turn(notation);
+    else eventEmitter.emit(LOCKED_SWIPE_EVENT_NAME);
   };
-
-  const turnBySwipe = (notation) =>
-    globals.isMiddleLocked && isMiddleTurn(notation)
-      ? eventEmitter.emit(LOCKED_SWIPE_EVENT_NAME)
-      : turn(notation);
 
   // Makes a move chosen by the user. It counts as a step of the solution if it is
   // the right one. If not, it replaces the moves that have not been made yet.
@@ -831,6 +829,11 @@ const threeApp = ({
     if (globals.playerHasSolution) solve();
   };
 
+  const setTurnMode = (value) => {
+    globals.turnMode = value;
+    emitSettingsChanged();
+  };
+
   const setAnimationSpeed = (value) => {
     globals.animationSpeed = value;
     emitSettingsChanged();
@@ -899,12 +902,12 @@ const threeApp = ({
     removePlayerChangedListener,
     getPlayerState,
     showCase,
-    setMiddleLocked,
     addLockedSwipeListener,
     removeLockedSwipeListener,
     turn,
     solve,
     setSolveMethod,
+    setTurnMode,
     play: player.play,
     pause: player.pause,
     stepForward: player.stepForward,

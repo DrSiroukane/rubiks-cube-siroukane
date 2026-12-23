@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import LessonPanel from "./LessonPanel";
-import { MiddleLockButton } from "./MiddleLock";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
 import ScrambleButton from "./ScrambleButton";
@@ -12,6 +11,7 @@ import { ThreeAppActionsProvider } from "./context";
 import { app } from "./lessons/en";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
+import { TurnModeButton } from "./TurnMode";
 
 const getLayout = (playerEnabled, hasSidePanel) => {
   if (hasSidePanel) return "lessons";
@@ -21,7 +21,7 @@ const getLayout = (playerEnabled, hasSidePanel) => {
 const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
   <>
     <TopBar title={title} onBack={backToMainMenu}>
-      {options.playerEnabled && <MiddleLockButton />}
+      {options.playerEnabled && <TurnModeButton />}
       {showSettings && (
         <SettingsButton
           showSettings={showSettings}

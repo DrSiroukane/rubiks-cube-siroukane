@@ -6,7 +6,6 @@ import {
   StyledStages,
 } from "./LessonPanel.styles";
 import LessonText from "./LessonText";
-import { MiddleLock } from "./MiddleLock";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PlayerControls from "./PlayerControls";
@@ -20,6 +19,7 @@ import {
 import SolutionGuide from "./SolutionGuide";
 import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
+import { TurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
 import { lessons as lessonTexts, ui } from "./lessons/en";
 import {
@@ -227,7 +227,10 @@ const LessonPanel = ({ onBack }) => {
           onSelect={goToLesson}
         />
       </TopBar>
-      <MiddleLock isLocked={!needsMiddle(lesson)} hint={ui.middleNotNeeded} />
+      <TurnMode
+        mode={needsMiddle(lesson) ? "layers" : "faces"}
+        hint={ui.middleNotNeeded}
+      />
       <StyledPanel>
         <StyledWords key={step.key}>
           <StepButtons step={step} doneSteps={doneSteps} onSelect={goToStep} />

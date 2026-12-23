@@ -3,15 +3,15 @@ import {
   Lock as LockIcon,
   LockOpen as LockOpenIcon,
 } from "@mui/icons-material";
-import { IconButton, Snackbar } from "@mui/material";
+import { IconButton, Snackbar, Typography } from "@mui/material";
 import { LOW } from "./Screen.styles";
 import { useThreeAppActions } from "./context";
 import { ui } from "./lessons/en";
 import {
-  isMiddleLocked,
-  subscribeToMiddleLock,
-  toggleMiddleLock,
-} from "./middleLockState";
+  chooseNextTurnMode,
+  getTurnMode,
+  subscribeToTurnMode,
+} from "./turnModes";
 
 const HINT_TIME = 3000;
 
@@ -28,14 +28,14 @@ const ABOVE_CUBE = {
   "& .MuiSnackbarContent-root": { minWidth: 0, flexGrow: 0, py: 0, px: 1.5 },
 };
 
-// Locks the middle layers for swipes, and says so when someone tries.
-export const MiddleLock = ({ isLocked, hint, message, onClose }) => {
+// Sets what a swipe turns, and says why when a swipe turns nothing.
+export const TurnMode = ({ mode, hint, message, onClose }) => {
   const threeAppActions = useThreeAppActions();
   const [isHintShown, setIsHintShown] = useState(false);
 
   useEffect(() => {
-    threeAppActions.setMiddleLocked(isLocked);
-  }, [threeAppActions, isLocked]);
+    threeAppActions.setTurnMode(mode);
+  }, [threeAppActions, mode]);
 
   useEffect(() => {
     const showHint = () => setIsHintShown(true);
@@ -53,7 +53,7 @@ export const MiddleLock = ({ isLocked, hint, message, onClose }) => {
   return (
     <Snackbar
       key={message ?? hint}
-      open={Boolean(message) || (isLocked && isHintShown)}
+      open={Boolean(message || (hint && isHintShown))}
       message={message ?? hint}
       autoHideDuration={HINT_TIME}
       anchorOrigin={{ vertical: "top", horizontal: "center" }}
@@ -65,14 +65,26 @@ export const MiddleLock = ({ isLocked, hint, message, onClose }) => {
   );
 };
 
-// For the free cube, where the user can choose at any moment.
-export const MiddleLockButton = () => {
-  const isLocked = useSyncExternalStore(subscribeToMiddleLock, isMiddleLocked);
-  const [message, setMessage] = useState(null);
+const ICONS = {
+  faces: <LockIcon />,
+  layers: <LockOpenIcon />,
+  // As wide as an icon, so that nothing moves.
+  wide: (
+    <Typography component="span" sx={{ width: 24, fontWeight: 700 }}>
+      Rw
+    </Typography>
+  ),
+};
 
-  const toggle = (event) => {
-    toggleMiddleLock();
-    setMessage(isMiddleLocked() ? ui.middleLocked : ui.middleUnlocked);
+// For the free cube, where the user can choose at any moment.
+export const TurnModeButton = () => {
+  const mode = useSyncExternalStore(subscribeToTurnMode, getTurnMode);
+  const [message, setMessage] = useState(null);
+  const label = ui.turnMode(ui.turnModes[mode]);
+
+  const chooseNext = (event) => {
+    chooseNextTurnMode();
+    setMessage(ui.turnModes[getTurnMode()]);
     // Let the keyboard turn the cube again.
     event.currentTarget.blur();
   };
@@ -82,16 +94,15 @@ export const MiddleLockButton = () => {
       <IconButton
         color="inherit"
         size="large"
-        aria-label={ui.lockMiddle}
-        aria-pressed={isLocked}
-        title={ui.lockMiddle}
-        onClick={toggle}
+        aria-label={label}
+        title={label}
+        onClick={chooseNext}
       >
-        {isLocked ? <LockIcon /> : <LockOpenIcon />}
+        {ICONS[mode]}
       </IconButton>
-      <MiddleLock
-        isLocked={isLocked}
-        hint={ui.middleLockedHint}
+      <TurnMode
+        mode={mode}
+        hint={ui.lockedHints[mode]}
         message={message}
         onClose={() => setMessage(null)}
       />

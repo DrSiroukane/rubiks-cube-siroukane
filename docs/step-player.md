@@ -14,7 +14,17 @@ You can also turn the cube yourself. If you make the next move of the solution, 
 
 Swipe on the cube to turn the layer under your finger, in the direction of the swipe. One swipe is a quarter turn. Drag beside the cube to look at it from another side, and pinch beside it to zoom.
 
-The lock at the top is for the middle layers. While it is closed, a swipe does not turn them, so that it cannot happen by accident. The keyboard and the **M** button still do. The browser remembers your choice. In the lessons and the trainer, the middle layers are locked by themselves wherever they are not needed, which is everywhere before the last edges of Level 2.
+The button at the top chooses what a swipe turns, at any moment:
+
+| Button      | A swipe turns                                              |
+| ----------- | ---------------------------------------------------------- |
+| Closed lock | The faces only, so that the middle cannot turn by accident |
+| Open lock   | Any layer, also the middle                                 |
+| **Rw**      | Two layers together: a swipe that would do `R` does `Rw`   |
+
+With **Rw**, the turn buttons and the keyboard turn two layers too. The move list writes `Rw` as `r`, like the lessons. The keyboard and the **M** button always turn the middle. The browser remembers your choice. In the lessons and the trainer, the middle is locked by itself wherever it is not needed, which is everywhere before the last edges of Level 2.
+
+The rules are in `src/turnModes.js`, in one place, so that bigger cubes can use them too.
 
 In a lesson you can swipe when it is your turn. While you watch the moves, dragging only looks around.
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useThreeAppActions } from "./context";
 import { LAYERS } from "./layers";
+import { widenTurn } from "./turnModes";
 
 const LAYERS_BY_KEY = Object.fromEntries(
   Object.keys(LAYERS).map((layer) => [layer.toLowerCase(), layer])
@@ -28,8 +29,11 @@ export const usePlayer = () => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.target.closest?.("select")) return;
       const layer = LAYERS_BY_KEY[e.key.toLowerCase()];
-      if (layer)
-        return threeAppActions.turn(`${layer}${e.shiftKey ? "'" : ""}`);
+      if (layer) {
+        const notation = `${layer}${e.shiftKey ? "'" : ""}`;
+        const { turnMode } = threeAppActions.getSettings();
+        return threeAppActions.turn(widenTurn(notation, turnMode));
+      }
       if (e.shiftKey) return;
       switch (e.key) {
         case "ArrowLeft":
