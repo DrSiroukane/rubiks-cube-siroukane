@@ -135,6 +135,10 @@ export const trainer = {
     "lastPieces/aBack": "A, matching corners at the back (Aa)",
     "lastPieces/aRight": "A, matching corners on the right (Ab)",
     "lastPieces/e": "E",
+    "lastPieces/rRight": "R, right hand (Rb)",
+    "lastPieces/rLeft": "R, left hand (Ra)",
+    "lastPieces/v": "V",
+    "lastPieces/y": "Y",
   },
 };
 
@@ -348,6 +352,14 @@ export const explanations = {
     "One corner has a matching pair on both sides: hold it in front on the left. The side with two matching corners is on the right, so do `R2 B2 R F R' B2 R F' R`.",
   e: () =>
     "Nothing matches on any side. Turn the top until the corner in front on the right has the colour of the edge in front, then do `R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2`.",
+  rRight: () =>
+    "One side has two matching corners: hold it in front. The only pair touches it on the left, so do `R' U2 R U2 R' F R U R' U' R' F' R2`.",
+  rLeft: () =>
+    "One side has two matching corners: hold it in front. The only pair touches it on the right, so do `L U2 L' U2 L F' L' U' L U L F L2`.",
+  v: () =>
+    "One corner has a matching pair on both sides, but no side has two matching corners. Hold the good corner in front on the left and do `R' U R' U' y R' F' R2 U' R' U R' F R F`.",
+  y: () =>
+    "No side has two matching corners, and there are two pairs at different corners. Hold one pair in front on the left and the other on the right side, at the back. Then do `F R U' R' U' R U R' F' R U R' U' R' F R F'`.",
 };
 
 export const lessons = {
@@ -1606,7 +1618,93 @@ export const lessons = {
         title: "Practise: random cubes",
         text: [
           "Any of the 21 cases can come. With two packs, you can finish more than half of all cubes in one go. For the others, do your two steps.",
-          "Be careful with one of them: a corner with two pairs, but no side with two matching corners. That is not an A. It comes in a later pack.",
+          "Be careful with one of them: a corner with two pairs, but no side with two matching corners. That is not an A. It comes in the next pack.",
+        ],
+      },
+    },
+  },
+  countPairs: {
+    title: "Pack 3: one pair or two",
+    steps: {
+      look: {
+        title: "Count the pairs",
+        text: [
+          "Find the side with two matching corners and hold it in front. Here it has two green corners.",
+          "Now count the pairs on the other sides. There is only one: it is on the left, and it touches the front. This is an R.",
+          "Pairs that touch the front on both sides? That is the T, and you know it. A pair that does not touch the front is a G, which comes in a later pack.",
+        ],
+      },
+      rRight: {
+        title: "R with the right hand",
+        text: [
+          "The pair touches the front on the left.",
+          "`R' U2 R U2 R' F R U R' U' R' F' R2`",
+          "Your four moves are in the middle again. `R' F` comes before them, and `R' F' R2` after them.",
+        ],
+        notes: [
+          "The start is new: `R' U2 R U2`.",
+          "`R' F`",
+          "The four moves that you know.",
+          "The end: `R' F' R2`, and only the top is left.",
+          "Turn the top until it matches.",
+        ],
+      },
+      rLeft: {
+        title: "R with the left hand",
+        text: [
+          "The pair touches the front on the right.",
+          "`L U2 L' U2 L F' L' U' L U L F L2`",
+          "It is the other R in a mirror, just like the two Js. Do both slowly, one after the other.",
+        ],
+        notes: [
+          "`R' U2 R U2` in the mirror.",
+          "`L F'`",
+          "The four moves in the mirror.",
+          "The end: `L F L2`.",
+          "Turn the top until it matches.",
+        ],
+      },
+      v: {
+        title: "The V",
+        text: [
+          "One corner has a pair on both sides, like an A. But no side has two matching corners.",
+          "Hold the good corner in front on the left: `R' U R' U' y R' F' R2 U' R' U R' F R F`.",
+          "Instead of `U' y`, many people turn the two lower layers together. That is written `d'`, and it does the same.",
+        ],
+        notes: [
+          "The start, and then turn the whole cube with `y`.",
+          "`R' F' R2`",
+          "`U' R' U`",
+          "The end: `R' F R F`.",
+          "Turn the top until it matches.",
+        ],
+      },
+      y: {
+        title: "The Y: you know it already",
+        text: [
+          "Again two pairs and no matching corners, but the pairs are at different corners.",
+          "Hold one pair in front on the left. The other one is then on the right side, at the back.",
+          "This is your algorithm for corners without a matching side. Held like this, it finishes the edges too: `F R U' R' U' R U R' F' R U R' U' R' F R F'`.",
+        ],
+        notes: [
+          "The start: `F R U' R' U'`.",
+          "`R U R' F'`",
+          "The four moves that you know.",
+          "The end: `R' F R F'`. Corners and edges are done!",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Are there two matching corners on one side? Hold them in front. Your hand is the one on the side without the pair.",
+          "If not, look at the two pairs. At the same corner it is the V, and at different corners it is the Y.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: [
+          "Any of the 21 cases can come. With three packs, you can finish three out of four cubes in one go. For the others, do your two steps.",
+          "Do not hurry. Look at two or three sides first, and say the name of the case before you turn.",
         ],
       },
     },

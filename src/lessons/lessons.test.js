@@ -29,6 +29,7 @@ import {
   countStages,
   getStagesOf,
   locateStickers,
+  viewStickers,
 } from "./stages.js";
 
 const getStep = (lessonId, stepId) =>
@@ -179,7 +180,7 @@ describe("steps", () => {
 
   it("only practises what has a goal", () => {
     for (const step of STEPS.filter(isPractice)) expect(step.goal).toBeTruthy();
-    expect(LESSONS.at(-1).id).toBe("onlyCorners");
+    expect(LESSONS.at(-1).id).toBe("countPairs");
   });
 });
 
@@ -472,6 +473,16 @@ describe("what the lessons say", () => {
     }
   });
 
+  // What the left hand does when it copies the right hand.
+  const mirror = (algorithm) =>
+    algorithm
+      .split(" ")
+      .map(([face, suffix = ""]) => {
+        const mirrored = { R: "L", U: "U", F: "F" }[face];
+        return `${mirrored}${{ "": "'", "'": "", 2: "2" }[suffix]}`;
+      })
+      .join(" ");
+
   // The three stickers on top of a side, from left to right.
   const getSideOnTop = (cube, side) => {
     const [left, right] = { F: "LR", R: "FB", B: "RL", L: "BF" }[side];
@@ -566,6 +577,34 @@ describe("what the lessons say", () => {
     );
   });
 
+  it.each([
+    ["look", { F: "corners", R: null, B: null, L: "right" }],
+    ["rRight", { F: "corners", R: null, B: null, L: "right" }],
+    ["rLeft", { F: "corners", R: "left", B: null, L: null }],
+    ["v", { F: "left", R: null, B: null, L: "right" }],
+    ["y", { F: "left", R: "right", B: null, L: null }],
+  ])("countPairs/%s: the stickers match where it says", (id, expected) => {
+    const cube = makeStepCube(getStep("countPairs", id));
+    // The V ends with another side in front than it starts with.
+    const view = viewStickers(cube);
+    const matches = Object.fromEntries(
+      Object.entries(getMatches(cube)).map(([side, match]) => [
+        view[side][side],
+        match,
+      ])
+    );
+    expect(matches).toEqual(expected);
+    if (id === "look") expect(getSideOnTop(cube, "F")[0]).toBe("F");
+  });
+
+  it("countPairs: the two Rs are mirrored, and d' is the same as U' y", () => {
+    const { rRight, rLeft, v } = LAST_PIECES;
+    expect(rLeft).toBe(mirror(rRight));
+    expect(locateStickers(makeCube(v.replace("U' y", "d'")))).toEqual(
+      locateStickers(makeCube(v))
+    );
+  });
+
   it("lastPieces: the two corners are the same if only edges are wrong", () => {
     const cube = makeStepCube(getStep("lastEdges", "frontToRight"));
     const [a, b, c] = getSideOnTop(cube, "F");
@@ -579,12 +618,7 @@ describe("what the lessons say", () => {
     expect(SWAP_RIGHT_CORNERS).toBe(`${start} R U R' F'`);
     expect(`${jRight} U'`).toBe(`R U R' F' ${start}`);
     expect(f).toBe(`R' U' F' ${SWAP_RIGHT_CORNERS.slice(0, -3)} U R`);
-    const mirrored = jRight.split(" ").map((move) => {
-      const [face, suffix = ""] = move;
-      const mirror = { R: "L", U: "U", F: "F" }[face];
-      return `${mirror}${{ "": "'", "'": "", 2: "2" }[suffix]}`;
-    });
-    expect(jLeft).toBe(mirrored.join(" "));
+    expect(jLeft).toBe(mirror(jRight));
   });
 
   it.each([

@@ -7,7 +7,7 @@ There are four levels:
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
 - **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms. It ends with two lessons for a smoother solve: pairs at all four places, and looking ahead.
-- **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in packs of three that belong together, and the first two packs are ready. For a case that is not taught yet, the two steps of Level 2 always work.
+- **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in packs of three that belong together, and the first three packs are ready. For a case that is not taught yet, the two steps of Level 2 always work.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 

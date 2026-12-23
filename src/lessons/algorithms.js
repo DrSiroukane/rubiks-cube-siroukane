@@ -58,4 +58,9 @@ export const LAST_PIECES = {
   aBack: "R' F R' B2 R F' R' B2 R2",
   aRight: "R2 B2 R F R' B2 R F' R",
   e: "R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2",
+  rRight: "R' U2 R U2 R' F R U R' U' R' F' R2",
+  rLeft: "L U2 L' U2 L F' L' U' L U L F L2",
+  v: "R' U R' U' y R' F' R2 U' R' U R' F R F",
+  // The same as in Level 2, but it does everything if the cube is held right.
+  y: SWAP_DIAGONAL_CORNERS,
 };

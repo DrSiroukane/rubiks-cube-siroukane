@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   invertAlgorithm,
   makeCube,
@@ -19,6 +19,7 @@ import {
   needsMiddle,
   solveFrom,
 } from "./lessons.js";
+import { HOLDS, join } from "./solverTools.js";
 import {
   FAST_STAGES,
   MIDDLE_EDGES,
@@ -230,7 +231,12 @@ describe("the packs of Level 3", () => {
       [JSON.stringify(start), { view: start, setup: "" }],
     ]);
     for (const { view, setup } of cases.values()) {
-      for (const mixer of getStage("lastPieces").mixers) {
+      for (const algorithm of getStage("lastPieces").mixers) {
+        // Some algorithms turn the whole cube, so hold it as before.
+        const hold = HOLDS.find(
+          (turn) => turnStickers(view, join(algorithm, turn)).F.F === view.F.F
+        );
+        const mixer = join(algorithm, hold);
         const next = turnStickers(view, mixer);
         const key = JSON.stringify(next);
         if (cases.has(key)) continue;
@@ -242,38 +248,105 @@ describe("the packs of Level 3", () => {
   const allCases = makeAllCases();
   const TURNS_OF_THE_TOP = /^(U['2]?)?$/;
 
-  const countInOneGo = (solve) =>
-    allCases.filter(({ setup }) => {
-      const parts = solve(makeCube(setup), "lastPieces").filter(
-        ({ moves }) => !TURNS_OF_THE_TOP.test(moves)
+  // For each pack, the algorithms that its solver uses for every case.
+  const usedIds = {};
+  beforeAll(() => {
+    for (const id of Object.keys(PACKS)) {
+      const { solve } = LESSONS.find((lesson) => lesson.id === id);
+      usedIds[id] = allCases.map(({ setup }) =>
+        solve(makeCube(setup), "lastPieces")
+          .filter(({ moves }) => !TURNS_OF_THE_TOP.test(moves))
+          .map(({ note }) => note.id)
       );
-      return parts.length <= 1;
-    }).length;
+    }
+  }, 120_000);
 
-  it("finish more than half of all cubes in one go after two packs", () => {
+  // "More than half" after two packs, and "three out of four" after three.
+  it("finish more and more cubes in one go", () => {
     expect(allCases).toHaveLength(288);
-    const [first, second] = Object.keys(PACKS).map((id) =>
-      countInOneGo(LESSONS.find((lesson) => lesson.id === id).solve)
+    const counts = Object.values(usedIds).map(
+      (cases) => cases.filter((ids) => ids.length <= 1).length
     );
-    expect(first).toBeLessThan(288 / 2);
-    expect(second).toBeGreaterThan(288 / 2);
-  }, 60_000);
+    expect(counts).toEqual([116, 156, (288 * 3) / 4]);
+  });
+
+  // The stickers on top of each side, from left to right.
+  const getRows = (view) =>
+    [
+      ["F", "L", "R"],
+      ["R", "F", "B"],
+      ["B", "R", "L"],
+      ["L", "B", "F"],
+    ].map(([side, left, right]) =>
+      [[left], [], [right]].map((others) => {
+        const place = sortLetters(["U", side, ...others]);
+        const piece = Object.values(view).find(
+          (faces) => sortLetters(Object.values(faces)) === place
+        );
+        return Object.keys(piece).find((letter) => piece[letter] === side);
+      })
+    );
+
+  // What the lessons tell the learner to look for.
+  const recognise = (view) => {
+    const rows = getRows(view);
+    const isPairLeft = rows.map(([a, b, c]) => a === b && b !== c);
+    const isPairRight = rows.map(([a, b, c]) => a !== b && b === c);
+    if (rows.some(([a, b, c]) => a === b && b === c)) return "finishedSide";
+    const numPairs = [...isPairLeft, ...isPairRight].filter(Boolean).length;
+    const corners = rows.flatMap(([a, , c], side) => (a === c ? [side] : []));
+    const hasGoodCorner = rows.some(
+      (_, side) => isPairLeft[side] && isPairRight[(side + 3) % 4]
+    );
+    if (corners.length === 1) {
+      const touchesRight = isPairLeft[(corners[0] + 1) % 4];
+      const touchesLeft = isPairRight[(corners[0] + 3) % 4];
+      if (hasGoodCorner) return "a";
+      if (touchesLeft && touchesRight) return "t";
+      if (touchesLeft && numPairs === 1) return "rRight";
+      if (touchesRight && numPairs === 1) return "rLeft";
+      return "g";
+    }
+    if (corners.length === 0 && hasGoodCorner) return "v";
+    if (corners.length === 0 && numPairs === 2) return "y";
+    if (corners.length === 0 && numPairs === 0) return "e";
+    return "other";
+  };
+
+  it("can be told apart the way that the lessons say", () => {
+    const NAMES = {
+      aBack: "a",
+      aRight: "a",
+      jRight: "finishedSide",
+      jLeft: "finishedSide",
+      f: "finishedSide",
+    };
+    const seen = {};
+    allCases.forEach(({ view }, index) => {
+      const ids = Object.values(usedIds).at(-1)[index];
+      const name = recognise(view);
+      seen[name] = (seen[name] ?? 0) + 1;
+      const [id] = ids;
+      if (id in LAST_PIECES) expect(name).toBe(NAMES[id] ?? id);
+      if (name in LAST_PIECES) expect(id).toBe(name);
+      if (name === "a") expect(NAMES[id]).toBe("a");
+      if (name === "t") expect(ids).toEqual(["sameCorners"]);
+    });
+    expect(seen).toMatchObject({ a: 32, t: 16, rRight: 16, rLeft: 16 });
+    expect(seen).toMatchObject({ v: 16, y: 16, e: 8, g: 64 });
+  });
 
   it("only help with algorithms that were already taught", () => {
     const known = [];
     for (const [id, names] of Object.entries(PACKS)) {
       known.push(...names);
-      const { solve } = LESSONS.find((lesson) => lesson.id === id);
       const used = new Set(
-        allCases
-          .flatMap(({ setup }) => solve(makeCube(setup), "lastPieces"))
-          .map(({ note }) => note.id)
-          .filter((noteId) => noteId in LAST_PIECES)
+        usedIds[id].flat().filter((usedId) => usedId in LAST_PIECES)
       );
       expect([...used].sort()).toEqual([...known].sort());
     }
     expect(known.sort()).toEqual(Object.keys(LAST_PIECES).sort());
-  }, 60_000);
+  });
 });
 
 describe("the text about the corners", () => {

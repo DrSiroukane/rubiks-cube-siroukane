@@ -76,6 +76,7 @@ const makeStageLesson = (id, steps, level = 1, stageId = id) => {
 export const PACKS = {
   finishedSide: ["jRight", "jLeft", "f"],
   onlyCorners: ["aBack", "aRight", "e"],
+  countPairs: ["rRight", "rLeft", "v", "y"],
 };
 
 // The help in a pack only uses the algorithms up to there.
@@ -486,6 +487,25 @@ export const LESSONS = [
     {
       id: "e",
       moves: ["R2 U R' U' y", REPEATED, REPEATED, "R U R' y'", "R U' R2"],
+    },
+  ]),
+  makePackLesson("countPairs", [
+    { id: "look", setup: invertAlgorithm(`${LAST_PIECES.rRight} U'`) },
+    {
+      id: "rRight",
+      moves: ["R' U2 R U2", "R' F", REPEATED, "R' F' R2", "U'"],
+    },
+    {
+      id: "rLeft",
+      moves: ["L U2 L' U2", "L F'", "L' U' L U", "L F L2", "U"],
+    },
+    {
+      id: "v",
+      moves: ["R' U R' U' y", "R' F' R2", "U' R' U", "R' F R F", "U'"],
+    },
+    {
+      id: "y",
+      moves: ["F R U' R' U'", "R U R' F'", REPEATED, "R' F R F'"],
     },
   ]),
 ];
