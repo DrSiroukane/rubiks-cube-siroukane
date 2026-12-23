@@ -14,10 +14,11 @@ export const ui = {
   done: "Done",
   clearProgress: "Clear progress",
   confirmClear:
-    "Remove all the ticks and the trainer results? This cannot be undone.",
+    "Remove all the ticks, the trainer results and your solve times? This cannot be undone.",
   back: "Back",
   next: "Next",
   yourTurn: "Your turn",
+  solveForTick: "Solve it to get the ✓",
   makeTheseMoves: "Make these moves:",
   wellDone: "Well done!",
   tryAnother: "Try another",
@@ -43,6 +44,8 @@ export const app = {
   puzzle: (size) => `${size}x${size} cube`,
   lessonsDone: (count, total) => `${count} of ${total} lessons done`,
   stepsDone: (count, total) => `${count} of ${total} steps`,
+  exercisesLeft: (count) =>
+    `${count} ${count === 1 ? "exercise" : "exercises"} to solve`,
   comingSoon: "Lessons coming soon",
 
   practiseIntro: "Every exercise of the lessons, with a new cube each time.",
@@ -111,6 +114,44 @@ export const trainer = {
     "lastEdges/opposite": "Opposite sides",
     "lastEdges/neighbours": "Neighbours",
   },
+};
+
+export const timer = {
+  title: "Solve timer",
+  intro:
+    "Mix your own cube, solve it, and see how fast you are. It keeps your best time and averages.",
+  start: "Start the timer",
+  summary: (count, best) =>
+    `${count} ${count === 1 ? "solve" : "solves"} · Best: ${best}`,
+
+  howToHold:
+    "Hold your cube with white on top and green in front. Then do these turns, and compare it with the picture.",
+  scramble: "Turns to mix your cube",
+  mixing: "Mixing…",
+  picture: "The mixed cube, folded open with white on top and green in front",
+  newScramble: "New mix",
+
+  hints: {
+    idle: "Hold here, then let go to start.",
+    keyboard: "The space bar works too.",
+    holding: "Keep holding…",
+    ready: "Let go to start!",
+    running: "Touch anywhere to stop",
+    stopped: "Stopped",
+  },
+  newBest: "New best time!",
+
+  solves: (count) => `${count} ${count === 1 ? "solve" : "solves"}`,
+  last: "Last",
+  best: "Best",
+  time: "Time",
+  averageOf: (count) => `Average of ${count}`,
+
+  lastSolve: "Last solve",
+  plusTwo: "+2 s",
+  notSolved: "Not solved",
+  delete: "Delete",
+  confirmDelete: "Delete your last solve?",
 };
 
 // Named after the faces where the colours belong.
@@ -185,6 +226,8 @@ export const explanations = {
     count === 2
       ? "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces right: do `R' D' R D` twice."
       : "Turn only the top to bring a twisted corner to the front on the right. Its yellow sticker faces you: do `R' D' R D` four times.",
+  finishTwist: () =>
+    "You are in the middle of twisting a corner. The rest of the cube looks broken, but it comes back. Finish `R' D' R D` until the corner is in front on top again.",
   lastTurn: () => "Every corner is right. Turn the top until it matches.",
 
   bringPair: ({ piece }) =>

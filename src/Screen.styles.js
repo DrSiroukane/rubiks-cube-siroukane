@@ -54,6 +54,10 @@ export const StyledScreen = styled.div`
     }
   }
 
+  &[data-busy="true"] > header {
+    visibility: hidden;
+  }
+
   #visualisation-container {
     grid-area: cube;
     position: relative;

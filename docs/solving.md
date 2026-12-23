@@ -42,6 +42,8 @@ For 3×3, the solver replays the scramble on an internal cube model, runs Kociem
 
 If the solver fails, the app falls back to reversing the scramble.
 
+The [solve timer](timer.md) mixes in another way, in which every position of the cube is equally likely.
+
 ## Links
 
 ### Cube & notation

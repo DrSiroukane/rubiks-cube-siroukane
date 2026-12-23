@@ -30,7 +30,9 @@ import {
   WHITE_EDGES,
   YELLOW_CORNERS,
   YELLOW_EDGES,
+  countStagesInView,
   sortLetters,
+  viewStickers,
 } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
 
@@ -275,6 +277,8 @@ const solveTwistCornersPart = (view) => {
   };
 };
 
+const TWIST_STAGE = "twistCorners";
+
 const PART_SOLVERS = {
   cross: solveCrossPart,
   corners: solveCornersPart,
@@ -285,7 +289,48 @@ const PART_SOLVERS = {
   twistCorners: solveTwistCornersPart,
 };
 
+const TWIST_MOVES = CORNER_TWIST.split(" ");
+
+// The rest of the four moves that a learner may be in the middle of. An odd
+// number of rounds leaves the corner below, and one more brings it back.
+const TWIST_ENDINGS = ["", CORNER_TWIST].flatMap((round) =>
+  TWIST_MOVES.map((_, index) =>
+    join(index === 0 ? "" : TWIST_MOVES.slice(index).join(" "), round)
+  )
+);
+
+// Twisting the corners mixes the rest of the cube until the last one is right.
+// Someone who is in the middle of it must go on, and not start again. Gives
+// nothing if that does not solve the cube.
+const finishTwisting = (cube, lastStage = TWIST_STAGE) => {
+  const start = viewStickers(cube);
+  const isBroken =
+    countStagesInView(start) < STAGES.findIndex(({ id }) => id === TWIST_STAGE);
+  if (lastStage !== TWIST_STAGE || !isBroken || start.D.D !== "D") return null;
+
+  for (const ending of TWIST_ENDINGS) {
+    const parts = [];
+    let view = start;
+    const add = (part) => {
+      parts.push({ stage: TWIST_STAGE, ...part });
+      view = turnStickers(view, part.moves);
+    };
+
+    if (ending) add({ note: { id: "finishTwist" }, moves: ending });
+    // Four corners at most, and the last turn of the top.
+    for (let i = 0; i <= yellowCorners.length; i++) {
+      if (countStagesInView(view) === STAGES.length) return parts;
+      const part = solveTwistCornersPart(view);
+      if (part.moves === undefined) break;
+      add(part);
+    }
+    if (countStagesInView(view) === STAGES.length) return parts;
+  }
+  return null;
+};
+
 // Gives the parts of a solution, up to and including the last stage wanted:
 // [{ stage: "cross", note: { id: "lift", piece: "DF" }, moves: "U R" }, ...]
 export const solveLikeBeginner = (cube, lastStage) =>
+  finishTwisting(cube, lastStage) ??
   solveInStages(cube, STAGES, PART_SOLVERS, lastStage);

@@ -16,6 +16,7 @@ import {
   LESSONS,
   STEPS,
   countDoneSteps,
+  countExercisesLeft,
   getNextStep,
   isLessonDone,
 } from "../lessons/lessons";
@@ -56,6 +57,15 @@ const ContinueCard = ({ lastStep, onOpenStep }) => {
   );
 };
 
+// Says what is left, as a step that is only read gets a tick by itself.
+const describeLesson = (lesson, doneSteps) => {
+  const numLeft = countExercisesLeft(lesson, doneSteps);
+  return [
+    app.stepsDone(countDoneSteps([lesson], doneSteps), lesson.steps.length),
+    ...(numLeft > 0 ? [app.exercisesLeft(numLeft)] : []),
+  ].join(" · ");
+};
+
 const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
   const numDone = lessons.filter((lesson) =>
     isLessonDone(lesson, doneSteps)
@@ -76,10 +86,7 @@ const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
             <StepRow
               key={lesson.id}
               title={lessonTexts[lesson.id].title}
-              details={app.stepsDone(
-                countDoneSteps([lesson], doneSteps),
-                lesson.steps.length
-              )}
+              details={describeLesson(lesson, doneSteps)}
               isDone={isLessonDone(lesson, doneSteps)}
               onClick={() => onOpenStep(getNextStep(lesson, doneSteps))}
             />

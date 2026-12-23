@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { makeCube, parseAlgorithm } from "../logic/moves3x3.js";
+import {
+  invertAlgorithm,
+  makeCube,
+  parseAlgorithm,
+} from "../logic/moves3x3.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
 import { solveFast } from "./fastSolver.js";
@@ -147,6 +151,29 @@ describe("the text about the corners", () => {
       viewStickers(makeCube("U R U' R'"))
     );
   });
+});
+
+describe("help in the middle of twisting the corners", () => {
+  const TWIST = "R' D' R D";
+  const rounds = (count) => Array(count).fill(TWIST).join(" ");
+  // One corner needs two rounds, and the next one four.
+  const solution = [rounds(2), "U", rounds(4), "U'"].join(" ").split(" ");
+  const setup = invertAlgorithm(solution.join(" "));
+
+  it.each(solution.map((_, index) => index))(
+    "goes on after %i moves instead of starting again",
+    (numMade) => {
+      const start = [setup, ...solution.slice(0, numMade)].join(" ");
+      const parts = solveLikeBeginner(makeCube(start));
+      expect(parts.every(({ stage }) => stage === "twistCorners")).toBe(true);
+      const moves = parts.map((part) => part.moves).join(" ");
+      expect(moves.split(" ").length).toBeLessThanOrEqual(solution.length + 8);
+      expect(countStages(makeCube(`${start} ${moves}`))).toBe(STAGES.length);
+      parts.forEach(({ note }) =>
+        expect(explanations[note.id](note)).toBeTruthy()
+      );
+    }
+  );
 });
 
 describe("solveFrom", () => {

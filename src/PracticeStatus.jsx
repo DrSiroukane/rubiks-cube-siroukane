@@ -3,7 +3,7 @@ import { Typography } from "@mui/material";
 import { ui } from "./lessons/en";
 
 // Next to the buttons at the bottom, so that it is always in sight.
-const PracticeStatus = ({ isDone }) => (
+const PracticeStatus = ({ isDone, task = ui.yourTurn }) => (
   <Typography
     role="status"
     sx={{
@@ -15,7 +15,7 @@ const PracticeStatus = ({ isDone }) => (
     }}
   >
     {isDone && <DoneIcon fontSize="small" />}
-    {isDone ? ui.wellDone : ui.yourTurn}
+    {isDone ? ui.wellDone : task}
   </Typography>
 );
 

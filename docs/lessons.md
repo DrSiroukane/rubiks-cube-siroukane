@@ -10,7 +10,7 @@ There are three levels:
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
-Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself.
+Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. The list of lessons says how many exercises are left.
 
 ## Files
 

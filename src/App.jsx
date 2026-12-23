@@ -3,11 +3,13 @@ import { getCubeOptions } from "./cubeOptions";
 import HomeScreen from "./home/HomeScreen";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
+import TimerScreen from "./timer/TimerScreen";
 import { useQueryParams } from "./useQueryParams";
 
 const SCREENS = [
   { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
   { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
+  { id: "timer" },
   { id: "cube2", cubeSize: 2 },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4 },
@@ -41,6 +43,8 @@ const App = () => {
     saveLastStep(step.key);
     openScreen("learn3");
   };
+
+  if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
 
   return screen ? (
     <CubeScreen

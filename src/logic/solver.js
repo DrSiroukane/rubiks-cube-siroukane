@@ -21,11 +21,8 @@ export const initializeSolver = async () => {
 };
 
 const solveState = async (makeCubeState) => {
-  const { Cube, initSolver, solve } = await loadRubikSolver();
-  if (!initialized) {
-    initSolver();
-    initialized = true;
-  }
+  await initializeSolver();
+  const { Cube, solve } = await loadRubikSolver();
   const cubeState = makeCubeState(Cube);
   const solution = solve(cubeState);
   if (!solution) {
@@ -36,6 +33,14 @@ const solveState = async (makeCubeState) => {
 
 export const solve3x3 = (scrambleMoves) =>
   solveState((Cube) => new Cube().move(formatSingmaster(scrambleMoves)));
+
+// Like at a competition: every position of the cube is equally likely. It solves
+// a random position, and gives the way back.
+export const makeRandomScramble = async () => {
+  await initializeSolver();
+  const { Cube, solve } = await loadRubikSolver();
+  return Cube.inverse(solve(Cube.random()));
+};
 
 // Solves a cube without knowing how it was scrambled.
 export const solveCube = (cube) =>

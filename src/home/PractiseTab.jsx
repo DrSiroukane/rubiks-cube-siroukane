@@ -3,6 +3,7 @@ import { Card, List, ListSubheader, Typography } from "@mui/material";
 import { app, lessons as lessonTexts, ui } from "../lessons/en";
 import { STEPS, isPractice } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
+import TimerCard from "../timer/TimerCard";
 import TrainerCard from "../trainer/TrainerCard";
 import StepRow from "./StepRow";
 
@@ -15,6 +16,7 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <TrainerCard onStart={() => onOpenScreen("trainer")} />
+      <TimerCard onStart={() => onOpenScreen("timer")} />
       <Typography color="text.secondary">{app.practiseIntro}</Typography>
       {ui.levels.map((title, level) => (
         <Card key={title}>

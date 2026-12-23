@@ -20,6 +20,11 @@ import {
   getTrainerState,
   subscribeToTrainer,
 } from "../trainer/trainerResults";
+import {
+  clearSolves,
+  getTimerSolves,
+  subscribeToTimer,
+} from "../timer/timerSolves";
 import { StyledLicense } from "./Home.styles";
 
 const LevelProgress = ({ title, lessons, doneSteps }) => {
@@ -44,12 +49,17 @@ const confirmAndClearProgress = () => {
   if (!window.confirm(ui.confirmClear)) return;
   clearProgress();
   clearTrainerResults();
+  clearSolves();
 };
 
 const MeTab = () => {
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
   const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
-  const isEmpty = doneSteps.length === 0 && Object.keys(results).length === 0;
+  const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const isEmpty =
+    doneSteps.length === 0 &&
+    Object.keys(results).length === 0 &&
+    solves.length === 0;
 
   return (
     <>

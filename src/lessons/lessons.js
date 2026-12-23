@@ -353,6 +353,14 @@ export const countDoneSteps = (lessons, doneSteps) =>
     ({ lesson, key }) => lessons.includes(lesson) && doneSteps.includes(key)
   ).length;
 
+// The exercises that are left when the rest of the lesson is read.
+export const countExercisesLeft = (lesson, doneSteps) => {
+  const steps = STEPS.filter(
+    (step) => step.lesson === lesson && !doneSteps.includes(step.key)
+  );
+  return steps.every(isPractice) ? steps.length : 0;
+};
+
 // Where to go on with a lesson, or its first step if everything is done.
 export const getNextStep = (lesson, doneSteps) => {
   const steps = STEPS.filter((step) => step.lesson === lesson);

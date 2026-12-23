@@ -17,9 +17,14 @@ export const createStopwatch = (now = () => performance.now()) => {
   };
 };
 
-export const formatTime = (milliseconds) => {
-  const tenths = Math.floor(milliseconds / 100);
-  const minutes = Math.floor(tenths / 600);
-  const seconds = ((tenths % 600) / 10).toFixed(1);
-  return minutes > 0 ? `${minutes}:${seconds.padStart(4, "0")}` : seconds;
+export const formatTime = (milliseconds, digits = 1) => {
+  const parts = Math.floor(milliseconds / 10 ** (3 - digits));
+  const partsPerSecond = 10 ** digits;
+  const minutes = Math.floor(parts / (60 * partsPerSecond));
+  const seconds = ((parts % (60 * partsPerSecond)) / partsPerSecond).toFixed(
+    digits
+  );
+  return minutes > 0
+    ? `${minutes}:${seconds.padStart(3 + digits, "0")}`
+    : seconds;
 };

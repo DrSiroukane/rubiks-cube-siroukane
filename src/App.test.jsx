@@ -516,7 +516,7 @@ describe("lessons", () => {
     for (let i = 0; i < 3; i++) click("Next");
     const paragraph = screen.getByText(/^Make these moves:/);
     const moves = paragraph.querySelector("code").textContent;
-    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
     turn(moves);
     await wait(1500);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
@@ -532,10 +532,10 @@ describe("lessons", () => {
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
     click("Show me");
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
-    expect(screen.queryByText("Your turn")).not.toBeInTheDocument();
+    expect(screen.queryByText("Solve it to get the ✓")).not.toBeInTheDocument();
     click("Let me try");
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
-    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
   });
 
   it("helps with a random cube from where the learner is", async () => {
@@ -549,7 +549,7 @@ describe("lessons", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
     click("Let me try");
-    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
   });
 
@@ -827,6 +827,20 @@ describe("main menu", () => {
     expect(screen.getByText("Step 3 of 5")).toBeInTheDocument();
   });
 
+  it("says when only the exercises of a lesson are left", () => {
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({
+        lastStep: "moves/practice",
+        doneSteps: ["moves/letters", "moves/amounts", "moves/holding"],
+      })
+    );
+    openApp();
+    expect(
+      screen.getByText("3 of 4 steps · 1 exercise to solve")
+    ).toBeInTheDocument();
+  });
+
   it("goes straight to an exercise", async () => {
     openApp();
     openTab("Practise");
@@ -836,6 +850,79 @@ describe("main menu", () => {
     fireEvent.click(exercise);
     await wait(100);
     expect(screen.getByLabelText("Lesson")).toHaveValue("yellowFace");
-    expect(screen.getByText("Your turn")).toBeInTheDocument();
+    expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
+  });
+});
+
+describe("solve timer", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const getPad = () => screen.getByTestId("timer-pad");
+  const getTime = () => screen.getByRole("timer").textContent;
+  const getSolves = () =>
+    JSON.parse(window.localStorage.getItem("rubiks-cube-timer")).solves;
+  const getScramble = () =>
+    screen.getByLabelText("Turns to mix your cube").textContent;
+
+  const openTimer = async () => {
+    openApp();
+    openTab("Practise");
+    fireEvent.click(screen.getByText("Start the timer"));
+    await screen.findByLabelText(/^The mixed cube/, {}, { timeout: 15_000 });
+  };
+
+  it("times a solve and keeps it, with a new scramble for the next one", async () => {
+    await openTimer();
+    const scramble = getScramble();
+    expect(scramble).toMatch(/^([UDLRFB][2']? ?){11,22}$/);
+    expect(getTime()).toBe("0.00");
+
+    fireEvent.pointerDown(getPad(), { button: 0 });
+    await wait(400);
+    expect(screen.getByText("Let go to start!")).toBeInTheDocument();
+    fireEvent.pointerUp(getPad());
+    await wait(300);
+    expect(screen.getByText("Touch anywhere to stop")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body, { button: 0 });
+    fireEvent.pointerUp(document.body);
+
+    expect(getSolves()).toHaveLength(1);
+    expect(getSolves()[0]).toMatchObject({ scramble, penalty: null });
+    expect(getSolves()[0].time).toBeGreaterThanOrEqual(200);
+    expect(getSolves()[0].time).toBeLessThan(5000);
+    await wait(800);
+    expect(getTime()).toBe((getSolves()[0].time / 1000).toFixed(2));
+    expect(getScramble()).not.toBe(scramble);
+
+    fireEvent.click(screen.getByText("Not solved"));
+    expect(getTime()).toBe("DNF");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    fireEvent.click(screen.getByText("Delete"));
+    expect(getSolves()).toEqual([]);
+    expect(getTime()).toBe("0.00");
+  });
+
+  it("works with the space bar, also after a button was used", async () => {
+    await openTimer();
+    const button = screen.getByText("New mix");
+    button.focus();
+    fireEvent.keyDown(button, { code: "Space" });
+    button.blur();
+    await wait(400);
+    fireEvent.keyDown(document.body, { code: "Space", repeat: true });
+    fireEvent.keyUp(document.body, { code: "Space" });
+    await wait(100);
+    expect(screen.getByText("Touch anywhere to stop")).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { code: "KeyA" });
+    expect(getSolves()).toHaveLength(1);
+  });
+
+  it("does not start when the window loses the focus", async () => {
+    await openTimer();
+    fireEvent.keyDown(document.body, { code: "Space" });
+    await wait(400);
+    fireEvent.blur(window);
+    fireEvent.keyUp(document.body, { code: "Space" });
+    expect(screen.getByText(/^Hold here/)).toBeInTheDocument();
   });
 });

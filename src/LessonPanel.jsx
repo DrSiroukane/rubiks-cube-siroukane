@@ -294,7 +294,14 @@ const LessonPanel = ({ onBack }) => {
             >
               {ui.back}
             </Button>
-            {isYourTurn && <PracticeStatus isDone={isDone} />}
+            {isYourTurn && (
+              <PracticeStatus
+                isDone={isDone}
+                task={
+                  doneSteps.includes(step.key) ? ui.yourTurn : ui.solveForTick
+                }
+              />
+            )}
             {isShowingMoves && (
               <Button variant="outlined" onClick={tryMyself}>
                 {ui.tryMyself}
