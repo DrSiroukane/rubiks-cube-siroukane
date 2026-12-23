@@ -415,7 +415,11 @@ describe("solveFrom", () => {
   )(
     "finishes the practice of %s from where the user is",
     (_id, step) => {
-      const start = makeCase(step);
+      // Now and then these turns reach the goal by luck, with nothing to solve.
+      let start;
+      do {
+        start = makeCase(step);
+      } while (isGoalReached(step.goal, makeCube(`${start.setup} R y U`)));
       const { setup, solution, parts } = solveFrom(step, start, [
         "R",
         "y",
