@@ -247,8 +247,9 @@ const solveLastEdgesPart = (view) => {
 };
 
 // One algorithm if there is one for this case, or else two like Level 2.
-const solveLastPiecesPart = (view) => {
-  for (const [id, algorithm] of Object.entries(LAST_PIECES)) {
+const makeLastPiecesSolver = (knownIds) => (view) => {
+  for (const id of knownIds) {
+    const algorithm = LAST_PIECES[id];
     for (const turn of TOP_TURNS) {
       const lastTurn = TOP_TURNS.find((candidate) =>
         reaches("lastPieces", view, join(turn, algorithm, candidate))
@@ -346,11 +347,15 @@ export const solveFast = (cube, lastStage) =>
   solveInStages(cube, FAST_STAGES, PART_SOLVERS, lastStage);
 
 // How the lessons after "Your faster solve" solve a cube.
-const SMOOTH_PART_SOLVERS = {
-  ...PART_SOLVERS,
-  pairs: solveFreePairsPart,
-  lastPieces: solveLastPiecesPart,
+// It only uses the algorithms for the last pieces that are known.
+export const makeSmoothSolver = (knownIds) => {
+  const partSolvers = {
+    ...PART_SOLVERS,
+    pairs: solveFreePairsPart,
+    lastPieces: makeLastPiecesSolver(knownIds),
+  };
+  return (cube, lastStage) =>
+    solveInStages(cube, PLL_STAGES, partSolvers, lastStage);
 };
 
-export const solveSmoothly = (cube, lastStage) =>
-  solveInStages(cube, PLL_STAGES, SMOOTH_PART_SOLVERS, lastStage);
+export const solveSmoothly = makeSmoothSolver(Object.keys(LAST_PIECES));

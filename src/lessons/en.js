@@ -132,6 +132,9 @@ export const trainer = {
     "lastPieces/jRight": "J, right hand (Jb)",
     "lastPieces/jLeft": "J, left hand (Ja)",
     "lastPieces/f": "F",
+    "lastPieces/aBack": "A, matching corners at the back (Aa)",
+    "lastPieces/aRight": "A, matching corners on the right (Ab)",
+    "lastPieces/e": "E",
   },
 };
 
@@ -339,6 +342,12 @@ export const explanations = {
     "One side is finished: hold it on the right. The two matching stickers in front are on the left, so do `L' U' L F L' U' L U L F' L2 U L`.",
   f: () =>
     "One side is finished, and nothing matches on the others. Hold it on the left and do `R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R`.",
+  aBack: () =>
+    "One corner has a matching pair on both sides: hold it in front on the left. The side with two matching corners is at the back, so do `R' F R' B2 R F' R' B2 R2`.",
+  aRight: () =>
+    "One corner has a matching pair on both sides: hold it in front on the left. The side with two matching corners is on the right, so do `R2 B2 R F R' B2 R F' R`.",
+  e: () =>
+    "Nothing matches on any side. Turn the top until the corner in front on the right has the colour of the edge in front, then do `R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2`.",
 };
 
 export const lessons = {
@@ -1528,6 +1537,76 @@ export const lessons = {
         title: "Practise: random cubes",
         text: [
           "This is how it is in a real solve: the whole top is yellow, and any of the 21 cases can come. Is it one of your three new ones? Finish in one go! If not, do your two steps.",
+        ],
+      },
+    },
+  },
+  onlyCorners: {
+    title: "Pack 2: only corners",
+    steps: {
+      look: {
+        title: "Two pairs at one corner",
+        text: [
+          "Now no side is finished, but look at the corner in front on the left. It matches the edge next to it on both sides. Drag the cube to see the left side too.",
+          "That corner and all four edges are right. Only the other three corners have to change places. This is an A.",
+          "There are two of them, so find the side with two matching corners. Here it is at the back. In the other one it is on the right.",
+        ],
+      },
+      aBack: {
+        title: "A: matching corners at the back",
+        text: [
+          "`R' F R' B2 R F' R' B2 R2`",
+          "Hold the good corner in front on the left. You do `R' B2 R` twice, with `F'` in between.",
+          "On a real cube, many people tilt it first with `x`. Then `F` becomes `U` and `B2` becomes `D2`, which is easier for the fingers.",
+        ],
+        notes: [
+          "The start: `R' F`.",
+          "`R' B2 R`. Remember these three.",
+          "`F'` takes back your `F`.",
+          "The same three again. The last `R` becomes `R2`, because it also takes back your first move.",
+        ],
+      },
+      aRight: {
+        title: "A: matching corners on the right",
+        text: [
+          "`R2 B2 R F R' B2 R F' R`",
+          "Hold the good corner in front on the left again.",
+          "It is the first A played backwards: the last move comes first, and every move turns the other way.",
+        ],
+        notes: [
+          "The three moves, but they start with `R2`.",
+          "`F`",
+          "`R' B2 R`, as before.",
+          "The end: `F' R`.",
+        ],
+      },
+      e: {
+        title: "The E",
+        text: [
+          "Nothing matches on any side: no pair, and no two corners. Only the E looks like this.",
+          "Look at the corner in front on the right. It must have the colour of the edge in front. If it does not, turn the top once.",
+          "`R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2`",
+        ],
+        notes: [
+          "The start, and then turn the whole cube with `y`.",
+          "The four moves that you know.",
+          "And again.",
+          "Once more without `U'`, and turn the cube back.",
+          "The end takes the start back.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Is there a corner with a pair on both sides? Then it is an A: hold that corner in front on the left, and find the two matching corners.",
+          "Does nothing match at all? Then it is the E.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: [
+          "Any of the 21 cases can come. With two packs, you can finish more than half of all cubes in one go. For the others, do your two steps.",
+          "Be careful with one of them: a corner with two pairs, but no side with two matching corners. That is not an A. It comes in a later pack.",
         ],
       },
     },

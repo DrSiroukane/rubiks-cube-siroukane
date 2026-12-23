@@ -2,13 +2,6 @@
 
 // Level 1
 export const REPEATED = "R U R' U'";
-// A pair with one or both pieces already in the place, but not solved.
-export const STUCK_PAIRS = {
-  cornerIn: "U R U' R' U' F' U F",
-  edgeIn: "R U R' U' R U R' U' R U R'",
-  bothIn: "R U' R' U F' U2 F U2 F' U F",
-};
-
 export const MIDDLE_RIGHT = "U R U' R' U' F' U F";
 export const MIDDLE_LEFT = "U' L' U L U F U' F'";
 export const YELLOW_CROSS = "F R U R' U' F'";
@@ -22,6 +15,13 @@ export const PAIR_INSERTS = {
   joinedRight: "F' U F",
   apartBack: "R U R'",
   apartLeft: "F' U' F",
+};
+
+// Level 2: a pair with one or both pieces already in the place, but not solved.
+export const STUCK_PAIRS = {
+  cornerIn: "U R U' R' U' F' U F",
+  edgeIn: "R U R' U' R U R' U' R U R'",
+  bothIn: "R U' R' U F' U2 F U2 F' U F",
 };
 
 export const WIDE_YELLOW_CROSS = "f R U R' U' f'";
@@ -55,4 +55,7 @@ export const LAST_PIECES = {
   jRight: "R U R' F' R U R' U' R' F R2 U' R'",
   jLeft: "L' U' L F L' U' L U L F' L2 U L",
   f: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+  aBack: "R' F R' B2 R F' R' B2 R2",
+  aRight: "R2 B2 R F R' B2 R F' R",
+  e: "R2 U R' U' y R U R' U' R U R' U' R U R' y' R U' R2",
 };

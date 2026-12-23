@@ -10,6 +10,7 @@ import {
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
 import { solveFast, solveSmoothly } from "../lessons/fastSolver.js";
+import { PACKS } from "../lessons/lessons.js";
 import { HOLDS, TOP_TURNS, join } from "../lessons/solverTools.js";
 
 // Each set has the id of the stage that it finishes.
@@ -40,9 +41,11 @@ export const TRAINER_CASES = TRAINER_SETS.flatMap(({ cases }) => cases);
 // The step that teaches a case, if it is not in the lesson of its stage.
 const LESSON_STEPS = {
   "fastYellowCross/line": "yellowCross/line",
-  "lastPieces/jRight": "finishedSide/jRight",
-  "lastPieces/jLeft": "finishedSide/jLeft",
-  "lastPieces/f": "finishedSide/f",
+  ...Object.fromEntries(
+    Object.entries(PACKS).flatMap(([lessonId, names]) =>
+      names.map((name) => [`lastPieces/${name}`, `${lessonId}/${name}`])
+    )
+  ),
 };
 
 export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;

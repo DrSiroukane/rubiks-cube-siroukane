@@ -17,7 +17,7 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
-import { solveFast, solveSmoothly } from "./fastSolver.js";
+import { makeSmoothSolver, solveFast, solveSmoothly } from "./fastSolver.js";
 import { turnStickers } from "./stickerMoves.js";
 import {
   ALL_STICKERS,
@@ -71,6 +71,40 @@ const makeStageLesson = (id, steps, level = 1, stageId = id) => {
     ],
   };
 };
+
+// The packs of Level 3, in order.
+export const PACKS = {
+  finishedSide: ["jRight", "jLeft", "f"],
+  onlyCorners: ["aBack", "aRight", "e"],
+};
+
+// The help in a pack only uses the algorithms up to there.
+const getKnownIds = (packId) => {
+  const packIds = Object.keys(PACKS);
+  return packIds
+    .slice(0, packIds.indexOf(packId) + 1)
+    .flatMap((id) => PACKS[id]);
+};
+
+const makePackLesson = (id, steps) => ({
+  id,
+  level: 3,
+  solve: makeSmoothSolver(getKnownIds(id)),
+  steps: [
+    ...steps,
+    {
+      id: "practice",
+      cases: PACKS[id]
+        .map((name) => LAST_PIECES[name])
+        .flatMap((algorithm) => [
+          algorithm,
+          `U ${algorithm} U`,
+          `y ${algorithm} U'`,
+        ]),
+    },
+    { id: "mixed", mixedStage: "lastPieces" },
+  ].map((step) => ({ goal: "lastPieces", ...step })),
+});
 
 export const LESSONS = [
   {
@@ -431,37 +465,29 @@ export const LESSONS = [
       { id: "look", setup: invertAlgorithm(`${LAST_PIECES.jLeft} U`) },
     ],
   },
-  {
-    id: "finishedSide",
-    level: 3,
-    steps: [
-      {
-        id: "jRight",
-        goal: "lastPieces",
-        moves: ["R U R' F'", REPEATED, "R' F R2", "U' R'", "U'"],
-      },
-      {
-        id: "jLeft",
-        goal: "lastPieces",
-        moves: ["L' U' L F", "L' U' L U", "L F' L2", "U L", "U"],
-      },
-      {
-        id: "f",
-        goal: "lastPieces",
-        moves: ["R' U' F'", REPEATED, "R' F R2", "U' R' U'", "R U R'", "U R"],
-      },
-      {
-        id: "practice",
-        goal: "lastPieces",
-        cases: Object.values(LAST_PIECES).flatMap((algorithm) => [
-          algorithm,
-          `U ${algorithm} U`,
-          `y ${algorithm} U'`,
-        ]),
-      },
-      { id: "mixed", goal: "lastPieces", mixedStage: "lastPieces" },
-    ],
-  },
+  makePackLesson("finishedSide", [
+    {
+      id: "jRight",
+      moves: ["R U R' F'", REPEATED, "R' F R2", "U' R'", "U'"],
+    },
+    {
+      id: "jLeft",
+      moves: ["L' U' L F", "L' U' L U", "L F' L2", "U L", "U"],
+    },
+    {
+      id: "f",
+      moves: ["R' U' F'", REPEATED, "R' F R2", "U' R' U'", "R U R'", "U R"],
+    },
+  ]),
+  makePackLesson("onlyCorners", [
+    { id: "look", setup: invertAlgorithm(LAST_PIECES.aBack) },
+    { id: "aBack", moves: ["R' F", "R' B2 R", "F'", "R' B2 R2"] },
+    { id: "aRight", moves: ["R2 B2 R", "F", "R' B2 R", "F' R"] },
+    {
+      id: "e",
+      moves: ["R2 U R' U' y", REPEATED, REPEATED, "R U R' y'", "R U' R2"],
+    },
+  ]),
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -475,7 +501,7 @@ export const STEPS = LESSONS.flatMap((lesson) =>
   }))
 );
 
-const LESSONS_WITH_MIDDLE = ["lastEdges", "solveFaster", "finishedSide"];
+const LESSONS_WITH_MIDDLE = ["lastEdges", "solveFaster", ...Object.keys(PACKS)];
 
 // Everywhere else, turning a middle layer can only be a mistake.
 export const needsMiddle = ({ id }) => LESSONS_WITH_MIDDLE.includes(id);

@@ -179,7 +179,7 @@ describe("steps", () => {
 
   it("only practises what has a goal", () => {
     for (const step of STEPS.filter(isPractice)) expect(step.goal).toBeTruthy();
-    expect(LESSONS.at(-1).id).toBe("finishedSide");
+    expect(LESSONS.at(-1).id).toBe("onlyCorners");
   });
 });
 
@@ -506,6 +506,64 @@ describe("what the lessons say", () => {
       expect(a).not.toBe(c);
       expect([a === b, b === c]).toEqual([pair === "left", pair === "right"]);
     }
+  });
+
+  // Which stickers match on each side on top.
+  const getMatches = (cube) =>
+    Object.fromEntries(
+      [..."FRBL"].map((side) => {
+        const [a, b, c] = getSideOnTop(cube, side);
+        const pair = a === b ? "left" : b === c ? "right" : null;
+        return [side, a === c ? "corners" : pair];
+      })
+    );
+
+  it.each([
+    ["look", { F: "left", R: null, B: "corners", L: "right" }],
+    ["aBack", { F: "left", R: null, B: "corners", L: "right" }],
+    ["aRight", { F: "left", R: "corners", B: null, L: "right" }],
+    ["e", { F: null, R: null, B: null, L: null }],
+  ])("onlyCorners/%s: the stickers match where it says", (id, expected) => {
+    const cube = makeStepCube(getStep("onlyCorners", id));
+    expect(getMatches(cube)).toEqual(expected);
+    // All the edges are right, and only the corner in front on the left.
+    expect(getSolvedPieces(cube, YELLOW_EDGES)).toHaveLength(4);
+    expect(getSolvedPieces(cube, YELLOW_CORNERS)).toEqual(
+      id === "e" ? [] : ["ULF"]
+    );
+  });
+
+  it("onlyCorners/e: only one of two positions has the right corner", () => {
+    const { setup } = makeCase(getStep("onlyCorners", "e"));
+    const isHeldRight = (turn) => {
+      const cube = makeCube(`${setup} ${turn}`);
+      const edge = getSideOnTop(cube, "F")[1];
+      const [, , front] = getSideOnTop(cube, "F");
+      const [side] = getSideOnTop(cube, "R");
+      return [front, side].includes(edge);
+    };
+    expect(["", "U", "U2", "U'"].map(isHeldRight)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    const { e } = LAST_PIECES;
+    expect(isGoalReached("lastPieces", makeCube(`${setup} U2 ${e} U2`))).toBe(
+      true
+    );
+  });
+
+  it("onlyCorners: the two As are each other backwards", () => {
+    const { aBack, aRight } = LAST_PIECES;
+    const reversed = invertAlgorithm(aBack);
+    expect(parseAlgorithm(reversed).map(formatMove)).toEqual(
+      parseAlgorithm(aRight).map(formatMove)
+    );
+    const tilted = `x ${aBack.replaceAll("F", "U").replaceAll("B", "D")} x'`;
+    expect(locateStickers(makeCube(tilted))).toEqual(
+      locateStickers(makeCube(aBack))
+    );
   });
 
   it("lastPieces: the two corners are the same if only edges are wrong", () => {

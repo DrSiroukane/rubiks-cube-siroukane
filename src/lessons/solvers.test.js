@@ -4,11 +4,14 @@ import {
   makeCube,
   parseAlgorithm,
 } from "../logic/moves3x3.js";
+import { LAST_PIECES } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
 import { solveFast, solveSmoothly } from "./fastSolver.js";
 import { findShortCross } from "./shortCross.js";
 import {
+  LESSONS,
+  PACKS,
   SOLVED,
   STEPS,
   isGoalReached,
@@ -23,12 +26,15 @@ import {
   STAGES,
   WHITE_CORNERS,
   WHITE_EDGES,
+  YELLOW_CORNERS,
   YELLOW_EDGES,
   countStages,
+  getStage,
   getStagesOf,
   sortLetters,
   viewStickers,
 } from "./stages.js";
+import { turnStickers } from "./stickerMoves.js";
 
 const NUM_CUBES = 20;
 
@@ -88,6 +94,8 @@ const CHECKS = {
     );
     expect(centres.sort()).toEqual([side, face].sort());
   },
+  aBack: (view) => checkGoodCorner(view),
+  aRight: (view) => checkGoodCorner(view),
   joinedFront: (view, { piece }) => checkPair(view, piece, "L", "UF"),
   joinedRight: (view, { piece }) => checkPair(view, piece, "B", "UR"),
   apartBack: (view, { piece }) => checkPair(view, piece, "R", "UB"),
@@ -95,6 +103,21 @@ const CHECKS = {
   fastDot: (view) => {
     for (const name of YELLOW_EDGES) expect(view[name].U).not.toBe("U");
   },
+};
+
+// In some position of the top, all its edges and one corner are right.
+const checkGoodCorner = (view) => {
+  const counts = ["", "U", "U'", "U2"].map((turn) => {
+    const turned = turnStickers(view, turn);
+    const isRight = (name) =>
+      Object.entries(turned[sortLetters(name)]).every(
+        ([letter, face]) => turned[letter][letter] === face
+      );
+    return [YELLOW_EDGES, YELLOW_CORNERS].map(
+      (names) => names.filter(isRight).length
+    );
+  });
+  expect(counts).toContainEqual([4, 1]);
 };
 
 // The corner shows white on this face, and the edge is in this place.
@@ -197,6 +220,60 @@ describe("the short cross", () => {
       }
     }
   });
+});
+
+describe("the packs of Level 3", () => {
+  // Every way to place the last pieces, as the shortest list of algorithms.
+  const makeAllCases = () => {
+    const start = viewStickers(makeCube(""));
+    const cases = new Map([
+      [JSON.stringify(start), { view: start, setup: "" }],
+    ]);
+    for (const { view, setup } of cases.values()) {
+      for (const mixer of getStage("lastPieces").mixers) {
+        const next = turnStickers(view, mixer);
+        const key = JSON.stringify(next);
+        if (cases.has(key)) continue;
+        cases.set(key, { view: next, setup: `${setup} ${mixer}` });
+      }
+    }
+    return [...cases.values()];
+  };
+  const allCases = makeAllCases();
+  const TURNS_OF_THE_TOP = /^(U['2]?)?$/;
+
+  const countInOneGo = (solve) =>
+    allCases.filter(({ setup }) => {
+      const parts = solve(makeCube(setup), "lastPieces").filter(
+        ({ moves }) => !TURNS_OF_THE_TOP.test(moves)
+      );
+      return parts.length <= 1;
+    }).length;
+
+  it("finish more than half of all cubes in one go after two packs", () => {
+    expect(allCases).toHaveLength(288);
+    const [first, second] = Object.keys(PACKS).map((id) =>
+      countInOneGo(LESSONS.find((lesson) => lesson.id === id).solve)
+    );
+    expect(first).toBeLessThan(288 / 2);
+    expect(second).toBeGreaterThan(288 / 2);
+  }, 60_000);
+
+  it("only help with algorithms that were already taught", () => {
+    const known = [];
+    for (const [id, names] of Object.entries(PACKS)) {
+      known.push(...names);
+      const { solve } = LESSONS.find((lesson) => lesson.id === id);
+      const used = new Set(
+        allCases
+          .flatMap(({ setup }) => solve(makeCube(setup), "lastPieces"))
+          .map(({ note }) => note.id)
+          .filter((noteId) => noteId in LAST_PIECES)
+      );
+      expect([...used].sort()).toEqual([...known].sort());
+    }
+    expect(known.sort()).toEqual(Object.keys(LAST_PIECES).sort());
+  }, 60_000);
 });
 
 describe("the text about the corners", () => {

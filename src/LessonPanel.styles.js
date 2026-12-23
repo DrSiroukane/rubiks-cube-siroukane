@@ -12,7 +12,10 @@ export const StyledLessonText = styled.div`
     border-radius: 0.25rem;
     padding: 0.1rem 0.3rem;
     font-size: 1.05em;
-    white-space: nowrap;
+    /* Only breaks if it is longer than a whole line. */
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 `;
 

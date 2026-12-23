@@ -7,7 +7,7 @@ There are four levels:
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
 - **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms. It ends with two lessons for a smoother solve: pairs at all four places, and looking ahead.
-- **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in packs of three that belong together, and the first pack is ready. For a case that is not taught yet, the two steps of Level 2 always work.
+- **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in packs of three that belong together, and the first two packs are ready. For a case that is not taught yet, the two steps of Level 2 always work.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -37,7 +37,7 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 
 1. Choose algorithms that have something in common, so that there is little to remember. [SpeedCubeDB](https://speedcubedb.com/a/3x3) is a good place to compare them.
 2. Add them to `LAST_PIECES` in `src/lessons/algorithms.js`. The solver, the trainer and the random cubes then use them too.
-3. Add a lesson like `finishedSide` with its words, and the names of the cases in `trainer.cases`. In `src/trainer/trainerCases.js`, `LESSON_STEPS` says which step teaches each case.
+3. Add the pack to `PACKS` and `LESSONS` in `src/lessons/lessons.js`, its words to `src/lessons/en.js`, and the names of the cases to `trainer.cases`. The help in a pack only uses the algorithms up to that pack.
 4. Write your own words, and add a test for what they say about the cube.
 
 ## Add a language
