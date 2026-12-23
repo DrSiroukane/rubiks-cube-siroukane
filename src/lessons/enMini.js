@@ -11,13 +11,14 @@ export const makeMiniExplanations = (nameColours) => ({
   miniFirst: ({ piece }) =>
     `Start with the ${nameColours(piece)} corner. Hold it with white below, and build the rest around it.`,
   miniAbove: ({ piece }) =>
-    `Bring the ${nameColours(piece)} corner above its place, in front on the right. There its colours match the white corners next to it.`,
+    `Bring the ${nameColours(piece)} corner above its final place, in front on the right. There its colours match the white corners next to it.`,
 
   miniOnePlaced: () =>
-    "Turn the top until only one corner is in its place, and hold that one in front on the right. Then `U R U' L' U R' U' L` moves the other three.",
+    "Turn the top until only one corner is in its final place, and hold that one in front on the right. Then `U R U' L' U R' U' L` moves the other three.",
   miniNonePlaced: () =>
-    "You never get only one corner in its place, however you turn the top. Do `U R U' L' U R' U' L` in any position, and then you will.",
-  miniAllPlaced: () => "Turn the top, and all four corners are in place.",
+    "You never get only one corner in its final place, however you turn the top. Do `U R U' L' U R' U' L` in any position, and then you will.",
+  miniAllPlaced: () =>
+    "Turn the top, and all four corners are in their final places.",
 
   miniMoreWhite: ({ count }) =>
     `${NAMES[count]} white stickers are below after this.`,
@@ -87,19 +88,19 @@ export const miniLessons = {
       neighbour: {
         title: "Which corner goes next?",
         text: [
-          "Look at the free place below, in front on the right. The corner on its left shows green in front, and the one behind it shows orange on the right.",
-          "So you need the white corner with green and orange. Here it is right above its place.",
-          "Is it somewhere else on top? Turn the top until it is above its place.",
+          "Look at the empty spot below, in front on the right. The corner on its left shows green in front, and the one behind it shows orange on the right.",
+          "So you need the white corner with green and orange. That spot is its final place, and here the corner is right above it.",
+          "Is it somewhere else on top? Turn the top until it is above that spot.",
         ],
       },
       once: {
         title: "Four moves to remember",
         text: [
-          "`R U R' U'`: repeat these moves until the corner is in place with white below.",
+          "`R U R' U'`: repeat these moves until the corner is in its final place with white below.",
           "If white faces right, once is enough.",
         ],
         notes: [
-          "`R` brings the empty place up.",
+          "`R` brings the empty spot up.",
           "`U` puts the corner in it.",
           "`R'` brings the corner down.",
           "`U'` puts the top back.",
@@ -129,13 +130,13 @@ export const miniLessons = {
       practice: {
         title: "Practise: one corner",
         text: [
-          "One corner is missing. Turn the top until it is above its place, in front on the right. Then repeat `R U R' U'`.",
+          "One corner is missing. Turn the top until it is above its final place, in front on the right. Then repeat `R U R' U'`.",
         ],
       },
       mixed: {
         title: "Practise: the whole layer",
         text: [
-          "This cube is fully mixed. Start with any white corner and hold it with white below. Use `y` to bring the next place to the front.",
+          "This cube is fully mixed. Start with any white corner and hold it with white below. Use `y` to bring the next empty spot to the front.",
         ],
       },
     },
@@ -154,36 +155,36 @@ export const miniLessons = {
         title: "Find only one",
         text: [
           "`U R U' L' U R' U' L`",
-          "Turn the top until only one corner is in its place, even if it is twisted. Two is not what you want: turn on.",
+          "Turn the top until only one corner is in its final place, even if it is twisted. Two is not what you want: turn on.",
           "Hold that corner in front on the right. The moves change the other three. If they are not all right after that, do it again.",
         ],
         notes: [
-          "Two corners were in place. After this turn it is only one, in front on the right.",
+          "Two corners were in their final places. After this turn it is only one, in front on the right.",
           "The other three change places, and now all four are right.",
         ],
       },
       none: {
         title: "Never only one?",
         text: [
-          "Sometimes you turn the top all the way round, and you see two corners in place or none, but never one.",
+          "Sometimes you turn the top all the way round, and you see two corners in their final places or none, but never one.",
           "Then do the moves once in any position, and look again.",
         ],
         notes: [
           "Do the moves in any position.",
-          "Now one corner is in its place, in front on the left. Bring it to the right.",
+          "Now one corner is in its final place, in front on the left. Bring it to the right.",
           "The same moves again, and all four are right.",
         ],
       },
       practice: {
         title: "Practise",
         text: [
-          "Turn the top until only one corner is in its place, and hold it in front on the right. Then use `U R U' L' U R' U' L`.",
+          "Turn the top until only one corner is in its final place, and hold it in front on the right. Then use `U R U' L' U R' U' L`.",
         ],
       },
       mixed: {
         title: "Practise: random cubes",
         text: [
-          "The white layer is done. Put the yellow corners in their places with `U R U' L' U R' U' L`.",
+          "The white layer is done. Put the yellow corners in their final places with `U R U' L' U R' U' L`.",
         ],
       },
     },
@@ -228,7 +229,7 @@ export const miniLessons = {
       mixed: {
         title: "Practise: random cubes",
         text: [
-          "Every corner is in its place, but some are twisted. Finish the cube!",
+          "Every corner is in its final place, but some are twisted. Finish the cube!",
         ],
       },
     },
@@ -280,12 +281,12 @@ export const miniLessons = {
       last: {
         title: "The last corner",
         text: [
-          "Turn the top until the last white corner is above the free place, in front on the right.",
+          "Turn the top until the last white corner is above the empty spot, in front on the right.",
           "White faces right: `R U R'`. White faces you: `F' U' F`.",
           "White on top: do `R U2 R'` first, and white will face a side.",
         ],
         notes: [
-          "`R` brings the empty place up.",
+          "`R` brings the empty spot up.",
           "`U` puts the corner in it.",
           "`R'` brings it down, with white below.",
         ],
@@ -297,7 +298,7 @@ export const miniLessons = {
         ],
         notes: [
           "Take the corner out.",
-          "Turn it above the free place again.",
+          "Turn it above the empty spot again.",
           "Now white faces right, so `R U R'` puts it in.",
         ],
       },

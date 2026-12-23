@@ -9,13 +9,14 @@ export const makeMiniExplanations = (nameColours) => ({
   miniFirst: ({ piece }) =>
     `Commence par le coin ${nameColours(piece)}. Tiens-le avec le blanc en bas, et construis le reste autour.`,
   miniAbove: ({ piece }) =>
-    `Amène le coin ${nameColours(piece)} au-dessus de sa place, devant à droite. Là, ses couleurs correspondent aux coins blancs voisins.`,
+    `Amène le coin ${nameColours(piece)} au-dessus de sa place finale, devant à droite. Là, ses couleurs correspondent aux coins blancs voisins.`,
 
   miniOnePlaced: () =>
-    "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place, et tiens celui-là devant à droite. Puis `U R U' L' U R' U' L` déplace les trois autres.",
+    "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place finale, et tiens celui-là devant à droite. Puis `U R U' L' U R' U' L` déplace les trois autres.",
   miniNonePlaced: () =>
-    "Tu n'as jamais un seul coin à sa place, même en tournant le haut. Fais `U R U' L' U R' U' L` dans n'importe quelle position, et tu en auras un.",
-  miniAllPlaced: () => "Tourne le haut, et les quatre coins sont en place.",
+    "Tu n'as jamais un seul coin à sa place finale, même en tournant le haut. Fais `U R U' L' U R' U' L` dans n'importe quelle position, et tu en auras un.",
+  miniAllPlaced: () =>
+    "Tourne le haut, et les quatre coins sont à leur place finale.",
 
   miniMoreWhite: ({ count }) =>
     `${NAMES[count]} autocollants blancs sont en bas après ça.`,
@@ -87,19 +88,19 @@ export const miniLessons = {
       neighbour: {
         title: "Quel coin vient ensuite ?",
         text: [
-          "Regarde la place libre en bas, devant à droite. Le coin à sa gauche montre du vert devant, et celui de derrière montre de l'orange à droite.",
-          "Il te faut donc le coin blanc avec du vert et de l'orange. Ici, il est juste au-dessus de sa place.",
-          "Il est ailleurs en haut ? Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place.",
+          "Regarde l'emplacement vide en bas, devant à droite. Le coin à sa gauche montre du vert devant, et celui de derrière montre de l'orange à droite.",
+          "Il te faut donc le coin blanc avec du vert et de l'orange. Cet emplacement est sa place finale, et ici le coin est juste au-dessus.",
+          "Il est ailleurs en haut ? Tourne le haut jusqu'à ce qu'il soit au-dessus de cet emplacement.",
         ],
       },
       once: {
         title: "Quatre mouvements à retenir",
         text: [
-          "`R U R' U'` : répète ces mouvements jusqu'à ce que le coin soit en place avec le blanc en bas.",
+          "`R U R' U'` : répète ces mouvements jusqu'à ce que le coin soit à sa place finale avec le blanc en bas.",
           "Si le blanc regarde à droite, une fois suffit.",
         ],
         notes: [
-          "`R` monte la place vide.",
+          "`R` monte l'emplacement vide.",
           "`U` y met le coin.",
           "`R'` descend le coin.",
           "`U'` remet le haut en place.",
@@ -133,13 +134,13 @@ export const miniLessons = {
       practice: {
         title: "Entraînement : un coin",
         text: [
-          "Il manque un coin. Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place, devant à droite. Puis répète `R U R' U'`.",
+          "Il manque un coin. Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place finale, devant à droite. Puis répète `R U R' U'`.",
         ],
       },
       mixed: {
         title: "Entraînement : tout l'étage",
         text: [
-          "Ce cube est complètement mélangé. Commence par n'importe quel coin blanc et tiens-le avec le blanc en bas. Utilise `y` pour amener la place suivante devant.",
+          "Ce cube est complètement mélangé. Commence par n'importe quel coin blanc et tiens-le avec le blanc en bas. Utilise `y` pour amener l'emplacement vide suivant devant.",
         ],
       },
     },
@@ -158,36 +159,36 @@ export const miniLessons = {
         title: "Trouves-en un seul",
         text: [
           "`U R U' L' U R' U' L`",
-          "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place, même s'il est mal orienté. Deux, ce n'est pas ce que tu veux : continue de tourner.",
+          "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place finale, même s'il est mal orienté. Deux, ce n'est pas ce que tu veux : continue de tourner.",
           "Tiens ce coin devant à droite. Les mouvements déplacent les trois autres. S'ils ne sont pas tous bons après ça, recommence.",
         ],
         notes: [
-          "Deux coins étaient en place. Après ce tour, il n'y en a plus qu'un, devant à droite.",
+          "Deux coins étaient à leur place finale. Après ce tour, il n'y en a plus qu'un, devant à droite.",
           "Les trois autres changent de place, et maintenant les quatre sont bons.",
         ],
       },
       none: {
         title: "Jamais un seul ?",
         text: [
-          "Parfois, tu fais faire un tour complet au haut, et tu vois deux coins en place ou aucun, mais jamais un seul.",
+          "Parfois, tu fais faire un tour complet au haut, et tu vois deux coins à leur place finale ou aucun, mais jamais un seul.",
           "Alors fais les mouvements une fois dans n'importe quelle position, et regarde de nouveau.",
         ],
         notes: [
           "Fais les mouvements dans n'importe quelle position.",
-          "Maintenant un coin est à sa place, devant à gauche. Amène-le à droite.",
+          "Maintenant un coin est à sa place finale, devant à gauche. Amène-le à droite.",
           "Encore les mêmes mouvements, et les quatre sont bons.",
         ],
       },
       practice: {
         title: "Entraînement",
         text: [
-          "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place, et tiens-le devant à droite. Puis utilise `U R U' L' U R' U' L`.",
+          "Tourne le haut jusqu'à ce qu'un seul coin soit à sa place finale, et tiens-le devant à droite. Puis utilise `U R U' L' U R' U' L`.",
         ],
       },
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
-          "L'étage blanc est fait. Mets les coins jaunes à leur place avec `U R U' L' U R' U' L`.",
+          "L'étage blanc est fait. Mets les coins jaunes à leur place finale avec `U R U' L' U R' U' L`.",
         ],
       },
     },
@@ -232,7 +233,7 @@ export const miniLessons = {
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
-          "Chaque coin est à sa place, mais certains sont mal orientés. Termine le cube !",
+          "Chaque coin est à sa place finale, mais certains sont mal orientés. Termine le cube !",
         ],
       },
     },
@@ -284,12 +285,12 @@ export const miniLessons = {
       last: {
         title: "Le dernier coin",
         text: [
-          "Tourne le haut jusqu'à ce que le dernier coin blanc soit au-dessus de la place libre, devant à droite.",
+          "Tourne le haut jusqu'à ce que le dernier coin blanc soit au-dessus de l'emplacement vide, devant à droite.",
           "Le blanc regarde à droite : `R U R'`. Le blanc est face à toi : `F' U' F`.",
           "Le blanc est en haut : fais d'abord `R U2 R'`, et le blanc sera sur un côté.",
         ],
         notes: [
-          "`R` monte la place vide.",
+          "`R` monte l'emplacement vide.",
           "`U` y met le coin.",
           "`R'` le descend, avec le blanc en bas.",
         ],
@@ -301,7 +302,7 @@ export const miniLessons = {
         ],
         notes: [
           "Sors le coin.",
-          "Ramène-le au-dessus de la place libre.",
+          "Ramène-le au-dessus de l'emplacement vide.",
           "Maintenant le blanc regarde à droite, donc `R U R'` l'insère.",
         ],
       },

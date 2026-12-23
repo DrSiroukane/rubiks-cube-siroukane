@@ -460,7 +460,7 @@ export const explanations = {
   flip: ({ piece }) =>
     `L'autocollant blanc de l'arête ${nameColours(piece)} est sur le côté. Amène d'abord l'arête à l'étage du milieu, puis monte-la.`,
   lower: ({ piece }) =>
-    `Amène le pétale ${getSideColour(piece)} au-dessus du centre ${getSideColour(piece)}. Puis tourne cette face deux fois pour le descendre.`,
+    `Amène l'arête ${nameColours(piece)} au-dessus du centre ${getSideColour(piece)}. Puis tourne cette face deux fois pour la descendre.`,
 
   crossEdge: ({ pieces }) =>
     pieces.length === 1
@@ -470,7 +470,7 @@ export const explanations = {
     "Les arêtes blanches sont dans le bon ordre. Tourne le bas jusqu'à ce qu'elles correspondent à leurs centres.",
 
   aboveCorner: ({ piece }) =>
-    `Amène le coin ${nameColours(piece)} au-dessus de sa place, devant à droite.`,
+    `Amène le coin ${nameColours(piece)} au-dessus de sa place finale, devant à droite.`,
   insertCorner: ({ count }) =>
     ({
       1: "Le blanc regarde à droite : fais `R U R' U'` une fois.",
@@ -483,11 +483,11 @@ export const explanations = {
   matchEdge: ({ piece }) =>
     `Amène la couleur de côté de l'arête ${nameColours(piece)} au-dessus de son centre, et tiens ce côté devant.`,
   edgeRight: () =>
-    "La couleur du dessus de l'arête va à droite : `U R U' R' U' F' U F`.",
+    "La couleur du dessus de l'arête correspond au centre de droite : `U R U' R' U' F' U F`.",
   edgeLeft: () =>
-    "La couleur du dessus de l'arête va à gauche : `U' L' U L U F U' F'`.",
+    "La couleur du dessus de l'arête correspond au centre de gauche : `U' L' U L U F U' F'`.",
   takeOutEdge: ({ piece }) =>
-    `Toutes les arêtes qui restent en haut ont du jaune. L'arête ${nameColours(piece)} est coincée à l'étage du milieu : mets-en une autre à sa place pour la faire sortir.`,
+    `Toutes les arêtes qui restent en haut ont du jaune. L'arête ${nameColours(piece)} est coincée à l'étage du milieu : mets-en une autre à cet endroit, et elle sort.`,
 
   line: () =>
     "Les arêtes jaunes forment une ligne. Tiens-la de gauche à droite, puis fais `F R U R' U' F'` une fois.",
@@ -504,9 +504,9 @@ export const explanations = {
     "Tourne le haut jusqu'à ce que toutes les arêtes correspondent à leurs centres.",
 
   cornerPlaced: () =>
-    "Tiens un coin qui est à sa place devant à droite. Puis `U R U' L' U R' U' L` déplace les trois autres.",
+    "Tiens un coin qui est à sa place finale devant à droite. Puis `U R U' L' U R' U' L` déplace les trois autres.",
   noCornerPlaced: () =>
-    "Aucun coin n'est encore à sa place. Fais `U R U' L' U R' U' L` dans n'importe quelle position, et il y en aura un.",
+    "Aucun coin n'est encore à sa place finale. Fais `U R U' L' U R' U' L` dans n'importe quelle position, et il y en aura un.",
 
   twist: ({ count }) =>
     count === 2
@@ -518,9 +518,9 @@ export const explanations = {
     "Tous les coins sont bons. Tourne le haut jusqu'à ce que tout corresponde.",
 
   bringPair: ({ piece }) =>
-    `Tiens la place de la paire ${nameColours(piece)} devant à droite, et tourne le haut pour mettre les pièces dans la bonne position.`,
+    `Tiens la place finale de la paire ${nameColours(piece)} devant à droite, et tourne le haut pour mettre les pièces dans la bonne position.`,
   preparePair: ({ piece }) =>
-    `Tiens la place de la paire ${nameColours(piece)} devant à droite. Puis déplace le coin et l'arête jusqu'à ce qu'ils soient faciles à insérer.`,
+    `Tiens la place finale de la paire ${nameColours(piece)} devant à droite. Puis déplace le coin et l'arête jusqu'à ce qu'ils soient faciles à insérer.`,
   joinedFront: () => "La paire est formée, devant en haut. `R U' R'` l'insère.",
   joinedRight: () =>
     "La paire est formée, à droite en haut. `F' U F` l'insère.",
@@ -664,14 +664,14 @@ export const lessons = {
         title: "Les arêtes ont deux couleurs",
         text: [
           "Une arête se trouve entre deux centres, et elle a deux autocollants. Il y a 12 arêtes.",
-          "Chaque arête a une seule bonne place : entre les deux centres de ses couleurs. L'arête blanche et verte va entre le centre blanc et le centre vert.",
+          "Chaque arête a une place finale : là où elle est quand le cube est résolu. C'est entre les deux centres de ses couleurs. La place de l'arête blanche et verte est entre le centre blanc et le centre vert.",
         ],
       },
       flipped: {
         title: "Bonne place, mauvais sens",
         text: [
-          "Voici l'arête verte et orange. Elle est entre le centre vert et le centre orange, donc sa place est bonne. Mais son vert est du côté orange, et son orange du côté vert.",
-          "C'est une arête retournée. Elle n'est pas encore résolue. Elle doit quitter sa place et revenir dans l'autre sens.",
+          "Voici l'arête verte et orange. Elle est entre le centre vert et le centre orange, donc elle est à sa place finale. Mais son vert est du côté orange, et son orange du côté vert.",
+          "C'est une arête retournée. Elle n'est pas encore résolue. Elle doit partir et revenir dans l'autre sens.",
         ],
         notes: [
           "L'arête quitte sa place.",
@@ -683,7 +683,7 @@ export const lessons = {
         title: "Les coins ont trois couleurs",
         text: [
           "Un coin est à la pointe du cube, et il a trois autocollants. Il y a 8 coins.",
-          "Chaque coin a une seule bonne place : là où les trois faces de ses couleurs se rejoignent. Il peut aussi y être dans le mauvais sens. Alors il est mal orienté.",
+          "Chaque coin a aussi une place finale : là où les trois faces de ses couleurs se rejoignent. Il peut aussi y être dans le mauvais sens. Alors il est mal orienté.",
           "Un coin n'échange sa place qu'avec des coins, et une arête qu'avec des arêtes.",
         ],
       },
@@ -788,10 +788,10 @@ export const lessons = {
         ],
       },
       daisy: {
-        title: "L'astuce : d'abord une marguerite",
+        title: "L'astuce : commencer en haut",
         text: [
           "Il est difficile de travailler en bas, où on ne voit pas grand-chose. Alors on met d'abord les quatre arêtes blanches en haut, autour du centre jaune.",
-          "On dirait une marguerite : du jaune au milieu, avec quatre pétales blancs. L'ordre des pétales n'a pas d'importance.",
+          "Elles attendent là, et descendront plus tard à leur place finale. Leur ordre n'a donc pas encore d'importance.",
         ],
       },
       lift: {
@@ -807,19 +807,19 @@ export const lessons = {
       room: {
         title: "D'abord, fais de la place",
         text: [
-          "Ici, il y a déjà un pétale au-dessus de l'arête blanche. Si tu montes l'arête maintenant, ce pétale s'en va.",
-          "Tourne donc d'abord le haut, jusqu'à ce qu'il y ait une place libre au-dessus de l'arête. Puis monte-la.",
+          "On veut monter l'arête blanche de devant. Mais juste au-dessus, il y a déjà une autre arête blanche en haut. Si tu montes la première maintenant, l'autre s'en va.",
+          "Tourne donc d'abord le haut, jusqu'à ce qu'il y ait un emplacement vide au-dessus de l'arête. Puis monte-la.",
         ],
         notes: [
-          "L'arête blanche est devant, à droite. `U` tourne les pétales, et maintenant la place au-dessus est libre.",
-          "`R` monte l'arête à cette place.",
+          "L'arête blanche est devant, à droite. `U` tourne le haut, et maintenant il y a un emplacement vide au-dessus.",
+          "`R` monte l'arête dans cet emplacement.",
         ],
       },
       twice: {
         title: "Une arête tout en bas",
         text: [
           "Cette arête blanche est à l'étage du bas, devant. Tu vois seulement son côté vert, car le blanc regarde vers le bas.",
-          "Tourne sa face deux fois, et elle monte jusqu'en haut. Il y a un pétale au-dessus ? Alors fais d'abord de la place.",
+          "Tourne sa face deux fois, et elle monte jusqu'en haut. Il y a déjà une arête blanche au-dessus ? Alors fais d'abord de la place.",
         ],
         notes: ["`F2` amène l'arête du bas jusqu'en haut."],
       },
@@ -835,10 +835,10 @@ export const lessons = {
         ],
       },
       lower: {
-        title: "De la marguerite à la croix",
+        title: "Du haut à la place finale",
         text: [
-          "Regarde la couleur de côté d'un pétale. Tourne le haut jusqu'à ce que cette couleur soit au-dessus de son centre.",
-          "Puis tourne cette face deux fois, et l'arête descend du côté blanc. Fais pareil pour les quatre.",
+          "Les quatre arêtes blanches sont en haut. Regarde la couleur de côté de l'une d'elles. Tourne le haut jusqu'à ce que cette couleur soit au-dessus de son centre.",
+          "Puis tourne cette face deux fois, et l'arête descend à sa place finale, à côté du centre blanc. Fais pareil pour les quatre.",
         ],
         notes: [
           "Tourne le haut jusqu'à ce que l'orange soit au-dessus de l'orange. Puis `R2` le descend.",
@@ -851,15 +851,15 @@ export const lessons = {
       practice: {
         title: "Entraînement : finir la croix",
         text: [
-          "Quelques pétales sont encore en haut. Aligne d'abord chacun avec son centre, puis tourne cette face deux fois.",
-          "Regarde toujours la couleur de côté du pétale, pas le blanc.",
+          "Quelques arêtes blanches sont encore en haut. Aligne d'abord la couleur de côté de chacune avec son centre, puis tourne cette face deux fois.",
+          "Regarde toujours la couleur de côté de l'arête, pas le blanc.",
         ],
       },
       mixed: {
         title: "Entraînement : toute la croix",
         text: [
-          "Ce cube est complètement mélangé. Fais la marguerite, puis la croix. Prends ton temps et cherche une arête blanche à la fois.",
-          "Bloqué ? L'arête est-elle à l'étage du milieu, en bas, ou retournée ? Y a-t-il un pétale qui gêne ? Les étapes d'avant montrent quoi faire.",
+          "Ce cube est complètement mélangé. Mets les quatre arêtes blanches autour du centre jaune, puis descends-les une par une. Prends ton temps et cherche une arête blanche à la fois.",
+          "Bloqué ? L'arête est-elle à l'étage du milieu, en bas, ou retournée ? Y a-t-il une autre arête blanche qui gêne ? Les étapes d'avant montrent quoi faire.",
         ],
       },
     },
@@ -875,23 +875,23 @@ export const lessons = {
         ],
       },
       find: {
-        title: "Mets le coin au-dessus de sa place",
+        title: "Mets le coin au-dessus de sa place finale",
         text: [
-          "Trouve un coin avec du blanc à l'étage du haut. Ses deux autres couleurs te disent sa place : entre ces deux centres.",
-          "Tourne le haut jusqu'à ce que le coin soit au-dessus de cette place. Tiens le cube pour qu'il soit devant, à droite.",
+          "Trouve un coin avec du blanc à l'étage du haut. Ses deux autres couleurs te disent sa place finale : en bas, entre ces deux centres.",
+          "Tourne le haut jusqu'à ce que le coin soit juste au-dessus de cette place, mais pas encore dedans. Tiens le cube pour qu'il soit devant, à droite.",
         ],
         notes: [
-          "Blanc, vert et orange : il va entre le vert et l'orange. Un tour du haut, et il est au-dessus de cette place.",
+          "Blanc, vert et orange : sa place finale est en bas, entre le vert et l'orange. Un tour du haut, et il est juste au-dessus.",
         ],
       },
       once: {
         title: "Quatre mouvements à retenir",
         text: [
-          "`R U R' U'` est la séquence la plus utile du cube. Répète-la jusqu'à ce que le coin soit en place avec le blanc en bas.",
+          "`R U R' U'` est la séquence la plus utile du cube. Répète-la jusqu'à ce que le coin soit à sa place finale avec le blanc en bas.",
           "Si le blanc regarde à droite, une fois suffit.",
         ],
         notes: [
-          "`R` monte la place vide.",
+          "`R` monte l'emplacement vide.",
           "`U` y met le coin.",
           "`R'` descend le coin.",
           "`U'` remet le haut en place.",
@@ -937,13 +937,13 @@ export const lessons = {
       practice: {
         title: "Entraînement : un coin",
         text: [
-          "Il manque un coin. Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place, devant à droite. Puis répète `R U R' U'`.",
+          "Il manque un coin. Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place finale, devant à droite. Puis répète `R U R' U'`.",
         ],
       },
       mixed: {
         title: "Entraînement : tout l'étage",
         text: [
-          "La croix est faite. Place tous les coins blancs. Utilise `y` pour amener la place suivante devant.",
+          "La croix est faite. Place tous les coins blancs. Utilise `y` pour amener l'emplacement vide suivant devant.",
           "Termine toujours les quatre mouvements avant de tourner le cube, sinon la croix se casse.",
         ],
       },
@@ -962,16 +962,16 @@ export const lessons = {
         title: "À gauche ou à droite ?",
         text: [
           "Trouve une arête sans jaune en haut. Tourne le haut jusqu'à ce que sa couleur de côté corresponde au centre en dessous. Tiens ce côté devant.",
-          "Regarde maintenant sa couleur du dessus. Si ce centre est à droite, l'arête va à droite. S'il est à gauche, elle va à gauche.",
+          "Regarde maintenant sa couleur du dessus, et trouve le centre de cette couleur. Il est à droite ? Alors la place finale de l'arête est à droite aussi. Il est à gauche ? Alors elle est à gauche.",
         ],
         notes: [
-          "Le vert vient au-dessus du vert. Le dessus est orange, et l'orange est à droite. Cette arête va donc à droite.",
+          "Le vert vient au-dessus du vert. Le dessus est orange, et l'orange est à droite. Sa place finale est donc à droite, entre le vert et l'orange.",
         ],
       },
       right: {
         title: "Vers la droite",
         text: [
-          "L'arête s'éloigne d'abord de l'endroit où elle doit aller. Le coin blanc sort un moment, et revient avec l'arête.",
+          "L'arête s'éloigne d'abord de sa place finale. C'est normal. Le coin blanc sort un moment, et revient avec l'arête.",
         ],
         notes: [
           "Éloigne l'arête, et sors le coin blanc.",
@@ -1012,7 +1012,7 @@ export const lessons = {
         title: "Entraînement : tout l'étage",
         text: [
           "Place les quatre arêtes. Aligne d'abord la couleur de côté. Puis la couleur du dessus te dit : à gauche ou à droite.",
-          "Si toutes les arêtes du haut ont du jaune, il y en a une coincée à l'étage du milieu. Mets n'importe quelle arête à sa place pour la sortir.",
+          "Si toutes les arêtes du haut ont du jaune, il y en a une coincée à l'étage du milieu. Mets n'importe quelle autre arête à cet endroit, et l'arête coincée sort.",
         ],
       },
     },
@@ -1131,14 +1131,14 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Maintenant, chaque coin jaune va à sa propre place : entre les trois centres de ses couleurs. Ici, tous les quatre sont à leur place.",
+          "Maintenant, chaque coin jaune va à sa place finale : entre les trois centres de ses couleurs. Ici, tous les quatre y sont.",
           "Deux d'entre eux sont encore mal orientés, avec le jaune sur le côté. Ce n'est pas grave pour l'instant. On corrige ça à la dernière étape.",
         ],
       },
       cycle: {
         title: "Déplacer trois coins",
         text: [
-          "Trouve un coin qui est déjà à sa place, même s'il est mal orienté. Tiens-le devant à droite.",
+          "Trouve un coin qui est déjà à sa place finale, même s'il est mal orienté. Tiens-le devant à droite.",
           "Les trois autres coins changent de place, et celui-là reste.",
         ],
         notes: ["Le coin devant à droite reste où il est."],
@@ -1146,25 +1146,25 @@ export const lessons = {
       twice: {
         title: "Parfois deux fois",
         text: [
-          "Si les coins ne sont pas tous en place après la première fois, refais les mouvements avec le même coin devant à droite.",
-          "Si aucun coin n'est à sa place, fais les mouvements une fois dans n'importe quelle position. Ensuite, il y en aura un.",
+          "Si les coins ne sont pas tous à leur place finale après la première fois, refais les mouvements avec le même coin devant à droite.",
+          "Si aucun coin n'est à sa place finale, fais les mouvements une fois dans n'importe quelle position. Ensuite, il y en aura un.",
         ],
         notes: [
-          "La première fois : ils ne sont pas encore tous en place.",
-          "La deuxième fois met chaque coin à sa place.",
+          "La première fois : ils ne sont pas encore tous à leur place finale.",
+          "La deuxième fois met chaque coin à sa place finale.",
         ],
       },
       quiz,
       practice: {
         title: "Entraînement",
         text: [
-          "Trouve le coin qui est à sa place et tiens-le devant à droite. Puis utilise `U R U' L' U R' U' L`.",
+          "Trouve le coin qui est à sa place finale et tiens-le devant à droite. Puis utilise `U R U' L' U R' U' L`.",
         ],
       },
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
-          "Toutes les arêtes sont faites. Mets les coins à leur place avec `U R U' L' U R' U' L`.",
+          "Toutes les arêtes sont faites. Mets les coins à leur place finale avec `U R U' L' U R' U' L`.",
         ],
       },
     },
@@ -1175,7 +1175,7 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Chaque coin est à sa place, mais quelques-uns sont encore mal orientés, comme les deux ici. Mets le jaune en haut sur chacun d'eux, et le cube est résolu.",
+          "Chaque coin est à sa place finale, mais quelques-uns sont encore mal orientés, comme les deux ici. Mets le jaune en haut sur chacun d'eux, et le cube est résolu.",
         ],
       },
       warning: {
@@ -1225,7 +1225,7 @@ export const lessons = {
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
-          "Chaque coin est à sa place, mais certains sont mal orientés. Termine le cube !",
+          "Chaque coin est à sa place finale, mais certains sont mal orientés. Termine le cube !",
         ],
       },
     },
@@ -1243,13 +1243,13 @@ export const lessons = {
     },
   },
   shortCross: {
-    title: "1. Croix blanche, sans marguerite",
+    title: "1. Croix blanche, droit en bas",
     steps: {
       goal: {
-        title: "Laisse tomber la marguerite",
+        title: "Directement en bas",
         text: [
-          "Avec la marguerite, les arêtes blanches montent d'abord, puis redescendent. Cela prend environ 11 mouvements. Directement en bas, environ 6 suffisent, et il n'en faut jamais plus de 8.",
-          "Il faut un peu d'entraînement, alors ne te presse pas. Si tu es perdu, la marguerite marche toujours.",
+          "Au niveau 1, les arêtes blanches montent d'abord, puis redescendent. Cela prend environ 11 mouvements. Directement en bas, environ 6 suffisent, et il n'en faut jamais plus de 8.",
+          "Il faut un peu d'entraînement, alors ne te presse pas. Si tu es perdu, la méthode que tu connais marche toujours.",
         ],
       },
       middle: {
@@ -1689,7 +1689,7 @@ export const lessons = {
         title: "Résous avec la nouvelle méthode",
         text: [
           "Voici un cube mélangé. Utilise ce que tu as appris : croix, paires, et quatre étapes courtes pour le haut.",
-          "Fais la croix blanche directement en bas, sans marguerite. Prévois-la avant ton premier mouvement.",
+          "Fais la croix blanche directement en bas, sans passer d'abord par le haut. Prévois-la avant ton premier mouvement.",
         ],
       },
     },

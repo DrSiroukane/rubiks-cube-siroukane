@@ -26,7 +26,7 @@ const sayKind = ({ count }) => KINDS[count];
 
 export const makeQuestions = (nameColours) => {
   const betweenCentres = ({ piece }) =>
-    `Not there. Its colours are ${nameColours(piece)}. Find the centres with those colours: its place is between them.`;
+    `Not there. Its colours are ${nameColours(piece)}. Find the centres with those colours: its final place is between them.`;
 
   return {
     corner: {
@@ -53,8 +53,9 @@ export const makeQuestions = (nameColours) => {
     },
     edgePlace: {
       ask: ({ piece }) =>
-        `The ${nameColours(piece)} edge lights up. Tap the place where it belongs.`,
-      right: "Right! It belongs between the two centres of its colours.",
+        `The ${nameColours(piece)} edge lights up. Where is it when the cube is solved? Tap that place.`,
+      right:
+        "Right! Its final place is between the two centres of its colours.",
       wrong: betweenCentres,
     },
     letter: {
@@ -75,21 +76,20 @@ export const makeQuestions = (nameColours) => {
     },
     flippedPetal: {
       ask: "One white edge in the top layer is flipped. Tap it.",
-      right:
-        "Right! Its white sticker faces the side, so it is not a petal yet.",
+      right: "Right! Its white sticker faces the side. It should be on top.",
       wrong:
         "Not that one. Look for an edge in the top layer with white on its side, not on top.",
     },
     petal: {
-      ask: "One petal is already above its own centre. Tap it.",
+      ask: "Look at the side colours of the white edges on top. One is already above its own centre. Tap it.",
       right:
         "Right! Its side colour matches the centre below it. Now that face can turn twice.",
       wrong:
-        "Not that one. Compare the side colour of each petal with the centre below it. Drag the cube to see all four.",
+        "Not that one. Compare the side colour of each white edge with the centre below it. Drag the cube to see all four.",
     },
     whiteCorner: {
       ask: "Tap a white corner in the top layer.",
-      right: "Right! You can put that corner in its place.",
+      right: "Right! You can put that corner in its final place.",
       wrong: ({ count }) =>
         count === 3
           ? "That corner has no white, or it is not in the top layer."
@@ -97,22 +97,23 @@ export const makeQuestions = (nameColours) => {
     },
     cornerPlace: {
       ask: ({ piece }) =>
-        `The ${nameColours(piece)} corner lights up. Tap the place where it belongs.`,
+        `The ${nameColours(piece)} corner lights up. Where is it when the cube is solved? Tap that place.`,
       right:
-        "Right! White goes below, and the other two colours match the centres on the sides.",
+        "Right! In its final place, white is below, and the other two colours match the centres on the sides.",
       wrong:
-        "Not there. White belongs below. Look at the other two colours, and find the place between those two centres.",
+        "Not there. When the cube is solved, white is below. Look at the other two colours, and find the place between those two centres.",
     },
     noYellow: {
       ask: "Tap an edge in the top layer without yellow.",
-      right: "Right! That edge belongs in the middle layer.",
+      right: "Right! Its final place is in the middle layer.",
       wrong:
         "Not that one. Look at the edges in the top layer. Both stickers count: the one on top and the one on the side.",
     },
     middlePlace: {
       ask: ({ piece }) =>
-        `The ${nameColours(piece)} edge lights up. Tap the place where it belongs.`,
-      right: "Right! It belongs in the middle layer, between its two centres.",
+        `The ${nameColours(piece)} edge lights up. Where is it when the cube is solved? Tap that place.`,
+      right:
+        "Right! Its final place is in the middle layer, between its two centres.",
       wrong: betweenCentres,
     },
     matchingEdge: {
@@ -122,7 +123,7 @@ export const makeQuestions = (nameColours) => {
         "Not that one. Compare the side colour of each edge on top with the centre below it.",
     },
     placedCorner: {
-      ask: "One yellow corner is already in its own place. Tap it.",
+      ask: "One yellow corner is already in its final place. Tap it.",
       right: "Right! It is between the centres of its colours.",
       wrong:
         "Not that one. The three colours of the corner must be those of the three faces around it, even if it is twisted.",

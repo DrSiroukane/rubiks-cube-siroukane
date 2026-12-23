@@ -25,7 +25,7 @@ const sayKind = ({ count }) => KINDS[count];
 
 export const makeQuestions = (nameColours) => {
   const betweenCentres = ({ piece }) =>
-    `Pas là. Ses couleurs sont ${nameColours(piece)}. Trouve les centres de ces couleurs : sa place est entre eux.`;
+    `Pas là. Ses couleurs sont ${nameColours(piece)}. Trouve les centres de ces couleurs : sa place finale est entre eux.`;
 
   return {
     corner: {
@@ -52,8 +52,9 @@ export const makeQuestions = (nameColours) => {
     },
     edgePlace: {
       ask: ({ piece }) =>
-        `L'arête ${nameColours(piece)} s'allume. Touche la place où elle doit aller.`,
-      right: "Oui ! Elle va entre les deux centres de ses couleurs.",
+        `L'arête ${nameColours(piece)} s'allume. Où est-elle quand le cube est résolu ? Touche cette place.`,
+      right:
+        "Oui ! Sa place finale est entre les deux centres de ses couleurs.",
       wrong: betweenCentres,
     },
     letter: {
@@ -75,20 +76,20 @@ export const makeQuestions = (nameColours) => {
     flippedPetal: {
       ask: "Une arête blanche de l'étage du haut est retournée. Touche-la.",
       right:
-        "Oui ! Son autocollant blanc est sur le côté, ce n'est donc pas encore un pétale.",
+        "Oui ! Son autocollant blanc est sur le côté. Il devrait être en haut.",
       wrong:
         "Pas celle-là. Cherche une arête de l'étage du haut avec le blanc sur le côté, et pas dessus.",
     },
     petal: {
-      ask: "Un pétale est déjà au-dessus de son propre centre. Touche-le.",
+      ask: "Regarde les couleurs de côté des arêtes blanches en haut. L'une d'elles est déjà au-dessus de son propre centre. Touche-la.",
       right:
         "Oui ! Sa couleur de côté correspond au centre en dessous. Cette face peut maintenant tourner deux fois.",
       wrong:
-        "Pas celui-là. Compare la couleur de côté de chaque pétale avec le centre en dessous. Fais glisser le cube pour voir les quatre.",
+        "Pas celle-là. Compare la couleur de côté de chaque arête blanche avec le centre en dessous. Fais glisser le cube pour voir les quatre.",
     },
     whiteCorner: {
       ask: "Touche un coin blanc de l'étage du haut.",
-      right: "Oui ! Tu peux mettre ce coin à sa place.",
+      right: "Oui ! Tu peux mettre ce coin à sa place finale.",
       wrong: ({ count }) =>
         count === 3
           ? "Ce coin n'a pas de blanc, ou il n'est pas à l'étage du haut."
@@ -96,22 +97,23 @@ export const makeQuestions = (nameColours) => {
     },
     cornerPlace: {
       ask: ({ piece }) =>
-        `Le coin ${nameColours(piece)} s'allume. Touche la place où il doit aller.`,
+        `Le coin ${nameColours(piece)} s'allume. Où est-il quand le cube est résolu ? Touche cette place.`,
       right:
-        "Oui ! Le blanc va en bas, et les deux autres couleurs correspondent aux centres des côtés.",
+        "Oui ! À sa place finale, le blanc est en bas, et les deux autres couleurs correspondent aux centres des côtés.",
       wrong:
-        "Pas là. Le blanc va en bas. Regarde les deux autres couleurs, et trouve la place entre ces deux centres.",
+        "Pas là. Quand le cube est résolu, le blanc est en bas. Regarde les deux autres couleurs, et trouve la place entre ces deux centres.",
     },
     noYellow: {
       ask: "Touche une arête de l'étage du haut sans jaune.",
-      right: "Oui ! Cette arête va à l'étage du milieu.",
+      right: "Oui ! Sa place finale est à l'étage du milieu.",
       wrong:
         "Pas celle-là. Regarde les arêtes de l'étage du haut. Les deux autocollants comptent : celui du dessus et celui du côté.",
     },
     middlePlace: {
       ask: ({ piece }) =>
-        `L'arête ${nameColours(piece)} s'allume. Touche la place où elle doit aller.`,
-      right: "Oui ! Elle va à l'étage du milieu, entre ses deux centres.",
+        `L'arête ${nameColours(piece)} s'allume. Où est-elle quand le cube est résolu ? Touche cette place.`,
+      right:
+        "Oui ! Sa place finale est à l'étage du milieu, entre ses deux centres.",
       wrong: betweenCentres,
     },
     matchingEdge: {
@@ -121,7 +123,7 @@ export const makeQuestions = (nameColours) => {
         "Pas celle-là. Compare la couleur de côté de chaque arête du haut avec le centre en dessous.",
     },
     placedCorner: {
-      ask: "Un coin jaune est déjà à sa propre place. Touche-le.",
+      ask: "Un coin jaune est déjà à sa place finale. Touche-le.",
       right: "Oui ! Il est entre les centres de ses couleurs.",
       wrong:
         "Pas celui-là. Les trois couleurs du coin doivent être celles des trois faces autour de lui, même s'il est mal orienté.",
