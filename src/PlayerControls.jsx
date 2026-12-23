@@ -31,17 +31,29 @@ const SpeedButton = ({ animationSpeed, onChange }) => {
   );
 };
 
+// Hard to miss as long as nothing has been played.
+const START_STYLE = {
+  color: "primary.contrastText",
+  bgcolor: "primary.main",
+  "&:hover": { bgcolor: "primary.dark" },
+};
+
+// isDemo: the moves are played by something else, until the user takes over.
 const PlayerControls = ({
   playerState: { isPlaying, canStepBack, canStepForward },
   animationSpeed,
   onRestart,
   isYourTurn = false,
+  isDemo = false,
+  onUse,
 }) => {
   const threeAppActions = useThreeAppActions();
+  const isRunning = isPlaying || isDemo;
+  const isAtStart = !isRunning && !canStepBack && canStepForward;
 
   return (
     <>
-      <div dir="ltr">
+      <div dir="ltr" onClickCapture={onUse}>
         <IconButton
           aria-label={ui.restart}
           disabled={!canStepBack}
@@ -58,11 +70,12 @@ const PlayerControls = ({
         </IconButton>
         {!isYourTurn && (
           <IconButton
-            aria-label={isPlaying ? ui.pause : ui.play}
-            disabled={!isPlaying && !canStepForward}
-            onClick={isPlaying ? threeAppActions.pause : threeAppActions.play}
+            aria-label={isRunning ? ui.pause : ui.play}
+            disabled={!isRunning && !canStepForward}
+            sx={isAtStart ? START_STYLE : undefined}
+            onClick={isRunning ? threeAppActions.pause : threeAppActions.play}
           >
-            {isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
+            {isRunning ? <PauseIcon /> : <PlayArrowIcon />}
           </IconButton>
         )}
         <IconButton

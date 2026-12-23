@@ -79,6 +79,13 @@ import {
 // - mixedStage: a stage to practise from a random cube with the earlier ones done.
 // - none of these: a cube to look at, made by "setup".
 //
+// isDemo plays the moves over and over until the user takes over.
+//
+// views has the face to look at for each group of moves. Without it, the app finds
+// a good side itself. While there is nothing to play, the camera moves gently. If
+// tour is "around" it goes all the way around the cube, and if it is "aside" it
+// looks at both sides and the back, but always comes back to the front.
+//
 // showPauses tells the user how long they stopped between two moves.
 //
 // shown lists the stickers that keep their colour. Practice ends at the goal.
@@ -96,13 +103,13 @@ const DAISY = "F2 R2 B2 L2";
 const BELOW = "below";
 
 // Most lessons are named after the stage that they teach.
-const makeStageLesson = (id, steps, level = 1, stageId = id) => {
+const makeStageLesson = (id, steps, level = 1, stageId = id, goal = {}) => {
   const { shown, isBelow } = getStage(stageId);
   return {
     id,
     level,
     steps: [
-      { id: "goal", shown, view: isBelow ? BELOW : undefined },
+      { id: "goal", shown, view: isBelow ? BELOW : undefined, ...goal },
       ...steps.map((step) => ({ shown, goal: stageId, ...step })),
       { id: "mixed", shown, goal: stageId, mixedStage: stageId },
     ],
@@ -233,13 +240,19 @@ const TWISTED_CASES = [
   `y ${TWO_TWISTS} U ${TWO_TWISTS} U ${TWO_TWISTS} U2`,
 ];
 
+// Two corners are in their places, but twisted.
+const TWISTED = { setup: invertAlgorithm(TWISTED_CASES[0]) };
+
+// How the cube looks after the first of them.
+const HALF_TWISTED = { setup: invertAlgorithm(`U ${FOUR_TWISTS} U'`) };
+
 const MINI_LESSONS = [
   {
     id: "miniMeet",
     level: 5,
     steps: [
-      { id: "onlyCorners" },
-      { id: "halves", focus: [], moves: ["R", "L'"] },
+      { id: "onlyCorners", tour: "around" },
+      { id: "halves", focus: [], isDemo: true, moves: ["R", "L'"] },
     ],
   },
   makeStageLesson(
@@ -279,16 +292,20 @@ const MINI_LESSONS = [
         ],
       },
     ],
-    5
+    5,
+    "miniPlaces",
+    TWISTED
   ),
   makeStageLesson(
     "miniTwist",
     [
-      { id: "warning" },
+      { id: "warning", ...HALF_TWISTED },
       { id: "two", moves: [TWO_TWISTS, "U", FOUR_TWISTS, "U'"] },
       { id: "practice", cases: TWISTED_CASES },
     ],
-    5
+    5,
+    "miniTwist",
+    TWISTED
   ),
   {
     id: "miniSolve",
@@ -357,7 +374,11 @@ const MINI_LESSONS = [
   makeStageLesson(
     "miniEnds",
     [
-      { id: "look", setup: invertAlgorithm(MINI_ENDS.pairAbove) },
+      {
+        id: "look",
+        tour: "aside",
+        setup: invertAlgorithm(MINI_ENDS.pairAbove),
+      },
       { id: "noPairs", moves: ["R2", "F2", "R2"] },
       { id: "pairAbove", moves: ["R U' R", "F2", "R' U R'"] },
       { id: "twoPairs", moves: ["R2 U' B2", "U2", "R2 U' R2"] },
@@ -404,8 +425,8 @@ const BIG_LESSONS = [
     id: "bigMeet",
     level: 7,
     steps: [
-      { id: "pieces" },
-      { id: "wide", focus: [], moves: ["r", "r'", "u", "u'"] },
+      { id: "pieces", tour: "around" },
+      { id: "wide", focus: [], isDemo: true, moves: ["r", "r'", "u", "u'"] },
       { id: "plan", shown: getStage("bigEdges").shown },
     ],
   },
@@ -429,12 +450,14 @@ const BIG_LESSONS = [
         ],
       },
     ],
-    7
+    7,
+    "bigFirst",
+    { tour: "around" }
   ),
   makeStageLesson(
     "bigSides",
     [
-      { id: "order" },
+      { id: "order", tour: "around" },
       { id: "hold", end: WHITE_LEFT, moves: ["z", "r U2 r'"] },
       { id: "single", end: WHITE_LEFT, moves: ["r U r'"] },
       {
@@ -455,7 +478,7 @@ const BIG_LESSONS = [
   makeStageLesson(
     "bigEdges",
     [
-      { id: "halves", setup: big.invertAlgorithm(PAIR_EDGES) },
+      { id: "halves", tour: "aside", setup: big.invertAlgorithm(PAIR_EDGES) },
       { id: "pair", moves: ["u'", "R U R'", "F R' F' R", "u"] },
       { id: "over", moves: [TURN_EDGE_OVER, PAIR_EDGES] },
       {
@@ -643,8 +666,13 @@ const HUGE_LESSONS = [
     id: "hugeMeet",
     level: 8,
     steps: [
-      { id: "pieces" },
-      { id: "moves", focus: [], moves: ["r", "r'", "l'", "l", "M'", "M"] },
+      { id: "pieces", tour: "around" },
+      {
+        id: "moves",
+        focus: [],
+        isDemo: true,
+        moves: ["r", "r'", "l'", "l", "M'", "M"],
+      },
       { id: "plan", shown: getStage("hugeEdges").shown },
     ],
   },
@@ -669,7 +697,9 @@ const HUGE_LESSONS = [
         ],
       },
     ],
-    8
+    8,
+    "hugeFirst",
+    { tour: "around" }
   ),
   makeStageLesson(
     "hugeSides",
@@ -914,16 +944,38 @@ export const LESSONS = [
   {
     id: "meet",
     level: 0,
+    // The next lesson explains the letters.
+    hidesLetters: true,
     steps: [
-      { id: "faces" },
-      { id: "centres", shown: CENTRES, moves: ["R", "U", "F'", "L2"] },
+      { id: "faces", tour: "around" },
+      { id: "turns", isDemo: true, moves: ["R U' F", "F' U R'"] },
+      { id: "pieces", tour: "around" },
+      {
+        id: "centres",
+        isDemo: true,
+        shown: CENTRES,
+        moves: ["R", "U", "F'", "L2"],
+      },
       {
         id: "edges",
+        tour: "around",
         shown: [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES],
       },
-      { id: "corners", shown: [...WHITE_CORNERS, ...YELLOW_CORNERS] },
+      {
+        id: "flipped",
+        isDemo: true,
+        shown: [...CENTRES, "FR"],
+        moves: ["F'", "U'", "R'"],
+      },
+      {
+        id: "corners",
+        tour: "around",
+        shown: [...WHITE_CORNERS, ...YELLOW_CORNERS],
+      },
+      { id: "slices", isDemo: true, moves: ["D", "D'", "U", "U'"] },
       {
         id: "layers",
+        isDemo: true,
         shown: getStage("corners").shown,
         view: BELOW,
         moves: ["D'"],
@@ -934,9 +986,28 @@ export const LESSONS = [
     id: "moves",
     level: 0,
     steps: [
-      { id: "letters", moves: ["R", "L", "U", "D", "F", "B"] },
-      { id: "amounts", moves: ["R", "R'", "R2", "U", "U'", "U2"] },
-      { id: "holding", moves: ["y", "y'", "x", "x'"] },
+      // These start with a solved cube, on which a turn is easy to see.
+      {
+        id: "letters",
+        isDemo: true,
+        end: "R L U D F B",
+        moves: ["R", "L", "U", "D", "F", "B"],
+        views: ["R", "L", "U", "D", "F", "B"],
+      },
+      {
+        id: "first",
+        goal: SOLVED,
+        showCaseMoves: true,
+        cases: ["R", "U", "F", "L", "D"],
+      },
+      {
+        id: "amounts",
+        isDemo: true,
+        end: "R R' R2 U U' U2",
+        moves: ["R", "R'", "R2", "U", "U'", "U2"],
+        views: ["R", "R", "R", "U", "U", "U"],
+      },
+      { id: "holding", isDemo: true, moves: ["y", "y'", "x", "x'"] },
       {
         id: "practice",
         goal: SOLVED,
@@ -947,8 +1018,28 @@ export const LESSONS = [
   },
   makeStageLesson("cross", [
     { id: "daisy", setup: DAISY },
-    { id: "lift", shown: [...CENTRES, "DR"], end: DAISY, moves: ["R"] },
-    { id: "flip", shown: [...CENTRES, "DR"], end: DAISY, moves: ["F", "R"] },
+    {
+      id: "lift",
+      isDemo: true,
+      shown: [...CENTRES, "DR"],
+      end: DAISY,
+      moves: ["R"],
+    },
+    { id: "room", isDemo: true, end: DAISY, moves: ["U", "R"] },
+    {
+      id: "twice",
+      isDemo: true,
+      shown: [...CENTRES, "DF"],
+      end: DAISY,
+      moves: ["F2"],
+    },
+    {
+      id: "flip",
+      isDemo: true,
+      shown: [...CENTRES, "DR"],
+      end: DAISY,
+      moves: ["F", "R"],
+    },
     {
       id: "lower",
       // Blue is at the back, so the whole cube turns before the last one.
@@ -958,10 +1049,19 @@ export const LESSONS = [
     { id: "practice", cases: ["U F2", "R2 U' F2", "U' R2 U2 F2", "U2 L2 F2"] },
   ]),
   makeStageLesson("corners", [
-    { id: "find", setup: invertAlgorithm(REPEATED) },
+    {
+      id: "find",
+      isDemo: true,
+      focus: ["DFR"],
+      // There all the colours of the piece can be seen.
+      views: ["left"],
+      end: invertAlgorithm(REPEATED),
+      moves: ["U'"],
+    },
     { id: "once", moves: ["R", "U", "R'", "U'"] },
     { id: "threeTimes", moves: repeat(REPEATED, 3) },
     { id: "fiveTimes", moves: repeat(REPEATED, 5) },
+    { id: "stuck", moves: [REPEATED, repeat(REPEATED, 3).join(" ")] },
     {
       id: "practice",
       cases: [
@@ -974,9 +1074,18 @@ export const LESSONS = [
     },
   ]),
   makeStageLesson("middle", [
-    { id: "find", setup: invertAlgorithm(MIDDLE_RIGHT) },
+    {
+      id: "find",
+      isDemo: true,
+      focus: ["FR"],
+      // There all the colours of the piece can be seen.
+      views: ["left"],
+      end: invertAlgorithm(MIDDLE_RIGHT),
+      moves: ["U'"],
+    },
     { id: "right", moves: ["U R U' R'", "U' F' U F"] },
     { id: "left", moves: ["U' L' U L", "U F U' F'"] },
+    { id: "stuck", moves: [MIDDLE_RIGHT, "U2", MIDDLE_RIGHT] },
     {
       id: "practice",
       cases: [
@@ -1019,31 +1128,43 @@ export const LESSONS = [
       ],
     },
   ]),
-  makeStageLesson("placeCorners", [
-    { id: "cycle", moves: [CORNER_CYCLE] },
-    { id: "twice", moves: repeat(CORNER_CYCLE, 2) },
-    {
-      id: "practice",
-      cases: [
-        CORNER_CYCLE,
-        `y ${CORNER_CYCLE}`,
-        `y' ${CORNER_CYCLE}`,
-        `${CORNER_CYCLE} ${CORNER_CYCLE}`,
-      ],
-    },
-  ]),
-  makeStageLesson("twistCorners", [
-    { id: "warning" },
-    { id: "two", moves: [TWO_TWISTS, "U", FOUR_TWISTS, "U'"] },
-    {
-      id: "three",
-      moves: [TWO_TWISTS, "U", TWO_TWISTS, "U", TWO_TWISTS, "U2"],
-    },
-    {
-      id: "practice",
-      cases: TWISTED_CASES,
-    },
-  ]),
+  makeStageLesson(
+    "placeCorners",
+    [
+      { id: "cycle", moves: [CORNER_CYCLE] },
+      { id: "twice", moves: repeat(CORNER_CYCLE, 2) },
+      {
+        id: "practice",
+        cases: [
+          CORNER_CYCLE,
+          `y ${CORNER_CYCLE}`,
+          `y' ${CORNER_CYCLE}`,
+          `${CORNER_CYCLE} ${CORNER_CYCLE}`,
+        ],
+      },
+    ],
+    1,
+    "placeCorners",
+    TWISTED
+  ),
+  makeStageLesson(
+    "twistCorners",
+    [
+      { id: "warning", ...HALF_TWISTED },
+      { id: "two", moves: [TWO_TWISTS, "U", FOUR_TWISTS, "U'"] },
+      {
+        id: "three",
+        moves: [TWO_TWISTS, "U", TWO_TWISTS, "U", TWO_TWISTS, "U2"],
+      },
+      {
+        id: "practice",
+        cases: TWISTED_CASES,
+      },
+    ],
+    1,
+    "twistCorners",
+    TWISTED
+  ),
   {
     id: "solve",
     level: 1,
@@ -1115,6 +1236,7 @@ export const LESSONS = [
         goal: undefined,
         shown: ALL_STICKERS,
         focus: [],
+        isDemo: true,
         moves: ["f", "f'"],
       },
       { id: "angle", moves: ["f", REPEATED, "f'"] },
@@ -1180,7 +1302,13 @@ export const LESSONS = [
   makeStageLesson(
     "lastEdges",
     [
-      { id: "middle", goal: undefined, focus: [], moves: ["M", "M'", "M2"] },
+      {
+        id: "middle",
+        goal: undefined,
+        focus: [],
+        isDemo: true,
+        moves: ["M", "M'", "M2"],
+      },
       { id: "frontToRight", moves: ["M2 U M", "U2", "M' U M2"] },
       { id: "frontToLeft", moves: ["M2 U' M", "U2", "M' U' M2"] },
       { id: "opposite", moves: ["M2 U M2", "U2", "M2 U M2"] },
@@ -1269,7 +1397,11 @@ export const LESSONS = [
         goal: "lastPieces",
         moves: ["R U R' U'", "R' F R2", "U' R' U'", "R U R' F'"],
       },
-      { id: "look", setup: invertAlgorithm(`${LAST_PIECES.jLeft} U`) },
+      {
+        id: "look",
+        tour: "aside",
+        setup: invertAlgorithm(`${LAST_PIECES.jLeft} U`),
+      },
     ],
   },
   makePackLesson("finishedSide", [
@@ -1287,7 +1419,7 @@ export const LESSONS = [
     },
   ]),
   makePackLesson("onlyCorners", [
-    { id: "look", setup: invertAlgorithm(LAST_PIECES.aBack) },
+    { id: "look", tour: "aside", setup: invertAlgorithm(LAST_PIECES.aBack) },
     { id: "aBack", moves: ["R' F", "R' B2 R", "F'", "R' B2 R2"] },
     { id: "aRight", moves: ["R2 B2 R", "F", "R' B2 R", "F' R"] },
     {
@@ -1296,7 +1428,11 @@ export const LESSONS = [
     },
   ]),
   makePackLesson("countPairs", [
-    { id: "look", setup: invertAlgorithm(`${LAST_PIECES.rRight} U'`) },
+    {
+      id: "look",
+      tour: "aside",
+      setup: invertAlgorithm(`${LAST_PIECES.rRight} U'`),
+    },
     {
       id: "rRight",
       moves: ["R' U2 R U2", "R' F", REPEATED, "R' F' R2", "U'"],
@@ -1315,7 +1451,7 @@ export const LESSONS = [
     },
   ]),
   makePackLesson("firstGs", [
-    { id: "look", setup: invertAlgorithm(LAST_PIECES.gFront) },
+    { id: "look", tour: "aside", setup: invertAlgorithm(LAST_PIECES.gFront) },
     {
       id: "gFront",
       moves: ["R2 U R' U", "R' U' R U' R2", "U' D", "R' U R", "D'"],
@@ -1330,7 +1466,7 @@ export const LESSONS = [
     },
   ]),
   makePackLesson("lastGs", [
-    { id: "look", setup: invertAlgorithm(LAST_PIECES.gBack) },
+    { id: "look", tour: "aside", setup: invertAlgorithm(LAST_PIECES.gBack) },
     {
       id: "gBack",
       moves: ["R2 U' R U'", "R U R' U R2", "U D'", "R U' R'", "D"],

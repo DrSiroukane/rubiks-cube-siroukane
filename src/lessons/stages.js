@@ -206,18 +206,20 @@ const SHOWN_YELLOW_FACE = [
 const SHOWN_LAST_CORNERS = [...SHOWN_YELLOW_CROSS, ...YELLOW_CORNERS];
 
 // shown: the stickers that matter during the stage.
-// isBelow: they can only be seen from below.
+// isBelow: when it is done, that is best seen from below.
 // mixers: what can mix up the cube without undoing the stages before.
 export const STAGES = [
   {
     id: "cross",
     shown: SHOWN_CROSS,
+    isBelow: true,
     isReached: areSolved(SHOWN_CROSS),
     mixers: fromEachSide(["R", "R2", "U", "D'"]),
   },
   {
     id: "corners",
     shown: SHOWN_FIRST_LAYER,
+    isBelow: true,
     isReached: areSolved(SHOWN_FIRST_LAYER),
     mixers: [...TOP_TURNS, ...fromEachSide(["R U R'", "R U' R'", "F' U2 F"])],
   },
@@ -398,6 +400,7 @@ export const MINI_STAGES = [
   {
     id: "miniLayer",
     shown: WHITE_CORNERS,
+    isBelow: true,
     isReached: amongCorners(areSolved(WHITE_CORNERS)),
     mixers: FACE_TURNS,
   },

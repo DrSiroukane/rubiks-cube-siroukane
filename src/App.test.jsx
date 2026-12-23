@@ -726,6 +726,92 @@ describe("lessons", () => {
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
   }, 120_000);
 
+  it("shows colours in their own colour, and new words in bold", async () => {
+    await openLessons();
+    expect(screen.getAllByText("yellow")[0]).toHaveAttribute(
+      "data-colour",
+      "yellow"
+    );
+    click("Next");
+    click("Next");
+    expect(screen.getByText("corner").tagName).toBe("STRONG");
+  });
+
+  it("goes around the cube while there is only something to read", async () => {
+    await openLessons();
+    const angle = getCameraAngle();
+    await wait(1500);
+    expect(getCameraAngle()).toBeGreaterThan(angle + 0.1);
+
+    // The side button takes over.
+    fireEvent.click(screen.getByLabelText("Look from the other side"));
+    await wait(1200);
+    const chosenAngle = getCameraAngle();
+    await wait(300);
+    expect(getCameraAngle()).toBe(chosenAngle);
+  });
+
+  it("keeps still for people who ask for less motion", async () => {
+    vi.stubGlobal("matchMedia", (query) => ({
+      matches: query.includes("reduced-motion"),
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    await openLessons();
+    const angle = getCameraAngle();
+    await wait(500);
+    expect(getCameraAngle()).toBe(angle);
+    click("Next");
+    expect(screen.getByLabelText("Play")).toBeEnabled();
+    vi.unstubAllGlobals();
+  });
+
+  it("looks at each face that a letter is about", async () => {
+    await openLesson("moves");
+    const getHeight = () => lastRenderer().camera.position.y;
+    const next = async () => {
+      fireEvent.click(screen.getByLabelText("Next move"));
+      await wait(400);
+      await wait(1200);
+    };
+    await wait(900);
+    expect(getCameraAngle()).toBeGreaterThan(0.8);
+    await next();
+    expect(getCameraAngle()).toBeLessThan(-0.8);
+    await next();
+    const heightAbove = getHeight();
+    await next();
+    expect(heightAbove).toBeGreaterThan(8);
+    expect(getHeight()).toBeLessThan(-8);
+  }, 30_000);
+
+  it("plays short moves again and again until the learner takes over", async () => {
+    await openLesson("cross");
+    for (let i = 0; i < 2; i++) click("Next");
+    // One move, and then from the start again.
+    const isAtStart = () =>
+      screen.getByLabelText("Previous move").disabled === true;
+    expect(isAtStart()).toBe(true);
+    await wait(3600);
+    expect(isAtStart()).toBe(false);
+    await wait(5000);
+    expect(isAtStart()).toBe(true);
+
+    fireEvent.click(screen.getByLabelText("Pause"));
+    expect(screen.getByLabelText("Play")).toBeEnabled();
+    await wait(4000);
+    expect(isAtStart()).toBe(true);
+
+    // It goes on after a restart, and the space bar stops it too.
+    click("Back");
+    click("Next");
+    fireEvent.keyDown(document, { key: " " });
+    expect(screen.getByLabelText("Play")).toBeEnabled();
+    expect(isAtStart()).toBe(true);
+  }, 30_000);
+
   it("explains the moves while they are played", async () => {
     await openLesson("moves");
     expect(screen.getByText(/is the right face/)).toBeInTheDocument();
@@ -781,6 +867,7 @@ describe("lessons", () => {
 
     // R, R', R2: a half turn goes the same way as a quarter turn.
     click("Next");
+    click("Next");
     expect(getArrowDirections("z")).toEqual([up]);
     const next = () => fireEvent.click(screen.getByLabelText("Next move"));
     next();
@@ -814,7 +901,7 @@ describe("lessons", () => {
 
   it("gives a hint, which goes on when those pieces are solved", async () => {
     await openLesson("cross");
-    for (let i = 0; i < 6; i++) click("Next");
+    for (let i = 0; i < 8; i++) click("Next");
     // Level 1 starts with it.
     const button = screen.getByLabelText("Hint: which move?");
     expect(button).toHaveAttribute("aria-pressed", "true");
@@ -860,7 +947,7 @@ describe("lessons", () => {
   it("shows the left side for moves on the left", async () => {
     await openLesson("middle");
     for (let i = 0; i < 2; i++) click("Next");
-    await wait(100);
+    await wait(900);
     expect(getCameraAngle()).toBeGreaterThan(0.2);
     // The edge goes to the left.
     click("Next");
@@ -981,6 +1068,15 @@ describe("lessons", () => {
     await wait(1200);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
     expect(getLitPieces()).toEqual([]);
+
+    // The next cube has to be solved without the light, unless it is needed.
+    expect(screen.getByText(/another one without the light/)).toBeVisible();
+    click("Try another");
+    await wait(100);
+    expect(getLitPieces()).toEqual([]);
+    fireEvent.click(screen.getByLabelText("Hint: which pieces?"));
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(2);
   });
 
   it("makes its own moves slowly, but not those of the learner", async () => {
@@ -1014,7 +1110,7 @@ describe("lessons", () => {
 
   it("notices when the learner makes the right moves", async () => {
     await openLesson("moves");
-    for (let i = 0; i < 3; i++) click("Next");
+    for (let i = 0; i < 4; i++) click("Next");
     const paragraph = screen.getByText(/^Make these moves:/);
     const moves = paragraph.querySelector("code").textContent;
     expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
@@ -1041,7 +1137,7 @@ describe("lessons", () => {
 
   it("helps with a random cube from where the learner is", async () => {
     await openLesson("corners");
-    for (let i = 0; i < 6; i++) click("Next");
+    for (let i = 0; i < 7; i++) click("Next");
     turn("U");
     await wait(300);
     click("Show me");
@@ -1121,8 +1217,8 @@ describe("lessons", () => {
 
   it("only ticks an exercise that the learner solved", async () => {
     await openLesson("corners");
-    for (let i = 0; i < 5; i++) click("Next");
-    expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓", "6", "7"]);
+    for (let i = 0; i < 6; i++) click("Next");
+    expect(getStepButtons().slice(-3)).toEqual(["✓", "7", "8"]);
 
     // Watching the answer does not count, not even after going back.
     click("Show me");
@@ -1133,7 +1229,7 @@ describe("lessons", () => {
     await wait(300);
     click("Let me try");
     await wait(100);
-    expect(getStepButtons()[5]).toBe("6");
+    expect(getStepButtons()[6]).toBe("7");
 
     click("Show me");
     const moves = within(screen.getByLabelText("Moves"))
@@ -1144,12 +1240,12 @@ describe("lessons", () => {
     turn(moves);
     await wait(moves.split(" ").length * 150 + 500);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
-    expect(getStepButtons()[5]).toBe("✓");
+    expect(getStepButtons()[6]).toBe("✓");
 
     // The next exercise starts with a finished cube still on the screen.
     click("Next");
     await wait(100);
-    expect(getStepButtons()[6]).toBe("7");
+    expect(getStepButtons()[7]).toBe("8");
     expect(
       screen.getByRole("option", { name: "2. White corners" })
     ).toBeInTheDocument();
@@ -1157,7 +1253,7 @@ describe("lessons", () => {
 
   it("continues where the learner stopped", async () => {
     await openLesson("meet");
-    for (let i = 0; i < 4; i++) click("Next");
+    for (let i = 0; i < 8; i++) click("Next");
     expect(
       screen.getByRole("option", { name: "✓ Meet the cube" })
     ).toBeInTheDocument();
@@ -1165,10 +1261,10 @@ describe("lessons", () => {
 
     await openLessons();
     expect(screen.getByText("Solve layers, not faces")).toBeInTheDocument();
-    expect(getStepButtons()).toEqual(["✓", "✓", "✓", "✓", "✓"]);
+    expect(getStepButtons()).toEqual(Array(9).fill("✓"));
 
     await goBack();
-    expect(screen.getByText("5 of 5 steps")).toBeInTheDocument();
+    expect(screen.getByText("9 of 9 steps")).toBeInTheDocument();
     openTab("Me");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     click("Clear progress");
@@ -1178,7 +1274,7 @@ describe("lessons", () => {
     expect(screen.getByText("Clear progress")).toBeDisabled();
     openTab("Learn");
     expect(
-      screen.getByRole("button", { name: "Meet the cube 0 of 5 steps" })
+      screen.getByRole("button", { name: "Meet the cube 0 of 9 steps" })
     ).toBeInTheDocument();
   });
 
@@ -1554,11 +1650,11 @@ describe("main menu", () => {
     );
     openApp();
     expect(screen.getByText("Where you stopped")).toBeInTheDocument();
-    expect(screen.getByText("2 of 5 steps")).toBeInTheDocument();
+    expect(screen.getByText("2 of 9 steps")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Meet the cube/ }));
     await wait(100);
     expect(screen.getByLabelText("Lesson")).toHaveValue("meet");
-    expect(screen.getByText("Step 3 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Step 2 of 9")).toBeInTheDocument();
   });
 
   it("says when only the exercises of a lesson are left", () => {
@@ -1566,12 +1662,17 @@ describe("main menu", () => {
       "rubiks-cube-lessons",
       JSON.stringify({
         lastStep: "moves/practice",
-        doneSteps: ["moves/letters", "moves/amounts", "moves/holding"],
+        doneSteps: [
+          "moves/letters",
+          "moves/first",
+          "moves/amounts",
+          "moves/holding",
+        ],
       })
     );
     openApp();
     expect(
-      screen.getByText("3 of 4 steps · 1 exercise to solve")
+      screen.getByText("4 of 5 steps · 1 exercise to solve")
     ).toBeInTheDocument();
   });
 

@@ -205,6 +205,89 @@ describe("what the lessons say", () => {
     }
   });
 
+  it("meet/turns: three turns mix the cube, and the same ones solve it", () => {
+    const step = getStep("meet", "turns");
+    expect(
+      [0, 1, 2]
+        .map((count) => makeStepCube(step, count))
+        .map((cube) => countStages(cube) === STAGES.length)
+    ).toEqual([true, false, true]);
+  });
+
+  it("meet/flipped: the edge is in its place the wrong way round", () => {
+    const step = getStep("meet", "flipped");
+    expect(locate(makeStepCube(step), "FR")).toEqual({ F: "R", R: "F" });
+    expect(isSolvedPiece(makeStepCube(step, 3), "FR")).toBe(true);
+  });
+
+  it.each(["letters", "amounts"])("moves/%s: it starts solved", (id) => {
+    const cube = makeStepCube(getStep("moves", id));
+    expect(countStages(cube)).toBe(STAGES.length);
+  });
+
+  it("cross/room: a petal is above the edge until the top turns", () => {
+    const step = getStep("cross", "room");
+    const getPetals = (count) =>
+      WHITE_EDGES.map((name) => locate(makeStepCube(step, count), name))
+        .filter(({ D }) => D === "U")
+        .map((faces) => Object.values(faces).find((face) => face !== "U"));
+    expect(locate(makeStepCube(step), "DR")).toEqual({ D: "F", R: "R" });
+    expect(getPetals(0)).toHaveLength(3);
+    expect(getPetals(0)).toContain("R");
+    expect(getPetals(1)).not.toContain("R");
+    expect(getPetals(2)).toHaveLength(4);
+  });
+
+  it("cross/twice: the edge is in front at the bottom, white down", () => {
+    const step = getStep("cross", "twice");
+    expect(locate(makeStepCube(step), "DF")).toEqual({ D: "D", F: "F" });
+    expect(locate(makeStepCube(step, 1), "DF").D).toBe("U");
+  });
+
+  it("corners/find: one turn brings the corner above its place", () => {
+    const step = getStep("corners", "find");
+    const getPlace = (count) =>
+      Object.values(locate(makeStepCube(step, count), "DRF"))
+        .sort()
+        .join("");
+    expect([getPlace(0), getPlace(1)]).toEqual(["FLU", "FRU"]);
+  });
+
+  it("corners/stuck: the twisted corner comes out with white on top", () => {
+    const step = getStep("corners", "stuck");
+    expect(Object.values(locate(makeStepCube(step), "DRF")).sort()).toEqual([
+      "D",
+      "F",
+      "R",
+    ]);
+    expect(isSolvedPiece(makeStepCube(step), "DRF")).toBe(false);
+    expect(locate(makeStepCube(step, 1), "DRF").D).toBe("U");
+  });
+
+  it("middle/find: green comes above green, and orange is on top", () => {
+    const step = getStep("middle", "find");
+    expect(locate(makeStepCube(step), "FR")).toEqual({ F: "L", R: "U" });
+    expect(locate(makeStepCube(step, 1), "FR")).toEqual({ F: "F", R: "U" });
+  });
+
+  it("middle/stuck: the edge is flipped, and all those on top have yellow", () => {
+    const step = getStep("middle", "stuck");
+    expect(locate(makeStepCube(step), "FR")).toEqual({ F: "R", R: "F" });
+    for (const name of YELLOW_EDGES) {
+      expect(Object.values(locate(makeStepCube(step), name))).toContain("U");
+    }
+    expect(locate(makeStepCube(step, 2), "FR")).toEqual({ F: "F", R: "U" });
+  });
+
+  it.each(["placeCorners", "twistCorners"])(
+    "%s/goal: every corner is in its place, and two are twisted",
+    (id) => {
+      const cube = makeStepCube(getStep(id, "goal"));
+      expect(isGoalReached("placeCorners", cube)).toBe(true);
+      expect(getSolvedPieces(cube, YELLOW_CORNERS)).toHaveLength(2);
+    }
+  );
+
   it("cross/daisy: the white edges are around the yellow centre", () => {
     const cube = makeStepCube(getStep("cross", "daisy"));
     for (const name of WHITE_EDGES) expect(locate(cube, name).D).toBe("U");

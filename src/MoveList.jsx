@@ -16,7 +16,7 @@ const getShownRange = (playerState) => {
     : { start: 0, end: playerState.notations.length };
 };
 
-const MoveList = ({ playerState, isOneRow = false }) => {
+const MoveList = ({ playerState, isOneRow = false, onUse }) => {
   const { notations, currentIndex } = playerState;
   const threeAppActions = useThreeAppActions();
   const currentMoveRef = useRef(null);
@@ -45,6 +45,7 @@ const MoveList = ({ playerState, isOneRow = false }) => {
       dir="ltr"
       aria-label={ui.moves}
       data-one-row={isOneRow}
+      onClickCapture={onUse}
     >
       {notations.slice(start, end).map((notation, offset) => {
         const index = start + offset;

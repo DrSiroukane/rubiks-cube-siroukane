@@ -5,8 +5,9 @@ import {
   StyledNote,
   StyledStages,
 } from "./LessonPanel.styles";
+import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
-import LessonText from "./LessonText";
+import LessonText, { LessonParagraphs } from "./LessonText";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PauseMeter from "./PauseMeter";
@@ -58,6 +59,7 @@ import {
   makeStickerFilter,
 } from "./lessons/stages";
 import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
+import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 
 const STAGES_BY_LEVEL = {
@@ -73,6 +75,20 @@ const STAGES_BY_LEVEL = {
 };
 
 const LEVEL_WITH_HINTS = 1;
+
+// What the panel is about. Beginners start an exercise with the light on, to get used
+// to what they have to look at. When they have solved it once, they try without it.
+const makeView = (steps, stepIndex, previousCase) => {
+  const step = steps[stepIndex];
+  return {
+    stepIndex,
+    currentCase: makeCase(step, previousCase),
+    isShowingMoves: false,
+    startsWithHint:
+      step.lesson.level === LEVEL_WITH_HINTS &&
+      !getProgress().doneSteps.includes(step.key),
+  };
+};
 
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
   <TextField
@@ -179,12 +195,7 @@ const LessonPanel = ({ onBack }) => {
   const [view, setView] = useState(() => {
     const { lastStep } = getProgress();
     const lastIndex = steps.findIndex(({ key }) => key === lastStep);
-    const stepIndex = Math.max(0, lastIndex);
-    return {
-      stepIndex,
-      currentCase: makeCase(steps[stepIndex]),
-      isShowingMoves: false,
-    };
+    return makeView(steps, Math.max(0, lastIndex));
   });
   const { stepIndex, currentCase, isShowingMoves } = view;
 
@@ -193,6 +204,8 @@ const LessonPanel = ({ onBack }) => {
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
+  const isStill = !isYourTurn && !hasMovesToWatch;
+  const tour = isStill ? (step.tour ?? "sway") : undefined;
   const isDone =
     isYourTurn &&
     // Until the new cube is shown, the player is still about the previous one.
@@ -209,10 +222,11 @@ const LessonPanel = ({ onBack }) => {
       parts: isYourTurn ? [] : currentCase.parts,
       isStickerShown: makeStickerFilter(step.shown),
       isFromBelow: step.view === "below",
+      tour,
       // Only look around while watching, so that a swipe cannot spoil the moves.
       canSwipe: isYourTurn,
     });
-  }, [threeAppActions, view, currentCase, isYourTurn, step]);
+  }, [threeAppActions, view, currentCase, isYourTurn, step, tour]);
 
   // Reading a step is enough, but an exercise must be solved.
   useEffect(() => {
@@ -220,14 +234,11 @@ const LessonPanel = ({ onBack }) => {
     if (isDone || !isPractice(step)) markStepDone(step.key);
   }, [step, isDone]);
 
-  // Only for the cube that it was asked for. Beginners always start with it, to get
-  // used to what they have to look at.
+  // Only for the cube that it was asked for.
   const hintKey = `${step.key} ${currentCase.setup}`;
   const [chosenHint, setChosenHint] = useState(null);
   const isHintWanted =
-    chosenHint?.key === hintKey
-      ? chosenHint.isOn
-      : lesson.level === LEVEL_WITH_HINTS;
+    chosenHint?.key === hintKey ? chosenHint.isOn : view.startsWithHint;
   const isHintOn = isYourTurn && canFocus(step) && isHintWanted;
   const { hint, showNextMove } = useHint({
     isOn: isHintOn && !isDone,
@@ -244,30 +255,19 @@ const LessonPanel = ({ onBack }) => {
     hint,
   });
 
-  const goToStep = (index) =>
-    setView({
-      stepIndex: index,
-      currentCase: makeCase(steps[index]),
-      isShowingMoves: false,
-    });
+  const goToStep = (index) => setView(makeView(steps, index));
 
   const goToLesson = (id) =>
     goToStep(steps.findIndex((candidate) => candidate.lesson.id === id));
 
-  const tryAnother = () =>
-    setView({
-      stepIndex,
-      currentCase: makeCase(step, currentCase),
-      isShowingMoves: false,
-    });
+  const tryAnother = () => setView(makeView(steps, stepIndex, currentCase));
 
-  const tryMyself = () =>
-    setView({ stepIndex, currentCase, isShowingMoves: false });
+  const tryMyself = () => setView({ ...view, isShowingMoves: false });
 
   // A random cube has no moves of its own, so solve it from where the user is.
   const showMoves = () =>
     setView({
-      stepIndex,
+      ...view,
       currentCase: step.mixedStage
         ? solveFrom(
             step,
@@ -279,13 +279,22 @@ const LessonPanel = ({ onBack }) => {
     });
 
   // A copy, so that the cube is shown again even if the user turned it.
-  const restart = () =>
-    setView({ stepIndex, currentCase: { ...currentCase }, isShowingMoves });
+  const restart = () => setView({ ...view, currentCase: { ...currentCase } });
 
   const note =
     step.moves &&
     playerState.hasSolution &&
     text.notes[getGroupIndex(step.moves, playerState)];
+
+  const demo = useDemo({
+    isEnabled: step.isDemo && note,
+    view,
+    groups: step.moves,
+    note,
+    playerState,
+  });
+
+  const [readKey, setReadKey] = useState(null);
 
   return (
     <>
@@ -317,6 +326,11 @@ const LessonPanel = ({ onBack }) => {
         mode={needsMiddle(lesson) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
       />
+      <CubeMessage
+        isOpen={isDone && isHintOn && readKey !== hintKey}
+        message={ui.withoutHint}
+        onClose={() => setReadKey(hintKey)}
+      />
       <StyledPanel>
         <StyledWords key={step.key}>
           <StepButtons
@@ -329,11 +343,7 @@ const LessonPanel = ({ onBack }) => {
             {text.title}
           </Typography>
           <StyledLessonText>
-            {text.text.map((paragraph) => (
-              <p key={paragraph}>
-                <LessonText>{paragraph}</LessonText>
-              </p>
-            ))}
+            <LessonParagraphs texts={text.text} />
           </StyledLessonText>
           {step.showStages && (
             <StageList
@@ -358,7 +368,13 @@ const LessonPanel = ({ onBack }) => {
           )}
           {(isYourTurn || hasMovesToWatch) && (
             <>
-              <MoveList playerState={playerState} isOneRow={isYourTurn} />
+              {!lesson.hidesLetters && (
+                <MoveList
+                  playerState={playerState}
+                  isOneRow={isYourTurn}
+                  onUse={demo.stop}
+                />
+              )}
               {step.showCaseMoves && (
                 <StyledLessonText>
                   {ui.makeTheseMoves}{" "}
@@ -389,6 +405,8 @@ const LessonPanel = ({ onBack }) => {
                   animationSpeed={settings.animationSpeed}
                   onRestart={restart}
                   isYourTurn={isYourTurn}
+                  isDemo={demo.isRunning}
+                  onUse={demo.stop}
                 />
                 {isYourTurn && (
                   <div>

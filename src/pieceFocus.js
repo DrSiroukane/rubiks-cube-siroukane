@@ -63,13 +63,14 @@ const findFocusOfGroups = (cubeSize, cube, groups, step) => {
   return focus.map((ids) => {
     const start = focus.indexOf(ids);
     const end = focus.lastIndexOf(ids) + 1;
-    return describePart({
+    const part = describePart({
       ids,
       shown,
       moves: groups.slice(start, end).join(" "),
       laterMoves: groups.slice(end).join(" "),
       cubes: [drawn[start], drawn[end], drawn.at(-1)],
     });
+    return { ...part, side: step.views?.[start] ?? part.side };
   });
 };
 

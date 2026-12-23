@@ -53,7 +53,7 @@ While the app makes the moves, the pieces that the current part is about get a b
 
 The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
 
-In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. When they have solved an exercise once, its next cubes start without the light. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 
 ### The side that you see
 

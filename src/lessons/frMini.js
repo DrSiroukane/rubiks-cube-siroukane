@@ -56,7 +56,7 @@ export const miniLessons = {
       onlyCorners: {
         title: "Que des coins",
         text: [
-          "Un 2x2, c'est un 3x3 sans les arêtes ni les centres. Ce que tu sais sur les coins marche toujours, et les lettres `R`, `U` et `F` aussi.",
+          "Un 2x2, c'est un 3x3 sans les arêtes ni les centres. Ses 8 pièces sont toutes des coins, avec trois autocollants chacun. Les lettres `R`, `U` et `F` marchent toujours aussi.",
           "Sans centres, rien ne te dit la couleur d'une face. Ce sont donc les coins qui te la disent : ils doivent seulement aller ensemble.",
           "Le blanc est toujours à l'opposé du jaune, le vert à l'opposé du bleu, et l'orange à l'opposé du rouge.",
         ],

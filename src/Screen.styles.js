@@ -115,6 +115,12 @@ export const StyledWords = styled.div`
   flex: 1 1 0;
   min-height: 4.5rem;
   overflow-y: auto;
+  /* A blue glow at the bottom as long as there is more to read. The black part
+     moves along with the words, and covers it at their end. */
+  background:
+    linear-gradient(transparent, #000 60%) bottom / 100% 3rem no-repeat local,
+    linear-gradient(transparent, rgba(144, 202, 249, 0.45)) bottom / 100%
+      1.25rem no-repeat scroll;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;

@@ -72,6 +72,7 @@ export const ui = {
       `Ce n'était pas le bon chemin. Reviens avec ${notation}`,
     off: "L'indice est désactivé.",
   },
+  withoutHint: "Bravo ! Essaie maintenant un autre cube sans la lumière.",
   middleNotNeeded: "Ici, tu n'as pas besoin des tranches du milieu.",
   pauses: (count, time) =>
     `${plural(count, "mouvement", "mouvements")} · Plus longue pause : ${time} s`,
@@ -609,14 +610,34 @@ export const lessons = {
       faces: {
         title: "Six faces, six couleurs",
         text: [
-          "Le but est simple : chaque face doit être d'une seule couleur. Chaque face peut tourner toute seule.",
-          "Fais glisser le cube pour le regarder de tous les côtés. Dans ces leçons, le blanc est toujours en bas et le jaune en haut.",
+          "Ce cube est résolu : chaque face est d'une seule couleur. C'est le but, et tu vas y arriver pas à pas.",
+          "Le cube tourne pour te montrer ses six faces : blanc, jaune, vert, bleu, orange et rouge. Tu peux aussi le faire glisser toi-même.",
+          "Dans ces leçons, le blanc est toujours en bas et le jaune en haut.",
+        ],
+      },
+      turns: {
+        title: "Mélangé, puis résolu",
+        text: [
+          "Chaque face peut tourner. Après quelques tours, les couleurs sont mélangées.",
+          "N'essaie pas de retenir les tours pour revenir en arrière. Tu vas apprendre à résoudre n'importe quel cube par petites étapes, toujours dans le même ordre.",
+        ],
+        notes: [
+          "Trois tours, et les couleurs sont mélangées.",
+          "Les mêmes tours à l'envers, et le cube est résolu.",
+        ],
+      },
+      pieces: {
+        title: "Trois sortes de pièces",
+        text: [
+          "Le cube est fait de petites pièces. Les carrés de couleur collés dessus s'appellent des autocollants.",
+          "Compte les autocollants d'une pièce et tu connais son nom. Un centre en a 1, une arête en a 2 et un coin en a 3.",
+          "Tu liras ces mots dans toutes les leçons. Les étapes suivantes les montrent un par un.",
         ],
       },
       centres: {
         title: "Les centres ne bougent jamais",
         text: [
-          "Lance les mouvements et regarde les centres. Ils tournent seulement sur eux-mêmes.",
+          "Maintenant, seuls les centres ont une couleur, et toutes les autres pièces sont grises. Regarde-les pendant que les faces tournent : un centre tourne sur lui-même, et ne change jamais de place.",
           "Le centre te dit donc la couleur de sa face. Le blanc est toujours à l'opposé du jaune, le vert à l'opposé du bleu, et l'orange à l'opposé du rouge.",
         ],
         notes: [
@@ -629,15 +650,41 @@ export const lessons = {
       edges: {
         title: "Les arêtes ont deux couleurs",
         text: [
-          "Il y a 12 arêtes. Chacune va entre les deux centres de ses couleurs, et nulle part ailleurs.",
-          "Une arête peut être à la bonne place mais retournée. Alors elle n'est pas encore résolue.",
+          "Une arête se trouve entre deux centres, et elle a deux autocollants. Il y a 12 arêtes.",
+          "Chaque arête a une seule bonne place : entre les deux centres de ses couleurs. L'arête blanche et verte va entre le centre blanc et le centre vert.",
+        ],
+      },
+      flipped: {
+        title: "Bonne place, mauvais sens",
+        text: [
+          "Voici l'arête verte et orange. Elle est entre le centre vert et le centre orange, donc sa place est bonne. Mais son vert est du côté orange, et son orange du côté vert.",
+          "C'est une arête retournée. Elle n'est pas encore résolue. Elle doit quitter sa place et revenir dans l'autre sens.",
+        ],
+        notes: [
+          "L'arête quitte sa place.",
+          "Elle passe de l'autre côté.",
+          "Elle revient, et maintenant ses deux couleurs correspondent aux centres. Résolue !",
         ],
       },
       corners: {
         title: "Les coins ont trois couleurs",
         text: [
-          "Il y a 8 coins. Chacun va là où les faces de ses trois couleurs se rejoignent.",
-          "Un coin reste un coin et une arête reste une arête. Ils n'échangent jamais leurs places.",
+          "Un coin est à la pointe du cube, et il a trois autocollants. Il y a 8 coins.",
+          "Chaque coin a une seule bonne place : là où les trois faces de ses couleurs se rejoignent. Il peut aussi y être dans le mauvais sens. Alors il est mal orienté.",
+          "Un coin n'échange sa place qu'avec des coins, et une arête qu'avec des arêtes.",
+        ],
+      },
+      slices: {
+        title: "Trois étages",
+        text: [
+          "Imagine un gâteau à trois étages : un en bas, un au milieu et un en haut.",
+          "On résout le cube comme on monte ce gâteau : d'abord l'étage du bas, puis celui du milieu, et le haut à la fin.",
+        ],
+        notes: [
+          "Voici l'étage du bas. Il a le centre blanc, quatre arêtes et quatre coins.",
+          "Il revient à sa place.",
+          "Voici l'étage du haut, avec le centre jaune.",
+          "Ce qui n'a pas bougé entre les deux est l'étage du milieu. Il n'a pas de coins, seulement des arêtes et des centres.",
         ],
       },
       layers: {
@@ -659,21 +706,30 @@ export const lessons = {
         title: "Une lettre pour chaque face",
         text: [
           "Une lettre veut dire : tourne cette face d'un quart de tour dans le sens des aiguilles d'une montre.",
-          "C'est le sens que tu verrais en regardant cette face bien en face. C'est pour ça que `L` et `R` semblent tourner dans des sens opposés.",
+          "Imagine toujours que tu regardes cette face bien en face. Ici, le cube tourne pour te la montrer comme ça.",
         ],
         notes: [
-          "`R` est la face de droite (right).",
-          "`L` est la face de gauche (left).",
-          "`U` est la face du haut (up).",
-          "`D` est la face du bas (down).",
-          "`F` est la face avant (front).",
-          "`B` est la face arrière (back).",
+          "`R` est la face de droite (right). Vue de droite, elle tourne dans le sens des aiguilles d'une montre.",
+          "`L` est la face de gauche (left). Vue de gauche, elle tourne aussi dans le sens des aiguilles.",
+          "`U` est la face du haut (up). Là, tu regardes d'en haut.",
+          "`D` est la face du bas (down). Là, tu regardes d'en bas.",
+          "`F` est la face avant (front), celle qui te regarde.",
+          "`B` est la face arrière (back). Là, tu regardes de derrière.",
+        ],
+      },
+      first: {
+        title: "Ton premier mouvement",
+        text: [
+          "Il manque un seul mouvement pour que ce cube soit résolu. Tu vois sa lettre ci-dessous.",
+          "Glisse le doigt sur le cube, comme si tu poussais cette couche. Ou touche le bouton avec cette lettre.",
+          "Tu as tourné autre chose ? Reviens d'un mouvement en arrière avec la flèche, et réessaie.",
         ],
       },
       amounts: {
         title: "Dans l'autre sens, et deux fois",
         text: [
           "Un `'` après la lettre veut dire : dans le sens contraire des aiguilles d'une montre. Un `2` veut dire un demi-tour, et là le sens n'a pas d'importance.",
+          "Vus de devant, `L` et `R` semblent tourner dans des sens opposés. C'est normal : on regarde chacun depuis son côté.",
         ],
         notes: [
           "`R` : sens des aiguilles d'une montre.",
@@ -700,9 +756,8 @@ export const lessons = {
       practice: {
         title: "Entraînement",
         text: [
-          "Fais les mouvements ci-dessous, de gauche à droite. Si tu les fais bien, le cube est résolu.",
-          "Glisse le doigt sur le cube pour tourner une couche, comme si tu la poussais. Glisse à côté du cube pour regarder autour.",
-          "Tu peux aussi utiliser les boutons, ou les lettres d'un clavier avec Maj pour `'`. Pour un `2`, tourne deux fois. Une erreur ? Reviens d'un mouvement en arrière.",
+          "Fais les mouvements ci-dessous, de gauche à droite, et le cube est résolu. Lis un mouvement, fais-le, et seulement après lis le suivant.",
+          "Pour un `2`, tourne deux fois. Une erreur ? Reviens d'un mouvement en arrière. Au clavier, les lettres marchent aussi, avec Maj pour `'`.",
         ],
       },
     },
@@ -713,32 +768,50 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "On commence par les quatre arêtes blanches. Elles forment une croix blanche autour du centre blanc.",
-          "Chaque arête doit aussi correspondre au centre de son côté. Fais glisser le cube vers le haut pour voir la croix en dessous. Les pièces grises ne comptent pas encore.",
+          "Tu regardes maintenant par en dessous, car le blanc est en bas. On commence par les quatre arêtes blanches. Elles forment une croix blanche autour du centre blanc.",
+          "Regarde aussi les côtés : chaque arête doit correspondre au centre à côté d'elle. Les pièces grises ne comptent pas encore.",
         ],
       },
       daisy: {
         title: "L'astuce : d'abord une marguerite",
         text: [
-          "Il est plus facile de mettre d'abord les quatre arêtes blanches autour du centre jaune, en haut. On dirait une marguerite.",
-          "Pour la marguerite, seuls les autocollants blancs comptent. L'ordre des pétales n'a pas d'importance.",
+          "Il est difficile de travailler en bas, où on ne voit pas grand-chose. Alors on met d'abord les quatre arêtes blanches en haut, autour du centre jaune.",
+          "On dirait une marguerite : du jaune au milieu, avec quatre pétales blancs. L'ordre des pétales n'a pas d'importance.",
         ],
       },
       lift: {
         title: "Monter une arête en haut",
         text: [
           "Cherche une arête blanche à l'étage du milieu. Tourne la face à côté d'elle pour qu'elle monte, avec le blanc en haut.",
-          "Il y a déjà un pétale à cet endroit ? Tourne d'abord le haut pour faire de la place.",
-          "Si l'arête est à l'étage du bas avec le blanc vers le bas, tourne sa face deux fois.",
+          "Elle est descendue ? Alors tourne cette face dans l'autre sens.",
         ],
         notes: [
           "L'autocollant blanc est devant, à droite. `R` le monte en haut.",
         ],
       },
+      room: {
+        title: "D'abord, fais de la place",
+        text: [
+          "Ici, il y a déjà un pétale au-dessus de l'arête blanche. Si tu montes l'arête maintenant, ce pétale s'en va.",
+          "Tourne donc d'abord le haut, jusqu'à ce qu'il y ait une place libre au-dessus de l'arête. Puis monte-la.",
+        ],
+        notes: [
+          "L'arête blanche est devant, à droite. `U` tourne les pétales, et maintenant la place au-dessus est libre.",
+          "`R` monte l'arête à cette place.",
+        ],
+      },
+      twice: {
+        title: "Une arête tout en bas",
+        text: [
+          "Cette arête blanche est à l'étage du bas, devant. Tu vois seulement son côté vert, car le blanc regarde vers le bas.",
+          "Tourne sa face deux fois, et elle monte jusqu'en haut. Il y a un pétale au-dessus ? Alors fais d'abord de la place.",
+        ],
+        notes: ["`F2` amène l'arête du bas jusqu'en haut."],
+      },
       flip: {
         title: "Corriger une arête retournée",
         text: [
-          "Parfois, l'arête est à l'étage du haut ou du bas, mais son autocollant blanc est sur le côté.",
+          "Cette arête est à l'étage du haut, mais son autocollant blanc est sur le côté. Elle est donc retournée. Cela peut aussi arriver à l'étage du bas.",
           "Tourne cette face une fois pour amener l'arête à l'étage du milieu. Puis monte-la comme avant.",
         ],
         notes: [
@@ -762,13 +835,15 @@ export const lessons = {
       practice: {
         title: "Entraînement : finir la croix",
         text: [
-          "Quelques pétales sont encore en haut. Aligne chacun avec son centre, puis tourne cette face deux fois.",
+          "Quelques pétales sont encore en haut. Aligne d'abord chacun avec son centre, puis tourne cette face deux fois.",
+          "Regarde toujours la couleur de côté du pétale, pas le blanc.",
         ],
       },
       mixed: {
         title: "Entraînement : toute la croix",
         text: [
           "Ce cube est complètement mélangé. Fais la marguerite, puis la croix. Prends ton temps et cherche une arête blanche à la fois.",
+          "Bloqué ? L'arête est-elle à l'étage du milieu, en bas, ou retournée ? Y a-t-il un pétale qui gêne ? Les étapes d'avant montrent quoi faire.",
         ],
       },
     },
@@ -779,16 +854,18 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Maintenant, on ajoute les quatre coins blancs. Cela termine le premier étage.",
-          "Chaque coin a du blanc et deux autres couleurs. Les deux doivent correspondre aux centres des côtés.",
+          "Tu regardes encore par en dessous. Maintenant, les quatre coins blancs vont entre les arêtes blanches. Cela termine le premier étage.",
+          "Chaque coin a du blanc et deux autres couleurs. Le blanc regarde vers le bas, et les deux autres doivent correspondre aux centres des côtés.",
         ],
       },
       find: {
         title: "Mets le coin au-dessus de sa place",
         text: [
-          "Trouve un coin avec du blanc à l'étage du haut. Regarde ses deux autres couleurs : il va entre ces deux centres.",
-          "Tourne le haut jusqu'à ce que le coin soit au-dessus de cette place. Puis tiens le cube pour qu'il soit devant, à droite.",
-          "Ici, c'est le coin vert et orange : il va donc entre le vert et l'orange.",
+          "Trouve un coin avec du blanc à l'étage du haut. Ses deux autres couleurs te disent sa place : entre ces deux centres.",
+          "Tourne le haut jusqu'à ce que le coin soit au-dessus de cette place. Tiens le cube pour qu'il soit devant, à droite.",
+        ],
+        notes: [
+          "Blanc, vert et orange : il va entre le vert et l'orange. Un tour du haut, et il est au-dessus de cette place.",
         ],
       },
       once: {
@@ -820,7 +897,6 @@ export const lessons = {
         title: "Blanc devant : cinq fois",
         text: [
           "Si l'autocollant blanc est face à toi, répète les mouvements cinq fois. Il existe plus court, mais comme ça tu n'as rien de nouveau à apprendre.",
-          "Pas de coin blanc en haut ? Alors il y en a un coincé en bas au mauvais endroit. Tiens-le devant à droite et fais `R U R' U'` une fois pour le sortir.",
         ],
         notes: [
           "La première fois.",
@@ -828,6 +904,17 @@ export const lessons = {
           "La troisième fois.",
           "La quatrième fois.",
           "La cinquième fois : c'est fait.",
+        ],
+      },
+      stuck: {
+        title: "Un coin est coincé en bas",
+        text: [
+          "Il n'y a pas de coin blanc en haut, mais l'étage n'est pas fini ? Alors un coin est en bas au mauvais endroit, ou mal orienté comme ici.",
+          "Tiens-le devant à droite et fais `R U R' U'` une fois pour le sortir. Puis mets-le en place comme avant.",
+        ],
+        notes: [
+          "Une fois, et le coin est en haut.",
+          "Maintenant le blanc est en haut, donc fais les mouvements encore trois fois.",
         ],
       },
       practice: {
@@ -851,22 +938,23 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Quatre arêtes terminent l'étage du milieu. Ce sont les arêtes sans jaune.",
+          "Voici l'étage du milieu. Les centres sont déjà bons, il manque donc seulement quatre arêtes. Ce sont les arêtes sans jaune.",
         ],
       },
       find: {
         title: "À gauche ou à droite ?",
         text: [
-          "Trouve une arête sans jaune en haut. Tourne le haut jusqu'à ce que sa couleur de côté corresponde au centre en dessous, et tiens ce côté devant.",
-          "Regarde maintenant la couleur du dessus de l'arête. Si ce centre est à droite, l'arête va à droite. S'il est à gauche, elle va à gauche.",
-          "Ici, le vert correspond au vert et le dessus est orange. L'orange est à droite, donc elle va à droite.",
+          "Trouve une arête sans jaune en haut. Tourne le haut jusqu'à ce que sa couleur de côté corresponde au centre en dessous. Tiens ce côté devant.",
+          "Regarde maintenant sa couleur du dessus. Si ce centre est à droite, l'arête va à droite. S'il est à gauche, elle va à gauche.",
+        ],
+        notes: [
+          "Le vert vient au-dessus du vert. Le dessus est orange, et l'orange est à droite. Cette arête va donc à droite.",
         ],
       },
       right: {
         title: "Vers la droite",
         text: [
-          "`U R U' R' U' F' U F`",
-          "On commence par éloigner l'arête de l'endroit où elle doit aller. Le coin blanc sort un moment et revient avec l'arête.",
+          "L'arête s'éloigne d'abord de l'endroit où elle doit aller. Le coin blanc sort un moment, et revient avec l'arête.",
         ],
         notes: [
           "Éloigne l'arête, et sors le coin blanc.",
@@ -876,12 +964,23 @@ export const lessons = {
       left: {
         title: "Vers la gauche",
         text: [
-          "`U' L' U L U F U' F'`",
           "C'est la même chose en miroir : la gauche à la place de la droite, et chaque mouvement dans l'autre sens.",
         ],
         notes: [
           "Éloigne l'arête, et sors le coin blanc.",
           "Remets le coin et l'arête ensemble.",
+        ],
+      },
+      stuck: {
+        title: "Une arête est coincée",
+        text: [
+          "Ici, toutes les arêtes du haut ont du jaune, mais l'étage du milieu n'est pas fini. L'arête verte et orange est retournée.",
+          "Fais les mouvements une fois, comme si tu mettais une arête à cet endroit. Cela la sort. Puis remets-la dans le bon sens.",
+        ],
+        notes: [
+          "N'importe quelle arête entre, et l'arête retournée sort.",
+          "Tourne le haut jusqu'à ce que le vert soit au-dessus du vert.",
+          "Le dessus est orange, donc elle va à droite. Maintenant elle est résolue.",
         ],
       },
       practice: {
@@ -894,7 +993,7 @@ export const lessons = {
       mixed: {
         title: "Entraînement : tout l'étage",
         text: [
-          "Place les quatre arêtes.",
+          "Place les quatre arêtes. Aligne d'abord la couleur de côté. Puis la couleur du dessus te dit : à gauche ou à droite.",
           "Si toutes les arêtes du haut ont du jaune, il y en a une coincée à l'étage du milieu. Mets n'importe quelle arête à sa place pour la sortir.",
         ],
       },
@@ -906,14 +1005,13 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Voici l'étage du haut. On fait d'abord une croix jaune.",
+          "Les deux premiers étages sont finis, et il ne reste que l'étage du haut. On fait d'abord cette croix jaune.",
           "Seuls les autocollants jaunes des arêtes du haut comptent. Les côtés n'ont pas encore besoin de correspondre.",
         ],
       },
       line: {
         title: "Une ligne",
         text: [
-          "`F R U R' U' F'`",
           "Regarde seulement les arêtes jaunes en haut. Si elles forment une ligne, tiens-la de gauche à droite et fais ceci une fois.",
           "Tu connais déjà la partie du milieu.",
         ],
@@ -972,7 +1070,6 @@ export const lessons = {
       neighbours: {
         title: "Deux arêtes voisines",
         text: [
-          "`R U R' U R U2 R'`",
           "Tourne le haut jusqu'à ce qu'exactement deux arêtes correspondent à leurs centres. Tiens ces deux-là derrière et à droite.",
           "Les mouvements échangent les deux autres. Puis tourne le haut jusqu'à ce que tout corresponde.",
         ],
@@ -1015,14 +1112,13 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Maintenant, chaque coin jaune va à sa propre place : entre les trois centres de ses couleurs.",
-          "Il peut encore être mal orienté. On corrige ça à la dernière étape.",
+          "Maintenant, chaque coin jaune va à sa propre place : entre les trois centres de ses couleurs. Ici, tous les quatre sont à leur place.",
+          "Deux d'entre eux sont encore mal orientés, avec le jaune sur le côté. Ce n'est pas grave pour l'instant. On corrige ça à la dernière étape.",
         ],
       },
       cycle: {
         title: "Déplacer trois coins",
         text: [
-          "`U R U' L' U R' U' L`",
           "Trouve un coin qui est déjà à sa place, même s'il est mal orienté. Tiens-le devant à droite.",
           "Les trois autres coins changent de place, et celui-là reste.",
         ],
@@ -1059,13 +1155,13 @@ export const lessons = {
       goal: {
         title: "Le but",
         text: [
-          "Quelques coins sont encore mal orientés. Mets le jaune en haut sur chacun d'eux, et le cube est résolu.",
+          "Chaque coin est à sa place, mais quelques-uns sont encore mal orientés, comme les deux ici. Mets le jaune en haut sur chacun d'eux, et le cube est résolu.",
         ],
       },
       warning: {
         title: "À lire d'abord !",
         text: [
-          "Pendant cette étape, le cube aura l'air cassé. C'est normal, et il se répare tout seul à la fin.",
+          "Au milieu de cette étape, le cube a l'air cassé, comme ici. C'est normal, et il se répare tout seul à la fin.",
           "Beaucoup de gens abandonnent ici à cause de ça. Suis ces trois règles et ça marche à chaque fois.",
           "1. Tiens le cube de la même façon du début à la fin.",
           "2. Termine toujours les quatre mouvements `R' D' R D`, même si le jaune est déjà en haut.",

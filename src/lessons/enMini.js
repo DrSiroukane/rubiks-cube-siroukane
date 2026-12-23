@@ -56,7 +56,7 @@ export const miniLessons = {
       onlyCorners: {
         title: "Only corners",
         text: [
-          "A 2x2 is a 3x3 without the edges and the centres. What you know about corners still works, and so do the letters `R`, `U` and `F`.",
+          "A 2x2 is a 3x3 without the edges and the centres. All its 8 pieces are corners, with three stickers each. The letters `R`, `U` and `F` still work too.",
           "Without centres, nothing tells you the colour of a face. So the corners tell you: they only have to match each other.",
           "White is still opposite yellow, green opposite blue, and orange opposite red.",
         ],

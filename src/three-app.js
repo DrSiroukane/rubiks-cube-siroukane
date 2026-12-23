@@ -19,6 +19,7 @@ import * as N from "./logic/notation";
 import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
+import { prefersLessMotion } from "./lessMotion";
 import { createTurnArrows } from "./turnArrows";
 import { getSwipedTurn } from "./turnModes";
 
@@ -81,9 +82,50 @@ const SIDE_ANGLES = {
   farLeft: () => -FAR_ANGLE,
 };
 
-// In seconds.
+// The same for lessons that are about one face, which is seen almost from the front.
+// These also say how high the camera is.
+const FACE_LOOKS = {
+  U: { angle: 0.32, height: 0.95 },
+  D: { angle: 0.32, height: -0.85 },
+  L: { angle: -0.95, height: 0.3 },
+  R: { angle: 0.95, height: 0.3 },
+  F: { angle: 0.2, height: 0.2 },
+  B: { angle: Math.PI - 0.4, height: 0.3 },
+};
+
+// Low enough to see all of the bottom.
+const HEIGHT_BELOW = -0.75;
+
+// In seconds. A long way takes longer.
 const GLIDE_TIME = 0.6;
+const GLIDE_SPEED = 2;
 const MAX_GLIDE_STEP = 0.05;
+
+// Moves the camera all the time while the user reads. It either goes around the
+// cube, up and down, or only a little to both sides. The angles are in radians, and
+// the speeds in radians per second.
+const swing = (from, size, speed, time) =>
+  size *
+  Math.sin(Math.asin(THREE.MathUtils.clamp(from / size, -1, 1)) + speed * time);
+
+const TOURS = {
+  around: (from, time) => ({
+    angle: from.angle + 0.35 * time,
+    height: swing(from.height, 0.55, 0.3, time),
+  }),
+  // Far enough to see the back from both sides, and always back to the front.
+  aside: (from, time) => ({
+    angle: swing(from.angle, 1.9, 0.35, time),
+    height: from.height,
+  }),
+  sway: (from, time) => ({
+    angle: swing(from.angle, 0.7, 0.5, time),
+    height: from.height + 0.12 * Math.sin(0.4 * time),
+  }),
+};
+
+// Starts slowly.
+const easeIn = (time) => (time < 1 ? time ** 2 / 2 : time - 0.5);
 
 // For each size of cube.
 const SOLVERS = {
@@ -141,6 +183,7 @@ const threeApp = ({
     hintedMove: null,
     side: "right",
     glide: null,
+    tour: null,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -381,7 +424,7 @@ const threeApp = ({
     globals.animationFrameId = window.requestAnimationFrame(animate);
     globals.timer.update(timestamp);
     const delta = globals.timer.getDelta() * globals.animationMixer.timeScale;
-    updateGlide(delta);
+    updateCamera(delta);
     globals.controls.update(delta);
     globals.animationMixer.update(delta);
     globals.renderer.render(globals.scene, globals.camera);
@@ -644,6 +687,7 @@ const threeApp = ({
     parts = [],
     isStickerShown,
     isFromBelow,
+    tour,
     canSwipe,
   }) => {
     player.cancel();
@@ -658,7 +702,9 @@ const threeApp = ({
     globals.hintedMove = null;
     paintPieces();
     globals.controls.reset();
+    if (FACE_LOOKS[globals.side]) globals.side = "right";
     positionCamera(isFromBelow);
+    if (tour && !prefersLessMotion()) globals.tour = { kind: tour, time: 0 };
     loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
   };
 
@@ -787,44 +833,71 @@ const threeApp = ({
 
   const positionCamera = (isFromBelow = false) => {
     const cameraX = globals.cubeSize + 1;
-    const cameraY = (globals.cubeSize + 1) * (isFromBelow ? -1 : 1);
+    const cameraY = globals.cubeSize + 1;
     const cameraZ = globals.cubeSize * 4;
     globals.camera.position.set(cameraX, cameraY, cameraZ);
-    globals.glide = null;
-    setCameraAngle(getSideAngle());
+    stopCamera();
+    const { angle, height } = { ...getLook(), ...getSideLook() };
+    setLook({ angle, height: isFromBelow ? HEIGHT_BELOW : height });
     globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
   };
 
-  const getSideAngle = () =>
-    SIDE_ANGLES[globals.side](
-      Math.atan2(globals.cubeSize + 1, globals.cubeSize * 4)
-    );
+  // Most sides leave the height as it is.
+  const getSideLook = () =>
+    FACE_LOOKS[globals.side] ?? {
+      angle: SIDE_ANGLES[globals.side](
+        Math.atan2(globals.cubeSize + 1, globals.cubeSize * 4)
+      ),
+    };
 
-  const getCameraAngle = () => {
-    const { x, z } = globals.camera.position;
-    return Math.atan2(x, z);
-  };
-
-  // Goes around the cube, but not up, down or closer.
-  const setCameraAngle = (angle) => {
+  // How far the camera is around the cube, and how high above it.
+  const getLook = () => {
     const { x, y, z } = globals.camera.position;
-    const distance = Math.hypot(x, z);
+    return { angle: Math.atan2(x, z), height: Math.atan2(y, Math.hypot(x, z)) };
+  };
+
+  // Goes around the cube, up and down, but not closer.
+  const setLook = ({ angle, height }) => {
+    const distance = globals.camera.position.length();
+    const flatDistance = distance * Math.cos(height);
     globals.camera.position.set(
-      distance * Math.sin(angle),
-      y,
-      distance * Math.cos(angle)
+      flatDistance * Math.sin(angle),
+      distance * Math.sin(height),
+      flatDistance * Math.cos(angle)
     );
   };
 
-  const updateGlide = (delta) => {
-    // Wait until a swipe has ended.
-    if (!globals.glide || globals.controls.enabled === false) return;
-    const { from, to } = globals.glide;
-    // Do not jump after a frame that took long, such as when a solution is found.
-    globals.glide.time += Math.min(delta, MAX_GLIDE_STEP);
-    const part = Math.min(1, globals.glide.time / GLIDE_TIME);
-    setCameraAngle(from + (to - from) * THREE.MathUtils.smoothstep(part, 0, 1));
+  const stopCamera = () => {
+    globals.glide = null;
+    globals.tour = null;
+  };
+
+  const updateGlide = (step) => {
+    const { from, to, duration } = globals.glide;
+    globals.glide.time += step;
+    const part = Math.min(1, globals.glide.time / duration);
+    const { lerp, smoothstep } = THREE.MathUtils;
+    setLook({
+      angle: lerp(from.angle, to.angle, smoothstep(part, 0, 1)),
+      height: lerp(from.height, to.height, smoothstep(part, 0, 1)),
+    });
     if (part === 1) globals.glide = null;
+  };
+
+  const updateTour = (step) => {
+    globals.tour.from ??= getLook();
+    globals.tour.time += step;
+    const { kind, from, time } = globals.tour;
+    setLook(TOURS[kind](from, easeIn(time)));
+  };
+
+  const updateCamera = (delta) => {
+    // Wait until a swipe has ended.
+    if (globals.controls.enabled === false) return;
+    // Do not jump after a frame that took long, such as when a solution is found.
+    const step = Math.min(delta, MAX_GLIDE_STEP);
+    if (globals.glide) updateGlide(step);
+    else if (globals.tour) updateTour(step);
   };
 
   // Shows the cube from another side. Only the camera moves, so every layer keeps
@@ -832,11 +905,19 @@ const threeApp = ({
   const setSide = (side) => {
     if (side === globals.side) return;
     globals.side = side;
-    globals.glide = { from: getCameraAngle(), to: getSideAngle(), time: 0 };
+    const from = getLook();
+    const to = { ...from, ...getSideLook() };
+    const distance = Math.hypot(to.angle - from.angle, to.height - from.height);
+    const duration = Math.max(GLIDE_TIME, distance / GLIDE_SPEED);
+    globals.glide = { from, to, duration, time: 0 };
   };
 
-  const lookFromOtherSide = () =>
-    setSide(getCameraAngle() < 0 ? "right" : "left");
+  const lookFromOtherSide = () => {
+    stopCamera();
+    // On the way around the cube, it can be on another side than where it began.
+    globals.side = null;
+    setSide(getLook().angle < 0 ? "right" : "left");
+  };
 
   const changeCubeSize = () => {
     clearUiPieces();
@@ -959,9 +1040,7 @@ const threeApp = ({
     globals.controls.autoRotateSpeed = autoRotateSpeed;
     if (playerEnabled) {
       // The user looks around, so do not take that away.
-      globals.controls.addEventListener("start", () => {
-        globals.glide = null;
-      });
+      globals.controls.addEventListener("start", stopCamera);
       globals.stopListeningToSwipes = listenToSwipes({
         container,
         camera: globals.camera,

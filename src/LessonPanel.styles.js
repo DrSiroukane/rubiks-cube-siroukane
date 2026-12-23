@@ -7,6 +7,34 @@ export const StyledLessonText = styled.div`
     margin: 0 0 0.5rem;
   }
 
+  strong {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #90caf9;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Lighter than on the cube, to be easy to read. */
+  [data-colour="white"] {
+    color: #fff;
+  }
+  [data-colour="yellow"] {
+    color: #ffeb3b;
+  }
+  [data-colour="green"] {
+    color: #4cd06a;
+  }
+  [data-colour="blue"] {
+    color: #6ea8ff;
+  }
+  [data-colour="orange"] {
+    color: #ffa033;
+  }
+  [data-colour="red"] {
+    color: #ff6b5e;
+  }
+
   code {
     background: rgba(255, 255, 255, 0.12);
     border-radius: 0.25rem;

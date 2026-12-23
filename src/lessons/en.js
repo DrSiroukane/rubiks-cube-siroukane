@@ -70,6 +70,8 @@ export const ui = {
     back: (notation) => `That leads away. Go back with ${notation}`,
     off: "The hint is off.",
   },
+  // When an exercise was solved with the light on.
+  withoutHint: "Well done! Now try another one without the light.",
   middleNotNeeded: "You do not need the middle layers here.",
   pauses: (count, time) =>
     `${count} ${count === 1 ? "move" : "moves"} · Longest pause: ${time} s`,
@@ -595,14 +597,34 @@ export const lessons = {
       faces: {
         title: "Six faces, six colours",
         text: [
-          "The goal is simple: each face must have a single colour. Every face can turn on its own.",
-          "Drag the cube to look around it. In these lessons white is always below and yellow on top.",
+          "This cube is solved: each face has a single colour. That is the goal, and you will get there step by step.",
+          "The cube turns, so that you see all six faces: white, yellow, green, blue, orange and red. You can also drag it yourself.",
+          "In these lessons white is always below and yellow on top.",
+        ],
+      },
+      turns: {
+        title: "Mixed up, and solved again",
+        text: [
+          "Every face can turn. After a few turns the colours are mixed.",
+          "Do not try to remember the turns to go back. You will learn to solve any cube in small steps, always in the same order.",
+        ],
+        notes: [
+          "Three turns, and the colours are mixed.",
+          "The same turns back, and the cube is solved.",
+        ],
+      },
+      pieces: {
+        title: "Three kinds of pieces",
+        text: [
+          "The cube is made of small pieces. The coloured squares on them are called stickers.",
+          "Count the stickers of a piece, and you know its name. A centre has 1, an edge has 2, and a corner has 3.",
+          "You will read these words in every lesson. The next steps show them one by one.",
         ],
       },
       centres: {
         title: "Centres never move",
         text: [
-          "Play the moves and watch the centres. They only spin in place.",
+          "Now only the centres have a colour, and all the other pieces are grey. Watch them while the faces turn: a centre only spins, and never goes to another place.",
           "So the centre tells you the colour of its face. White is always opposite yellow, green opposite blue, and orange opposite red.",
         ],
         notes: [
@@ -615,15 +637,41 @@ export const lessons = {
       edges: {
         title: "Edges have two colours",
         text: [
-          "There are 12 edges. Each one belongs between the two centres of its colours, and nowhere else.",
-          "An edge can be in the right place but flipped. Then it is not solved yet.",
+          "An edge sits between two centres, and it has two stickers. There are 12 edges.",
+          "Each edge has only one right place: between the two centres of its colours. The white and green edge goes between the white centre and the green centre.",
+        ],
+      },
+      flipped: {
+        title: "Right place, wrong way round",
+        text: [
+          "This is the green and orange edge. It is between the green and the orange centre, so its place is right. But its green is on the orange side, and its orange on the green side.",
+          "This is a flipped edge. It is not solved yet. It has to leave its place and come back the other way round.",
+        ],
+        notes: [
+          "The edge leaves its place.",
+          "It moves to the other side.",
+          "It comes back, and now both colours match their centres. Solved!",
         ],
       },
       corners: {
         title: "Corners have three colours",
         text: [
-          "There are 8 corners. Each one belongs where the faces of its three colours meet.",
-          "Corners stay corners and edges stay edges. They never swap places with each other.",
+          "A corner is at the tip of the cube, and it has three stickers. There are 8 corners.",
+          "Each corner has only one right place: where the three faces of its colours meet. It can also be there the wrong way round. Then it is twisted.",
+          "A corner only changes places with corners, and an edge only with edges.",
+        ],
+      },
+      slices: {
+        title: "Three layers",
+        text: [
+          "Think of a cake with three layers: one at the bottom, one in the middle and one on top.",
+          "We solve the cube like you build that cake: first the bottom layer, then the middle, and the top at the end.",
+        ],
+        notes: [
+          "This is the bottom layer. It has the white centre, four edges and four corners.",
+          "It turns back into its place.",
+          "This is the top layer, with the yellow centre.",
+          "What stood still in between is the middle layer. It has no corners, only edges and centres.",
         ],
       },
       layers: {
@@ -644,22 +692,31 @@ export const lessons = {
       letters: {
         title: "One letter for each face",
         text: [
-          "A letter means: turn that face a quarter turn clockwise.",
-          "Clockwise is what you would see if you looked straight at that face. That is why `L` and `R` seem to go in opposite directions.",
+          "A letter means: turn that face a quarter turn clockwise, the way the hands of a clock go.",
+          "Always think that you look straight at that face. Here the cube turns to show it to you like that.",
         ],
         notes: [
-          "`R` is the right face.",
-          "`L` is the left face.",
-          "`U` is the top face (up).",
-          "`D` is the bottom face (down).",
-          "`F` is the front face.",
-          "`B` is the back face.",
+          "`R` is the right face. Seen from the right, it turns clockwise.",
+          "`L` is the left face. Seen from the left, it turns clockwise too.",
+          "`U` is the top face (up). Now you look from above.",
+          "`D` is the bottom face (down). Now you look from below.",
+          "`F` is the front face, the one that looks at you.",
+          "`B` is the back face. Now you look from behind.",
+        ],
+      },
+      first: {
+        title: "Your first turn",
+        text: [
+          "This cube is one move away from solved. You see the letter of that move below.",
+          "Swipe on the cube, as if you push that layer with your finger. Or tap the button with that letter.",
+          "Did you turn something else? Go back one move with the arrow, and try again.",
         ],
       },
       amounts: {
         title: "The other way, and twice",
         text: [
           "A `'` after the letter means counter-clockwise. A `2` means a half turn, so the direction does not matter.",
+          "From the front, `L` and `R` seem to go in opposite directions. That is right: you look at each one from its own side.",
         ],
         notes: [
           "`R`: clockwise.",
@@ -686,9 +743,8 @@ export const lessons = {
       practice: {
         title: "Practise",
         text: [
-          "Make the moves below, from left to right. If you get them right, the cube is solved.",
-          "Swipe on the cube to turn a layer, like you push it with a finger. Drag beside the cube to look around.",
-          "You can also use the buttons, or the letters on a keyboard with Shift for `'`. For a `2`, turn twice. Made a mistake? Go back one move.",
+          "Make the moves below, from left to right, and the cube is solved. Read one move, make it, and only then read the next one.",
+          "For a `2`, turn twice. Made a mistake? Go back one move. On a keyboard the letters work too, with Shift for `'`.",
         ],
       },
     },
@@ -699,32 +755,50 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "We start with the four white edges. They make a white cross around the white centre.",
-          "Each edge must also match the centre on its side. Drag the cube up to see the cross below. The grey pieces do not matter yet.",
+          "You are looking from below now, because white is at the bottom. We start with the four white edges. They make a white cross around the white centre.",
+          "Look at the sides too: each edge must match the centre next to it. The grey pieces do not matter yet.",
         ],
       },
       daisy: {
         title: "The trick: a daisy first",
         text: [
-          "It is easier to first put the four white edges around the yellow centre, on top. It looks like a daisy.",
-          "For the daisy, only the white stickers matter. The order of the petals does not.",
+          "It is hard to work at the bottom, where you cannot see much. So we first put the four white edges on top, around the yellow centre.",
+          "That looks like a daisy: yellow in the middle, with four white petals. Which petal is where does not matter.",
         ],
       },
       lift: {
         title: "Lift an edge to the top",
         text: [
           "Look for a white edge in the middle layer. Turn the face next to it so that it goes up, with white on top.",
-          "Is there already a petal in that place? Turn the top first to make room.",
-          "If the edge is in the bottom layer with white facing down, turn its face twice.",
+          "Did it go down instead? Then turn that face the other way.",
         ],
         notes: [
           "The white sticker is in front, on the right. `R` lifts it to the top.",
         ],
       },
+      room: {
+        title: "Make room first",
+        text: [
+          "Here there is already a petal above the white edge. If you lift the edge now, that petal goes away.",
+          "So turn the top first, until there is a free place above the edge. Then lift it.",
+        ],
+        notes: [
+          "The white edge is in front, on the right. `U` turns the petals, and now the place above it is free.",
+          "`R` lifts the edge into that place.",
+        ],
+      },
+      twice: {
+        title: "An edge at the bottom",
+        text: [
+          "This white edge is in the bottom layer, in front. You only see its green side, because white faces down.",
+          "Turn its face twice, and it goes all the way up. Is there a petal above it? Then make room first.",
+        ],
+        notes: ["`F2` brings the edge from the bottom to the top."],
+      },
       flip: {
         title: "Fix a flipped edge",
         text: [
-          "Sometimes the edge is in the top or bottom layer, but its white sticker faces the side.",
+          "This edge is in the top layer, but its white sticker faces the side. So it is flipped. It can happen in the bottom layer too.",
           "Turn that face once to bring the edge to the middle layer. Then lift it as before.",
         ],
         notes: [
@@ -748,13 +822,15 @@ export const lessons = {
       practice: {
         title: "Practise: finish the cross",
         text: [
-          "Some petals are still on top. Match each one with its centre, then turn that face twice.",
+          "Some petals are still on top. Match each one with its centre first, then turn that face twice.",
+          "Always look at the side colour of the petal, not at the white.",
         ],
       },
       mixed: {
         title: "Practise: the whole cross",
         text: [
           "This cube is fully mixed. Make the daisy, then the cross. Take your time and look for one white edge at a time.",
+          "Stuck? Is the edge in the middle layer, at the bottom, or flipped? Is there a petal in the way? The steps before show what to do.",
         ],
       },
     },
@@ -765,16 +841,18 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "Now we add the four white corners. This finishes the first layer.",
-          "Each corner has white and two other colours. Both must match the centres on the sides.",
+          "You are looking from below again. Now the four white corners go between the white edges. This finishes the first layer.",
+          "Each corner has white and two other colours. White faces down, and the other two must match the centres on the sides.",
         ],
       },
       find: {
         title: "Put the corner above its place",
         text: [
-          "Find a corner with white in the top layer. Look at its other two colours: it belongs between those two centres.",
-          "Turn the top until the corner is above that place. Then hold the cube so that it is in front, on the right.",
-          "Here it is the green and orange corner, so it goes between green and orange.",
+          "Find a corner with white in the top layer. Its other two colours tell you its place: between those two centres.",
+          "Turn the top until the corner is above that place. Hold the cube so that it is in front, on the right.",
+        ],
+        notes: [
+          "White, green and orange: it belongs between green and orange. One turn of the top, and it is above that place.",
         ],
       },
       once: {
@@ -802,7 +880,6 @@ export const lessons = {
         title: "White in front: five times",
         text: [
           "If the white sticker faces you, repeat the moves five times. There are shorter ways, but this one needs nothing new.",
-          "No white corner on top? Then one is stuck below in the wrong place. Hold it in front on the right and do `R U R' U'` once to take it out.",
         ],
         notes: [
           "The first time.",
@@ -810,6 +887,17 @@ export const lessons = {
           "The third time.",
           "The fourth time.",
           "The fifth time: done.",
+        ],
+      },
+      stuck: {
+        title: "A corner is stuck below",
+        text: [
+          "Is there no white corner on top, but the layer is not finished? Then one is below in the wrong place, or twisted like here.",
+          "Hold it in front on the right and do `R U R' U'` once to take it out. Then put it in as before.",
+        ],
+        notes: [
+          "Once, and the corner is on top.",
+          "Now white faces up, so do the moves three more times.",
         ],
       },
       practice: {
@@ -833,22 +921,23 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "Four edges finish the middle layer. They are the edges without yellow.",
+          "Now the middle layer. The centres are already right, so it only needs four edges. They are the edges without yellow.",
         ],
       },
       find: {
         title: "Left or right?",
         text: [
-          "Find an edge on top without yellow. Turn the top until its side colour matches the centre below it, and hold that side in front.",
-          "Now look at the colour on top of the edge. If that centre is on the right, the edge goes right. If it is on the left, it goes left.",
-          "Here green matches green and the top is orange. Orange is on the right, so it goes right.",
+          "Find an edge on top without yellow. Turn the top until its side colour matches the centre below it. Hold that side in front.",
+          "Now look at its top colour. If that centre is on the right, the edge goes right. If it is on the left, it goes left.",
+        ],
+        notes: [
+          "Green comes above green. The top is orange, and orange is on the right. So this edge goes right.",
         ],
       },
       right: {
         title: "To the right",
         text: [
-          "`U R U' R' U' F' U F`",
-          "It starts by moving the edge away from where it has to go. The white corner comes out for a moment and goes back in with the edge.",
+          "The edge first moves away from where it has to go. The white corner comes out for a moment, and goes back in with the edge.",
         ],
         notes: [
           "Move the edge away, and take the white corner out.",
@@ -858,12 +947,23 @@ export const lessons = {
       left: {
         title: "To the left",
         text: [
-          "`U' L' U L U F U' F'`",
           "This is the mirror image: left instead of right, and every turn the other way.",
         ],
         notes: [
           "Move the edge away, and take the white corner out.",
           "Put the corner and the edge in together.",
+        ],
+      },
+      stuck: {
+        title: "An edge is stuck",
+        text: [
+          "Here every edge on top has yellow, but the middle layer is not finished. The green and orange edge is flipped.",
+          "Do the moves once, as if you put an edge in there. This takes it out. Then put it in the right way.",
+        ],
+        notes: [
+          "Any edge goes in, and the flipped one comes out.",
+          "Turn the top until green is above green.",
+          "The top is orange, so it goes right. Now it is solved.",
         ],
       },
       practice: {
@@ -876,7 +976,7 @@ export const lessons = {
       mixed: {
         title: "Practise: the whole layer",
         text: [
-          "Place all four edges.",
+          "Place all four edges. Match the side colour first. Then the top colour tells you: left or right.",
           "If every edge on top has yellow, one is stuck in the middle layer. Put any edge in its place to take it out.",
         ],
       },
@@ -888,16 +988,15 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "Now the top layer. First we make a yellow cross.",
+          "The first two layers are finished, and only the top layer is left. First we make this yellow cross.",
           "Only the yellow stickers on the top edges matter. The sides do not have to match yet.",
         ],
       },
       line: {
         title: "A line",
         text: [
-          "`F R U R' U' F'`",
           "Look only at the yellow edges on top. If they make a line, hold it from left to right and do this once.",
-          "You already know the middle part.",
+          "You already know the part in the middle.",
         ],
         notes: [
           "Turn the front.",
@@ -954,7 +1053,6 @@ export const lessons = {
       neighbours: {
         title: "Two edges next to each other",
         text: [
-          "`R U R' U R U2 R'`",
           "Turn the top until exactly two edges match their centres. Hold those two at the back and on the right.",
           "The moves swap the other two. Then turn the top until everything matches.",
         ],
@@ -997,14 +1095,13 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "Now each yellow corner goes to its own place: between the three centres of its colours.",
-          "It may still be twisted. We fix that in the last stage.",
+          "Now each yellow corner goes to its own place: between the three centres of its colours. Here all four are in their places.",
+          "Two of them are still twisted, with yellow on the side. That does not matter yet. We fix it in the last stage.",
         ],
       },
       cycle: {
         title: "Move three corners",
         text: [
-          "`U R U' L' U R' U' L`",
           "Find a corner that is already in its place, even if it is twisted. Hold it in front on the right.",
           "The other three corners change places, and that one stays.",
         ],
@@ -1041,13 +1138,13 @@ export const lessons = {
       goal: {
         title: "The goal",
         text: [
-          "Only a few corners are still twisted. Turn yellow to the top on each of them, and the cube is solved.",
+          "Every corner is in its place, but some are still twisted, like the two here. Turn yellow to the top on each of them, and the cube is solved.",
         ],
       },
       warning: {
         title: "Read this first!",
         text: [
-          "During this stage the cube will look broken. That is normal, and it repairs itself at the end.",
+          "In the middle of this stage the cube looks broken, like here. That is normal, and it repairs itself at the end.",
           "Many people give up here for that reason. Follow these three rules and it works every time.",
           "1. Hold the cube the same way from start to finish.",
           "2. Always finish the four moves `R' D' R D`, even if yellow is already on top.",
