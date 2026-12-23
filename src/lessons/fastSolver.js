@@ -147,23 +147,33 @@ const isSlotSolved = (view, faces) =>
       isHome(view, getCorner(edge))
   );
 
-// Brings a piece up that is stuck in the wrong place.
+// How many pieces of the pairs are on top, where they can be used.
+const countOnTop = (view) =>
+  middleEdges
+    .flatMap((edge) => [edge, getCorner(edge)])
+    .filter((name) => Object.values(view[name]).includes("U")).length;
+
+// More than any pair costs.
+const NOT_READY_COST = 100;
+
+// Brings a piece up that is stuck in the wrong place. Rarely a second one has to
+// come up before any pair can be put in.
 const takeOutPair = (view) => {
   const options = TOP_TURNS_AND_HOLDS.filter(
     (turns) => !isSlotSolved(turnStickers(view, turns), "RF")
   ).flatMap((turns) =>
     Object.values(PAIR_INSERTS).map((insert) => {
       const moves = join(turns, insert);
-      const next = findPairOptions(turnStickers(view, moves));
-      return next.length === 0
-        ? null
-        : {
-            moves,
-            cost: countQuarterTurns(moves) + pickShortest(next).cost,
-          };
+      const after = turnStickers(view, moves);
+      const next = findPairOptions(after);
+      const nextCost =
+        next.length > 0
+          ? pickShortest(next).cost
+          : NOT_READY_COST * (10 - countOnTop(after));
+      return { moves, cost: countQuarterTurns(moves) + nextCost };
     })
   );
-  const { moves } = pickShortest(options.filter(Boolean));
+  const { moves } = pickShortest(options);
   return { note: { id: "takeOutPair" }, moves };
 };
 
