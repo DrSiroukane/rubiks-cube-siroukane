@@ -1,6 +1,7 @@
 // What the learner answered to the question of a step, and what lights up for it.
 import { useEffect, useState } from "react";
 import { useThreeAppActions } from "./context";
+import { makeClock } from "./lessons/clock";
 import { findAnswers, isAnswer, viewPlaces } from "./lessons/questions";
 
 const NOTHING = { tapped: null, isRight: false, numWrong: 0, isShown: false };
@@ -11,8 +12,9 @@ const MAX_WRONG = 2;
 // The faces to look at, with those first that can be seen from the front.
 const FACES = [..."UFRLDB"];
 
-const findFaceToShow = ({ letter }, answers) =>
+const findFaceToShow = ({ letter, move }, answers) =>
   letter ??
+  move?.[0] ??
   FACES.find((face) => answers.some(({ place }) => place.includes(face)));
 
 const makeMarks = (question, { tapped, isRight }, answers) => ({
@@ -59,6 +61,13 @@ export const useQuestion = ({ view, question }) => {
       threeAppActions.setSide(side, { isAgain: true });
     }
   }, [threeAppActions, view, question, tapped, isRight, isShown]);
+
+  // With the answer, it also shows the way that 12 goes.
+  useEffect(() => {
+    if (!question?.move || !(isRight || isShown)) return;
+    threeAppActions.setClock(makeClock(question, true));
+    threeAppActions.setSide(question.move[0]);
+  }, [threeAppActions, view, question, isRight, isShown]);
 
   return {
     ...current,

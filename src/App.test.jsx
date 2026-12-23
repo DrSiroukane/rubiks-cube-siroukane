@@ -125,7 +125,10 @@ const findPieces = () =>
 const countPieces = () => findPieces().length;
 
 const findArrows = () =>
-  findMeshes(({ userData }) => typeof userData !== "number");
+  findMeshes(
+    ({ name, userData }) =>
+      typeof userData !== "number" && !name.startsWith("clock")
+  );
 
 // Where the arrows on one side of the cube point to, e.g. on "z", the front.
 const getArrowDirections = (side) => {
@@ -939,6 +942,28 @@ describe("lessons", () => {
       expect(position.y).toBeGreaterThan(5);
     }, 15_000);
 
+    it("ask where 12 goes on the clock", async () => {
+      mockSize();
+      await openLesson("moves");
+      for (let i = 0; i < 5; i++) click("Next");
+      await wait(2500);
+      const isBack = Boolean(screen.queryByText("R'"));
+      // The cube has turned to show that face, which is not the front.
+      const { position } = lastRenderer().camera;
+      expect(position.x).toBeGreaterThan(position.z);
+      // From the right, 3 is at the back and 9 at the front.
+      const [front, back] = [
+        [1.5, 0, 1],
+        [1.5, 0, -1],
+      ];
+      await tap(isBack ? back : front);
+      expect(screen.getByText(/^Not there/)).toBeInTheDocument();
+      await tap(isBack ? front : back);
+      expect(screen.getByText(/^Right!/)).toHaveTextContent(
+        `12 goes to ${isBack ? 9 : 3}`
+      );
+    }, 15_000);
+
     it("give a tick when all of them are right", async () => {
       mockSize();
       await openLesson("yellowEdges");
@@ -1071,6 +1096,44 @@ describe("lessons", () => {
     expect(getLitPieces()).toEqual([]);
   });
 
+  it("shows a clock on the face that turns", async () => {
+    const getHours = () => {
+      const hours = {};
+      lastRenderer().scene.traverse((object) => {
+        const [, hour] = /^clock-(\d+)$/.exec(object.name) ?? [];
+        if (!hour) return;
+        object.updateWorldMatrix(true, false);
+        const { x, y, z } = new Vector3().setFromMatrixPosition(
+          object.matrixWorld
+        );
+        hours[hour] = [x, y, z].map((each) => Math.round(each) + 0);
+      });
+      return hours;
+    };
+    await openLesson("moves");
+    // R is on the right, with 12 at the top and 3 at the back.
+    expect(getHours()).toEqual({
+      12: [2, 1, 0],
+      3: [2, 0, -1],
+      6: [2, -1, 0],
+      9: [2, 0, 1],
+    });
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(400);
+    // For L its 3 is at the front.
+    expect(getHours()).toMatchObject({ 12: [-2, 1, 0], 3: [-2, 0, 1] });
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(400);
+    expect(getHours()).toMatchObject({ 12: [0, 2, -1], 3: [1, 2, 0] });
+
+    // Only where it is explained.
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "yellowCross" },
+    });
+    click("Next");
+    expect(getHours()).toEqual({});
+  });
+
   it("shows with arrows what turns next, and in which direction", async () => {
     const [up, down, left, right] = ["0,1,0", "0,-1,0", "-1,0,0", "1,0,0"];
     await openLesson("moves");
@@ -1091,9 +1154,7 @@ describe("lessons", () => {
     expect(findArrows()).toEqual([]);
 
     // R, R', R2: a half turn goes the same way as a quarter turn.
-    click("Next");
-    click("Next");
-    click("Next");
+    for (let i = 0; i < 4; i++) click("Next");
     expect(getArrowDirections("z")).toEqual([up]);
     const next = () => fireEvent.click(screen.getByLabelText("Next move"));
     next();
@@ -1120,8 +1181,7 @@ describe("lessons", () => {
     expect(findArrows()).not.toEqual([]);
 
     // Not when it is the turn of the learner.
-    click("Next");
-    click("Next");
+    for (let i = 0; i < 3; i++) click("Next");
     expect(findArrows()).toEqual([]);
   });
 
@@ -1486,7 +1546,7 @@ describe("lessons", () => {
 
   it("notices when the learner makes the right moves", async () => {
     await openLesson("moves");
-    for (let i = 0; i < 5; i++) click("Next");
+    for (let i = 0; i < 7; i++) click("Next");
     const paragraph = screen.getByText(/^Make these moves:/);
     const moves = paragraph.querySelector("code").textContent;
     expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
@@ -2049,15 +2109,17 @@ describe("main menu", () => {
         doneSteps: [
           "moves/letters",
           "moves/quiz",
+          "moves/sides",
           "moves/first",
           "moves/amounts",
+          "moves/clock",
           "moves/holding",
         ],
       })
     );
     openApp();
     expect(
-      screen.getByText("5 of 6 steps · 1 exercise to solve")
+      screen.getByText("7 of 8 steps · 1 exercise to solve")
     ).toBeInTheDocument();
   });
 

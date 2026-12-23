@@ -1,4 +1,6 @@
 // The Arabic words of the questions, which belong to ar.js.
+import { getHour } from "./clock.js";
+
 export const quiz = {
   title: "هل يمكنك إيجادها؟",
   text: [
@@ -20,6 +22,11 @@ const MEANINGS = {
   F: "front، أي الأمام",
   B: "back، أي الخلف",
 };
+
+const sayHour = (move) => `12 يذهب إلى ${getHour(move)}`;
+
+const WRONG_HOUR =
+  "ليس هناك. الحرف وحده: 12 يذهب إلى 3. ومع `'` يذهب إلى 9، ومع `2` إلى 6.";
 
 const sayKind = ({ count }) => KINDS[count];
 
@@ -62,6 +69,18 @@ export const makeQuestions = (nameColours) => {
         `صحيح! \`${letter}\` من الكلمة الإنجليزية ${MEANINGS[letter]}.`,
       wrong: ({ letter }) =>
         `ليس هذا الوجه. \`${letter}\` من الكلمة الإنجليزية ${MEANINGS[letter]}.`,
+    },
+    clock: {
+      ask: ({ move }) =>
+        `إلى أين يذهب 12 مع \`${move}\`؟ المس ذلك الرقم على المكعب.`,
+      right: ({ move }) => `صحيح! مع \`${move}\`: ${sayHour(move)}.`,
+      wrong: WRONG_HOUR,
+    },
+    hiddenClock: {
+      ask: ({ move, letter }) =>
+        `الآن دون أرقام. تخيّل الساعة على الوجه \`${letter}\`، والرقم 12 في الأعلى. المس الحافة التي يذهب إليها 12 مع \`${move}\`.`,
+      right: ({ move }) => `صحيح! مع \`${move}\`: ${sayHour(move)}.`,
+      wrong: ({ letter }) => `${WRONG_HOUR} انظر مباشرة إلى \`${letter}\`.`,
     },
     whiteEdge: {
       ask: "المس حافة فيها أبيض.",

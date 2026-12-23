@@ -734,19 +734,32 @@ export const lessons = {
       letters: {
         title: "Une lettre pour chaque face",
         text: [
-          "Une lettre veut dire : tourne cette face d'un quart de tour dans le sens des aiguilles d'une montre.",
-          "Imagine toujours que tu regardes cette face bien en face. Ici, le cube tourne pour te la montrer comme ça.",
+          "Imagine une horloge sur chaque face. Une lettre veut dire : tourne cette face d'un quart de tour, et le 12 va vers le 3.",
+          "Regarde toujours la face bien en face pour lire son horloge. Ici, le cube tourne pour t'aider.",
         ],
         notes: [
-          "`R` est la face de droite (right). Vue de droite, elle tourne dans le sens des aiguilles d'une montre.",
-          "`L` est la face de gauche (left). Vue de gauche, elle tourne aussi dans le sens des aiguilles.",
-          "`U` est la face du haut (up). Là, tu regardes d'en haut.",
-          "`D` est la face du bas (down). Là, tu regardes d'en bas.",
+          "`R` est la face de droite (right). Regarde depuis la droite : le 12 va vers le 3.",
+          "`L` est la face de gauche (left). Regarde depuis la gauche : le 12 va encore vers le 3.",
+          "`U` est la face du haut (up). Regarde d'en haut : le 12 est derrière.",
+          "`D` est la face du bas (down). Regarde d'en bas : le 12 est devant.",
           "`F` est la face avant (front), celle qui te regarde.",
-          "`B` est la face arrière (back). Là, tu regardes de derrière.",
+          "`B` est la face arrière (back). Regarde de derrière : le 12 est de nouveau en haut.",
         ],
       },
       quiz,
+      sides: {
+        title: "La droite et la gauche",
+        text: [
+          "Vu de devant, `R` monte et `L` descend. Ils semblent opposés, et beaucoup de débutants s'y perdent.",
+          "L'horloge t'aide : regarde chaque face depuis son côté, et le 12 va toujours vers le 3.",
+        ],
+        notes: [
+          "`R`, vu de droite : le 12 va vers le 3.",
+          "`L`, vu de gauche : le 12 va aussi vers le 3.",
+          "Encore `R`, mais vu de devant. Son 3 est derrière, donc le côté près de toi monte.",
+          "Encore `L`, mais vu de devant. Son 3 est devant, donc le côté près de toi descend.",
+        ],
+      },
       first: {
         title: "Ton premier mouvement",
         text: [
@@ -758,18 +771,19 @@ export const lessons = {
       amounts: {
         title: "Dans l'autre sens, et deux fois",
         text: [
-          "Un `'` après la lettre veut dire : dans le sens contraire des aiguilles d'une montre. Un `2` veut dire un demi-tour, et là le sens n'a pas d'importance.",
-          "Vus de devant, `L` et `R` semblent tourner dans des sens opposés. C'est normal : on regarde chacun depuis son côté.",
+          "Un `'` après la lettre veut dire : dans l'autre sens. Le 12 va vers le 9.",
+          "Un `2` veut dire un demi-tour : le 12 va vers le 6. Dans les deux sens, le résultat est le même.",
         ],
         notes: [
-          "`R` : sens des aiguilles d'une montre.",
-          "`R'` : sens contraire. Il annule `R`.",
-          "`R2` : un demi-tour.",
-          "`U` : sens des aiguilles d'une montre.",
-          "`U'` : sens contraire.",
-          "`U2` : un demi-tour.",
+          "`R` : le 12 va vers le 3.",
+          "`R'` : le 12 va vers le 9. Il annule `R`.",
+          "`R2` : le 12 va vers le 6.",
+          "`U` : le 12 est derrière, et va vers le 3.",
+          "`U'` : le 12 va vers le 9.",
+          "`U2` : le 12 va vers le 6.",
         ],
       },
+      clock: quiz,
       holding: {
         title: "Tourner le cube entier",
         text: [
@@ -787,6 +801,7 @@ export const lessons = {
         title: "Entraînement",
         text: [
           "Fais les mouvements ci-dessous, de gauche à droite, et le cube est résolu. Lis un mouvement, fais-le, et seulement après lis le suivant.",
+          "Tu hésites sur le sens ? Imagine l'horloge sur cette face.",
           "Pour un `2`, tourne deux fois. Une erreur ? Reviens d'un mouvement en arrière. Au clavier, les lettres marchent aussi, avec Maj pour `'`.",
         ],
       },

@@ -21,7 +21,9 @@ import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
+import { hasClock } from "./lessons/clock";
 import { createTurnArrows } from "./turnArrows";
+import { createTurnClock } from "./turnClock";
 import { getSwipedTurn } from "./turnModes";
 
 const url = new URL(document.location);
@@ -80,6 +82,9 @@ const USER_SPEED = 400;
 // While playing, each move waits a little so that its arrow can be seen first.
 // This is a part of the time of a quarter turn.
 const ARROW_TIME = 0.4;
+
+// With a clock, the hand stays at its new place for a moment after the turn.
+const CLOCK_TIME = 1.2;
 
 // How far the camera goes around the cube to look from a side. The normal ones are
 // where the cube starts, and the mirror image of that.
@@ -202,6 +207,8 @@ const threeApp = ({
     marks: {},
     areArrowsEnabled: false,
     hintedMove: null,
+    // True for a clock on the face that turns, or { move, hasPath } for one that stays.
+    clock: null,
     side: "right",
     glide: null,
     tour: null,
@@ -228,6 +235,7 @@ const threeApp = ({
   let cubeMoves = pickMoves();
 
   const turnArrows = createTurnArrows();
+  const turnClock = createTurnClock();
 
   const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
@@ -502,12 +510,14 @@ const threeApp = ({
     const isArrowNew = areArrowsShown() && player.getState().isPlaying;
     const t0 = isArrowNew ? ARROW_TIME * quarterTurnTime : 0;
     const t1 = t0 + numTurns * quarterTurnTime;
-    const times = [0, t0, t1];
+    const t2 = t1 + (getClock() ? CLOCK_TIME * quarterTurnTime : 0);
+    const times = [0, t0, t1, t2];
     const values = [];
     const startQuaternion = new THREE.Quaternion();
     const endQuaternion = getTurnQuaternion(move);
     startQuaternion.toArray(values, values.length);
     startQuaternion.toArray(values, values.length);
+    endQuaternion.toArray(values, values.length);
     endQuaternion.toArray(values, values.length);
     const duration = -1;
     const tracks = [
@@ -625,8 +635,34 @@ const threeApp = ({
     return globals.playerMoves[position];
   };
 
+  // The clock for the move that comes next, or the one that is being made.
+  const getClock = () => {
+    if (globals.clock !== true) return globals.clock;
+    const { position, direction } = player.getState();
+    const next = direction < 0 ? null : globals.playerMoves[position];
+    const move = next && cubeMoves.formatMove(next);
+    return hasClock(move) ? { move } : null;
+  };
+
+  const updateClock = () => {
+    const clock = getClock();
+    if (!clock) {
+      turnClock.hide();
+      return;
+    }
+    turnClock.show({ ...clock, cubeSize: globals.cubeSize });
+    globals.scene.add(turnClock.face);
+    globals.animationGroup.add(turnClock.hand);
+  };
+
+  const setClock = (clock) => {
+    globals.clock = clock;
+    updateClock();
+  };
+
   // The arrows are in the group that turns, so they turn along with the layers.
   const updateArrows = () => {
+    updateClock();
     const move = getArrowMove();
     if (!move) {
       turnArrows.hide();
@@ -738,6 +774,7 @@ const threeApp = ({
     lookPositions = [],
     canSwipe,
     canTap = false,
+    clock = null,
   }) => {
     player.cancel();
     showCubeSize(cubeSize);
@@ -751,6 +788,7 @@ const threeApp = ({
     globals.focus = null;
     globals.marks = {};
     globals.hintedMove = null;
+    globals.clock = clock;
     paintPieces();
     globals.controls.reset();
     if (FACE_LOOKS[globals.side]) globals.side = "right";
@@ -1271,6 +1309,7 @@ const threeApp = ({
     eventEmitter.removeAllListeners();
     pieceMaterial.dispose();
     turnArrows.dispose();
+    turnClock.dispose();
 
     // init() may have failed early, e.g. if WebGL is not available.
     if (!globals.renderer) return;
@@ -1389,6 +1428,7 @@ const threeApp = ({
     showCase,
     setFocus,
     setMarks,
+    setClock,
     addTapListener,
     removeTapListener,
     setArrowsEnabled,

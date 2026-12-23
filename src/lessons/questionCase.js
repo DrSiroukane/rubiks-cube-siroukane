@@ -13,6 +13,8 @@ export const makeQuestionCase = (step, id) => {
     setups = [""],
     canAsk,
     letters,
+    moves,
+    hasClock,
     shown = ALL_STICKERS,
     maxAnswers = Infinity,
   } = QUESTIONS[id];
@@ -22,7 +24,13 @@ export const makeQuestionCase = (step, id) => {
       : { setup: pickRandom(setups) };
     const places = viewPlaces(makeCube(setup));
     const asked = canAsk && pickRandom(places.filter(canAsk));
-    const question = { id, asked, letter: letters && pickRandom(letters) };
+    const question = {
+      id,
+      asked,
+      letter: letters && pickRandom(letters),
+      move: moves && pickRandom(moves),
+      hasClock,
+    };
     const numAnswers = findAnswers(question, places).length;
     if ((!canAsk || asked) && numAnswers > 0 && numAnswers <= maxAnswers) {
       return {

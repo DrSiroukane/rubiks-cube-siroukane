@@ -1,5 +1,7 @@
 // The English words of the questions, which belong to en.js. The wrong answers get
 // how many stickers the tapped piece has, to say what it is.
+import { getHour } from "./clock.js";
+
 export const quiz = {
   title: "Can you find it?",
   text: [
@@ -21,6 +23,11 @@ const MEANINGS = {
   F: "front",
   B: "back",
 };
+
+const sayHour = (move) => `12 goes to ${getHour(move)}`;
+
+const WRONG_HOUR =
+  "Not there. A letter alone: 12 goes to 3. With a `'` it goes to 9, and with a `2` to 6.";
 
 const sayKind = ({ count }) => KINDS[count];
 
@@ -65,6 +72,18 @@ export const makeQuestions = (nameColours) => {
         `Right! \`${letter}\` is short for ${MEANINGS[letter]}.`,
       wrong: ({ letter }) =>
         `Not that face. \`${letter}\` is short for ${MEANINGS[letter]}.`,
+    },
+    clock: {
+      ask: ({ move }) =>
+        `Where does 12 go with \`${move}\`? Tap that number on the cube.`,
+      right: ({ move }) => `Right! With \`${move}\`, ${sayHour(move)}.`,
+      wrong: WRONG_HOUR,
+    },
+    hiddenClock: {
+      ask: ({ move, letter }) =>
+        `Now without numbers. Imagine the clock on the \`${letter}\` face, with 12 at the top. Tap the edge where 12 goes with \`${move}\`.`,
+      right: ({ move }) => `Right! With \`${move}\`, ${sayHour(move)}.`,
+      wrong: ({ letter }) => `${WRONG_HOUR} Look straight at \`${letter}\`.`,
     },
     whiteEdge: {
       ask: "Tap an edge with white on it.",

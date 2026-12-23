@@ -55,6 +55,12 @@ The light bulb at the top turns all this off and on, and the browser remembers i
 
 In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. In the middle of an algorithm, or after a wrong turn, it stays with the same stage and leads back. The last corners can be twisted at any place on top, and it follows the way that you do it. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. When they have solved an exercise once, its next cubes start without the light. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 
+### A clock on the face
+
+The lesson “Read the moves” draws a clock on the face that turns. The numbers stay where they are, and the hand turns along with the face: 12 goes to 3 for `R`, to 9 for `R'` and to 6 for `R2`. That is the same for every face, if you look straight at it. On the sides 12 is at the top, on `U` it is at the back and on `D` at the front. Some questions ask where 12 goes, first with the numbers and then without them.
+
+A step has the clock if it says `hasClock`. `src/lessons/clock.js` knows where the numbers are, and `src/turnClock.js` draws them.
+
 ### Algorithms in parts
 
 While you watch, the moves are written the way cubers do it: `F (R U R' U') F'`. The parts in brackets are the ones to remember, and those that come back in many algorithms always have the same colour. Moves that are repeated are only shown once, with a number that counts along: ×5, 1 / 5, 2 / 5. The algorithms of the beginner lessons also have a name, such as the sandwich or the Sune. If a step uses several, only the current one shows its moves. The texts get the same brackets.

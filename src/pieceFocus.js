@@ -123,8 +123,9 @@ const findWatchedFocus = (cubeSize, playerState, step) => {
 };
 
 // The side to look from when the user makes the moves, or null to leave it.
-const findSideOfUser = ({ hasSolution, notations, position, direction }) => {
-  if (position === 0 && direction === 0) return "right";
+const findSideOfUser = (playerState, startSide) => {
+  const { hasSolution, notations, position, direction } = playerState;
+  if (position === 0 && direction === 0) return startSide;
   if (hasSolution) return null;
   return findTurnedSide(notations.slice(0, position + Math.max(0, direction)));
 };
@@ -132,6 +133,7 @@ const findSideOfUser = ({ hasSolution, notations, position, direction }) => {
 // view: what the screen is about, if it shows cases.
 // step: only for a lesson, as a solution says itself what its parts are about.
 // hint: when the user turns the cube.
+// startSide: where to look from before the first move of the user.
 // isTimed: the cube is only seen from another side if the user wants that.
 export const usePieceFocus = ({
   cubeSize,
@@ -139,6 +141,7 @@ export const usePieceFocus = ({
   view,
   step,
   hint,
+  startSide = "right",
   isTimed = false,
 }) => {
   const threeAppActions = useThreeAppActions();
@@ -152,7 +155,9 @@ export const usePieceFocus = ({
   const shownKey = focus?.shownIds.join();
   const side =
     (hint ?? watched)?.side ??
-    (shownCase === view && !isTimed ? findSideOfUser(playerState) : null);
+    (shownCase === view && !isTimed
+      ? findSideOfUser(playerState, startSide)
+      : null);
 
   useEffect(
     () => threeAppActions.setArrowsEnabled(isOn),

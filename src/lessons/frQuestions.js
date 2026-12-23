@@ -1,4 +1,6 @@
 // The French words of the questions, which belong to fr.js.
+import { getHour } from "./clock.js";
+
 export const quiz = {
   title: "Tu le trouves ?",
   text: [
@@ -20,6 +22,11 @@ const MEANINGS = {
   F: "front, l'avant",
   B: "back, l'arrière",
 };
+
+const sayHour = (move) => `le 12 va vers le ${getHour(move)}`;
+
+const WRONG_HOUR =
+  "Pas là. Une lettre seule : le 12 va vers le 3. Avec un `'`, il va vers le 9, et avec un `2`, vers le 6.";
 
 const sayKind = ({ count }) => KINDS[count];
 
@@ -64,6 +71,19 @@ export const makeQuestions = (nameColours) => {
         `Oui ! \`${letter}\` vient de l'anglais ${MEANINGS[letter]}.`,
       wrong: ({ letter }) =>
         `Pas cette face. \`${letter}\` vient de l'anglais ${MEANINGS[letter]}.`,
+    },
+    clock: {
+      ask: ({ move }) =>
+        `Où va le 12 avec \`${move}\` ? Touche ce nombre sur le cube.`,
+      right: ({ move }) => `Oui ! Avec \`${move}\`, ${sayHour(move)}.`,
+      wrong: WRONG_HOUR,
+    },
+    hiddenClock: {
+      ask: ({ move, letter }) =>
+        `Maintenant sans nombres. Imagine l'horloge sur la face \`${letter}\`, avec le 12 en haut. Touche l'arête où va le 12 avec \`${move}\`.`,
+      right: ({ move }) => `Oui ! Avec \`${move}\`, ${sayHour(move)}.`,
+      wrong: ({ letter }) =>
+        `${WRONG_HOUR} Regarde \`${letter}\` bien en face.`,
     },
     whiteEdge: {
       ask: "Touche une arête avec du blanc.",

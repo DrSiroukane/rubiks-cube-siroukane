@@ -724,19 +724,32 @@ export const lessons = {
       letters: {
         title: "One letter for each face",
         text: [
-          "A letter means: turn that face a quarter turn clockwise, the way the hands of a clock go.",
-          "Always think that you look straight at that face. Here the cube turns to show it to you like that.",
+          "Imagine a clock on each face. A letter means: turn that face a quarter turn, so that 12 goes to 3.",
+          "Always look straight at the face to read its clock. Here the cube turns to help you.",
         ],
         notes: [
-          "`R` is the right face. Seen from the right, it turns clockwise.",
-          "`L` is the left face. Seen from the left, it turns clockwise too.",
-          "`U` is the top face (up). Now you look from above.",
-          "`D` is the bottom face (down). Now you look from below.",
+          "`R` is the right face. Look from the right: 12 goes to 3.",
+          "`L` is the left face. Look from the left: 12 goes to 3 again.",
+          "`U` is the top face (up). Look from above: 12 is at the back.",
+          "`D` is the bottom face (down). Look from below: 12 is at the front.",
           "`F` is the front face, the one that looks at you.",
-          "`B` is the back face. Now you look from behind.",
+          "`B` is the back face. Look from behind: 12 is at the top again.",
         ],
       },
       quiz,
+      sides: {
+        title: "Right and left",
+        text: [
+          "From the front, `R` goes up and `L` goes down. They seem to be opposite, and many beginners get lost there.",
+          "The clock helps: look at each face from its own side, and 12 always goes to 3.",
+        ],
+        notes: [
+          "`R`, seen from the right: 12 goes to 3.",
+          "`L`, seen from the left: 12 goes to 3 too.",
+          "`R` again, now from the front. Its 3 is at the back, so the side near you goes up.",
+          "`L` again, now from the front. Its 3 is at the front, so the side near you goes down.",
+        ],
+      },
       first: {
         title: "Your first turn",
         text: [
@@ -748,18 +761,19 @@ export const lessons = {
       amounts: {
         title: "The other way, and twice",
         text: [
-          "A `'` after the letter means counter-clockwise. A `2` means a half turn, so the direction does not matter.",
-          "From the front, `L` and `R` seem to go in opposite directions. That is right: you look at each one from its own side.",
+          "A `'` after the letter means the other way: 12 goes to 9.",
+          "A `2` means a half turn: 12 goes to 6. Both directions end the same.",
         ],
         notes: [
-          "`R`: clockwise.",
-          "`R'`: counter-clockwise. It undoes `R`.",
-          "`R2`: a half turn.",
-          "`U`: clockwise.",
-          "`U'`: counter-clockwise.",
-          "`U2`: a half turn.",
+          "`R`: 12 goes to 3.",
+          "`R'`: 12 goes to 9. It undoes `R`.",
+          "`R2`: 12 goes to 6.",
+          "`U`: 12 is at the back, and goes to 3.",
+          "`U'`: 12 goes to 9.",
+          "`U2`: 12 goes to 6.",
         ],
       },
+      clock: quiz,
       holding: {
         title: "Turn the whole cube",
         text: [
@@ -777,6 +791,7 @@ export const lessons = {
         title: "Practise",
         text: [
           "Make the moves below, from left to right, and the cube is solved. Read one move, make it, and only then read the next one.",
+          "Not sure which way? Imagine the clock on that face.",
           "For a `2`, turn twice. Made a mistake? Go back one move. On a keyboard the letters work too, with Shift for `'`.",
         ],
       },

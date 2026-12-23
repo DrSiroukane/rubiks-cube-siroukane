@@ -46,6 +46,7 @@ import {
   findLookPositions,
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
+import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
 import {
@@ -252,6 +253,7 @@ const LessonPanel = ({ onBack }) => {
       // Only look around while watching, so that a swipe cannot spoil the moves.
       canSwipe: isYourTurn,
       canTap: Boolean(question),
+      clock: getClockOfStep(step, question),
     });
   }, [threeAppActions, view, currentCase, isYourTurn, step, tour, question]);
 
@@ -285,6 +287,8 @@ const LessonPanel = ({ onBack }) => {
     view,
     step,
     hint,
+    // A clock is easier to read from its own side.
+    startSide: question?.hasClock ? question.move[0] : undefined,
   });
 
   const goToStep = (index) => setView(makeView(steps, index));

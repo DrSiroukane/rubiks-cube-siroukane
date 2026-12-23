@@ -9,11 +9,14 @@
 // - setups: other cubes to choose from. Without both, the cube is solved.
 // - canAsk: which pieces the question can be about. One of them lights up.
 // - letters: one of them is in the question.
+// - moves: the same, for a question about where 12 goes on the clock of a face.
+// - hasClock: whether that clock can be seen before there is an answer.
 // - shown: the stickers that keep their colour, if not all of them. The asked piece
 //   is always shown.
 // - maxAnswers: a cube with more right pieces than this would be too easy.
 // - words: the words to use, if they are not under the id of the question.
 import { DAISY } from "./algorithms.js";
+import { getHour, getSideOfHour } from "./clock.js";
 import {
   CENTRES,
   WHITE_EDGES,
@@ -53,6 +56,18 @@ const makeLetterQuestion = (letters) => ({
   isAnswer: ({ face }, { letter }) => face === letter,
 });
 
+// The number is on the edge between the face and the side where it is.
+const makeClockQuestion = (moves, hasClock = true) => ({
+  words: hasClock ? "clock" : "hiddenClock",
+  moves,
+  hasClock,
+  isAnswer: ({ place }, { move }) => {
+    const [letter] = move;
+    const side = getSideOfHour(letter, getHour(move));
+    return place === sortLetters(letter + side);
+  },
+});
+
 const FLIPPED_PETAL = `${DAISY} R' F'`;
 
 export const QUESTIONS = {
@@ -70,6 +85,11 @@ export const QUESTIONS = {
   sideLetter: makeLetterQuestion(["R", "L"]),
   frontLetter: makeLetterQuestion(["U", "F"]),
   hiddenLetter: makeLetterQuestion(["D", "B"]),
+
+  clockRight: makeClockQuestion(["R", "R'"]),
+  clockLeft: makeClockQuestion(["L", "L'"]),
+  clockTop: makeClockQuestion(["U", "U'", "U2"]),
+  clockHidden: makeClockQuestion(["F", "F'", "R'", "L"], false),
 
   whiteEdge: {
     mixedStage: "cross",
@@ -157,8 +177,8 @@ export const viewPlaces = (cube) =>
     };
   });
 
-export const isAnswer = ({ id, letter, asked }, tapped) =>
-  QUESTIONS[id].isAnswer(tapped, { ...asked, letter });
+export const isAnswer = ({ id, letter, move, asked }, tapped) =>
+  QUESTIONS[id].isAnswer(tapped, { ...asked, letter, move });
 
 // All the pieces that would be right. Any sticker of the right face would do, so for
 // that the centre stands for the whole face.

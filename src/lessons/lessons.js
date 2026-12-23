@@ -1009,11 +1009,21 @@ export const LESSONS = [
       {
         id: "letters",
         isDemo: true,
+        hasClock: true,
         end: "R L U D F B",
         moves: ["R", "L", "U", "D", "F", "B"],
         views: ["R", "L", "U", "D", "F", "B"],
       },
       { id: "quiz", questions: ["sideLetter", "frontLetter", "hiddenLetter"] },
+      {
+        id: "sides",
+        isDemo: true,
+        hasClock: true,
+        end: "R L R L",
+        moves: ["R", "L", "R", "L"],
+        // From their own sides, and then from the front.
+        views: ["R", "L", "right", "left"],
+      },
       {
         id: "first",
         goal: SOLVED,
@@ -1023,9 +1033,14 @@ export const LESSONS = [
       {
         id: "amounts",
         isDemo: true,
+        hasClock: true,
         end: "R R' R2 U U' U2",
         moves: ["R", "R'", "R2", "U", "U'", "U2"],
         views: ["R", "R", "R", "U", "U", "U"],
+      },
+      {
+        id: "clock",
+        questions: ["clockRight", "clockLeft", "clockTop", "clockHidden"],
       },
       { id: "holding", isDemo: true, moves: ["y", "y'", "x", "x'"] },
       {
