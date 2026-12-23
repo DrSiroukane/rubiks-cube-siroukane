@@ -1,4 +1,5 @@
 import React from "react";
+import { ThemeProvider, createTheme } from "@mui/material";
 import {
   act,
   cleanup,
@@ -9,7 +10,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import LanguageProvider from "./LanguageProvider";
 import { STEPS } from "./lessons/lessons";
+import { loadWords } from "./lessons/words";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
 const fake = vi.hoisted(() => ({ renderers: [], loadError: null }));
@@ -78,6 +81,7 @@ vi.mock("@mui/icons-material", async () => ({
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
+  Translate: (await import("@mui/icons-material/Translate")).default,
   ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
 }));
 
@@ -1094,6 +1098,42 @@ describe("algorithm trainer", () => {
 });
 
 describe("main menu", () => {
+  it("changes the language, and the direction with it", async () => {
+    window.history.replaceState(null, "", "/");
+    render(
+      <ThemeProvider theme={createTheme()}>
+        <LanguageProvider>
+          <App />
+        </LanguageProvider>
+      </ThemeProvider>
+    );
+    // The words of a language are loaded when it is chosen.
+    const slowly = [{}, { timeout: 5_000 }];
+    const choose = async (button, language) => {
+      fireEvent.click(await screen.findByLabelText(button, ...slowly));
+      fireEvent.click(screen.getByRole("menuitem", { name: language }));
+    };
+    const { documentElement } = document;
+    try {
+      await choose("Language", "Français");
+      expect(
+        await screen.findByText("Commencer", ...slowly)
+      ).toBeInTheDocument();
+      expect(documentElement).toHaveAttribute("lang", "fr");
+
+      await choose("Langue", "العربية");
+      expect(await screen.findByText("ابدأ", ...slowly)).toBeInTheDocument();
+      expect(documentElement).toHaveAttribute("dir", "rtl");
+
+      await choose("اللغة", "English");
+      expect(await screen.findByText("Start", ...slowly)).toBeInTheDocument();
+      expect(documentElement).toHaveAttribute("dir", "ltr");
+    } finally {
+      // The other tests need the English words.
+      await loadWords("en");
+    }
+  }, 30_000);
+
   it("stops the cube and allows another one to be opened", async () => {
     await openScreen("3x3 cube");
     const renderer = lastRenderer();

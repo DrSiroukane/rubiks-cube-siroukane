@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, Typography } from "@mui/material";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
-import { timer as texts } from "../lessons/en";
+import { timer as texts } from "../lessons/words";
 import { useWakeLock } from "../useWakeLock";
 import { formatTime } from "../trainer/stopwatch";
 import CubeNet from "./CubeNet";
@@ -144,6 +144,7 @@ const TimerScreen = ({ onBack }) => {
           <Typography
             aria-label={texts.scramble}
             role="group"
+            dir={scramble ? "ltr" : undefined}
             sx={{
               fontSize: cubeSize > 3 ? "1rem" : "1.35rem",
               lineHeight: cubeSize > 3 ? 1.3 : 1.4,
@@ -162,7 +163,7 @@ const TimerScreen = ({ onBack }) => {
           onPointerDown={onPadPointerDown}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <div role="timer" aria-label={texts.time}>
+          <div role="timer" aria-label={texts.time} dir="ltr">
             {phase === "running" ? (
               <RunningTime timer={timer} />
             ) : hasSolved && lastSolve ? (

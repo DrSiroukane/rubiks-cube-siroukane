@@ -22,6 +22,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. For the 3×3 and the 2×2, choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
+- **Choose your language** — English, French or Arabic, with the button at the top. The app starts in the language of your browser.
 - **Keep your place** — your progress is saved in the browser.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.

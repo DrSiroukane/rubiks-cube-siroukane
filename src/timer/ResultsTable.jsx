@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { timer } from "../lessons/en";
+import { timer } from "../lessons/words";
 import { StyledResults } from "./Timer.styles";
 import {
   formatResult,
@@ -33,7 +33,7 @@ const ResultsTable = ({ solves }) => {
     <StyledResults>
       <thead>
         <tr>
-          <th scope="col" style={{ textAlign: "left" }}>
+          <th scope="col" style={{ textAlign: "start" }}>
             {timer.solves(solves.length)}
           </th>
           <th scope="col">{timer.last}</th>
@@ -44,8 +44,8 @@ const ResultsTable = ({ solves }) => {
         {rows.map(({ title, last, best }) => (
           <tr key={title}>
             <th scope="row">{title}</th>
-            <td>{last}</td>
-            <td>{best}</td>
+            <td dir="ltr">{last}</td>
+            <td dir="ltr">{best}</td>
           </tr>
         ))}
       </tbody>

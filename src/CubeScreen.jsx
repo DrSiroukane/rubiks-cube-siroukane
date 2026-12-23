@@ -7,7 +7,7 @@ import { StyledScreen } from "./Screen.styles";
 import SettingsButton from "./SettingsButton";
 import TopBar from "./TopBar";
 import { ThreeAppActionsProvider } from "./context";
-import { app } from "./lessons/en";
+import { app, ui } from "./lessons/words";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
 import { TurnModeButton } from "./TurnMode";
@@ -73,8 +73,8 @@ const CubeScreen = ({
   if (hasFailed) {
     return (
       <Stack spacing={2} sx={{ alignItems: "center", pt: 4 }}>
-        <Typography>Sorry, the cube could not be displayed.</Typography>
-        <Button onClick={backToMainMenu}>Back To Main Menu</Button>
+        <Typography>{ui.cubeFailed}</Typography>
+        <Button onClick={backToMainMenu}>{ui.backToMainMenu}</Button>
       </Stack>
     );
   }

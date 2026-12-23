@@ -11,7 +11,7 @@ import {
   List,
   Typography,
 } from "@mui/material";
-import { app, lessons as lessonTexts, ui } from "../lessons/en";
+import { app, lessons as lessonTexts, ui } from "../lessons/words";
 import {
   LESSONS,
   PUZZLE_LEVELS,

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { StyledMove, StyledMoveList } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
+import { ui } from "./lessons/words";
 
 // Only the current part, as a beginner solution has too many moves to show.
 const getShownRange = (playerState) => {
@@ -35,7 +36,12 @@ const MoveList = ({ playerState, isOneRow = false }) => {
   const { start, end } = getShownRange(playerState);
 
   return (
-    <StyledMoveList ref={listRef} aria-label="Moves" data-one-row={isOneRow}>
+    <StyledMoveList
+      ref={listRef}
+      dir="ltr"
+      aria-label={ui.moves}
+      data-one-row={isOneRow}
+    >
       {notations.slice(start, end).map((notation, offset) => {
         const index = start + offset;
         return (
@@ -43,7 +49,7 @@ const MoveList = ({ playerState, isOneRow = false }) => {
             <StyledMove
               type="button"
               ref={index === currentIndex ? currentMoveRef : null}
-              aria-label={`Go to move ${index + 1}: ${notation}`}
+              aria-label={ui.goToMove(index + 1, notation)}
               aria-current={index === currentIndex ? "step" : undefined}
               data-done={index < currentIndex}
               onClick={() => threeAppActions.seek(index)}

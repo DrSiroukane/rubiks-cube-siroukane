@@ -23,6 +23,13 @@ export const StyledHome = styled.div`
   }
 `;
 
+export const StyledHeading = styled.header`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -0.25rem 0;
+`;
+
 // A row with a puzzle, its name and how much of it is done.
 export const StyledPuzzleHeader = styled.div`
   display: flex;

@@ -14,7 +14,7 @@ import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
 import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
-import { review, trainer, ui } from "../lessons/en";
+import { review, trainer, ui } from "../lessons/words";
 import {
   getLayersOfStage,
   isGoalReached,

@@ -10,8 +10,9 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
-import { app } from "../lessons/en";
-import { StyledHome } from "./Home.styles";
+import { app } from "../lessons/words";
+import { StyledHeading, StyledHome } from "./Home.styles";
+import LanguageButton from "./LanguageButton";
 import LearnTab from "./LearnTab";
 import MeTab from "./MeTab";
 import PractiseTab from "./PractiseTab";
@@ -37,9 +38,12 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
   return (
     <StyledHome>
       <main key={tab}>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
-          {app.tabs[tab]}
-        </Typography>
+        <StyledHeading>
+          <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>
+            {app.tabs[tab]}
+          </Typography>
+          <LanguageButton />
+        </StyledHeading>
         <TabContent onOpenScreen={onOpenScreen} onOpenStep={onOpenStep} />
       </main>
       <Paper component="nav" aria-label={app.mainMenu} elevation={4} square>

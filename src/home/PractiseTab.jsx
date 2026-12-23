@@ -8,7 +8,7 @@ import {
   List,
   Typography,
 } from "@mui/material";
-import { app, lessons as lessonTexts, ui } from "../lessons/en";
+import { app, lessons as lessonTexts, ui } from "../lessons/words";
 import { LEVELS, STEPS, isPractice } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import TimerCard from "../timer/TimerCard";

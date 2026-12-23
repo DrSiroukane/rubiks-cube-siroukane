@@ -1,5 +1,5 @@
 import { Card, CardActionArea, Typography } from "@mui/material";
-import { app } from "../lessons/en";
+import { app } from "../lessons/words";
 import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 

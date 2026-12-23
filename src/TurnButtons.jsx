@@ -1,6 +1,6 @@
 import { StyledMove, StyledTurnButtons } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
-import { LAYERS, WIDE_LAYERS } from "./layers";
+import { ui } from "./lessons/words";
 import { widenTurn } from "./turnModes";
 
 const BASIC_LAYERS = "UDLRFBxyz";
@@ -14,7 +14,8 @@ const getLayers = (cubeSize, hasFastLayers) => {
 
 const describeTurn = (notation) => {
   const [layer, suffix] = notation;
-  return `${LAYERS[layer] ?? WIDE_LAYERS[layer]}, ${suffix ? "counter-clockwise" : "clockwise"}`;
+  const describe = suffix ? ui.counterClockwise : ui.clockwise;
+  return describe(ui.layers[layer]);
 };
 
 const TurnButtons = ({
@@ -36,7 +37,8 @@ const TurnButtons = ({
   return (
     <StyledTurnButtons
       role="group"
-      aria-label="Turn the cube"
+      dir="ltr"
+      aria-label={ui.turnTheCube}
       data-narrow={isNarrow}
       data-optional={isOptional}
     >
@@ -44,7 +46,7 @@ const TurnButtons = ({
         <StyledMove
           key={notation}
           type="button"
-          aria-label={`Turn ${notation}`}
+          aria-label={ui.turn(notation)}
           title={describeTurn(notation)}
           disabled={disabled}
           onClick={() => threeAppActions.turn(notation)}

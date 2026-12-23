@@ -3,7 +3,7 @@ import { StyledLessonText, StyledNote } from "./LessonPanel.styles";
 import LessonText from "./LessonText";
 import { StyledMove, StyledStageButtons } from "./MovePlayer.styles";
 import { useThreeAppActions } from "./context";
-import { explanations, lessons, ui } from "./lessons/en";
+import { explanations, lessons, ui } from "./lessons/words";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { getStagesOf } from "./lessons/stages";
 

@@ -7,7 +7,7 @@ import {
   StyledWords,
 } from "../Screen.styles";
 import TopBar from "../TopBar";
-import { review } from "../lessons/en";
+import { review } from "../lessons/words";
 import { useReviews } from "./useReviews";
 
 const ReviewDone = ({ onBack }) => {

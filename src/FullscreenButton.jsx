@@ -5,6 +5,7 @@ import {
 } from "@mui/icons-material";
 import { StyledFullscreenIcon } from "./FullscreenButton.styles";
 import { toggleFullscreen } from "./fullscreen";
+import { ui } from "./lessons/words";
 
 const FullscreenButton = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -23,7 +24,7 @@ const FullscreenButton = () => {
     <StyledFullscreenIcon
       type="button"
       onClick={toggleFullscreen}
-      aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+      aria-label={isFullscreen ? ui.exitFullscreen : ui.enterFullscreen}
     >
       {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
     </StyledFullscreenIcon>

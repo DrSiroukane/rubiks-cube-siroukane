@@ -22,7 +22,7 @@ import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
 import { TurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
-import { lessons as lessonTexts, ui } from "./lessons/en";
+import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
   LESSONS,
   PUZZLE_LEVELS,
@@ -316,7 +316,8 @@ const LessonPanel = ({ onBack }) => {
               <MoveList playerState={playerState} isOneRow={isYourTurn} />
               {step.showCaseMoves && (
                 <StyledLessonText>
-                  {ui.makeTheseMoves} <code>{currentCase.solution}</code>
+                  {ui.makeTheseMoves}{" "}
+                  <code dir="ltr">{currentCase.solution}</code>
                 </StyledLessonText>
               )}
               {isYourTurn &&

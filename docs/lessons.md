@@ -36,7 +36,10 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | File                            | Contents                                                        |
 | ------------------------------- | --------------------------------------------------------------- |
 | `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                      |
-| `src/lessons/en.js`             | All the words. Translate this file to add a language            |
+| `src/lessons/words.js`          | The languages, and the words of the one that is used            |
+| `src/lessons/en.js`             | All the English words                                           |
+| `src/lessons/fr.js`, `ar.js`    | The same in French and Arabic. Each has its own `Mini`, `Big` … |
+| `src/lessons/frenchSigns.js`    | Puts the right spaces and apostrophes in the French words       |
 | `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`                   |
 | `src/lessons/enCorners.js`      | The words of the first extra level, which belong to `en.js`     |
 | `src/lessons/enWinter.js`       | The words of the second extra level, which belong to `en.js`    |
@@ -69,7 +72,7 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 ## Add a step
 
 1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves.
-2. Add its words to `src/lessons/en.js`, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
+2. Add its words to `src/lessons/en.js`, and to the other languages, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
 3. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
 
 ## How the 2×2 works
@@ -95,6 +98,14 @@ The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their word
 
 Both sites have their own texts and licences, so only link to them. Francocube asks everything that uses its texts to have the same licence (CC BY-SA), which this project does not have.
 
-## Add a language
+## Languages
 
-Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enWinter.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js`, `src/lessons/enHuge.js` and `src/lessons/enHugeYau.js`. The app only has English for now, so a second language also needs a way to choose it.
+The app is in English, French and Arabic. Everything outside of `src/lessons` gets its words from `src/lessons/words.js`, which only loads the language that is used. It starts with the language of the browser, and the button at the top of the menu changes it.
+
+To add a language:
+
+1. Copy `en.js` and the eight files that belong to it, and translate the values. Moves stay the same, between backticks. `ar.js` and its files, for example, are the Arabic ones.
+2. Add it to `LANGUAGES` in `words.js`. A language that is written from right to left needs `isRightToLeft`, which turns the whole layout around. Moves, times and the cube stay as they are, because they have their own `dir="ltr"`.
+3. Run `npm test`. `words.test.js` checks that no text is missing or still in English, and that every text has the same moves and numbers as the English one.
+
+When you change an English text, change it in the other languages too. The tests only notice when a text, a move or a number is missing, not when the meaning is different.

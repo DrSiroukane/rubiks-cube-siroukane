@@ -1,6 +1,6 @@
 import { CheckCircle as DoneIcon } from "@mui/icons-material";
 import { Typography } from "@mui/material";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 
 // Next to the buttons at the bottom, so that it is always in sight.
 const PracticeStatus = ({ isDone, task = ui.yourTurn }) => (

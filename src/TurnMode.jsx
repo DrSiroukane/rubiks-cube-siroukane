@@ -6,7 +6,7 @@ import {
 import { IconButton, Snackbar, Typography } from "@mui/material";
 import { LOW } from "./Screen.styles";
 import { useThreeAppActions } from "./context";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 import {
   chooseNextTurnMode,
   getTurnMode,

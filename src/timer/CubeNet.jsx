@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { timer } from "../lessons/en";
+import { timer } from "../lessons/words";
 import { readFaces } from "./timerScramble";
 
 // Scrambles are made with white on top and green in front.

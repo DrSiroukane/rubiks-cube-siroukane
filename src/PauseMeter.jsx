@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Typography } from "@mui/material";
 import { useThreeAppActions } from "./context";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 import { isGoalReached } from "./lessons/lessons";
 import { createStopwatch, formatTime } from "./trainer/stopwatch";
 

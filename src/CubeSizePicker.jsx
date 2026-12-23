@@ -1,5 +1,5 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 
 const CubeSizePicker = ({ sizes, value, onChange }) => (
   <ToggleButtonGroup

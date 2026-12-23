@@ -4,7 +4,7 @@ import { LAYERS } from "./layers";
 import { widenTurn } from "./turnModes";
 
 const LAYERS_BY_KEY = Object.fromEntries(
-  Object.keys(LAYERS).map((layer) => [layer.toLowerCase(), layer])
+  LAYERS.map((layer) => [layer.toLowerCase(), layer])
 );
 
 // The state of the move player, which can also be controlled by the keyboard.

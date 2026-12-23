@@ -2,7 +2,7 @@ import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
 import { IconButton, Typography } from "@mui/material";
 import FullscreenButton from "./FullscreenButton";
 import { StyledTopBar } from "./Screen.styles";
-import { app } from "./lessons/en";
+import { app } from "./lessons/words";
 
 const TopBar = ({ title, onBack, children }) => (
   <StyledTopBar>
@@ -12,7 +12,7 @@ const TopBar = ({ title, onBack, children }) => (
       aria-label={app.backToMenu}
       onClick={onBack}
     >
-      <ArrowBackIcon />
+      <ArrowBackIcon sx={{ '[dir="rtl"] &': { transform: "scaleX(-1)" } }} />
     </IconButton>
     <div>
       {title && (

@@ -7,6 +7,7 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 import App from "./App";
+import LanguageProvider from "./LanguageProvider";
 
 const darkTheme = createTheme({
   palette: {
@@ -15,7 +16,9 @@ const darkTheme = createTheme({
   },
   shape: { borderRadius: 12 },
   typography: {
-    fontFamily: "Roboto, Helvetica, Arial, sans-serif",
+    // Roboto has no Arabic letters. These are on phones and computers already.
+    fontFamily:
+      "Roboto, 'Noto Sans Arabic', 'Segoe UI', Helvetica, Arial, sans-serif",
     button: { textTransform: "none" },
   },
 });
@@ -25,7 +28,9 @@ root.render(
   <React.StrictMode>
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </ThemeProvider>
   </React.StrictMode>
 );

@@ -1,4 +1,4 @@
-// All the words of the lessons. To add a language, translate this file.
+// All the English words. words.js says how to add a language.
 // Moves go between backticks. The words of Level 4 are in enWholeTop.js, those of
 // the extra levels in enCorners.js and enWinter.js, those of the 2x2 in enMini.js, those of the 4x4
 // in enBig.js and enYau.js, and those of the 5x5 in enHuge.js and enHugeYau.js.
@@ -28,6 +28,7 @@ export const ui = {
     "5x5: Solve faster",
     "Extra: The last pair does more",
   ],
+  language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
   goToStep: (number, title) => `Go to step ${number}: ${title}`,
@@ -66,6 +67,58 @@ export const ui = {
   goToStage: (title) => `Go to stage ${title}`,
   method: "Method",
   speed: (name) => `Speed: ${name}`,
+  speeds: { slow: "Slow", normal: "Normal", fast: "Fast" },
+  restart: "Restart",
+  previousMove: "Previous move",
+  nextMove: "Next move",
+  play: "Play",
+  pause: "Pause",
+  moves: "Moves",
+  goToMove: (number, notation) => `Go to move ${number}: ${notation}`,
+  scramble: "Scramble",
+  solve: "Solve",
+  // What the player is doing.
+  status: {
+    solving: "Finding a solution…",
+    start: "Scramble the cube, or swipe to turn it",
+    undoing: (number, total, notation) =>
+      `Undoing move ${number} of ${total}: ${notation}`,
+    move: (number, total, notation) =>
+      `Move ${number} of ${total}: ${notation}`,
+    nextMove: (number, total, notation) =>
+      `Next move ${number} of ${total}: ${notation}`,
+    solvedIn: (total) => `Solved in ${total} moves`,
+    solved: "Solved!",
+    yourMoves: (total) => `Your moves: ${total}`,
+  },
+  turnTheCube: "Turn the cube",
+  turn: (notation) => `Turn ${notation}`,
+  layers: {
+    U: "Top face",
+    D: "Bottom face",
+    L: "Left face",
+    R: "Right face",
+    F: "Front face",
+    B: "Back face",
+    M: "Middle layer, between left and right",
+    E: "Middle layer, between top and bottom",
+    S: "Middle layer, between front and back",
+    x: "Whole cube, like R",
+    y: "Whole cube, like U",
+    z: "Whole cube, like F",
+    r: "Right two layers",
+    l: "Left two layers",
+    u: "Top two layers",
+    d: "Bottom two layers",
+    f: "Front two layers",
+    b: "Back two layers",
+  },
+  clockwise: (layer) => `${layer}, clockwise`,
+  counterClockwise: (layer) => `${layer}, counter-clockwise`,
+  enterFullscreen: "Enter fullscreen",
+  exitFullscreen: "Exit fullscreen",
+  cubeFailed: "Sorry, the cube could not be displayed.",
+  backToMainMenu: "Back To Main Menu",
   whichCube: "Which cube",
   cubeSize: (size) => `${size}x${size}`,
   methods: {

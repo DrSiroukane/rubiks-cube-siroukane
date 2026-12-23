@@ -10,7 +10,7 @@ import {
 import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
 
@@ -77,13 +77,13 @@ const MovePlayer = () => {
             playerState={playerState}
             animationSpeed={settings.animationSpeed}
           />
-          <StyledRow as="span" style={{ width: "auto" }}>
+          <StyledRow as="span" style={{ width: "auto", rowGap: "0.75rem" }}>
             <Button
               variant="contained"
               disabled={isSolving}
               onClick={() => threeAppActions.setScrambleEnabled(true)}
             >
-              Scramble
+              {ui.scramble}
             </Button>
             <Button
               variant="outlined"
@@ -92,7 +92,7 @@ const MovePlayer = () => {
               }
               onClick={threeAppActions.solve}
             >
-              Solve
+              {ui.solve}
             </Button>
             {METHODS[settings.cubeSize].length > 1 && (
               <MethodPicker

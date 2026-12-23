@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import license from "../../LICENSE.md?raw";
 import Version from "../Version";
-import { app, ui } from "../lessons/en";
+import { app, ui } from "../lessons/words";
 import { LESSONS, LEVELS, countDoneSteps } from "../lessons/lessons";
 import {
   clearProgress,

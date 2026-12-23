@@ -7,12 +7,12 @@ import {
 } from "@mui/icons-material";
 import { Button, IconButton } from "@mui/material";
 import { useThreeAppActions } from "./context";
-import { ui } from "./lessons/en";
+import { ui } from "./lessons/words";
 
 const SPEEDS = [
-  { label: "Slow", value: 1200 },
-  { label: "Normal", value: 400 },
-  { label: "Fast", value: 150 },
+  { id: "slow", value: 1200 },
+  { id: "normal", value: 400 },
+  { id: "fast", value: 150 },
 ];
 
 const getSpeedIndex = (animationSpeed) =>
@@ -21,7 +21,7 @@ const getSpeedIndex = (animationSpeed) =>
 // Goes from slow to fast, and then starts again.
 const SpeedButton = ({ animationSpeed, onChange }) => {
   const index = getSpeedIndex(animationSpeed);
-  const label = SPEEDS[index]?.label ?? SPEEDS[0].label;
+  const label = ui.speeds[(SPEEDS[index] ?? SPEEDS[0]).id];
   return (
     <Button
       color="inherit"
@@ -46,16 +46,16 @@ const PlayerControls = ({
 
   return (
     <>
-      <div>
+      <div dir="ltr">
         <IconButton
-          aria-label="Restart"
+          aria-label={ui.restart}
           disabled={!canStepBack}
           onClick={onRestart ?? (() => threeAppActions.seek(0))}
         >
           <ReplayIcon />
         </IconButton>
         <IconButton
-          aria-label="Previous move"
+          aria-label={ui.previousMove}
           disabled={!canStepBack}
           onClick={threeAppActions.stepBack}
         >
@@ -63,7 +63,7 @@ const PlayerControls = ({
         </IconButton>
         {!isYourTurn && (
           <IconButton
-            aria-label={isPlaying ? "Pause" : "Play"}
+            aria-label={isPlaying ? ui.pause : ui.play}
             disabled={!isPlaying && !canStepForward}
             onClick={isPlaying ? threeAppActions.pause : threeAppActions.play}
           >
@@ -71,7 +71,7 @@ const PlayerControls = ({
           </IconButton>
         )}
         <IconButton
-          aria-label="Next move"
+          aria-label={ui.nextMove}
           disabled={!canStepForward}
           onClick={threeAppActions.stepForward}
         >

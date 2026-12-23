@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, Typography } from "@mui/material";
-import { review } from "../lessons/en";
+import { review } from "../lessons/words";
 import { useReviews } from "./useReviews";
 
 // Not shown until there is something to review, to keep the start simple.

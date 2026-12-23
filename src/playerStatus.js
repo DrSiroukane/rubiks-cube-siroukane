@@ -1,3 +1,5 @@
+import { ui } from "./lessons/words";
+
 export const getPlayerStatus = (
   {
     total,
@@ -10,18 +12,19 @@ export const getPlayerStatus = (
   },
   isSolving
 ) => {
-  if (isSolving) return "Finding a solution…";
-  if (total === 0) return "Scramble the cube, or swipe to turn it";
+  const { status } = ui;
+  if (isSolving) return status.solving;
+  if (total === 0) return status.start;
   if (direction < 0) {
-    return `Undoing move ${currentIndex + 1} of ${total}: ${notations[currentIndex]}`;
+    return status.undoing(currentIndex + 1, total, notations[currentIndex]);
   }
   if (direction > 0) {
-    return `Move ${currentIndex + 1} of ${total}: ${notations[currentIndex]}`;
+    return status.move(currentIndex + 1, total, notations[currentIndex]);
   }
   if (position === total) {
-    if (hasSolution) return `Solved in ${total} moves`;
-    if (isSolved) return "Solved!";
-    return `Your moves: ${total}`;
+    if (hasSolution) return status.solvedIn(total);
+    if (isSolved) return status.solved;
+    return status.yourMoves(total);
   }
-  return `Next move ${position + 1} of ${total}: ${notations[position]}`;
+  return status.nextMove(position + 1, total, notations[position]);
 };
