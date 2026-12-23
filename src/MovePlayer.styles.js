@@ -195,6 +195,57 @@ export const StyledAlgorithm = styled.div`
   }
 `;
 
+// The places of the moves that a learner makes from memory.
+export const StyledMemory = styled.div`
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+
+  > [role="img"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+
+    > span {
+      min-width: 0;
+    }
+  }
+  /* They get narrower if there are many. */
+  [data-place] {
+    flex: 0 1 2.25rem;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 2.25rem;
+    min-width: 1.6rem;
+    height: 2.25rem;
+    border: 2px dashed var(--soft-strong);
+    border-radius: 0.25rem;
+  }
+  [data-place="filled"] {
+    background: var(--soft);
+    border: 2px solid var(--step-done);
+    font-weight: 700;
+  }
+  [data-place="next"] {
+    border-color: var(--accent);
+  }
+  [data-place="wrong"] {
+    border: 2px solid #d32f2f;
+  }
+
+  ${LOW} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    overflow: auto hidden;
+  }
+`;
+
 // One row of clockwise and counter-clockwise pairs, or two rows if it is narrow.
 export const StyledTurnButtons = styled.div`
   display: grid;

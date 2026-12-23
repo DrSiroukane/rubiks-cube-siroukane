@@ -1,14 +1,16 @@
 // Remembers in the browser which steps are done and where the learner stopped.
 import { createSavedState } from "./savedState.js";
 
-const EMPTY = { lastStep: null, doneSteps: [] };
+// aloneSteps: whole cubes that were solved without any help.
+const EMPTY = { lastStep: null, doneSteps: [], aloneSteps: [] };
 
 const { get, save, subscribe } = createSavedState(
   "rubiks-cube-lessons",
   EMPTY,
-  ({ lastStep, doneSteps }) => ({
+  ({ lastStep, doneSteps, aloneSteps }) => ({
     lastStep: typeof lastStep === "string" ? lastStep : null,
     doneSteps: Array.isArray(doneSteps) ? doneSteps : [],
+    aloneSteps: Array.isArray(aloneSteps) ? aloneSteps : [],
   })
 );
 
@@ -21,11 +23,15 @@ export const saveLastStep = (key) => {
   if (current.lastStep !== key) save({ ...current, lastStep: key });
 };
 
-export const markStepDone = (key) => {
+const addTo = (list, key) => {
   const current = getProgress();
-  if (current.doneSteps.includes(key)) return;
-  save({ ...current, doneSteps: [...current.doneSteps, key] });
+  if (current[list].includes(key)) return;
+  save({ ...current, [list]: [...current[list], key] });
 };
+
+export const markStepDone = (key) => addTo("doneSteps", key);
+
+export const markSolvedAlone = (key) => addTo("aloneSteps", key);
 
 export const clearProgress = () =>
   save({ ...EMPTY, lastStep: getProgress().lastStep });

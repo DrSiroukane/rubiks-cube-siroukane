@@ -13,6 +13,10 @@ import { makeYauExplanations, yauLessons } from "./frYau.js";
 
 const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
 
+// The same words for every exercise from memory.
+const MEMORY_HELP =
+  "Les cases en dessous se remplissent à chaque mouvement juste. Bloqué ? L'ampoule montre le suivant.";
+
 export const ui = {
   lesson: "Leçon",
   levels: [
@@ -79,6 +83,19 @@ export const ui = {
     off: "L'indice est désactivé.",
   },
   withoutHint: "Bravo ! Essaie maintenant un autre cube sans la lumière.",
+  // A whole cube that was solved without the light and without its moves.
+  alone: {
+    label: "Résolu sans aide",
+    praise: "Résolu sans aucune aide !",
+    task: "Essaies-en un sans aucune aide, pour le trophée",
+  },
+  // Making an algorithm without reading its moves.
+  memory: {
+    wrong: "Pas celui-là. Annule-le et essaies-en un autre.",
+    again: "Encore une fois",
+    withoutHint: "Bravo ! Maintenant encore une fois, sans la lumière.",
+    places: (count, total) => `${count} mouvements justes sur ${total}`,
+  },
   question: {
     left: (count) =>
       count === 1 ? "Dernière question" : `Encore ${count} questions`,
@@ -187,6 +204,9 @@ export const app = {
     system: "Automatique suit ton téléphone ou ton ordinateur.",
     textSize: "Taille du texte",
     textSizes: { normal: "Normale", large: "Grande", largest: "Très grande" },
+    // For people who mix up some of the colours.
+    signs: "Signes sur les autocollants",
+    offOn: { off: "Non", on: "Oui" },
   },
   backToMenu: "Retour au menu",
   tabs: {
@@ -1117,6 +1137,14 @@ export const lessons = {
           "Pas besoin de compter : la ligne au-dessus des boutons montre combien de fois tu as fait les quatre mouvements.",
         ],
       },
+      memory: {
+        title: "De mémoire : la main droite",
+        text: [
+          "Fais les quatre mouvements de la main droite sans les lire. Une fois suffit, et le coin descend à sa place.",
+          "Pour t'aider : le côté droit monte, le haut part à gauche, le côté droit redescend, et le haut revient.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Entraînement : tout l'étage",
         text: [
@@ -1185,6 +1213,14 @@ export const lessons = {
           "À droite : `U R U' R' U' F' U F`. À gauche : `U' L' U L U F U' F'`.",
         ],
       },
+      memory: {
+        title: "De mémoire : gauche ou droite",
+        text: [
+          "Le nom en dessous dit laquelle : l'arête à droite ou l'arête à gauche. Maintenant, fais-la sans lire les mouvements.",
+          "Pour t'aider : le haut s'éloigne toujours d'abord de la place. Et celle de gauche est celle de droite, vue dans un miroir.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Entraînement : tout l'étage",
         text: [
@@ -1246,6 +1282,14 @@ export const lessons = {
           "C'est une ligne, un L ou seulement le centre ? Tiens-le comme il faut, puis utilise `F R U R' U' F'`.",
         ],
       },
+      memory: {
+        title: "De mémoire : le sandwich",
+        text: [
+          "Fais le sandwich sans lire ses mouvements, et la croix jaune est là.",
+          "Pour t'aider : le pain, la main droite, le pain. Le pain est la face de devant, et à la fin elle revient.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
@@ -1297,6 +1341,14 @@ export const lessons = {
           "Parfois, les quatre correspondent d'un coup. Alors cette étape est déjà faite.",
         ],
       },
+      memory: {
+        title: "De mémoire : Sune",
+        text: [
+          "Fais Sune sans lire ses mouvements, et toutes les arêtes jaunes correspondent.",
+          "Pour t'aider : le côté droit monte, descend, monte et descend. Entre les deux, le haut tourne toujours dans le même sens. La dernière fois, il tourne deux fois.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: [
@@ -1339,6 +1391,14 @@ export const lessons = {
         title: "Entraînement",
         text: [
           "Trouve le coin qui est à sa place finale et tiens-le devant à droite. Puis utilise `U R U' L' U R' U' L`.",
+        ],
+      },
+      memory: {
+        title: "De mémoire : Niklas",
+        text: [
+          "Fais Niklas sans lire ses mouvements, et trois coins vont à leur place finale.",
+          "Pour t'aider : d'abord le côté droit monte, puis le gauche. Ensuite le côté droit redescend, puis le gauche. Avant chacun, le haut tourne, d'abord dans un sens, puis dans l'autre.",
+          MEMORY_HELP,
         ],
       },
       mixed: {
@@ -1400,6 +1460,14 @@ export const lessons = {
         title: "Entraînement",
         text: [
           "Amène un coin mal orienté devant à droite. Répète `R' D' R D` jusqu'à ce que le jaune soit en haut. Puis tourne seulement le haut.",
+        ],
+      },
+      memory: {
+        title: "De mémoire : l'ascenseur",
+        text: [
+          "Fais l'ascenseur deux fois sans lire ses mouvements. Le reste a l'air cassé un moment, puis le cube est résolu.",
+          "Pour t'aider : le côté droit descend, le bas tourne vers la gauche, le côté droit remonte, et le bas revient.",
+          MEMORY_HELP,
         ],
       },
       mixed: {

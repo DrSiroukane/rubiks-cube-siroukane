@@ -1,5 +1,6 @@
 // One side of a real cube to type in, and the colours for it.
 import { own } from "../lessons/words";
+import { SignOfButton } from "../signs/Sign";
 import { StyledColours, StyledSide } from "./OwnCubeScreen.styles";
 import { COLOURS, isCentre } from "./facelets";
 import { getPaint } from "./paint";
@@ -34,7 +35,9 @@ export const SideEditor = ({
         disabled={cubeSize === 3 && isCentre(one)}
         style={getPaint(stickers[one])}
         onClick={() => onChoose(one)}
-      />
+      >
+        <SignOfButton letter={stickers[one]} />
+      </button>
     ))}
   </StyledSide>
 );
@@ -54,6 +57,7 @@ export const ColourButtons = ({ getNumLeft, onPaint }) => (
           style={getPaint(colour)}
           onClick={() => onPaint(colour)}
         >
+          <SignOfButton letter={colour} />
           {numLeft}
         </button>
       );

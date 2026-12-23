@@ -41,7 +41,7 @@ const MUI_THEMES = {
 
 const AppearanceProvider = ({ children }) => {
   const theme = useSyncExternalStore(subscribeToAppearance, getShownTheme);
-  const { textSize } = useSyncExternalStore(
+  const { textSize, hasSigns } = useSyncExternalStore(
     subscribeToAppearance,
     getAppearance
   );
@@ -50,12 +50,13 @@ const AppearanceProvider = ({ children }) => {
     const { documentElement } = document;
     documentElement.dataset.theme = theme;
     documentElement.dataset.textSize = textSize;
+    documentElement.dataset.signs = hasSigns;
     documentElement.style.fontSize = `${TEXT_SIZES[textSize]}%`;
     // The bar of the browser on a phone.
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", PALETTES[theme].background.default);
-  }, [theme, textSize]);
+  }, [theme, textSize, hasSigns]);
 
   return (
     <ThemeProvider theme={MUI_THEMES[theme]}>

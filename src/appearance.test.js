@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  chooseSigns,
   chooseTextSize,
   chooseTheme,
   getAppearance,
@@ -34,16 +35,22 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the appearance", () => {
   it("is dark with normal text until something else is chosen", () => {
     makePhone(true);
-    expect(getAppearance()).toEqual({ theme: "dark", textSize: "normal" });
+    expect(getAppearance()).toEqual({
+      theme: "dark",
+      textSize: "normal",
+      hasSigns: false,
+    });
     expect(getShownTheme()).toBe("dark");
   });
 
-  it("remembers both choices", () => {
+  it("remembers the choices", () => {
     chooseTheme("light");
     chooseTextSize("large");
+    chooseSigns(true);
     expect(JSON.parse(window.localStorage.getItem(KEY))).toEqual({
       theme: "light",
       textSize: "large",
+      hasSigns: true,
     });
     expect(getShownTheme()).toBe("light");
   });
@@ -66,7 +73,11 @@ describe("the appearance", () => {
     "ignores %s in the storage",
     (text) => {
       window.localStorage.setItem(KEY, text);
-      expect(getAppearance()).toEqual({ theme: "dark", textSize: "normal" });
+      expect(getAppearance()).toEqual({
+        theme: "dark",
+        textSize: "normal",
+        hasSigns: false,
+      });
     }
   );
 });

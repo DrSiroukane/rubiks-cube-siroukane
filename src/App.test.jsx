@@ -18,11 +18,26 @@ import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
-import { STEPS } from "./lessons/lessons";
+import { STEPS, solveFrom } from "./lessons/lessons";
 import { loadWords } from "./lessons/words";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
-const fake = vi.hoisted(() => ({ renderers: [], loadError: null }));
+const fake = vi.hoisted(() => ({
+  renderers: [],
+  loadError: null,
+  cases: [],
+}));
+
+// Remembers the cubes of the exercises, to solve one like a learner.
+vi.mock("./lessons/lessons", async (importOriginal) => {
+  const lessons = await importOriginal();
+  const makeCase = (...args) => {
+    const made = lessons.makeCase(...args);
+    fake.cases.push(made);
+    return made;
+  };
+  return { ...lessons, makeCase };
+});
 
 vi.mock("three", async (importOriginal) => {
   class WebGLRenderer {
@@ -86,6 +101,7 @@ vi.mock("@mui/icons-material", async () => ({
   Check: (await import("@mui/icons-material/Check")).default,
   ChevronRight: (await import("@mui/icons-material/ChevronRight")).default,
   Close: (await import("@mui/icons-material/Close")).default,
+  EmojiEvents: (await import("@mui/icons-material/EmojiEvents")).default,
   ExpandMore: (await import("@mui/icons-material/ExpandMore")).default,
   FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
@@ -1041,7 +1057,7 @@ describe("lessons", () => {
 
   it("counts the algorithms that the learner makes in an exercise", async () => {
     await openLesson("corners");
-    for (let i = 0; i < 8; i++) click("Next");
+    for (let i = 0; i < 9; i++) click("Next");
     const list = () => screen.getByLabelText("Moves");
     const make = async (moves) => {
       turn(moves);
@@ -1326,7 +1342,7 @@ describe("lessons", () => {
 
   it("follows a learner who twists the corner where it is", async () => {
     await openLesson("twistCorners");
-    for (let i = 0; i < 6; i++) click("Next");
+    for (let i = 0; i < 7; i++) click("Next");
     await wait(300);
     const [id] = getLitPieces();
     const [x, , z] = getPlaces()[id];
@@ -1595,7 +1611,7 @@ describe("lessons", () => {
 
   it("helps with a random cube from where the learner is", async () => {
     await openLesson("corners");
-    for (let i = 0; i < 8; i++) click("Next");
+    for (let i = 0; i < 9; i++) click("Next");
     turn("U");
     await wait(300);
     click("Show me");
@@ -1606,6 +1622,97 @@ describe("lessons", () => {
     click("Let me try");
     expect(screen.getByText("Solve it to get the ✓")).toBeInTheDocument();
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
+  });
+
+  const getSaved = () =>
+    JSON.parse(window.localStorage.getItem("rubiks-cube-lessons"));
+  const getDoneSteps = () => getSaved().doneSteps;
+
+  it("lets the learner make an algorithm from memory", async () => {
+    await openLesson("yellowCross");
+    for (let i = 0; i < 5; i++) click("Next");
+    expect(screen.getByText("From memory: the sandwich")).toBeInTheDocument();
+    const getPlaces = () =>
+      [...document.querySelectorAll("[data-place]")]
+        .map((place) => place.textContent || "_")
+        .join(" ");
+    expect(getPlaces()).toBe("? _ _ _ _ _");
+    // Nothing gives the moves away.
+    expect(document.body).not.toHaveTextContent("F R U R' U' F'");
+
+    turn("F R");
+    await wait(500);
+    expect(getPlaces()).toBe("F R ? _ _ _");
+    expect(screen.getByLabelText("2 of 6 moves are right")).toBeVisible();
+
+    turn("F");
+    await wait(300);
+    expect(getPlaces()).toBe("F R ✗ _ _ _");
+    expect(screen.getByText(/^Not that one/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    await wait(300);
+    expect(getPlaces()).toBe("F R ? _ _ _");
+
+    // One tap is enough for the next move.
+    fireEvent.click(screen.getByLabelText("Hint: which move?"));
+    expect(await screen.findByText("The next move: U")).toBeInTheDocument();
+
+    turn("U R' U' F'");
+    await wait(1000);
+    expect(getPlaces()).toBe("F R U R' U' F'");
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getDoneSteps()).toContain("yellowCross/memory");
+    click("Once more");
+    await wait(100);
+    expect(getPlaces()).toBe("? _ _ _ _ _");
+  });
+
+  describe("a whole cube", () => {
+    const getAlone = () => getSaved().aloneSteps;
+
+    const solveAsLearner = async () => {
+      const step = STEPS.find(({ key }) => key === "miniSolveFaster/full");
+      // React asks for the first one twice, and uses the first answer.
+      const { solution } = solveFrom(step, fake.cases[0], []);
+      turn(solution);
+      await waitFor(
+        () => expect(screen.getByRole("status")).toHaveTextContent(/!$/),
+        { timeout: 15_000 }
+      );
+    };
+
+    const openMini = async () => {
+      fake.cases = [];
+      window.localStorage.setItem(
+        "rubiks-cube-lessons",
+        JSON.stringify({ lastStep: "miniSolveFaster/full", doneSteps: [] })
+      );
+      await openLessons("?animationSpeed=60");
+    };
+
+    it("gives a trophy for a solve without help", async () => {
+      await openMini();
+      await solveAsLearner();
+      expect(screen.getByText("Solved without any help!")).toBeInTheDocument();
+      expect(getAlone()).toEqual(["miniSolveFaster/full"]);
+      expect(
+        screen.getByLabelText(/\(Solved without help\)$/)
+      ).toBeInTheDocument();
+    }, 20_000);
+
+    it("only gives the tick after a hint", async () => {
+      await openMini();
+      fireEvent.click(screen.getByLabelText("Hint: which pieces?"));
+      await wait(100);
+      await solveAsLearner();
+      expect(screen.getByText("Well done!")).toBeInTheDocument();
+      expect(getDoneSteps()).toEqual(["miniSolveFaster/full"]);
+      expect(getAlone()).toEqual([]);
+      click("Try another");
+      expect(
+        screen.getByText("Now try one without any help, for the trophy")
+      ).toBeInTheDocument();
+    }, 20_000);
   });
 
   it("measures the longest pause between two moves", async () => {
@@ -1678,7 +1785,7 @@ describe("lessons", () => {
     await openLesson("corners");
     for (let i = 0; i < 7; i++) click("Next");
     // Neither the moves nor the questions are done, as they were skipped.
-    expect(getStepButtons().slice(-4)).toEqual(["6", "7", "8", "9"]);
+    expect(getStepButtons().slice(-4)).toEqual(["7", "8", "9", "10"]);
 
     // Watching the answer does not count, not even after going back.
     click("Show me");

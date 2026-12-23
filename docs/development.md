@@ -23,6 +23,7 @@ You need the Node.js version in `.nvmrc`.
 | `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons   |
 | `src/trainer/`                          | The [algorithm trainer](trainer.md)                               |
 | `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right |
+| `src/signs/`                            | The sign of each colour, on the cube and in the drawings          |
 | `src/timer/`                            | The [solve timer](timer.md) for a real cube                       |
 | `src/home/`                             | The four tabs of the main menu                                    |
 | `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens     |
@@ -32,6 +33,8 @@ You need the Node.js version in `.nvmrc`.
 | `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)   |
 
 Colours that do not come from MUI are variables in `src/appearance.css`, once for dark and once for light. Use those instead of fixed colours, and look at a new screen in both, and with very large text on a small phone.
+
+Some people see red, orange and green alike. They can turn on a sign for each colour in the settings. So whatever draws stickers needs `Sign` from `src/signs/Sign.jsx`, which only shows it when it is on. The names of the colours in the lessons get theirs from `LessonPanel.styles.js`.
 
 The code of the original project is mostly in `src/three-app.js` and `src/logic/`. Changes there are kept small.
 

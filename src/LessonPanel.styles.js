@@ -44,6 +44,28 @@ export const StyledLessonText = styled.div`
     color: #ff6b5e;
   }
 
+  /* The same as in src/signs/shapes.js. A screen reader already says the colour. */
+  [data-signs="true"] & {
+    [data-colour="white"]::before {
+      content: "○\\00a0" / "";
+    }
+    [data-colour="yellow"]::before {
+      content: "●\\00a0" / "";
+    }
+    [data-colour="green"]::before {
+      content: "▲\\00a0" / "";
+    }
+    [data-colour="blue"]::before {
+      content: "■\\00a0" / "";
+    }
+    [data-colour="orange"]::before {
+      content: "✚\\00a0" / "";
+    }
+    [data-colour="red"]::before {
+      content: "★\\00a0" / "";
+    }
+  }
+
   /* On a light background, they look like the stickers. */
   [data-theme="light"] & [data-colour]:where(:not(code *)) {
     padding: 0 0.25em;

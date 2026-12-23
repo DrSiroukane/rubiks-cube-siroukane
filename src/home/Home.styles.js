@@ -46,6 +46,21 @@ export const StyledSettings = styled.div`
   }
 `;
 
+// A sticker of each colour, to see what the signs look like.
+export const StyledSignSample = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: -0.25rem;
+
+  span {
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+  }
+`;
+
 // A row with a puzzle, its name and how much of it is done.
 export const StyledPuzzleHeader = styled.div`
   display: flex;

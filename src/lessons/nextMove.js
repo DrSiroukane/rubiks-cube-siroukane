@@ -16,7 +16,7 @@ const formatMove = ({ layer, turns }) => `${layer}${SUFFIXES[turns]}`;
 
 // Joins turns of the same layer, as the user makes a half turn in two steps. A turn
 // that was undone goes away.
-const joinTurns = (notations) =>
+export const joinTurns = (notations) =>
   notations.map(splitMove).reduce((moves, { layer, turns }) => {
     const last = moves.at(-1);
     if (last?.layer !== layer) return [...moves, { layer, turns }];

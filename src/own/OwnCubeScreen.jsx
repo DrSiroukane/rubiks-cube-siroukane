@@ -1,10 +1,11 @@
-import { useState, useSyncExternalStore } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import { Button, Typography } from "@mui/material";
 import CubeSizePicker from "../CubeSizePicker";
 import { StyledLessonText } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
+import { Sign } from "../signs/Sign";
 import { app, own } from "../lessons/words";
 import { ColourButtons, SideEditor } from "./SideEditor";
 import {
@@ -64,16 +65,27 @@ const Net = ({ stickers, cubeSize, side, wrongSpots, onSelect }) => (
             onClick={() => onSelect(face)}
           >
             {getSpots(cubeSize, face).map((spot, index) => (
-              <rect
-                key={spot}
-                x={x + 0.15 + (index % cubeSize) * scale * 0.9}
-                y={y + 0.15 + Math.floor(index / cubeSize) * scale * 0.9}
-                width={0.8 * scale}
-                height={0.8 * scale}
-                rx={0.15}
-                data-wrong={wrongSpots.includes(spot)}
-                fill={getPaint(stickers[spot]).background}
-              />
+              <Fragment key={spot}>
+                <rect
+                  x={x + 0.15 + (index % cubeSize) * scale * 0.9}
+                  y={y + 0.15 + Math.floor(index / cubeSize) * scale * 0.9}
+                  width={0.8 * scale}
+                  height={0.8 * scale}
+                  rx={0.15}
+                  data-wrong={wrongSpots.includes(spot)}
+                  fill={getPaint(stickers[spot]).background}
+                />
+                <Sign
+                  letter={stickers[spot]}
+                  x={x + 0.15 + ((index % cubeSize) * 0.9 + 0.4) * scale}
+                  y={
+                    y +
+                    0.15 +
+                    (Math.floor(index / cubeSize) * 0.9 + 0.4) * scale
+                  }
+                  size={0.8 * scale}
+                />
+              </Fragment>
             ))}
             <rect data-frame x={x} y={y} width={2.9} height={2.9} rx={0.3} />
           </g>

@@ -56,17 +56,19 @@ export const FocusButton = () => {
   );
 };
 
-const getHintLabel = (isOn, nextMove) => {
-  if (!isOn) return ui.hint.label;
+const getHintLabel = (isOn, nextMove, onlyMoves) => {
+  if (!isOn && !onlyMoves) return ui.hint.label;
   return nextMove ? ui.hint.offLabel : ui.hint.moveLabel;
 };
 
 // While it is the user's turn: first the pieces, then an arrow for the next move,
 // and then nothing. Each exercise starts without it.
+// onlyMoves: the arrow comes at once, as it is clear what to do but not how.
 export const HintButton = ({
   isOn,
   disabled,
   nextMove,
+  onlyMoves = false,
   onChange,
   onShowMove,
 }) => {
@@ -80,8 +82,9 @@ export const HintButton = ({
   };
 
   const goOn = () => {
-    if (isOn && !nextMove) {
+    if ((isOn || onlyMoves) && !nextMove) {
       setMessage("move");
+      onChange(true);
       onShowMove();
     } else {
       setMessage(isOn ? "off" : "on");
@@ -93,7 +96,7 @@ export const HintButton = ({
     <LightButton
       isOn={isOn}
       disabled={disabled}
-      label={getHintLabel(isOn, nextMove)}
+      label={getHintLabel(isOn, nextMove, onlyMoves)}
       message={messages[message]}
       onClick={goOn}
     />

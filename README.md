@@ -20,13 +20,13 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 - **Learn** — short lessons that show each case, play the moves and say why they work. They start from zero: the cube turns to show what the text is about, and colours and new words stand out. Small questions, answered by tapping the cube, show whether you got it.
 - **See what matters** — the pieces of each step light up, and arrows show the next turn, while the app turns the cube slowly. The camera goes to the side where it happens. In an exercise, the light bulb shows which ones come next, and with a second tap the next move.
 - **Recognise the case** — on the last layer, a small flat picture shows the top from above, with yellow bars or arrows, like the ones that cubers use everywhere. The lessons also say the real names, such as F2L, OLL and PLL.
-- **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
+- **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are. Some exercises ask for a move sequence from memory, and there is a trophy for a whole cube without any help.
 - **Solve your own cube** — type in the colours of a real 2x2 or 3x3. The app says kindly if something cannot be right, and then shows how to solve it, step by step.
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. For the 3×3 and the 2×2, choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Choose your language** — English, French or Arabic, with the button at the top. The app starts in the language of your browser.
-- **Make it easy to read** — light or dark colours, or the same as your phone, and larger text. The gear at the top has both.
+- **Make it easy to read** — light or dark colours, or the same as your phone, larger text, and signs on the stickers for people who see some colours alike. The gear at the top has them all.
 - **Keep your place** — your progress is saved in the browser.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.

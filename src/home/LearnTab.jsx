@@ -62,6 +62,9 @@ const ContinueCard = ({ lastStep, onOpenStep }) => {
   );
 };
 
+const isSolvedAlone = ({ id, steps }) =>
+  steps.some((step) => getProgress().aloneSteps.includes(`${id}/${step.id}`));
+
 // Says what is left, as a step that is only read gets a tick by itself.
 const describeLesson = (lesson, doneSteps) => {
   const numLeft = countExercisesLeft(lesson, doneSteps);
@@ -102,6 +105,7 @@ const Level = ({
             realName: getLessonName(lesson.id),
             details: describeLesson(lesson, doneSteps),
             isDone: isLessonDone(lesson, doneSteps),
+            isAlone: isSolvedAlone(lesson),
             isNext: lesson === nextLesson,
             part: countDoneSteps([lesson], doneSteps) / lesson.steps.length,
           }))}

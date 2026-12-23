@@ -23,6 +23,8 @@ import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
 import { createFrontLabel } from "./frontLabel";
 import { hasClock } from "./lessons/clock";
+import { SIGNS } from "./signs/shapes";
+import { createStickerSigns } from "./signs/stickerSigns";
 import { createTurnArrows } from "./turnArrows";
 import { createTurnClock } from "./turnClock";
 import { getSwipedTurn } from "./turnModes";
@@ -251,6 +253,7 @@ const threeApp = ({
   const turnArrows = createTurnArrows();
   const turnClock = createTurnClock();
   const frontLabel = createFrontLabel();
+  const stickerSigns = createStickerSigns();
 
   const setFrontLabel = (text) => frontLabel.setText(text, globals.container);
 
@@ -395,6 +398,31 @@ const threeApp = ({
       : color.clone().multiplyScalar(FADED);
   };
 
+  // The other cube has the same colours on other faces.
+  const findSign = (sticker) =>
+    Object.keys(SIGNS).find(
+      (letter) => PLAYER_COLOR_TABLE[letter] === colorTable[sticker]
+    );
+
+  // Not on the grey stickers, as those do not matter.
+  const updateSigns = (uiPiece, piece) => {
+    const isGrey = (sticker) =>
+      !globals.marks[piece.id] && addFocus(piece, colorTable[sticker]) === GREY;
+    stickerSigns.update(
+      uiPiece,
+      Object.fromEntries(
+        Object.entries(piece.faces)
+          .filter(([, sticker]) => sticker !== "-" && !isGrey(sticker))
+          .map(([face, sticker]) => [face, findSign(sticker)])
+      )
+    );
+  };
+
+  const setSigns = (value) => {
+    stickerSigns.setOn(value);
+    paintPieces();
+  };
+
   const setGeometryVertexColors = (piece) => {
     const pieceGeoemtry = globals.pieceGeometry.clone();
     const normalAttribute = pieceGeoemtry.getAttribute("normal");
@@ -454,6 +482,7 @@ const threeApp = ({
     const uiPiece = new THREE.Mesh(pieceGeometryWithColors, pieceMaterial);
     uiPiece.scale.set(0.5, 0.5, 0.5);
     uiPiece.userData = piece.id;
+    updateSigns(uiPiece, piece);
     resetUiPiece(uiPiece, piece);
     return uiPiece;
   };
@@ -751,6 +780,7 @@ const threeApp = ({
         );
         uiPiece.geometry.dispose();
         uiPiece.geometry = setGeometryVertexColors({ ...piece, faces });
+        updateSigns(uiPiece, { ...piece, faces });
       });
   };
 
@@ -1365,6 +1395,7 @@ const threeApp = ({
     pieceMaterial.dispose();
     turnArrows.dispose();
     turnClock.dispose();
+    stickerSigns.dispose();
 
     // init() may have failed early, e.g. if WebGL is not available.
     if (!globals.renderer) return;
@@ -1498,6 +1529,7 @@ const threeApp = ({
     solve,
     setSolveMethod,
     setFrontLabel,
+    setSigns,
     showSetup,
     getSetup,
     replaceSolution,

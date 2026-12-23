@@ -13,7 +13,11 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("progress", () => {
   it("starts empty", () => {
-    expect(getProgress()).toEqual({ lastStep: null, doneSteps: [] });
+    expect(getProgress()).toEqual({
+      lastStep: null,
+      doneSteps: [],
+      aloneSteps: [],
+    });
   });
 
   it("is kept in the browser", () => {
@@ -25,6 +29,7 @@ describe("progress", () => {
     expect(JSON.parse(text)).toEqual({
       lastStep: "cross/daisy",
       doneSteps: ["cross/goal", "cross/daisy"],
+      aloneSteps: [],
     });
   });
 
@@ -49,7 +54,11 @@ describe("progress", () => {
     saveLastStep("cross/daisy");
     markStepDone("cross/goal");
     clearProgress();
-    expect(getProgress()).toEqual({ lastStep: "cross/daisy", doneSteps: [] });
+    expect(getProgress()).toEqual({
+      lastStep: "cross/daisy",
+      doneSteps: [],
+      aloneSteps: [],
+    });
   });
 
   it.each(["nonsense", "null", "[]", '{"doneSteps":3,"lastStep":4}'])(
@@ -58,7 +67,11 @@ describe("progress", () => {
       markStepDone("cross/goal");
       const [key] = Object.keys({ ...window.localStorage });
       window.localStorage.setItem(key, text);
-      expect(getProgress()).toEqual({ lastStep: null, doneSteps: [] });
+      expect(getProgress()).toEqual({
+        lastStep: null,
+        doneSteps: [],
+        aloneSteps: [],
+      });
     }
   );
 

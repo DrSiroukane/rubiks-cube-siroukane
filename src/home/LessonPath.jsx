@@ -1,4 +1,8 @@
-import { Check as DoneIcon, Star as NextIcon } from "@mui/icons-material";
+import {
+  Check as DoneIcon,
+  EmojiEvents as AloneIcon,
+  Star as NextIcon,
+} from "@mui/icons-material";
 import { Typography } from "@mui/material";
 import { ui } from "../lessons/words";
 import RealName from "./RealName";
@@ -24,9 +28,14 @@ const Ring = ({ part }) => (
   </StyledRing>
 );
 
-const Node = ({ state, number, part }) => (
+const Node = ({ state, number, part, isAlone }) => (
   <StyledNode data-state={state}>
-    {state === "done" && <DoneIcon titleAccess={ui.done} />}
+    {state === "done" &&
+      (isAlone ? (
+        <AloneIcon titleAccess={ui.alone.label} />
+      ) : (
+        <DoneIcon titleAccess={ui.done} />
+      ))}
     {state === "next" && <NextIcon />}
     {state === "open" && <span aria-hidden="true">{number}</span>}
     {state !== "done" && part > 0 && <Ring part={part} />}
@@ -35,12 +44,15 @@ const Node = ({ state, number, part }) => (
 
 // The lessons of a level along a winding road. Nothing is locked, as some people
 // already know the first ones.
-// lessons: [{ id, title, realName, details, isDone, isNext, part }], where part is how much of it
-// is done.
+// lessons: [{ id, title, realName, details, isDone, isAlone, isNext, part }], where part is how
+// much of it is done, and isAlone if its cube was solved without any help.
 const LessonPath = ({ lessons, onSelect }) => (
   <StyledPath>
     {lessons.map(
-      ({ id, title, realName, details, isDone, isNext, part }, index) => (
+      (
+        { id, title, realName, details, isDone, isAlone, isNext, part },
+        index
+      ) => (
         <li key={id}>
           <StyledLessonButton
             type="button"
@@ -69,6 +81,7 @@ const LessonPath = ({ lessons, onSelect }) => (
               state={isDone ? "done" : isNext ? "next" : "open"}
               number={index + 1}
               part={part}
+              isAlone={isAlone}
             />
           </StyledLessonButton>
           {index < lessons.length - 1 && (

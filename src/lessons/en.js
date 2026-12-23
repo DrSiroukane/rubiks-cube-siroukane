@@ -12,6 +12,10 @@ import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./enWinter.js";
 import { makeYauExplanations, yauLessons } from "./enYau.js";
 
+// The same words for every exercise from memory.
+const MEMORY_HELP =
+  "The places below fill in with every right move. Stuck? The light bulb shows the next one.";
+
 export const ui = {
   lesson: "Lesson",
   levels: [
@@ -78,6 +82,19 @@ export const ui = {
   },
   // When an exercise was solved with the light on.
   withoutHint: "Well done! Now try another one without the light.",
+  // A whole cube that was solved without the light and without its moves.
+  alone: {
+    label: "Solved without help",
+    praise: "Solved without any help!",
+    task: "Now try one without any help, for the trophy",
+  },
+  // Making an algorithm without reading its moves.
+  memory: {
+    wrong: "Not that one. Take it back, and try another.",
+    again: "Once more",
+    withoutHint: "Well done! Now once more, without the light.",
+    places: (count, total) => `${count} of ${total} moves are right`,
+  },
   question: {
     left: (count) =>
       count === 1 ? "The last question" : `${count} questions to go`,
@@ -189,6 +206,9 @@ export const app = {
     system: "Automatic follows your phone or computer.",
     textSize: "Text size",
     textSizes: { normal: "Normal", large: "Large", largest: "Very large" },
+    // For people who mix up some of the colours.
+    signs: "Signs on the stickers",
+    offOn: { off: "Off", on: "On" },
   },
   backToMenu: "Back to the menu",
   tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
@@ -1102,6 +1122,14 @@ export const lessons = {
           "You do not have to count: the row above the buttons shows how many times you made all four moves.",
         ],
       },
+      memory: {
+        title: "From memory: the right hand",
+        text: [
+          "Make the four moves of the right hand without reading them. Once is enough, and the corner drops into its place.",
+          "This helps: the right side goes up, the top goes to the left, the right side comes down, and the top comes back.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Practise: the whole layer",
         text: [
@@ -1170,6 +1198,14 @@ export const lessons = {
           "Right: `U R U' R' U' F' U F`. Left: `U' L' U L U F U' F'`.",
         ],
       },
+      memory: {
+        title: "From memory: left or right",
+        text: [
+          "The name below says which one: edge to the right or edge to the left. Now make it without reading the moves.",
+          "This helps: the top always turns away from the place first. And the left one is the right one, seen in a mirror.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Practise: the whole layer",
         text: [
@@ -1231,6 +1267,14 @@ export const lessons = {
           "Is it a line, an L or only the centre? Hold it the right way, then use `F R U R' U' F'`.",
         ],
       },
+      memory: {
+        title: "From memory: the sandwich",
+        text: [
+          "Make the sandwich without reading its moves, and the yellow cross is there.",
+          "This helps: bread, the right hand, bread. The bread is the front face, and at the end it turns back.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Practise: random cubes",
         text: [
@@ -1282,6 +1326,14 @@ export const lessons = {
           "All four can match at once. Then this stage is already done.",
         ],
       },
+      memory: {
+        title: "From memory: Sune",
+        text: [
+          "Make Sune without reading its moves, and all the yellow edges match.",
+          "This helps: the right side goes up, down, up and down. In between, the top always turns the same way. The last time it turns twice.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Practise: random cubes",
         text: [
@@ -1324,6 +1376,14 @@ export const lessons = {
         title: "Practise",
         text: [
           "Find the corner that is in its final place and hold it in front on the right. Then use `U R U' L' U R' U' L`.",
+        ],
+      },
+      memory: {
+        title: "From memory: Niklas",
+        text: [
+          "Make Niklas without reading its moves, and three corners go to their final places.",
+          "This helps: first the right side goes up, then the left one. Then the right side comes down, and then the left one. Before each of them the top turns, first one way and then back.",
+          MEMORY_HELP,
         ],
       },
       mixed: {
@@ -1385,6 +1445,14 @@ export const lessons = {
         title: "Practise",
         text: [
           "Bring a twisted corner to the front on the right. Repeat `R' D' R D` until yellow is on top. Then turn only the top.",
+        ],
+      },
+      memory: {
+        title: "From memory: the lift",
+        text: [
+          "Make the lift two times without reading its moves. The rest looks broken for a moment, and then the cube is solved.",
+          "This helps: the right side goes down, the bottom turns to the left, the right side comes up, and the bottom comes back.",
+          MEMORY_HELP,
         ],
       },
       mixed: {

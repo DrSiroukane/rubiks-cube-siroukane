@@ -270,7 +270,7 @@ const findHint = (step, currentCase, movesMade, stageId = step.mixedStage) => {
     const cube = getMovesOfSize(cubeSize).makeCube(currentCase.setup);
     const groups = [currentCase.solution];
     const [focus] = findFocusOfGroups(cubeSize, cube, groups, step);
-    if (focus.ids.length <= MAX_PIECES) {
+    if (focus.ids.length <= MAX_PIECES || step.isMemory) {
       return { ...focus, plan: { start: 0, moves: currentCase.solution } };
     }
   }

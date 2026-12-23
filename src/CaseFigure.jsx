@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { StyledFigure } from "./Screen.styles";
 import { findFigure, hasFigure } from "./lessons/caseFigure";
 import { ui } from "./lessons/words";
+import { Sign } from "./signs/Sign";
 
 const COLOURS = {
   U: "#ffe500",
@@ -82,6 +83,19 @@ const Drawing = ({ figure: { size, stickers, arrows } }) => (
           rx={0.08}
           {...getBox(sticker, size)}
           fill={isPale ? PALE_YELLOW : (COLOURS[letter] ?? HIDDEN)}
+        />
+      );
+    })}
+    {stickers.map((sticker) => {
+      const { x, y, width, height } = getBox(sticker, size);
+      return (
+        <Sign
+          key={sticker.name + sticker.face}
+          letter={sticker.letter}
+          x={x + width / 2}
+          y={y + height / 2}
+          // Bigger than the bars at the sides, to be seen at all.
+          size={Math.max(0.7, Math.min(width, height))}
         />
       );
     })}

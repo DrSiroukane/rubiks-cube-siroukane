@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { EmojiEvents as AloneIcon } from "@mui/icons-material";
 import { Button, TextField, Typography } from "@mui/material";
 import {
   StyledLessonText,
@@ -9,6 +10,7 @@ import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
 import LessonText, { LessonParagraphs } from "./LessonText";
+import MemoryRow from "./MemoryRow";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PauseMeter from "./PauseMeter";
@@ -52,6 +54,7 @@ import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
 import {
   getProgress,
+  markSolvedAlone,
   markStepDone,
   saveLastStep,
   subscribeToProgress,
@@ -106,8 +109,10 @@ const makeView = (
       ? makeQuestionCase(step, questions[0])
       : makeCase(step, previousCase),
     isShowingMoves: false,
+    hadSolution: false,
     startsWithHint:
       step.lesson.level === LEVEL_WITH_HINTS &&
+      !step.isMemory &&
       !getProgress().doneSteps.includes(step.key),
   };
 };
@@ -147,7 +152,7 @@ const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
   </TextField>
 );
 
-const StepButtons = ({ steps, step, doneSteps, onSelect }) => {
+const StepButtons = ({ steps, step, doneSteps, aloneSteps, onSelect }) => {
   const { lesson } = step;
   return (
     <StyledSteps data-steps>
@@ -159,18 +164,27 @@ const StepButtons = ({ steps, step, doneSteps, onSelect }) => {
           if (other.lesson !== lesson) return null;
           const { title } = lessonTexts[lesson.id].steps[other.id];
           const isDone = doneSteps.includes(other.key);
+          const isAlone = aloneSteps.includes(other.key);
           const label = ui.goToStep(other.number, title);
+          const state = isAlone ? ui.alone.label : ui.done;
           return (
             <StyledMove
               key={other.key}
               type="button"
               title={title}
-              aria-label={isDone ? `${label} (${ui.done})` : label}
+              aria-label={isDone ? `${label} (${state})` : label}
               aria-current={other === step ? "step" : undefined}
               data-state={isDone ? "done" : undefined}
+              data-alone={isAlone}
               onClick={() => onSelect(index)}
             >
-              {isDone ? "✓" : other.number}
+              {isAlone ? (
+                <AloneIcon fontSize="small" />
+              ) : isDone ? (
+                "✓"
+              ) : (
+                other.number
+              )}
             </StyledMove>
           );
         })}
@@ -215,7 +229,10 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
 const LessonPanel = ({ onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
-  const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
+  const { doneSteps, aloneSteps } = useSyncExternalStore(
+    subscribeToProgress,
+    getProgress
+  );
   const steps = getPuzzleSteps(settings.cubeSize);
   const [view, setView] = useState(() => {
     const { lastStep } = getProgress();
@@ -301,6 +318,27 @@ const LessonPanel = ({ onBack }) => {
     startSide: question?.hasClock ? question.move[0] : undefined,
   });
 
+  // The whole cube without the light and without "Show me". Beginners start with the
+  // light on, so it only counts when they turn with it.
+  const [helpedKey, setHelpedKey] = useState(null);
+  const isHelped =
+    isHintOn &&
+    !isDone &&
+    playerState.shownCase === view &&
+    playerState.position > 0;
+  if (isHelped && helpedKey !== hintKey) setHelpedKey(hintKey);
+  const hadHelp = view.hadSolution || helpedKey === hintKey;
+  const isAlone = Boolean(step.showStages) && isDone && !hadHelp;
+  useEffect(() => {
+    if (isAlone) markSolvedAlone(step.key);
+  }, [isAlone, step]);
+
+  const getTask = () => {
+    if (!doneSteps.includes(step.key)) return ui.solveForTick;
+    const canWin = step.showStages && !aloneSteps.includes(step.key);
+    return canWin ? ui.alone.task : ui.yourTurn;
+  };
+
   const goToStep = (index) => setView(makeView(steps, index));
 
   const goToLesson = (id) =>
@@ -330,6 +368,7 @@ const LessonPanel = ({ onBack }) => {
           )
         : currentCase,
       isShowingMoves: true,
+      hadSolution: true,
     });
 
   // A copy, so that the cube is shown again even if the user turned it.
@@ -361,6 +400,7 @@ const LessonPanel = ({ onBack }) => {
                   key={hintKey}
                   isOn={isHintOn && !isDone}
                   disabled={isDone}
+                  onlyMoves={step.isMemory}
                   nextMove={hint?.nextMove}
                   onChange={(isOn) => setChosenHint({ key: hintKey, isOn })}
                   onShowMove={showNextMove}
@@ -394,7 +434,7 @@ const LessonPanel = ({ onBack }) => {
       )}
       <CubeMessage
         isOpen={isDone && isHintOn && readKey !== hintKey}
-        message={ui.withoutHint}
+        message={step.isMemory ? ui.memory.withoutHint : ui.withoutHint}
         onClose={() => setReadKey(hintKey)}
       />
       <StyledPanel>
@@ -403,6 +443,7 @@ const LessonPanel = ({ onBack }) => {
             steps={steps}
             step={step}
             doneSteps={doneSteps}
+            aloneSteps={aloneSteps}
             onSelect={goToStep}
           />
           <Typography variant="h6" component="h1">
@@ -443,7 +484,14 @@ const LessonPanel = ({ onBack }) => {
           )}
           {(isYourTurn || hasMovesToWatch) && (
             <>
-              {!lesson.hidesLetters && (
+              {isYourTurn && step.isMemory && (
+                <MemoryRow
+                  solution={currentCase.solution}
+                  playerState={playerState}
+                  isDone={isDone}
+                />
+              )}
+              {!lesson.hidesLetters && !(isYourTurn && step.isMemory) && (
                 <MoveList
                   playerState={playerState}
                   groups={step.moves ?? [currentCase.solution]}
@@ -487,9 +535,14 @@ const LessonPanel = ({ onBack }) => {
                 />
                 {isYourTurn && (
                   <div>
-                    <Button size="small" onClick={tryAnother}>
-                      {ui.tryAnother}
-                    </Button>
+                    {/* With only one, "Restart" is enough until it is solved. */}
+                    {(step.cases?.length !== 1 || isDone) && (
+                      <Button size="small" onClick={tryAnother}>
+                        {step.cases?.length === 1
+                          ? ui.memory.again
+                          : ui.tryAnother}
+                      </Button>
+                    )}
                     <Button size="small" disabled={isDone} onClick={showMoves}>
                       {ui.showMoves}
                     </Button>
@@ -507,9 +560,9 @@ const LessonPanel = ({ onBack }) => {
               {isYourTurn && (
                 <PracticeStatus
                   isDone={isDone}
-                  task={
-                    doneSteps.includes(step.key) ? ui.yourTurn : ui.solveForTick
-                  }
+                  isAlone={isAlone}
+                  praise={isAlone ? ui.alone.praise : ui.wellDone}
+                  task={getTask()}
                 />
               )}
               {question && (

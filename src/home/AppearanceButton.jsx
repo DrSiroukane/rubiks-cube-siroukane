@@ -13,13 +13,17 @@ import {
 import {
   TEXT_SIZES,
   THEMES,
+  chooseSigns,
   chooseTextSize,
   chooseTheme,
   getAppearance,
   subscribeToAppearance,
 } from "../appearance";
 import { app } from "../lessons/words";
-import { StyledSettings } from "./Home.styles";
+import { getPaint } from "../own/paint";
+import { SignOfButton } from "../signs/Sign";
+import { SIGNS } from "../signs/shapes";
+import { StyledSettings, StyledSignSample } from "./Home.styles";
 
 const Choice = ({ title, options, names, value, onChange }) => (
   <div>
@@ -51,7 +55,7 @@ const Choice = ({ title, options, names, value, onChange }) => (
 // What it changes can be seen at once behind it.
 const AppearanceButton = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, textSize } = useSyncExternalStore(
+  const { theme, textSize, hasSigns } = useSyncExternalStore(
     subscribeToAppearance,
     getAppearance
   );
@@ -114,6 +118,20 @@ const AppearanceButton = () => {
             value={textSize}
             onChange={chooseTextSize}
           />
+          <Choice
+            title={words.signs}
+            options={["off", "on"]}
+            names={words.offOn}
+            value={hasSigns ? "on" : "off"}
+            onChange={(option) => chooseSigns(option === "on")}
+          />
+          <StyledSignSample aria-hidden="true">
+            {Object.keys(SIGNS).map((letter) => (
+              <span key={letter} style={getPaint(letter)}>
+                <SignOfButton letter={letter} />
+              </span>
+            ))}
+          </StyledSignSample>
         </StyledSettings>
       </Drawer>
     </>

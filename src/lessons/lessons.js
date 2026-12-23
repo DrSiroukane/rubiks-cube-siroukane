@@ -78,6 +78,7 @@ import {
 //   cube made by "end".
 // - cases: algorithms to practise. The cube starts as each of them would solve it.
 // - mixedStage: a stage to practise from a random cube with the earlier ones done.
+//   isMemory hides their moves, and shows places that fill in instead.
 // - questions: ids of what to ask about the cube, which are in questions.js.
 // - none of these: a cube to look at, made by "setup".
 //
@@ -1116,6 +1117,7 @@ export const LESSONS = [
         repeat(REPEATED, 5).join(" "),
       ],
     },
+    { id: "memory", isMemory: true, cases: [REPEATED] },
   ]),
   makeStageLesson("middle", [
     {
@@ -1141,6 +1143,7 @@ export const LESSONS = [
         `y ${MIDDLE_RIGHT}`,
       ],
     },
+    { id: "memory", isMemory: true, cases: [MIDDLE_RIGHT, MIDDLE_LEFT] },
   ]),
   makeStageLesson("yellowCross", [
     { id: "line", moves: ["F", "R U R' U'", "F'"] },
@@ -1156,6 +1159,7 @@ export const LESSONS = [
         `${YELLOW_CROSS} U2 ${YELLOW_CROSS} ${YELLOW_CROSS}`,
       ],
     },
+    { id: "memory", isMemory: true, cases: [YELLOW_CROSS] },
   ]),
   makeStageLesson("yellowEdges", [
     { id: "neighbours", moves: [YELLOW_EDGE, "U"] },
@@ -1174,6 +1178,7 @@ export const LESSONS = [
         `${YELLOW_EDGE} U2 y ${YELLOW_EDGE} U`,
       ],
     },
+    { id: "memory", isMemory: true, cases: [YELLOW_EDGE] },
   ]),
   makeStageLesson(
     "placeCorners",
@@ -1190,6 +1195,7 @@ export const LESSONS = [
           `${CORNER_CYCLE} ${CORNER_CYCLE}`,
         ],
       },
+      { id: "memory", isMemory: true, cases: [CORNER_CYCLE] },
     ],
     1,
     "placeCorners",
@@ -1209,6 +1215,8 @@ export const LESSONS = [
         id: "practice",
         cases: TWISTED_CASES,
       },
+      // Only this corner is wrong, and the algorithm repairs the rest too.
+      { id: "memory", isMemory: true, goal: SOLVED, cases: [TWO_TWISTS] },
     ],
     1,
     "twistCorners",
@@ -1773,9 +1781,11 @@ export const makeCase = (step, previousCase) => {
   const { moves, cases, mixedStage, setup = "", end = "", lesson } = step;
   const { invertAlgorithm, makeCube, turnColours } = getMoves(lesson);
   if (cases) {
-    const solution = pickRandom(
-      cases.filter((algorithm) => algorithm !== previousCase?.solution)
+    const others = cases.filter(
+      (algorithm) => algorithm !== previousCase?.solution
     );
+    // An exercise from memory can have only one.
+    const solution = pickRandom(others.length > 0 ? others : cases);
     return { setup: `${end} ${invertAlgorithm(solution)}`.trim(), solution };
   }
   if (mixedStage) {

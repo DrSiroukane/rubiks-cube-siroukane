@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, Stack, Typography } from "@mui/material";
 import { FocusButton } from "./FocusButton";
 import LessonPanel from "./LessonPanel";
@@ -8,6 +8,7 @@ import { StyledScreen } from "./Screen.styles";
 import SettingsButton from "./SettingsButton";
 import SideButton from "./SideButton";
 import TopBar from "./TopBar";
+import { getAppearance, subscribeToAppearance } from "./appearance";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
 import threeApp from "./three-app";
@@ -89,6 +90,14 @@ const CubeScreen = ({
       actions.dispose();
     };
   }, [initialOptions, initialSetup]);
+
+  const { hasSigns } = useSyncExternalStore(
+    subscribeToAppearance,
+    getAppearance
+  );
+  useEffect(() => {
+    if (hasSigns) threeAppActions?.setSigns(true);
+  }, [threeAppActions, hasSigns]);
 
   if (hasFailed) {
     return (
