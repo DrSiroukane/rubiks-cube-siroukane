@@ -114,6 +114,7 @@ export const StyledStageButtons = styled.div`
   div {
     display: flex;
     gap: 0.25rem;
+    min-width: 0;
     max-width: 100%;
   }
 
