@@ -21,9 +21,10 @@ The 4×4 has two:
 - **Your first solve** — make it a 3×3 by building the centres and pairing the edges, and then solve it like in Level 1. Two lessons are about what can go wrong at the end: one edge is flipped, or two edges are swapped.
 - **Solve faster** — the Yau method: three white edges come before the other centres, so that the white cross is finished on the way. The other edges get paired two at a time with one short move, and the rest is like Level 2.
 
-The 5×5 has one too:
+The 5×5 has two as well:
 
 - **Your first solve** — the same plan. The centres get two moves for single pieces, which only differ in one layer. Nine edges are joined with one short move, and the last three with the algorithms of the 4×4.
+- **Solve faster** — the Yau method again. New are a move for single centre pieces that leaves the white edges alone, joins from the left, what to do when two parts are swapped at the end, and the last edges of Level 2 without the middle layer.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -50,12 +51,15 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`             |
 | `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`      |
 | `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`             |
+| `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`      |
 | `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube    |
 | `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                      |
 | `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                            |
 | `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                            |
 | `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons             |
-| `src/lessons/whiteEdges.js`     | How the white edges of a 4×4 fit together                 |
+| `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons             |
+| `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share           |
+| `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together            |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                       |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause           |
 
@@ -88,4 +92,4 @@ The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their word
 
 ## Add a language
 
-Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js` and `src/lessons/enHuge.js`. The app only has English for now, so a second language also needs a way to choose it.
+Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js`, `src/lessons/enHuge.js` and `src/lessons/enHugeYau.js`. The app only has English for now, so a second language also needs a way to choose it.

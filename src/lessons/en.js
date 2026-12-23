@@ -1,9 +1,10 @@
 // All the words of the lessons. To add a language, translate this file.
 // Moves go between backticks. The words of Level 4 are in enWholeTop.js, those of
 // the extra level in enCorners.js, those of the 2x2 in enMini.js, those of the 4x4
-// in enBig.js and enYau.js, and those of the 5x5 in enHuge.js.
+// in enBig.js and enYau.js, and those of the 5x5 in enHuge.js and enHugeYau.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
+import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
@@ -23,6 +24,7 @@ export const ui = {
     "5x5: Your first solve",
     "4x4: Solve faster",
     "Extra: Corners in one go",
+    "5x5: Solve faster",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -485,6 +487,7 @@ export const explanations = {
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
+  ...makeHugeYauExplanations(nameColours),
 };
 
 export const lessons = {
@@ -1981,4 +1984,5 @@ export const lessons = {
   ...bigLessons,
   ...yauLessons,
   ...hugeLessons,
+  ...hugeYauLessons,
 };

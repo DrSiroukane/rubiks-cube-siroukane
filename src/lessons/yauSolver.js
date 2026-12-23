@@ -2,25 +2,14 @@
 // white edges come before the other centres, so that the white cross is finished
 // on the way. Then up to two edges at a time, and the rest like a fast 3x3.
 import {
-  BIG_YELLOW_FACE,
   FLIP_EDGE,
   JOIN_UPPER,
   JOIN_UPPER_LEFT,
   PAIR_EDGES,
-  SINGLE_YELLOW_CROSS,
   SWAP_EDGES,
   TURN_EDGE_OVER,
-  WIDE_YELLOW_CROSS,
-  YELLOW_FACE,
 } from "./algorithms.js";
-import {
-  applySources,
-  byCost,
-  holdWhiteBelow,
-  makeBigTools,
-  makeCentreSolver,
-  turnsOf,
-} from "./bigCentres.js";
+import { applySources, byCost, makeCentreSolver } from "./bigCentres.js";
 import { big } from "./bigCube.js";
 import { areOddlyPlaced } from "./bigSolver.js";
 import { solveFast } from "./fastSolver.js";
@@ -32,118 +21,52 @@ import {
   pickShortest,
 } from "./solverTools.js";
 import { YELLOW_EDGES, sortLetters } from "./stages.js";
+import { bigWhiteEdges } from "./whiteEdges.js";
 import {
-  COLOURS_AROUND_WHITE,
-  areThreeWhiteEdgesDone,
-  areTogether,
-  getFaceAt,
-  getShift,
-  getSideFace,
-  isWhiteCrossDone,
-  splitWhiteEdges,
-} from "./whiteEdges.js";
+  TURNS_ON_TOP,
+  getPiece,
+  makeYauTools,
+  pickEdge,
+  useSingleFaces,
+} from "./yauTools.js";
 
 const {
-  CENTRES,
   EDGES,
   areCentresDone,
   areEdgesDone,
   areFirstCentresDone,
-  findCentre,
-  isPaired,
-  places,
   turnColours,
   viewAsThree,
 } = big;
 
-const { prepare } = makeBigTools(big);
+const {
+  areThreeWhiteEdgesDone,
+  areTogether,
+  getFaceAt,
+  isWhiteCrossDone,
+  splitWhiteEdges,
+} = bigWhiteEdges;
+
+const {
+  FACE_TURNS,
+  bringGapUp,
+  combine,
+  findWhiteMatch,
+  getPairs,
+  holdWhite,
+  isCrossKept,
+  makeDestinations,
+  makeSearchMoves,
+  makeSetups,
+  placeEdge,
+  prepare,
+  searchTurns,
+} = makeYauTools(big, bigWhiteEdges);
 
 const WHITE = "D";
 
-// Where each sticker goes.
-const makeDestinations = (moves) => {
-  const destinations = [];
-  prepare(moves).sources.forEach((source, place) => {
-    destinations[source] = place;
-  });
-  return destinations;
-};
-
-const makeSearchMoves = (layers) =>
-  ["", "'", "2"].flatMap((suffix) =>
-    layers.map((layer) => ({
-      move: layer + suffix,
-      destinations: makeDestinations(layer + suffix),
-    }))
-  );
-
-const FACE_TURNS = makeSearchMoves([..."UFDBLR"]);
 // The right half may turn too, as long as the side centres are open.
 const FREE_TURNS = makeSearchMoves([..."UFDBLR", "r"]);
-
-// The fewest turns until finish gives something for the places of an edge. The
-// edges that are placed never come apart, and are back around white at the end.
-const searchTurns = (edge, placed, turns, whiteFace, finish) => {
-  const getPlacedShift = (positions) => {
-    const [first, ...others] = placed.map(({ colour }, index) =>
-      getShift(positions[index + 2], colour, whiteFace)
-    );
-    return others.every((shift) => shift === first) ? first : -1;
-  };
-  const getKey = (positions) =>
-    positions.reduce((key, place) => key * places.length + place, 0);
-
-  const start = [edge.first, edge.second, ...placed.map(({ first }) => first)];
-  const seen = new Set([getKey(start)]);
-  let level = [
-    { positions: start, mates: placed.map(({ second }) => second), path: [] },
-  ];
-  while (level.length > 0) {
-    const nextLevel = [];
-    for (const { positions, mates, path } of level) {
-      const shift = getPlacedShift(positions);
-      if (shift !== -1) {
-        const result = finish(positions, shift);
-        if (result !== undefined) return join(...path, result);
-      }
-      for (const { move, destinations } of turns) {
-        if (path.at(-1)?.[0] === move[0]) continue;
-        const nextMates = mates.map((place) => destinations[place]);
-        const next = positions.map((place) => destinations[place]);
-        if (!nextMates.every((mate, i) => areTogether(mate, next[i + 2]))) {
-          continue;
-        }
-        const key = getKey(next);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        nextLevel.push({
-          positions: next,
-          mates: nextMates,
-          path: [...path, move],
-        });
-      }
-    }
-    level = nextLevel;
-  }
-  throw new Error("Cannot place this edge");
-};
-
-// Puts a paired edge where it fits to the others. The first one fits anywhere.
-const placeEdge = (edge, placed, whiteFace) =>
-  searchTurns(edge, placed, FACE_TURNS, whiteFace, ([place], placedShift) => {
-    const shift = getShift(place, edge.colour, whiteFace);
-    return shift === (placedShift ?? shift) && shift !== -1 ? "" : undefined;
-  });
-
-const pickEdge = (edges, findMoves) =>
-  pickShortest(
-    edges.map((edge) => {
-      const moves = findMoves(edge);
-      return { edge, moves, cost: countQuarterTurns(moves) };
-    })
-  );
-
-const getPiece = ({ colour }) => sortLetters(`${WHITE}${colour}`);
 
 const solveThreeEdgesPart = (colours) => {
   const { placed, others } = splitWhiteEdges(colours);
@@ -161,30 +84,6 @@ const solveThreeEdgesPart = (colours) => {
     )
   );
   return { note: { id: "yauPair", piece: getPiece(edge) }, moves };
-};
-
-// The place around white that is still empty stays on top, so that turning the
-// top does no harm. This turns another face: it comes to the top and goes back,
-// while the white side stays where it is.
-const TURNS_ON_TOP = [
-  ["x L", "x' L'"],
-  ["x' L'", "x L"],
-  ["x2 L2", "x2 L2"],
-].flatMap(([bring, back]) =>
-  turnsOf("U").map((turn) => join(bring, turn, back))
-);
-
-const bringGapUp = (colours, hold) => {
-  const turn = ["", ...turnsOf("L")].find((candidate) => {
-    const { placed } = splitWhiteEdges(
-      turnColours(colours, join(hold, candidate))
-    );
-    return (
-      placed.length === 4 ||
-      placed.every(({ first }) => getSideFace(first) !== "U")
-    );
-  });
-  return join(hold, turn);
 };
 
 const { solveFirstCentresPart, solveSideCentresPart } = makeCentreSolver(
@@ -211,12 +110,8 @@ const JOINS_FROM_EACH_SIDE = HOLDS.flatMap((hold) =>
 
 const solveLastWhitePart = (colours) => {
   const { placed, others } = splitWhiteEdges(colours);
-  const matchCentres = (moves) =>
-    ["", ...turnsOf("D")].find((turn) =>
-      isWhiteCrossDone(turnColours(colours, join(moves, turn)))
-    );
   if (others.length === 0) {
-    return { note: { id: "yauMatchWhite" }, moves: matchCentres("") };
+    return { note: { id: "yauMatchWhite" }, moves: findWhiteMatch(colours) };
   }
   const [edge] = others;
   const piece = getPiece(edge);
@@ -224,7 +119,7 @@ const solveLastWhitePart = (colours) => {
     const moves = placeEdge(edge, placed, WHITE);
     return {
       note: { id: "yauPlaceLast", piece },
-      moves: join(moves, matchCentres(moves)),
+      moves: join(moves, findWhiteMatch(colours, moves)),
     };
   }
   const moves = searchTurns(
@@ -253,32 +148,12 @@ const solveLastWhitePart = (colours) => {
   };
 };
 
-// Turns that bring edges up or down and keep the white cross.
-const TRIGGERS = ["R", "R'", "L", "L'", "F", "F'", "B", "B'"].flatMap((turn) =>
-  turnsOf("U").map((top) => join(turn, top, big.invertAlgorithm(turn)))
-);
-
-const combine = (first, second) => ({
-  moves: join(first.moves, second.moves),
-  cost: first.cost + second.cost,
-  sources: second.sources.map((place) => first.sources[place]),
-});
-
 // Everything that is tried on each cube, so only make it once.
 let edgeMoves;
 
 const getEdgeMoves = () => {
   edgeMoves ??= {
-    setups: [
-      ...TOP_TURNS,
-      ...TOP_TURNS.flatMap((turn) =>
-        TRIGGERS.flatMap((trigger) =>
-          TOP_TURNS.map((next) => join(turn, trigger, next))
-        )
-      ),
-    ]
-      .map(prepare)
-      .sort(byCost),
+    setups: makeSetups().map(prepare).sort(byCost),
     ...Object.fromEntries(
       Object.entries({
         joins: JOINS,
@@ -296,12 +171,6 @@ const getEdgeMoves = () => {
 
 const EDGE_NAMES = Object.keys(EDGES);
 
-const getPairs = (colours) =>
-  EDGE_NAMES.filter((name) => isPaired(colours, name)).map((name) => {
-    const [[first, second]] = EDGES[name];
-    return sortLetters(colours[first] + colours[second]);
-  });
-
 const countPairsAfter = (colours, sources) => {
   let count = 0;
   for (const name of EDGE_NAMES) {
@@ -315,22 +184,6 @@ const countPairsAfter = (colours, sources) => {
   }
   return count;
 };
-
-const WHITE_PLACES = [...COLOURS_AROUND_WHITE].map((face) => ({
-  centre: CENTRES[face][0],
-  halves: EDGES[
-    EDGE_NAMES.find((name) => sortLetters(name) === sortLetters(`D${face}`))
-  ].map((half) => [...half].sort((a) => (getFaceAt(a) === WHITE ? -1 : 1))),
-}));
-
-const isCrossKept = (colours, sources) =>
-  WHITE_PLACES.every(({ centre, halves }) =>
-    halves.every(
-      ([below, side]) =>
-        colours[sources[below]] === WHITE &&
-        colours[sources[side]] === colours[sources[centre]]
-    )
-  );
 
 // The moves that cost the least for each edge that they pair.
 const findBestJoin = (colours, joins, numBefore) => {
@@ -381,32 +234,6 @@ const solveEdgesPart = (colours) => {
   };
 };
 
-// On a 4x4 the wide turns of a 3x3 would be three layers. These algorithms do the
-// same with single faces. The first one starts from the other side.
-const REPLACED = [
-  ["yauAngle", WIDE_YELLOW_CROSS, `U2 ${SINGLE_YELLOW_CROSS}`],
-  ["yauTShape", YELLOW_FACE.tShape, BIG_YELLOW_FACE.tShape],
-  ["yauBowTie", YELLOW_FACE.bowTie, BIG_YELLOW_FACE.bowTie],
-];
-
-const joinTopTurns = (moves) =>
-  moves.replace(
-    /^U('|2)? U2 ?/,
-    (_, suffix) => ({ "'": "U ", 2: "" })[suffix] ?? "U' "
-  );
-
-const useSingleFaces = (part) => {
-  const found = REPLACED.find(([, before]) => part.moves.includes(before));
-  if (!found) return part;
-  const [id, before, after] = found;
-  return {
-    ...part,
-    // The dot needs two algorithms, and only the second one is another.
-    note: { id: part.note.id === "fastDot" ? "yauDot" : id },
-    moves: joinTopTurns(part.moves.replace(before, after)),
-  };
-};
-
 // The stage, when it is done, what solves it, and whether white is on the left.
 const STAGE_SOLVERS = [
   ["bigFirst", areFirstCentresDone, solveFirstCentresPart],
@@ -430,16 +257,6 @@ const STAGE_SOLVERS = [
     solveEdgesPart,
   ],
 ];
-
-const holdWhite = (colours, isWhiteLeft) => {
-  const whiteFace = findCentre(colours, WHITE);
-  if (whiteFace === (isWhiteLeft ? "L" : WHITE)) return null;
-  if (!isWhiteLeft) {
-    return { note: { id: "whiteBelow" }, moves: holdWhiteBelow(big, colours) };
-  }
-  const moves = { D: "z", U: "z'", F: "y", B: "y'", R: "z2" }[whiteFace];
-  return { note: { id: "yauWhiteLeft" }, moves };
-};
 
 // No cube needs nearly this many parts for one stage.
 const MAX_PARTS = 40;
@@ -467,6 +284,7 @@ export const solveYau = (cube, lastStage = "yauRest") => {
     if (stage === lastStage) return parts;
   }
 
+  // Only one stage at a time, as single faces can leave the top turned.
   const solveRest = (stage, moves = "") =>
     solveFast(null, stage, {
       view: viewAsThree(turnColours(colours, moves)),
@@ -487,7 +305,9 @@ export const solveYau = (cube, lastStage = "yauRest") => {
     );
     add({ stage: "fastYellowCross", note: { id: "bigFlip" }, moves });
   }
-  solveRest("lastCorners").forEach(add);
+  for (const stage of ["fastYellowCross", "yellowFace", "lastCorners"]) {
+    solveRest(stage).forEach(add);
+  }
   if (areOddlyPlaced(viewAsThree(colours), YELLOW_EDGES)) {
     const { moves } = pickShortest(
       HOLDS.map((hold) => {

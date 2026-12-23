@@ -34,6 +34,8 @@ The solutions of the lessons after _Your faster solve_ also put pairs in at the 
 
 `src/lessons/hugeSolver.js` does the same for a 5×5, in about 430 moves. There it is the outer parts of the last edge that are the wrong way round in half of all solves.
 
+`src/lessons/hugeYauSolver.js` solves a 5×5 the faster way, in about 340 moves. It works like the one for the 4×4, and shares `yauTools.js` with it. Before the last two edges it counts whether the outer parts are swapped an odd number of times, because then only the long algorithm helps.
+
 ## The computer solver
 
 3×3 solving uses [Herbert Kociemba's two-phase algorithm](https://kociemba.org/cube.htm):

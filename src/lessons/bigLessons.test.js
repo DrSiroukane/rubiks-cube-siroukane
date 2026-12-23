@@ -4,6 +4,7 @@ import { getBigCube } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
 import { explanations } from "./en.js";
 import { solveHuge } from "./hugeSolver.js";
+import { solveHugeYau } from "./hugeYauSolver.js";
 import {
   getPuzzleSteps,
   getStageLayers,
@@ -14,6 +15,7 @@ import {
 import {
   BIG_STAGES,
   HUGE_STAGES,
+  HUGE_YAU_STAGES,
   YAU_STAGES,
   countStages,
   getStagesOf,
@@ -37,6 +39,13 @@ const PUZZLES = [
   { size: 4, level: 7, stages: BIG_STAGES, solve: solveBig, maxMoves: 500 },
   { size: 4, level: 9, stages: YAU_STAGES, solve: solveYau, maxMoves: 330 },
   { size: 5, level: 8, stages: HUGE_STAGES, solve: solveHuge, maxMoves: 650 },
+  {
+    size: 5,
+    level: 11,
+    stages: HUGE_YAU_STAGES,
+    solve: solveHugeYau,
+    maxMoves: 520,
+  },
 ];
 
 describe.each(PUZZLES)("$size x $size, level $level", (puzzle) => {
@@ -135,7 +144,7 @@ describe.each(PUZZLES)("$size x $size, level $level", (puzzle) => {
     for (const { id } of stages) expect(practised).toContain(id);
   });
 
-  it.skipIf(level === 9)("mixes a cube well", () => {
+  it.skipIf(level === 9 || level === 11)("mixes a cube well", () => {
     const getMean = (stage, count) => {
       const step = steps.find(({ mixedStage }) => mixedStage === stage.id);
       const counts = Array.from({ length: 20 }, () =>

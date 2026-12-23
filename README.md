@@ -58,6 +58,7 @@ The 5×5 cube:
 | Level | Goal             | What you learn                                                                                   |
 | ----- | ---------------- | ------------------------------------------------------------------------------------------------ |
 | **1** | Your first solve | The same plan with bigger centres and longer edges, mostly with moves that you know from the 4×4 |
+| **2** | Solve faster     | The Yau method again: the white cross comes first, and one join can finish up to three edges     |
 
 ## Run it yourself
 

@@ -1,5 +1,6 @@
 import * as moves3x3 from "../logic/moves3x3.js";
 import {
+  ADD_CORNER_PIECE,
   CORNER_CYCLE,
   CORNER_TWIST,
   FLIP_EDGE,
@@ -7,6 +8,7 @@ import {
   INSERT_CORNER_PIECE,
   INSERT_SIDE_PIECE,
   JOIN_LOWER,
+  JOIN_LOWER_LEFT,
   JOIN_UPPER,
   JOIN_UPPER_LEFT,
   LAST_EDGES,
@@ -18,6 +20,7 @@ import {
   PAIR_EDGES,
   PAIR_INSERTS,
   REPEATED,
+  SINGLE_LAST_EDGES,
   STUCK_PAIRS,
   SWAP_DIAGONAL_CORNERS,
   SWAP_EDGES,
@@ -33,6 +36,7 @@ import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
 import { solveYau } from "./yauSolver.js";
 import { solveHuge } from "./hugeSolver.js";
+import { solveHugeYau } from "./hugeYauSolver.js";
 import {
   makeCornersSolver,
   makeFullSolver,
@@ -182,7 +186,7 @@ export const PUZZLE_LEVELS = {
   2: [5, 6],
   3: [0, 1, 2, 3, 4, 10],
   4: [7, 9],
-  5: [8],
+  5: [8, 11],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -726,6 +730,155 @@ const HUGE_LESSONS = [
   },
 ];
 
+const HUGE_YAU_LESSONS = [
+  {
+    id: "hugeYauMeet",
+    level: 11,
+    steps: [
+      { id: "idea", shown: getStage("hugeYauThree").shown },
+      { id: "plan", shown: getStage("hugeYauEdges").shown },
+    ],
+  },
+  makeStageLesson(
+    "hugeYauThree",
+    [
+      { id: "middle", end: WHITE_LEFT, moves: ["M'", "r", "F'"] },
+      { id: "turnFirst", end: WHITE_LEFT, moves: ["U'", "M2 r2", "F"] },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "M' r F' r M' B",
+          "r2 M2 F r' M U",
+          "U r M' F' r' B'",
+          "M' r' L F' L' r2 B'",
+          "F' M2 r2 D' r F'",
+          "r M2 B' U M r' F",
+        ],
+      },
+    ],
+    11
+  ),
+  makeStageLesson(
+    "hugeYauSides",
+    [
+      { id: "corner", end: WHITE_LEFT, moves: ["r U r'", "U r U2 r'"] },
+      { id: "side", end: WHITE_LEFT, moves: ["r U M'", "U' r'", "U M"] },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "r U2 r'",
+          "r U r'",
+          ADD_CORNER_PIECE.back,
+          ADD_CORNER_PIECE.front,
+          INSERT_SIDE_PIECE,
+          `U' ${ADD_CORNER_PIECE.back}`,
+          `x L ${INSERT_SIDE_PIECE}`,
+          `x L U x' L' ${INSERT_SIDE_PIECE}`,
+        ],
+      },
+    ],
+    11
+  ),
+  makeStageLesson(
+    "hugeYauCross",
+    [
+      { id: "left", moves: ["d'", "L' U' L", "d", "F2"] },
+      {
+        id: "practice",
+        cases: [
+          `${JOIN_UPPER} U' F2`,
+          `${JOIN_LOWER} F2`,
+          `${JOIN_UPPER_LEFT} U F2`,
+          `${JOIN_LOWER_LEFT} F2`,
+          `U ${JOIN_LOWER} F2`,
+          `y ${JOIN_UPPER} U' F2`,
+          `R U' R' ${JOIN_LOWER_LEFT} F2`,
+        ],
+      },
+    ],
+    11
+  ),
+  makeStageLesson(
+    "hugeYauEdges",
+    [
+      { id: "left", moves: ["u", "L' U' L", "u'"] },
+      { id: "choose", moves: ["U", JOIN_UPPER] },
+      {
+        id: "practice",
+        cases: [
+          JOIN_UPPER,
+          JOIN_LOWER,
+          JOIN_UPPER_LEFT,
+          JOIN_LOWER_LEFT,
+          `y ${JOIN_LOWER}`,
+          `U' ${JOIN_UPPER}`,
+          `U R' U R ${JOIN_LOWER}`,
+          `${JOIN_UPPER} U y ${JOIN_LOWER_LEFT}`,
+        ],
+      },
+    ],
+    11
+  ),
+  makeStageLesson(
+    "hugeYauLast",
+    [
+      {
+        id: "swapped",
+        moves: [
+          "R U R'",
+          "r U2 x r U2 r U2 r' M",
+          "U2 l U2 r' U2 r U2 r' U2 r'",
+          "R U' R'",
+          PAIR_EDGES,
+        ],
+      },
+      {
+        id: "practice",
+        cases: [
+          PAIR_EDGES,
+          `y ${PAIR_EDGES}`,
+          `R U R' U' ${PAIR_EDGES}`,
+          `${TURN_EDGE_OVER} ${PAIR_EDGES}`,
+          FLIP_OUTER_PARTS,
+          `U ${FLIP_OUTER_PARTS}`,
+          `R U R' ${FLIP_OUTER_PARTS} R U' R' ${PAIR_EDGES}`,
+        ],
+      },
+    ],
+    11
+  ),
+  makeStageLesson(
+    "hugeYauRest",
+    [
+      { id: "lastEdges", moves: ["R U'", "R U R U R", "U' R' U' R2"] },
+      { id: "others" },
+      {
+        id: "practice",
+        cases: Object.values(SINGLE_LAST_EDGES).flatMap((algorithm) => [
+          algorithm,
+          `y ${algorithm}`,
+        ]),
+      },
+    ],
+    11
+  ),
+  {
+    id: "hugeYauSolve",
+    level: 11,
+    steps: [
+      {
+        id: "full",
+        goal: "hugeYauRest",
+        mixedStage: "hugeFirst",
+        showStages: true,
+        showPauses: true,
+      },
+    ],
+  },
+];
+
 export const LESSONS = [
   {
     id: "meet",
@@ -1202,6 +1355,7 @@ export const LESSONS = [
   ...BIG_LESSONS,
   ...YAU_LESSONS,
   ...HUGE_LESSONS,
+  ...HUGE_YAU_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -1250,6 +1404,15 @@ const BIG_LAYERS = {
     "UDLRFrlMxy",
   ],
   8: ["UDFBrlMxyz", "UDFBrlMxyz", "UDLRFudxyz", "URFLurlMxy", "UDLRFBxyz"],
+  11: [
+    "UDFBrlMxyz",
+    "UDLRFBrMyz",
+    "ULRFBrMxyz",
+    "UDLRFBudyz",
+    "UDLRFBudxy",
+    "URFLurlMxy",
+    "UDLRFBxyz",
+  ],
 };
 
 export const getStageLayers = (level, numDone) =>
@@ -1308,6 +1471,7 @@ const SOLVERS = {
   7: solveBig,
   8: solveHuge,
   9: solveYau,
+  11: solveHugeYau,
 };
 
 const getMoves = (lesson) => {

@@ -10,6 +10,7 @@ import {
   FLIP_OUTER_PARTS,
   INSERT_SIDE_PIECE,
   JOIN_LOWER,
+  JOIN_LOWER_LEFT,
   JOIN_UPPER,
   JOIN_UPPER_LEFT,
   LAST_EDGES,
@@ -29,9 +30,11 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { big, huge } from "./bigCube.js";
-import { areThreeWhiteEdgesDone, isWhiteCrossDone } from "./whiteEdges.js";
+import { bigWhiteEdges, hugeWhiteEdges } from "./whiteEdges.js";
 import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
+
+const { areThreeWhiteEdgesDone, isWhiteCrossDone } = bigWhiteEdges;
 
 const FACE_LETTERS = "UDLRFB";
 
@@ -542,6 +545,68 @@ export const HUGE_STAGES = [
   makeRestStage("hugeRest", huge),
 ];
 
+// The same for a 5x5. Two edges are left for the end, as they need other moves.
+const HUGE_JOINS = [...JOINS, JOIN_LOWER, JOIN_LOWER_LEFT];
+
+const [HUGE_YAU_THREE, HUGE_YAU_SIDES, HUGE_YAU_CROSS] = YAU_STAGES.slice(1);
+
+export const HUGE_YAU_STAGES = [
+  HUGE_STAGES[0],
+  {
+    ...HUGE_YAU_THREE,
+    id: "hugeYauThree",
+    isReached: ({ colours }) =>
+      huge.areFirstCentresDone(colours) &&
+      hugeWhiteEdges.areThreeWhiteEdgesDone(colours),
+    mixers: [...HUGE_YAU_THREE.mixers, "z M z'", "z M' z'", "z M2 z'"],
+  },
+  {
+    ...HUGE_YAU_SIDES,
+    id: "hugeYauSides",
+    isReached: ({ colours }) =>
+      huge.areCentresDone(colours) &&
+      hugeWhiteEdges.areThreeWhiteEdgesDone(colours),
+    mixers: [...HUGE_YAU_SIDES.mixers, "z M z'", `z ${INSERT_SIDE_PIECE} z'`],
+  },
+  {
+    ...HUGE_YAU_CROSS,
+    id: "hugeYauCross",
+    isReached: ({ colours }) => hugeWhiteEdges.isWhiteCrossDone(colours),
+    mixers: [
+      ...HUGE_YAU_CROSS.mixers,
+      JOIN_LOWER,
+      JOIN_LOWER_LEFT,
+      `F' ${JOIN_LOWER}`,
+    ],
+  },
+  {
+    id: "hugeYauEdges",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) =>
+      hugeWhiteEdges.isWhiteCrossDone(colours) &&
+      huge.countPairs(colours) >= 10,
+    mixers: fromEachSide(
+      ["R U R'", "R' U' R", "U"].flatMap((moves) =>
+        HUGE_JOINS.map((algorithm) => `${moves} ${algorithm}`)
+      )
+    ),
+  },
+  {
+    id: "hugeYauLast",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) =>
+      hugeWhiteEdges.isWhiteCrossDone(colours) && huge.areEdgesDone(colours),
+    // These only take the edges in front on the left and on the right apart.
+    mixers: [
+      PAIR_EDGES,
+      TURN_EDGE_OVER,
+      "U",
+      `R U R' ${FLIP_OUTER_PARTS} R U' R'`,
+    ],
+  },
+  { ...makeRestStage("hugeYauRest", huge), mixers: getMixers("corners") },
+];
+
 // The last stage of a big cube has all the stages of a 3x3. The faster way has the
 // cross already.
 const BIG_STAGES_IN_PARTS = [...BIG_STAGES.slice(0, -1), ...STAGES];
@@ -550,6 +615,10 @@ const YAU_STAGES_IN_PARTS = [
   ...FAST_STAGES.slice(1),
 ];
 const HUGE_STAGES_IN_PARTS = [...HUGE_STAGES.slice(0, -1), ...STAGES];
+const HUGE_YAU_STAGES_IN_PARTS = [
+  ...HUGE_YAU_STAGES.slice(0, -1),
+  ...FAST_STAGES.slice(1),
+];
 
 const ALL_STAGES = [
   ...STAGES,
@@ -562,6 +631,7 @@ const ALL_STAGES = [
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
+  ...HUGE_YAU_STAGES,
 ];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
@@ -582,6 +652,8 @@ export const getStagesOf = (ids) =>
     YAU_STAGES_IN_PARTS,
     HUGE_STAGES,
     HUGE_STAGES_IN_PARTS,
+    HUGE_YAU_STAGES,
+    HUGE_YAU_STAGES_IN_PARTS,
   ].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );

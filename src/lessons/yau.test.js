@@ -18,12 +18,13 @@ import {
   sortLetters,
   viewStickers,
 } from "./stages.js";
-import { splitWhiteEdges } from "./whiteEdges.js";
+import { bigWhiteEdges } from "./whiteEdges.js";
 import { solveYau } from "./yauSolver.js";
 import { makeCube as makeThree } from "../logic/moves3x3.js";
 
 const { CENTRES, EDGES, countPairs, isSolvedHoweverHeld, makeCube } = big;
 const { places, readColours, turnColours } = big;
+const { splitWhiteEdges } = bigWhiteEdges;
 
 const SOLVED = readColours(makeCube(""));
 

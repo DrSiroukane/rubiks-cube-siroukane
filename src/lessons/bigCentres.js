@@ -45,6 +45,30 @@ export const makeBigTools = ({ places, turnColours }) => {
   return { numbers, prepare };
 };
 
+// These moves bring a piece from the front. The same moves backwards bring it from
+// the back, and with half turns from below.
+const TO_THE_BACK = {
+  r: "r'",
+  "r'": "r",
+  l: "l'",
+  "l'": "l",
+  M: "M'",
+  "M'": "M",
+};
+
+export const fromEverySide = (algorithm) => {
+  const change = (turn) =>
+    algorithm
+      .split(" ")
+      .map((move) => (move in TO_THE_BACK ? turn(move) : move))
+      .join(" ");
+  return [
+    algorithm,
+    change((move) => TO_THE_BACK[move]),
+    change((move) => `${move[0]}2`),
+  ];
+};
+
 // The other four centres make a ring. With white on the left, it goes from the
 // top over the front, and this is how to bring each one to the top.
 const RING = ["U", "F", "D", "B"];

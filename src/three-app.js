@@ -7,6 +7,7 @@ import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast, solveFully } from "./lessons/fastSolver";
 import { solveBig } from "./lessons/bigSolver";
 import { solveHuge } from "./lessons/hugeSolver";
+import { solveHugeYau } from "./lessons/hugeYauSolver";
 import { solveYau } from "./lessons/yauSolver";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
@@ -61,7 +62,7 @@ const SOLVERS = {
   2: { beginner: solveMini, fast: solveMiniFast },
   3: { beginner: solveLikeBeginner, fast: solveFast, full: solveFully },
   4: { beginner: solveBig, fast: solveYau },
-  5: { beginner: solveHuge },
+  5: { beginner: solveHuge, fast: solveHugeYau },
 };
 
 const threeApp = ({

@@ -20,7 +20,10 @@ const ADVICE = {
     { id: "bigStages", from: 180_000, levels: [7, 9] },
     { id: "whiteEdgesFirst", from: 0, levels: [9, 7] },
   ],
-  5: [{ id: "bigStages", from: 0, levels: [8] }],
+  5: [
+    { id: "bigStages", from: 360_000, levels: [8, 11] },
+    { id: "whiteEdgesFirst", from: 0, levels: [11, 8] },
+  ],
 };
 
 // Gives nothing until there are enough solves. The step is missing when all the

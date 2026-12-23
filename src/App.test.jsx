@@ -578,8 +578,12 @@ describe("move player", () => {
 
   it("also shows it for a 5x5", async () => {
     await openScreen("5x5 cube", "?animationSpeed=100");
-    // There is only one way to solve it.
-    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText("Method")).getAllByRole("option")
+    ).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "fast" },
+    });
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(200);
     fireEvent.click(screen.getByText("Solve"));
@@ -1209,7 +1213,12 @@ describe("main menu", () => {
     await wait(100);
     expect(countPieces()).toBe(NUM_PIECES[5]);
     const lesson = screen.getByLabelText("Lesson");
-    expect(within(lesson).getAllByRole("option")).toHaveLength(7);
+    expect(within(lesson).getAllByRole("option")).toHaveLength(15);
+    fireEvent.change(lesson, { target: { value: "hugeYauSolve" } });
+    await wait(100);
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(7);
     fireEvent.change(lesson, { target: { value: "hugeSolve" } });
     await wait(100);
     expect(

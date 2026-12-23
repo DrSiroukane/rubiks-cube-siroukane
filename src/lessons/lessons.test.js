@@ -116,7 +116,8 @@ describe("texts", () => {
     "has valid words for %s",
     (_name, step) => {
       const { title, text, notes } = lessonTexts[step.lesson.id].steps[step.id];
-      expect(title).toBeTruthy();
+      // A title is only plain text.
+      expect(title).toMatch(/^[^`]+$/);
       expect(text.length).toBeGreaterThan(0);
       expect(notes?.length).toBe(step.moves?.length);
       for (const words of [...text, ...(notes ?? [])]) {

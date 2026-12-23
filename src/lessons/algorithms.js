@@ -113,15 +113,30 @@ export const SWAP_EDGES = "r2 F2 U2 r2 R2 U2 F2 r2";
 // at a corner of the centre, or one next to its middle.
 export const INSERT_CORNER_PIECE = "r U l' U' r' U l";
 export const INSERT_SIDE_PIECE = "r U M' U' r' U M";
+// Also one piece at a corner of the centre, but the left side never turns.
+export const ADD_CORNER_PIECE = {
+  back: "r U r' U r U2 r'",
+  front: "r U2 r' U' r U' r'",
+};
 
 // Joins an outer part to the middle of the edge on the right, and puts that edge
 // away. The part comes from the left, from the upper or the lower half.
 export const JOIN_UPPER = "u' R U R' u";
 export const JOIN_LOWER = "d R U R' d'";
-// The same as the first one, for the edge on the left.
+// The same for the edge on the left.
 export const JOIN_UPPER_LEFT = "u L' U' L u'";
+export const JOIN_LOWER_LEFT = "d' L' U' L d";
 
 // Turns the outer parts of the edge in front over, and keeps the middle. It is
 // FLIP_EDGE with one M, as a 5x5 has a middle layer.
 export const FLIP_OUTER_PARTS =
   "r U2 x r U2 r U2 r' M U2 l U2 r' U2 r U2 r' U2 r'";
+
+// 5x5: the last edges of Level 2, but only with single faces. There, M would have
+// to be three layers.
+export const SINGLE_LAST_EDGES = {
+  frontToRight: "R U' R U R U R U' R' U' R2",
+  frontToLeft: "R2 U R U R' U' R' U' R' U R'",
+  opposite: "R2 U2 R U2 R2 U2 R2 U2 R U2 R2",
+  neighbours: "R' U' R U' R U R U' R' U R U R2 U' R' U2",
+};

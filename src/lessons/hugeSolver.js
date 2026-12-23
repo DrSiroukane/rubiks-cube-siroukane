@@ -13,6 +13,7 @@ import { finishTwisting, solveLikeBeginner } from "./beginnerSolver.js";
 import {
   applySources,
   byCost,
+  fromEverySide,
   holdWhiteBelow,
   makeBigTools,
   makeCentreSolver,
@@ -34,30 +35,6 @@ const {
 } = huge;
 
 const { prepare } = makeBigTools(huge);
-
-// These moves bring a piece from the front. The same moves backwards bring it from
-// the back, and with half turns from below.
-const TO_THE_BACK = {
-  r: "r'",
-  "r'": "r",
-  l: "l'",
-  "l'": "l",
-  M: "M'",
-  "M'": "M",
-};
-
-const fromEverySide = (algorithm) => {
-  const change = (turn) =>
-    algorithm
-      .split(" ")
-      .map((move) => (move in TO_THE_BACK ? turn(move) : move))
-      .join(" ");
-  return [
-    algorithm,
-    change((move) => TO_THE_BACK[move]),
-    change((move) => `${move[0]}2`),
-  ];
-};
 
 const { solveFirstCentresPart, solveSideCentresPart } = makeCentreSolver(
   huge,

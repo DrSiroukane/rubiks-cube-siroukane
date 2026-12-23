@@ -89,7 +89,7 @@ export const yauLessons = {
         ],
       },
       turnFirst: {
-        title: "Bring a half where `r` is",
+        title: "Bring a half to the right place",
         text: [
           "`r` reaches four places: in front and at the back, on top and below. A half that is somewhere else has to go there first.",
           "Here one half is on top on the right side. The other one is in front, below.",
