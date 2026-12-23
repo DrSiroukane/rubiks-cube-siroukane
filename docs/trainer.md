@@ -6,7 +6,7 @@ The trainer is on the **Practise** tab. Choose the 3x3 or the 2x2. It shows a ra
 
 ## Which cases
 
-There are 82 cases of the 3x3, the ones that [Level 2 to Level 4](lessons.md) teach, and the 12 cases of the faster method of the 2x2. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the first pack if you have not seen any. Each cube has its own choice.
+There are 115 cases of the 3x3, the ones that [Level 2 to Level 4 and the extra level](lessons.md) teach, and the 12 cases of the faster method of the 2x2. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the first pack if you have not seen any. Each cube has its own choice.
 
 Each case has a level from 0 to 4:
 

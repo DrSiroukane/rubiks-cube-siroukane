@@ -1,5 +1,5 @@
-// The cases of the algorithm trainer: the last layer of Levels 2 to 4, and the
-// faster method of the 2x2.
+// The cases of the algorithm trainer: the last layer of Levels 2 to 4 and of the
+// extra level, and the faster method of the 2x2.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import {
   LAST_EDGES,
@@ -12,9 +12,19 @@ import {
   YELLOW_CROSS,
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
-import { solveFast, solveFully, solveSmoothly } from "../lessons/fastSolver.js";
-import { PACKS, TOP_PACK_NAMES } from "../lessons/lessons.js";
+import {
+  solveFast,
+  solveFully,
+  solveSmoothly,
+  solveTopCorners,
+} from "../lessons/fastSolver.js";
+import {
+  CORNER_PACK_NAMES,
+  PACKS,
+  TOP_PACK_NAMES,
+} from "../lessons/lessons.js";
 import { solveMiniFast } from "../lessons/miniSolver.js";
+import { TOP_CORNERS } from "../lessons/topCorners.js";
 import { WHOLE_TOP } from "../lessons/wholeTop.js";
 import {
   HOLDS,
@@ -35,6 +45,7 @@ const SETS = {
   lastEdges: LAST_EDGES,
   lastPieces: LAST_PIECES,
   wholeTop: WHOLE_TOP,
+  topCorners: TOP_CORNERS,
   miniTop: MINI_TOP,
   miniEnds: MINI_ENDS,
 };
@@ -57,7 +68,14 @@ export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
 
 export const TRAINER_CASES = TRAINER_SETS.flatMap(({ cases }) => cases);
 
-const findSteps = (stageId, packs) =>
+// The sets that are split into the packs of the lessons.
+const SET_PACKS = {
+  lastPieces: PACKS,
+  wholeTop: TOP_PACK_NAMES,
+  topCorners: CORNER_PACK_NAMES,
+};
+
+const findSteps = ([stageId, packs]) =>
   Object.fromEntries(
     Object.entries(packs).flatMap(([lessonId, names]) =>
       names.map((name) => [`${stageId}/${name}`, `${lessonId}/${name}`])
@@ -67,8 +85,7 @@ const findSteps = (stageId, packs) =>
 // The step that teaches a case, if it is not in the lesson of its stage.
 const LESSON_STEPS = {
   "fastYellowCross/line": "yellowCross/line",
-  ...findSteps("lastPieces", PACKS),
-  ...findSteps("wholeTop", TOP_PACK_NAMES),
+  ...Object.assign({}, ...Object.entries(SET_PACKS).map(findSteps)),
 };
 
 export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;
@@ -77,9 +94,7 @@ export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;
 // of the lessons.
 export const TRAINER_GROUPS = TRAINER_SETS.flatMap(
   ({ stageId, cubeSize, cases }) => {
-    const packIds = Object.keys(
-      { lastPieces: PACKS, wholeTop: TOP_PACK_NAMES }[stageId] ?? {}
-    );
+    const packIds = Object.keys(SET_PACKS[stageId] ?? {});
     if (packIds.length === 0) return { lessonId: stageId, cubeSize, cases };
     return packIds.map((lessonId) => ({
       lessonId,
@@ -132,6 +147,7 @@ export const pickCase = (ids, results, previousId, random = Math.random) => {
 const SOLVERS = {
   lastPieces: solveSmoothly,
   wholeTop: solveFully,
+  topCorners: solveTopCorners,
   miniTop: solveMiniFast,
   miniEnds: solveMiniFast,
 };

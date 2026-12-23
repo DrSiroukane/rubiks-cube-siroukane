@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { STEPS } from "./lessons/lessons";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
 const fake = vi.hoisted(() => ({ renderers: [], loadError: null }));
@@ -626,9 +627,7 @@ describe("lessons", () => {
       click("Next");
       numSteps++;
     }
-    expect(
-      screen.getByText("Solve with everything you know")
-    ).toBeInTheDocument();
+    expect(screen.getByText("Use what the cube gives you")).toBeInTheDocument();
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
@@ -809,6 +808,24 @@ describe("lessons", () => {
     ).toBeInTheDocument();
   });
 
+  it("is finished without the extra level", () => {
+    const doneSteps = STEPS.filter(({ lesson }) => lesson.level <= 4).map(
+      ({ key }) => key
+    );
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ lastStep: doneSteps[0], doneSteps })
+    );
+    openApp();
+    const getPercentage = () =>
+      screen
+        .getByRole("progressbar", { name: "3x3 cube" })
+        .getAttribute("aria-valuenow");
+    expect(getPercentage()).toBe("100");
+    expect(screen.getByText("Extra: Corners in one go")).toBeInTheDocument();
+    expect(screen.getByText("0 of 9 lessons done")).toBeInTheDocument();
+  });
+
   it("shows which stages are done during a full solve", async () => {
     await openLesson("solve");
     const stages = within(screen.getByLabelText("Stages")).getAllByRole(
@@ -978,7 +995,7 @@ describe("algorithm trainer", () => {
     await goBack();
     fireEvent.click(screen.getAllByText("3x3", { selector: "button" })[0]);
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 82 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 115 cases chosen")).toBeInTheDocument();
   });
 
   it("does not offer a review before there is something to repeat", () => {
@@ -1038,10 +1055,10 @@ describe("algorithm trainer", () => {
     openApp();
     openTab("Practise");
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 82 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 115 cases chosen")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
     fireEvent.click(screen.getByText("Antisune"));
-    expect(screen.getByText("4 of 82 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("4 of 115 cases chosen")).toBeInTheDocument();
     for (const name of ["Line", "L shape", "Only the centre", "Antisune"]) {
       fireEvent.click(screen.getByText(name));
     }
@@ -1049,9 +1066,9 @@ describe("algorithm trainer", () => {
 
     const pack = "Top 2: wide Sunes";
     fireEvent.click(screen.getByLabelText(`Choose all: ${pack}`));
-    expect(screen.getByText("6 of 82 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("6 of 115 cases chosen")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(`Choose none: ${pack}`));
-    expect(screen.getByText("0 of 82 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("0 of 115 cases chosen")).toBeInTheDocument();
   });
 });
 

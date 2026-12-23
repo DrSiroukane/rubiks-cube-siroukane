@@ -19,7 +19,7 @@ import {
   countDoneSteps,
   countExercisesLeft,
   getNextStep,
-  getPuzzleSteps,
+  isExtra,
   isLessonDone,
 } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
@@ -104,8 +104,10 @@ const PuzzleCard = ({ size, lastLevel, doneSteps, onOpenStep }) => {
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[size].includes(level)
   );
+  const needed = lessons.filter((lesson) => !isExtra(lesson));
   const percentage = Math.round(
-    (100 * countDoneSteps(lessons, doneSteps)) / getPuzzleSteps(size).length
+    (100 * countDoneSteps(needed, doneSteps)) /
+      needed.flatMap(({ steps }) => steps).length
   );
   return (
     <Card>

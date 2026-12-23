@@ -30,13 +30,14 @@ It is made for phones first, and also works on a tablet or a computer. There is 
 
 The 3×3 cube:
 
-| Level | Goal               | What you learn                                                                                  |
-| ----- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| **0** | Know the cube      | How the cube works, and how to read moves                                                       |
-| **1** | Your first solve   | The beginner method, in seven stages                                                            |
-| **2** | Solve faster       | A short white cross, corner and edge pairs, 16 algorithms for the last layer, and looking ahead |
-| **3** | Finish in one go   | All 21 PLL cases, in five small packs                                                           |
-| **4** | All yellow at once | All 57 OLL cases, in eleven packs made from the same parts                                      |
+| Level     | Goal               | What you learn                                                                                   |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| **0**     | Know the cube      | How the cube works, and how to read moves                                                        |
+| **1**     | Your first solve   | The beginner method, in seven stages                                                             |
+| **2**     | Solve faster       | A short white cross, corner and edge pairs, 16 algorithms for the last layer, and looking ahead  |
+| **3**     | Finish in one go   | All 21 PLL cases, in five small packs                                                            |
+| **4**     | All yellow at once | All 57 OLL cases, in eleven packs made from the same parts                                       |
+| **Extra** | Corners in one go  | Optional: all 40 COLL cases, which leave only the last edges, in seven packs, one for each shape |
 
 The 2×2 cube:
 

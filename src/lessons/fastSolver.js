@@ -1,4 +1,5 @@
-// Solves a cube the way the lessons of Level 2 and Level 3 teach it.
+// Solves a cube the way the lessons of Level 2 to Level 4 and the extra level teach
+// it.
 import {
   LAST_EDGES,
   LAST_PIECES,
@@ -23,6 +24,7 @@ import {
   solveInStages,
 } from "./solverTools.js";
 import {
+  CORNER_STAGES,
   FAST_STAGES,
   FULL_STAGES,
   MIDDLE_EDGES,
@@ -34,6 +36,7 @@ import {
   sortLetters,
 } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
+import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
 
 const middleEdges = MIDDLE_EDGES.map(sortLetters);
@@ -395,25 +398,88 @@ const findTopMoves = () =>
 
 let topMoves;
 
+// Which colours the corners on top show, and where. Only how the colours follow
+// each other counts, so turning the top at the end changes nothing.
+const getCornersKey = (view) => {
+  const stickers = YELLOW_CORNERS.flatMap((name) => {
+    const faces = view[sortLetters(name)];
+    const place = sortLetters(Object.values(faces));
+    return Object.entries(faces).map(([letter, face]) => ({
+      place: place + face,
+      colour: "FRBL".indexOf(letter),
+    }));
+  }).sort((a, b) => (a.place < b.place ? -1 : 1));
+  const first = stickers.find(({ colour }) => colour >= 0).colour;
+  return stickers
+    .map(({ place, colour }) =>
+      colour < 0 ? `${place}U` : place + ((colour - first + 4) % 4)
+    )
+    .join();
+};
+
+const findCornerMoves = () =>
+  new Map(
+    Object.entries(TOP_CORNERS).flatMap(([name, algorithm]) =>
+      TOP_TURNS.map((turn) => join(turn, algorithm)).map((moves) => [
+        getCornersKey(turnStickers(SOLVED_TOP, invert(moves))),
+        { name, moves },
+      ])
+    )
+  );
+
+let cornerMoves;
+
+// Gives nothing if the algorithm for this case is not known.
+const findTopCornersPart = (view, knownNames) => {
+  cornerMoves ??= findCornerMoves();
+  const { name, moves } = cornerMoves.get(getCornersKey(view)) ?? {};
+  if (!knownNames.includes(name)) return null;
+  const moved = turnStickers(view, moves);
+  const lastTurn = findTurns(moved, TOP_TURNS, (turned) =>
+    reaches("topCorners", turned, "")
+  );
+  return { note: { id: "topCorners", name }, moves: join(moves, lastTurn) };
+};
+
+// How the packs of the extra level solve a cube. Two algorithms like Level 2 if
+// the case is not known.
+export const makeCornersSolver = (knownNames) => {
+  const partSolvers = {
+    ...PART_SOLVERS,
+    pairs: solveFreePairsPart,
+    topCorners: (view) =>
+      findTopCornersPart(view, knownNames) ??
+      (reaches("yellowFace", view, "")
+        ? solveLastCornersPart(view)
+        : solveYellowFacePart(view)),
+  };
+  return (cube, lastStage) =>
+    solveInStages(cube, CORNER_STAGES, partSolvers, lastStage);
+};
+
+export const solveTopCorners = makeCornersSolver(Object.keys(TOP_CORNERS));
+
 // One algorithm if it is known, or else the yellow cross first like Level 2.
-const makeWholeTopSolver = (knownNames) => (view) => {
+// With a yellow cross, the corners can be done at the same time.
+const makeWholeTopSolver = (knownNames, knownCorners) => (view) => {
+  const hasCross = reaches("fastYellowCross", view, "");
+  const cornersPart = hasCross && findTopCornersPart(view, knownCorners);
+  if (cornersPart) return cornersPart;
   topMoves ??= findTopMoves();
   const { name, moves } = topMoves.get(getTopKey(view)) ?? {};
   if (knownNames.includes(name)) {
     return { note: { id: "wholeTop", name }, moves };
   }
-  return reaches("fastYellowCross", view, "")
-    ? solveYellowFacePart(view)
-    : solveYellowCrossPart(view);
+  return hasCross ? solveYellowFacePart(view) : solveYellowCrossPart(view);
 };
 
 // Everything that the lessons teach. Only the names of the algorithms for the
-// whole top that are known.
-export const makeFullSolver = (knownNames) => {
+// whole top that are known, and those of the extra level.
+export const makeFullSolver = (knownNames, knownCorners = []) => {
   const partSolvers = {
     ...PART_SOLVERS,
     pairs: solveFreePairsPart,
-    wholeTop: makeWholeTopSolver(knownNames),
+    wholeTop: makeWholeTopSolver(knownNames, knownCorners),
     lastPieces: makeLastPiecesSolver(Object.keys(LAST_PIECES)),
   };
   return (cube, lastStage) =>
@@ -421,3 +487,8 @@ export const makeFullSolver = (knownNames) => {
 };
 
 export const solveFully = makeFullSolver(Object.keys(WHOLE_TOP));
+
+export const solveWithCorners = makeFullSolver(
+  Object.keys(WHOLE_TOP),
+  Object.keys(TOP_CORNERS)
+);

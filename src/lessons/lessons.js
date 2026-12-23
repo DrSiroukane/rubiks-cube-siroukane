@@ -34,14 +34,17 @@ import { solveBig } from "./bigSolver.js";
 import { solveYau } from "./yauSolver.js";
 import { solveHuge } from "./hugeSolver.js";
 import {
+  makeCornersSolver,
   makeFullSolver,
   makeSmoothSolver,
   solveFast,
   solveFully,
   solveSmoothly,
+  solveWithCorners,
 } from "./fastSolver.js";
 import { solveMini, solveMiniFast } from "./miniSolver.js";
 import { turnStickers } from "./stickerMoves.js";
+import { CORNER_PACKS, TOP_CORNERS } from "./topCorners.js";
 import { TOP_PACKS, WHOLE_TOP } from "./wholeTop.js";
 import {
   ALL_STICKERS,
@@ -159,13 +162,33 @@ const makeTopLesson = ([id, pack]) => ({
   ),
 });
 
+export const CORNER_PACK_NAMES = Object.fromEntries(
+  Object.entries(CORNER_PACKS).map(([id, pack]) => [id, Object.keys(pack)])
+);
+
+const makeCornersLesson = ([id, pack]) => ({
+  id,
+  level: 10,
+  solve: makeCornersSolver(getKnownNames(CORNER_PACK_NAMES, id)),
+  steps: makePackSteps(
+    Object.entries(pack).map(([name, moves]) => ({ id: name, moves })),
+    Object.keys(pack).map((name) => TOP_CORNERS[name]),
+    "topCorners"
+  ),
+});
+
 // The levels of each size of cube, which are also in en.js.
 export const PUZZLE_LEVELS = {
   2: [5, 6],
-  3: [0, 1, 2, 3, 4],
+  3: [0, 1, 2, 3, 4, 10],
   4: [7, 9],
   5: [8],
 };
+
+// Nobody has to do these, so a cube is finished without them.
+const EXTRA_LEVELS = [10];
+
+export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
 // In the order in which the lessons follow each other.
 export const LEVELS = [3, 2, 4, 5].flatMap((size) => PUZZLE_LEVELS[size]);
@@ -1152,6 +1175,29 @@ export const LESSONS = [
       },
     ],
   },
+  {
+    id: "topCorners",
+    level: 10,
+    steps: [
+      { id: "goal", setup: invertAlgorithm(TOP_CORNERS.tSame) },
+      { id: "colours", setup: invertAlgorithm(TOP_CORNERS.twoMixed) },
+    ].map((step) => ({ shown: getStage("topCorners").shown, ...step })),
+  },
+  ...Object.entries(CORNER_PACKS).map(makeCornersLesson),
+  {
+    id: "solveWithCorners",
+    level: 10,
+    solve: solveWithCorners,
+    steps: [
+      {
+        id: "full",
+        goal: SOLVED,
+        mixedStage: "cross",
+        showStages: true,
+        showPauses: true,
+      },
+    ],
+  },
   ...MINI_LESSONS,
   ...BIG_LESSONS,
   ...YAU_LESSONS,
@@ -1179,6 +1225,7 @@ const LESSONS_WITH_MIDDLE = [
   // From the first pack with a middle layer.
   "wholeTop",
   "solveFully",
+  "solveWithCorners",
   ...Object.keys(TOP_PACKS).slice(
     Object.values(TOP_PACKS).findIndex((pack) =>
       Object.values(pack).flat().join().includes("M")

@@ -30,6 +30,7 @@ import {
 } from "./algorithms.js";
 import { big, huge } from "./bigCube.js";
 import { areThreeWhiteEdgesDone, isWhiteCrossDone } from "./whiteEdges.js";
+import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
 
 const FACE_LETTERS = "UDLRFB";
@@ -332,6 +333,24 @@ export const FULL_STAGES = [
   PLL_STAGES.at(-1),
 ];
 
+// The extra level does the yellow face and the last corners together.
+export const CORNER_STAGES = [
+  ...FAST_STAGES.slice(0, 3),
+  {
+    id: "topCorners",
+    shown: SHOWN_LAST_CORNERS,
+    isReached: areSolved(SHOWN_LAST_CORNERS),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([
+        ...Object.values(YELLOW_FACE),
+        ...Object.values(TOP_CORNERS),
+      ]),
+    ],
+  },
+  FAST_STAGES.at(-1),
+];
+
 // On a 2x2 the corners only have to match each other.
 const amongCorners = (isReached) => (locations) =>
   isReached(nameAfterCentres(placeCentres(locations, WHITE_CORNERS[0])));
@@ -537,6 +556,7 @@ const ALL_STAGES = [
   ...FAST_STAGES,
   PLL_STAGES.at(-1),
   FULL_STAGES[2],
+  CORNER_STAGES[3],
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
   ...BIG_STAGES,
@@ -553,6 +573,7 @@ export const getStagesOf = (ids) =>
     FAST_STAGES,
     PLL_STAGES,
     FULL_STAGES,
+    CORNER_STAGES,
     MINI_STAGES,
     FAST_MINI_STAGES,
     BIG_STAGES,

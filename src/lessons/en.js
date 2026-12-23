@@ -1,10 +1,11 @@
 // All the words of the lessons. To add a language, translate this file.
-// Moves go between backticks. The words of Level 4 are in enWholeTop.js,
-// those of the 2x2 in enMini.js, those of the 4x4 in enBig.js and enYau.js, and
-// those of the 5x5 in enHuge.js.
+// Moves go between backticks. The words of Level 4 are in enWholeTop.js, those of
+// the extra level in enCorners.js, those of the 2x2 in enMini.js, those of the 4x4
+// in enBig.js and enYau.js, and those of the 5x5 in enHuge.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
+import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 import { makeYauExplanations, yauLessons } from "./enYau.js";
 
@@ -21,6 +22,7 @@ export const ui = {
     "4x4: Your first solve",
     "5x5: Your first solve",
     "4x4: Solve faster",
+    "Extra: Corners in one go",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -152,6 +154,7 @@ export const trainer = {
     lastEdges: "Put the last edges in their places.",
     lastPieces: "Finish the cube with one algorithm.",
     wholeTop: "Turn the whole top yellow with one algorithm.",
+    topCorners: "Turn the top yellow and solve its corners in one go.",
     miniTop: "Turn the whole top yellow.",
     miniEnds: "Finish both layers with one algorithm.",
   },
@@ -191,6 +194,12 @@ export const trainer = {
     ...Object.fromEntries(
       Object.entries(topCases).map(([name, { title }]) => [
         `wholeTop/${name}`,
+        title,
+      ])
+    ),
+    ...Object.fromEntries(
+      Object.entries(cornerCases).map(([name, { title }]) => [
+        `topCorners/${name}`,
         title,
       ])
     ),
@@ -471,6 +480,7 @@ export const explanations = {
     "Every side has a pair, always on the left. Do `L' U' L U'`, then the J with the left hand, then `U2 L' U L`.",
 
   ...topExplanations,
+  ...cornerExplanations,
   ...makeMiniExplanations(nameColours),
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
@@ -1966,6 +1976,7 @@ export const lessons = {
   },
 
   ...topLessons,
+  ...cornerLessons,
   ...miniLessons,
   ...bigLessons,
   ...yauLessons,

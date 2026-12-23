@@ -64,6 +64,7 @@ const STAGES_BY_LEVEL = {
   7: BIG_STAGES,
   8: HUGE_STAGES,
   9: YAU_STAGES,
+  10: FULL_STAGES,
 };
 
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (

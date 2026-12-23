@@ -2,13 +2,14 @@
 
 [← Back to the README](../README.md)
 
-The 3×3 has five levels:
+The 3×3 has five levels, and an extra one:
 
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
 - **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms. It ends with two lessons for a smoother solve: pairs at all four places, and looking ahead.
 - **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in five packs that belong together, and use as few new parts as possible. For a case that the learner does not know yet, the two steps of Level 2 always work.
 - **Level 4** — turn the whole top yellow in one go (OLL). All 57 cases, in eleven packs that are made from the same parts: the four moves, a Sune with two layers, two yellow crosses, and so on. It ends with a full solve.
+- **Extra** — when the yellow cross is already there, turn the top yellow and solve its corners in one go (COLL). All 40 cases, of which seven are known from Level 2. The others come in seven packs, one for each shape. Most of them are made from the Sune, the headlights and the corner moves of Level 1. Nobody needs this level, so it does not count for the progress of the 3×3.
 
 The 2×2 has two:
 
@@ -35,13 +36,15 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                |
 | `src/lessons/en.js`             | All the words. Translate this file to add a language      |
 | `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`             |
+| `src/lessons/enCorners.js`      | The words of the extra level, which belong to `en.js`     |
 | `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`             |
 | `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts         |
+| `src/lessons/topCorners.js`     | The algorithms of the extra level, split into their parts |
 | `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done |
 | `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use       |
 | `src/lessons/progress.js`       | What the browser remembers                                |
 | `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part  |
-| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4                           |
+| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4 and the extra level       |
 | `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                |
 | `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                            |
 | `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`             |
@@ -66,7 +69,7 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 
 A 2×2 is a 3×3 of which only the corners count. So it uses the same moves, stages and solvers, and only the corners are drawn. The edges and the centres still exist in the data, but nothing may depend on them: `R L'` only turns the whole 2×2, while it mixes the edges and the centres. `placeCentres` in `stages.js` puts the centres where they belong around one corner, and then the rest works like on a 3×3.
 
-`PUZZLE_LEVELS` in `lessons.js` says which levels belong to which cube.
+`PUZZLE_LEVELS` in `lessons.js` says which levels belong to which cube, and `EXTRA_LEVELS` which ones a cube is finished without.
 
 ## How the 4×4 and the 5×5 work
 
@@ -81,8 +84,8 @@ There are more layers than buttons that fit on a phone. So `BIG_LAYERS` in `less
 3. Add the pack to `PACKS` and `LESSONS` in `src/lessons/lessons.js`, its words to `src/lessons/en.js`, and the names of the cases to `trainer.cases`. The help in a pack only uses the algorithms up to that pack.
 4. Write your own words, and add a test for what they say about the cube.
 
-The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their words need less, because each case has one description that the lesson, the solver and the trainer share. `wholeTop.test.js` checks that each description fits its case and no other one, out of all 215 ways the top can look.
+The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their words need less, because each case has one description that the lesson, the solver and the trainer share. `wholeTop.test.js` checks that each description fits its case and no other one, out of all 215 ways the top can look. The packs of the extra level work the same way, with `CORNER_PACKS` in `src/lessons/topCorners.js`, `enCorners.js` and `topCorners.test.js`. An algorithm for them must keep the yellow cross.
 
 ## Add a language
 
-Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js` and `src/lessons/enHuge.js`. The app only has English for now, so a second language also needs a way to choose it.
+Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enCorners.js`, `src/lessons/enMini.js`, `src/lessons/enBig.js`, `src/lessons/enYau.js` and `src/lessons/enHuge.js`. The app only has English for now, so a second language also needs a way to choose it.
