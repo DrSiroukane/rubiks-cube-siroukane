@@ -13,7 +13,6 @@ import {
 } from "./algorithms.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
-  LESSONS,
   SOLVED,
   STEPS,
   isGoalReached,
@@ -180,7 +179,6 @@ describe("steps", () => {
 
   it("only practises what has a goal", () => {
     for (const step of STEPS.filter(isPractice)) expect(step.goal).toBeTruthy();
-    expect(LESSONS.at(-1).id).toBe("countPairs");
   });
 });
 
@@ -603,6 +601,47 @@ describe("what the lessons say", () => {
     expect(locateStickers(makeCube(v.replace("U' y", "d'")))).toEqual(
       locateStickers(makeCube(v))
     );
+  });
+
+  it.each([
+    ["firstGs", "look", { F: "right", R: null, B: null, L: "corners" }],
+    ["firstGs", "gFront", { F: "right", R: null, B: null, L: "corners" }],
+    ["firstGs", "gRightBack", { F: null, R: "right", B: null, L: "corners" }],
+    ["firstGs", "nRight", { F: "right", R: "right", B: "right", L: "right" }],
+    ["lastGs", "look", { F: null, R: null, B: "left", L: "corners" }],
+    ["lastGs", "gBack", { F: null, R: null, B: "left", L: "corners" }],
+    ["lastGs", "gRightFront", { F: null, R: "left", B: null, L: "corners" }],
+    ["lastGs", "nLeft", { F: "left", R: "left", B: "left", L: "left" }],
+  ])("%s/%s: the stickers match where it says", (lessonId, id, expected) => {
+    const cube = makeStepCube(getStep(lessonId, id));
+    expect(getMatches(cube)).toEqual(expected);
+    if (lessonId === "firstGs" && id === "look") {
+      expect(getSideOnTop(cube, "L")[0]).toBe("L");
+    }
+  });
+
+  it("firstGs, lastGs: the Gs are made from each other", () => {
+    const { gFront, gRightBack, gBack, gRightFront } = LAST_PIECES;
+    const turnOtherWay = (algorithm) =>
+      algorithm.replace(/([A-Z])(['2]?)/g, (_, face, suffix) =>
+        suffix === "2" ? `${face}2` : face + (suffix ? "" : "'")
+      );
+    expect(turnOtherWay(gFront)).toBe(gBack);
+    expect(turnOtherWay(gRightBack)).toBe(gRightFront);
+    const [first, ...others] = parseAlgorithm(invertAlgorithm(gFront)).map(
+      formatMove
+    );
+    // The top and the bottom turn together, so their order does not matter.
+    expect([...others, first].join(" ").replace("D' U", "U D'")).toBe(
+      gRightBack
+    );
+  });
+
+  it("firstGs, lastGs: the Ns have a J inside", () => {
+    const { nRight, nLeft, jRight, jLeft } = LAST_PIECES;
+    expect(nRight).toBe(`R U R' U ${jRight} U2 R U' R'`);
+    expect(nLeft).toBe(`L' U' L U' ${jLeft} U2 L' U L`);
+    expect(nLeft).toBe(mirror(nRight));
   });
 
   it("lastPieces: the two corners are the same if only edges are wrong", () => {

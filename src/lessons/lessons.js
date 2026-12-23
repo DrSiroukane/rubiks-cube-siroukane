@@ -77,6 +77,8 @@ export const PACKS = {
   finishedSide: ["jRight", "jLeft", "f"],
   onlyCorners: ["aBack", "aRight", "e"],
   countPairs: ["rRight", "rLeft", "v", "y"],
+  firstGs: ["gFront", "gRightBack", "nRight"],
+  lastGs: ["gBack", "gRightFront", "nLeft"],
 };
 
 // The help in a pack only uses the algorithms up to there.
@@ -506,6 +508,36 @@ export const LESSONS = [
     {
       id: "y",
       moves: ["F R U' R' U'", "R U R' F'", REPEATED, "R' F R F'"],
+    },
+  ]),
+  makePackLesson("firstGs", [
+    { id: "look", setup: invertAlgorithm(LAST_PIECES.gFront) },
+    {
+      id: "gFront",
+      moves: ["R2 U R' U", "R' U' R U' R2", "U' D", "R' U R", "D'"],
+    },
+    {
+      id: "gRightBack",
+      moves: ["R' U' R", "U D'", "R2 U R' U", "R U' R U' R2", "D"],
+    },
+    {
+      id: "nRight",
+      moves: ["R U R' U", LAST_PIECES.jRight, "U2", "R U' R'"],
+    },
+  ]),
+  makePackLesson("lastGs", [
+    { id: "look", setup: invertAlgorithm(LAST_PIECES.gBack) },
+    {
+      id: "gBack",
+      moves: ["R2 U' R U'", "R U R' U R2", "U D'", "R U' R'", "D"],
+    },
+    {
+      id: "gRightFront",
+      moves: ["R U R'", "U' D", "R2 U' R U'", "R' U R' U R2", "D'"],
+    },
+    {
+      id: "nLeft",
+      moves: ["L' U' L U'", LAST_PIECES.jLeft, "U2", "L' U L"],
     },
   ]),
 ];

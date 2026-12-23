@@ -25,7 +25,7 @@ const IDS = TRAINER_CASES.map(({ id }) => id);
 
 describe("trainer cases", () => {
   it("are the 19 algorithms of the last layer, with their words", () => {
-    expect(IDS).toHaveLength(26);
+    expect(IDS).toHaveLength(32);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)

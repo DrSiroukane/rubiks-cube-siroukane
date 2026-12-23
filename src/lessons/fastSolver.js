@@ -251,8 +251,9 @@ const makeLastPiecesSolver = (knownIds) => (view) => {
   for (const id of knownIds) {
     const algorithm = LAST_PIECES[id];
     for (const turn of TOP_TURNS) {
+      const moved = turnStickers(view, join(turn, algorithm));
       const lastTurn = TOP_TURNS.find((candidate) =>
-        reaches("lastPieces", view, join(turn, algorithm, candidate))
+        reaches("lastPieces", moved, candidate)
       );
       if (lastTurn !== undefined) {
         return { note: { id }, moves: join(turn, algorithm, lastTurn) };

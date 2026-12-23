@@ -139,6 +139,12 @@ export const trainer = {
     "lastPieces/rLeft": "R, left hand (Ra)",
     "lastPieces/v": "V",
     "lastPieces/y": "Y",
+    "lastPieces/gFront": "G, pair in front (Ga)",
+    "lastPieces/gRightBack": "G, pair on the right, at the back (Gb)",
+    "lastPieces/nRight": "N, right hand (Na)",
+    "lastPieces/gBack": "G, pair at the back (Gc)",
+    "lastPieces/gRightFront": "G, pair on the right, in front (Gd)",
+    "lastPieces/nLeft": "N, left hand (Nb)",
   },
 };
 
@@ -360,6 +366,18 @@ export const explanations = {
     "One corner has a matching pair on both sides, but no side has two matching corners. Hold the good corner in front on the left and do `R' U R' U' y R' F' R2 U' R' U R' F R F`.",
   y: () =>
     "No side has two matching corners, and there are two pairs at different corners. Hold one pair in front on the left and the other on the right side, at the back. Then do `F R U' R' U' R U R' F' R U R' U' R' F R F'`.",
+  gFront: () =>
+    "One side has two matching corners: hold it on the left. The only pair is in front, so do `R2 U R' U R' U' R U' R2 U' D R' U R D'`.",
+  gRightBack: () =>
+    "One side has two matching corners: hold it on the left. The only pair is on the right side, at the back, so do `R' U' R U D' R2 U R' U R U' R U' R2 D`.",
+  nRight: () =>
+    "Every side has a pair, always on the right. Do `R U R' U`, then the J with the right hand, then `U2 R U' R'`.",
+  gBack: () =>
+    "One side has two matching corners: hold it on the left. The only pair is at the back, so do `R2 U' R U' R U R' U R2 U D' R U' R' D`.",
+  gRightFront: () =>
+    "One side has two matching corners: hold it on the left. The only pair is on the right side, in front, so do `R U R' U' D R2 U' R U' R' U R' U R2 D'`.",
+  nLeft: () =>
+    "Every side has a pair, always on the left. Do `L' U' L U'`, then the J with the left hand, then `U2 L' U L`.",
 };
 
 export const lessons = {
@@ -1705,6 +1723,146 @@ export const lessons = {
         text: [
           "Any of the 21 cases can come. With three packs, you can finish three out of four cubes in one go. For the others, do your two steps.",
           "Do not hurry. Look at two or three sides first, and say the name of the case before you turn.",
+        ],
+      },
+    },
+  },
+  firstGs: {
+    title: "Pack 4: the first two Gs",
+    steps: {
+      look: {
+        title: "How to see a G",
+        text: [
+          "Find the side with two matching corners. This time hold it on the left. Here it has two red corners.",
+          "There is one pair, but it does not touch the left side. This is a G. There are four of them, and the place of the pair tells you which one it is.",
+          "The Gs are the hardest cases. So take two now and two in the next pack.",
+        ],
+      },
+      gFront: {
+        title: "G: the pair is in front",
+        text: [
+          "Hold the matching corners on the left. The pair is in front.",
+          "`R2 U R' U R' U' R U' R2 U' D R' U R D'`",
+          "At first only the right side and the top turn. Then the top and the bottom turn together, which is new.",
+        ],
+        notes: [
+          "The start: `R2 U R' U`.",
+          "`R' U' R U' R2`",
+          "Turn the top and the bottom together, like one move.",
+          "`R' U R`",
+          "`D'` takes the bottom back.",
+        ],
+      },
+      gRightBack: {
+        title: "G: the pair is on the right",
+        text: [
+          "Matching corners on the left again. The pair is on the right side, at the back.",
+          "`R' U' R U D' R2 U R' U R U' R U' R2 D`",
+          "This is the first G played backwards. Only one move has another place: `D` now comes at the end instead of the beginning.",
+        ],
+        notes: [
+          "`R' U R` backwards.",
+          "The top and the bottom together, the other way.",
+          "`R2 U R' U`, like the start of the first G.",
+          "`R U' R U' R2`",
+          "`D` takes the bottom back.",
+        ],
+      },
+      nRight: {
+        title: "N with the right hand",
+        text: [
+          "Every side has a pair, and it is always on the right. That is an N. You can hold any side in front.",
+          "You need nothing new: do `R U R' U`, then the whole J with the right hand, then `U2 R U' R'`.",
+          "It is long, but it comes only once in 72 cubes.",
+        ],
+        notes: [
+          "The start: `R U R' U`.",
+          "Now the whole J that you know.",
+          "`U2`",
+          "The end: `R U' R'`.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Does every side have a pair? That is the N.",
+          "If not, hold the two matching corners on the left. A pair in front is the first G, and a pair on the right side is the second.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: [
+          "With four packs, you can finish seven out of eight cubes in one go. For the others, do your two steps.",
+          "Two of the four Gs are still missing. If the pair is at the back, or on the right side in front, wait for the next pack.",
+        ],
+      },
+    },
+  },
+  lastGs: {
+    title: "Pack 5: the last two Gs",
+    steps: {
+      look: {
+        title: "Everything the other way",
+        text: [
+          "Here are the matching corners on the left again, but the pair is at the back. Drag the cube to see it.",
+          "The last two Gs are the first two in a mirror, with front and back changed. So you turn the same sides, but every turn goes the other way.",
+          "This is the last pack. After it you know all 21 cases!",
+        ],
+      },
+      gBack: {
+        title: "G: the pair is at the back",
+        text: [
+          "`R2 U' R U' R U R' U R2 U D' R U' R' D`",
+          "Matching corners on the left, pair at the back. It is the G with the pair in front, with every turn the other way.",
+        ],
+        notes: [
+          "`R2 U' R U'`",
+          "`R U R' U R2`",
+          "The top and the bottom together.",
+          "`R U' R'`",
+          "`D` takes the bottom back.",
+        ],
+      },
+      gRightFront: {
+        title: "G: the pair is on the right, in front",
+        text: [
+          "`R U R' U' D R2 U' R U' R' U R' U R2 D'`",
+          "Matching corners on the left. The pair is on the right side again, but now it is in front.",
+          "It is the G with the pair on the right at the back, with every turn the other way.",
+        ],
+        notes: [
+          "`R U R'`",
+          "The top and the bottom together.",
+          "`R2 U' R U'`, like the start of the other new G.",
+          "`R' U R' U R2`",
+          "`D'` takes the bottom back.",
+        ],
+      },
+      nLeft: {
+        title: "N with the left hand",
+        text: [
+          "Every side has a pair, and it is always on the left.",
+          "It is the other N in a mirror: `L' U' L U'`, then the whole J with the left hand, then `U2 L' U L`.",
+        ],
+        notes: [
+          "The start: `L' U' L U'`.",
+          "Now the whole J with the left hand.",
+          "`U2`",
+          "The end: `L' U L`.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "Does every side have a pair? That is the N.",
+          "If not, hold the two matching corners on the left. Is the pair at the back, or on the right side in front?",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: [
+          "You know every case now. When the top is yellow, one algorithm finishes the cube, always.",
+          "Nobody remembers all of them at once. The daily review brings them back when it is time, so a few minutes a day are enough.",
         ],
       },
     },

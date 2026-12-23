@@ -261,13 +261,14 @@ describe("the packs of Level 3", () => {
     }
   }, 120_000);
 
-  // "More than half" after two packs, and "three out of four" after three.
+  // "More than half" after two packs, "three out of four" after three, "seven
+  // out of eight" after four, and then all of them.
   it("finish more and more cubes in one go", () => {
     expect(allCases).toHaveLength(288);
     const counts = Object.values(usedIds).map(
       (cases) => cases.filter((ids) => ids.length <= 1).length
     );
-    expect(counts).toEqual([116, 156, (288 * 3) / 4]);
+    expect(counts).toEqual([116, 156, (288 * 3) / 4, (288 * 7) / 8, 288]);
   });
 
   // The stickers on top of each side, from left to right.
@@ -305,8 +306,16 @@ describe("the packs of Level 3", () => {
       if (touchesLeft && touchesRight) return "t";
       if (touchesLeft && numPairs === 1) return "rRight";
       if (touchesRight && numPairs === 1) return "rLeft";
-      return "g";
+      const front = (corners[0] + 1) % 4;
+      const right = (corners[0] + 2) % 4;
+      const back = (corners[0] + 3) % 4;
+      if (isPairRight[front]) return "gFront";
+      if (isPairRight[right]) return "gRightBack";
+      if (isPairLeft[right]) return "gRightFront";
+      if (isPairLeft[back]) return "gBack";
     }
+    if (isPairRight.every(Boolean)) return "nRight";
+    if (isPairLeft.every(Boolean)) return "nLeft";
     if (corners.length === 0 && hasGoodCorner) return "v";
     if (corners.length === 0 && numPairs === 2) return "y";
     if (corners.length === 0 && numPairs === 0) return "e";
@@ -333,7 +342,9 @@ describe("the packs of Level 3", () => {
       if (name === "t") expect(ids).toEqual(["sameCorners"]);
     });
     expect(seen).toMatchObject({ a: 32, t: 16, rRight: 16, rLeft: 16 });
-    expect(seen).toMatchObject({ v: 16, y: 16, e: 8, g: 64 });
+    expect(seen).toMatchObject({ v: 16, y: 16, e: 8 });
+    expect(seen).toMatchObject({ gFront: 16, gRightBack: 16, nRight: 4 });
+    expect(seen).toMatchObject({ gBack: 16, gRightFront: 16, nLeft: 4 });
   });
 
   it("only help with algorithms that were already taught", () => {

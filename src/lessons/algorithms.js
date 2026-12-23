@@ -49,11 +49,14 @@ export const LAST_EDGES = {
   neighbours: "M' U M2 U M2 U M' U2 M2 U'",
 };
 
+const J_RIGHT = "R U R' F' R U R' U' R' F R2 U' R'";
+const J_LEFT = "L' U' L F L' U' L U L F' L2 U L";
+
 // Level 3: finish the corners and the edges together. The top still has to be
 // turned at the end.
 export const LAST_PIECES = {
-  jRight: "R U R' F' R U R' U' R' F R2 U' R'",
-  jLeft: "L' U' L F L' U' L U L F' L2 U L",
+  jRight: J_RIGHT,
+  jLeft: J_LEFT,
   f: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
   aBack: "R' F R' B2 R F' R' B2 R2",
   aRight: "R2 B2 R F R' B2 R F' R",
@@ -63,4 +66,10 @@ export const LAST_PIECES = {
   v: "R' U R' U' y R' F' R2 U' R' U R' F R F",
   // The same as in Level 2, but it does everything if the cube is held right.
   y: SWAP_DIAGONAL_CORNERS,
+  gFront: "R2 U R' U R' U' R U' R2 U' D R' U R D'",
+  gRightBack: "R' U' R U D' R2 U R' U R U' R U' R2 D",
+  nRight: `R U R' U ${J_RIGHT} U2 R U' R'`,
+  gBack: "R2 U' R U' R U R' U R2 U D' R U' R' D",
+  gRightFront: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
+  nLeft: `L' U' L U' ${J_LEFT} U2 L' U L`,
 };
