@@ -1529,6 +1529,8 @@ describe("solve timer", () => {
     fireEvent.click(screen.getAllByText(size, { selector: "button" }).at(-1));
     fireEvent.click(screen.getByText("Start the timer"));
     await screen.findByLabelText(/^The mixed cube/, {}, { timeout: 15_000 });
+    // The screen only listens to the first touch or key a moment later.
+    await wait(100);
   };
 
   // Not a fixed time, as the computer that runs the tests may be busy.
