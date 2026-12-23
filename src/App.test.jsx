@@ -198,7 +198,7 @@ describe.each([2, 3, 4, 5])("%i cube screen", (size) => {
 
 describe("cube without a step player", () => {
   it("can be mixed and solved with one button", async () => {
-    await openScreen("4x4 cube", "?animationSpeed=100&scrambleMoves=10");
+    await openScreen("5x5 cube", "?animationSpeed=100&scrambleMoves=10");
     const button = screen.getByText("Scramble & Solve");
     fireEvent.click(button);
     expect(button).toBeDisabled();
@@ -544,8 +544,30 @@ describe("move player", () => {
     expect(screen.getByText("Solved!")).toBeInTheDocument();
   });
 
-  it("is not shown on the 4x4 screen", async () => {
-    await openScreen("4x4 cube");
+  it("shows how a 4x4 becomes a 3x3", async () => {
+    await openScreen("4x4 cube", "?animationSpeed=100&scrambleMoves=3");
+    expect(countPieces()).toBe(NUM_PIECES[4]);
+    // There is only one way to solve it, and its layers cannot be locked.
+    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/^What a swipe turns: One layer, or two/)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Turn r"));
+    await wait(200);
+    fireEvent.click(screen.getByText("Solve"));
+    await wait(300);
+    expect(
+      screen.getByRole("heading", { name: "1. White and yellow centres" })
+    ).toBeInTheDocument();
+    fireEvent.click(getMoves().at(-1));
+    click("Next move");
+    await wait(500);
+    expect(screen.getByText(/^Solved/)).toBeInTheDocument();
+    expect(countPieces()).toBe(NUM_PIECES[4]);
+  });
+
+  it("is not shown on the 5x5 screen", async () => {
+    await openScreen("5x5 cube");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
   });
 });
@@ -1047,6 +1069,31 @@ describe("main menu", () => {
     expect(
       within(screen.getByLabelText("Stages")).getAllByRole("listitem")
     ).toHaveLength(3);
+  });
+
+  it("has separate lessons for the 4x4", async () => {
+    openApp();
+    fireEvent.click(screen.getByText("4x4: Your first solve"));
+    fireEvent.click(screen.getByRole("button", { name: /^Meet the 4x4/ }));
+    await wait(100);
+    expect(countPieces()).toBe(NUM_PIECES[4]);
+    const lesson = screen.getByLabelText("Lesson");
+    expect(within(lesson).getAllByRole("option")).toHaveLength(8);
+    fireEvent.change(lesson, { target: { value: "bigSolve" } });
+    await wait(100);
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(4);
+    // Only what the centres need, so that it fits on a phone.
+    expect(screen.getByLabelText("Turn r")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Turn u")).not.toBeInTheDocument();
+    // The centres come apart while an edge is paired, but the buttons stay.
+    fireEvent.change(lesson, { target: { value: "bigEdges" } });
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByText("Next"));
+    await wait(100);
+    fireEvent.click(screen.getByLabelText("Turn u'"));
+    await wait(300);
+    expect(screen.getByLabelText("Turn u")).toBeInTheDocument();
   });
 
   it("goes straight to an exercise", async () => {

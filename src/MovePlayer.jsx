@@ -17,6 +17,7 @@ import { usePlayer } from "./usePlayer";
 const METHODS = {
   2: ["beginner", "fast", "computer"],
   3: ["beginner", "fast", "full", "computer"],
+  4: ["beginner"],
 };
 
 const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (
@@ -66,10 +67,8 @@ const MovePlayer = () => {
         <TurnButtons
           disabled={isSolving}
           isOptional={playerState.hasSolution && playerState.canStepForward}
-          hasFastLayers={
-            settings.cubeSize > 2 &&
-            ["fast", "full"].includes(settings.solveMethod)
-          }
+          cubeSize={settings.cubeSize}
+          hasFastLayers={["fast", "full"].includes(settings.solveMethod)}
           turnMode={settings.turnMode}
         />
         <StyledRow>
@@ -94,12 +93,14 @@ const MovePlayer = () => {
             >
               Solve
             </Button>
-            <MethodPicker
-              cubeSize={settings.cubeSize}
-              value={settings.solveMethod}
-              disabled={isSolving}
-              onChange={threeAppActions.setSolveMethod}
-            />
+            {METHODS[settings.cubeSize].length > 1 && (
+              <MethodPicker
+                cubeSize={settings.cubeSize}
+                value={settings.solveMethod}
+                disabled={isSolving}
+                onChange={threeAppActions.setSolveMethod}
+              />
+            )}
           </StyledRow>
         </StyledRow>
       </StyledControls>

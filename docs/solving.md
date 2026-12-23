@@ -16,7 +16,7 @@ A letter on its own is a 90° clockwise turn viewed from outside that face. **`'
 
 3×3 scrambles follow WCA conventions: face turns only (no slice moves), with no consecutive turns on the same or opposite face.
 
-Level 2 also uses **`M`**, the middle layer between left and right, and small letters such as **`r`** and **`f`**, which turn two layers together. **`x`**, **`y`** and **`z`** turn the whole cube.
+Level 2 also uses **`M`**, the middle layer between left and right, and small letters such as **`r`** and **`f`**, which turn two layers together. **`x`**, **`y`** and **`z`** turn the whole cube. On a 4×4, **`r`** is also written as `Rw`, and turns the right half.
 
 ## Solutions like a person
 
@@ -27,6 +27,8 @@ The daisy of Level 1 is easy to understand, but long. From Level 2 on, `src/less
 The solutions of the lessons after _Your faster solve_ also put pairs in at the back and on the left, so that the whole cube is turned less often.
 
 `src/lessons/miniSolver.js` does the same for a 2×2, in about 85 moves like a beginner and 25 the faster way.
+
+`src/lessons/bigSolver.js` makes a 4×4 into a 3×3, and leaves the rest to the beginner solver. It takes about 340 moves: 45 for the centres, 110 for the edges and the rest like on a 3×3. In half of all solves an edge is flipped at the yellow cross, and in half of them two edges are swapped at the end. The solver notices it at the same moment as a person does.
 
 ## The computer solver
 
@@ -41,15 +43,16 @@ For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which nev
 
 ## Scrambles
 
-| Cube size    | Scramble                                                | Solution                                                                                                            |
-| ------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **3×3**      | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
-| **2×2**      | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
-| **4×4, 5×5** | Random slice moves                                      | Reverse of the scramble (cheat)                                                                                     |
+| Cube size | Scramble                                                | Solution                                                                                                            |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
+| **2×2**   | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
+| **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person)                                                                  |
+| **5×5**   | Random slice moves                                      | Reverse of the scramble (cheat)                                                                                     |
 
 For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
 
-On the playground, a 2×2 is mixed and solved like a 4×4.
+On the playground, a 2×2 and a 4×4 are mixed and solved like a 5×5.
 
 If the solver fails, the app falls back to reversing the scramble.
 

@@ -335,11 +335,14 @@ export const finishTwisting = (
 
 // Gives the parts of a solution, up to and including the last stage wanted:
 // [{ stage: "cross", note: { id: "lift", piece: "DF" }, moves: "U R" }, ...]
-export const solveLikeBeginner = (cube, lastStage = TWIST_STAGE) => {
-  const view = viewStickers(cube);
+export const solveLikeBeginner = (
+  cube,
+  lastStage = TWIST_STAGE,
+  view = viewStickers(cube)
+) => {
   const canTwist = lastStage === TWIST_STAGE && view.D.D === "D";
   return (
     (canTwist && finishTwisting(view)) ||
-    solveInStages(cube, STAGES, PART_SOLVERS, lastStage)
+    solveInStages(cube, STAGES, PART_SOLVERS, lastStage, { view })
   );
 };

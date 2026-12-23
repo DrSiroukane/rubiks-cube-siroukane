@@ -5,6 +5,12 @@ import { widenTurn } from "./turnModes";
 
 const BASIC_LAYERS = "UDLRFBxyz";
 const FAST_LAYERS = "UDLRFByMrf";
+const BIG_LAYERS = "UDLRFBrxyz";
+
+const getLayers = (cubeSize, hasFastLayers) => {
+  if (cubeSize > 3) return BIG_LAYERS;
+  return cubeSize === 3 && hasFastLayers ? FAST_LAYERS : BASIC_LAYERS;
+};
 
 const describeTurn = (notation) => {
   const [layer, suffix] = notation;
@@ -16,14 +22,14 @@ const TurnButtons = ({
   isNarrow = false,
   isOptional = false,
   hasFastLayers = false,
+  cubeSize = 3,
+  layers: chosenLayers = getLayers(cubeSize, hasFastLayers),
   turnMode,
 }) => {
   const threeAppActions = useThreeAppActions();
   // A set, as some of the fast layers are wide already.
   const layers = new Set(
-    [...(hasFastLayers ? FAST_LAYERS : BASIC_LAYERS)].map((layer) =>
-      widenTurn(layer, turnMode)
-    )
+    [...chosenLayers].map((layer) => widenTurn(layer, turnMode))
   );
   const notations = [...layers].flatMap((layer) => [layer, `${layer}'`]);
 

@@ -95,3 +95,9 @@ export const MINI_ENDS = {
   pairAbove: "R U' R F2 R' U R'",
   noPairs: "R2 F2 R2",
 };
+
+// 4x4: r and u turn two layers.
+export const TURN_EDGE_OVER = "R U R' F R' F' R";
+export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;
+export const FLIP_EDGE = "r U2 x r U2 r U2 r' U2 l U2 r' U2 r U2 r' U2 r'";
+export const SWAP_EDGES = "r2 F2 U2 r2 R2 U2 F2 r2";

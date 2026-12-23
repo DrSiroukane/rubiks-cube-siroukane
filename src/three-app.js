@@ -5,20 +5,13 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader";
 import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast, solveFully } from "./lessons/fastSolver";
+import { solveBig } from "./lessons/bigSolver";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
 import { listenToSwipes } from "./swipe";
 import { createMovePlayer } from "./logic/movePlayer";
-import {
-  formatMove,
-  getOppositeMove,
-  isMiniSolved,
-  isSolvedHoweverHeld,
-  makeCube,
-  parseAlgorithm,
-  parseMove,
-  splitHalfTurn,
-} from "./logic/moves3x3";
+import { getBigMoves } from "./logic/bigMoves";
+import * as moves3x3 from "./logic/moves3x3";
 import * as N from "./logic/notation";
 import { initializeSolver, solve3x3, solveCube } from "./logic/solver";
 import * as U from "./logic/utils";
@@ -61,13 +54,12 @@ const PLAYER_COLOR_TABLE = {
   hidden: new THREE.Color(0x555555),
 };
 
+// For each size of cube.
 const SOLVERS = {
-  beginner: solveLikeBeginner,
-  fast: solveFast,
-  full: solveFully,
+  2: { beginner: solveMini, fast: solveMiniFast },
+  3: { beginner: solveLikeBeginner, fast: solveFast, full: solveFully },
+  4: { beginner: solveBig },
 };
-
-const MINI_SOLVERS = { beginner: solveMini, fast: solveMiniFast };
 
 const threeApp = ({
   cubeSize = 3,
@@ -124,6 +116,16 @@ const threeApp = ({
   const isMini = playerEnabled && cubeSize === 2;
 
   const getLogicSize = () => (isMini ? 3 : globals.cubeSize);
+
+  const {
+    formatMove,
+    getOppositeMove,
+    isSolvedHoweverHeld,
+    makeCube,
+    parseAlgorithm,
+    parseMove,
+    splitHalfTurn,
+  } = playerEnabled && cubeSize > 3 ? getBigMoves(cubeSize) : moves3x3;
 
   const isDrawn = ({ x, y, z }) => !isMini || (x && y && z);
 
@@ -459,7 +461,7 @@ const threeApp = ({
       solutionParts: globals.playerHasSolution ? globals.solutionParts : [],
       isSolved:
         state.direction === 0 &&
-        (isMini ? isMiniSolved : isSolvedHoweverHeld)(globals.cube),
+        (isMini ? moves3x3.isMiniSolved : isSolvedHoweverHeld)(globals.cube),
     };
   };
 
@@ -562,7 +564,7 @@ const threeApp = ({
         ? parseAlgorithm(solveMiniShortest(globals.cube))
         : solveCube(globals.cube);
     }
-    const solveInParts = (isMini ? MINI_SOLVERS : SOLVERS)[globals.solveMethod];
+    const solveInParts = SOLVERS[globals.cubeSize][globals.solveMethod];
     globals.solutionParts = solveInParts(globals.cube);
     return parseAlgorithm(
       globals.solutionParts.map(({ moves }) => moves).join(" ")
@@ -590,7 +592,7 @@ const threeApp = ({
   };
 
   const showSolution = async (scrambleMoves) => {
-    if (getLogicSize() === 3) {
+    if (playerEnabled || globals.cubeSize === 3) {
       try {
         const solutionMoves = playerEnabled
           ? await findPlayerSolution()

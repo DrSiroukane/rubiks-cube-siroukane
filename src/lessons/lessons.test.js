@@ -12,6 +12,7 @@ import {
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
 } from "./algorithms.js";
+import { BIG_SIZE, big } from "./bigCube.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
   SOLVED,
@@ -32,6 +33,10 @@ import {
   locateStickers,
   viewStickers,
 } from "./stages.js";
+
+const isBig = ({ lesson }) => getCubeSize(lesson) === BIG_SIZE;
+
+const getMoves = (step) => (isBig(step) ? big : { parseAlgorithm });
 
 const getStep = (lessonId, stepId) =>
   STEPS.find(({ id, lesson }) => id === stepId && lesson.id === lessonId);
@@ -118,7 +123,7 @@ describe("texts", () => {
         expect(parts.length % 2).toBe(1);
         for (const moves of parts.filter((_, index) => index % 2 === 1)) {
           if (moves === "'" || moves === "2") continue;
-          expect(() => parseAlgorithm(moves)).not.toThrow();
+          expect(() => getMoves(step).parseAlgorithm(moves)).not.toThrow();
         }
       }
     }
@@ -126,9 +131,11 @@ describe("texts", () => {
 });
 
 describe("steps", () => {
-  const stepsToWatch = STEPS.filter(({ moves }) => moves);
-  const stepsWithCases = STEPS.filter(({ cases }) => cases);
-  const mixedSteps = STEPS.filter(({ mixedStage }) => mixedStage);
+  // The 4x4 has its own tests.
+  const steps = STEPS.filter((step) => !isBig(step));
+  const stepsToWatch = steps.filter(({ moves }) => moves);
+  const stepsWithCases = steps.filter(({ cases }) => cases);
+  const mixedSteps = steps.filter(({ mixedStage }) => mixedStage);
 
   it.each(stepsToWatch.map((step) => [getName(step), step]))(
     "%s starts unfinished and ends finished",

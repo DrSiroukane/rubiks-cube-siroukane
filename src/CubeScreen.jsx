@@ -21,7 +21,9 @@ const getLayout = (playerEnabled, hasSidePanel) => {
 const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
   <>
     <TopBar title={title} onBack={backToMainMenu}>
-      {options.playerEnabled && options.cubeSize > 2 && <TurnModeButton />}
+      {options.playerEnabled && options.cubeSize > 2 && (
+        <TurnModeButton cubeSize={options.cubeSize} />
+      )}
       {showSettings && (
         <SettingsButton
           showSettings={showSettings}

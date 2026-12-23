@@ -28,8 +28,8 @@ import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 import StepRow from "./StepRow";
 
-const SIZES_WITH_LESSONS = [3, 2];
-const SIZES_WITHOUT_LESSONS = [4, 5];
+const SIZES_WITH_LESSONS = [3, 2, 4];
+const SIZES_WITHOUT_LESSONS = [5];
 
 const ContinueCard = ({ lastStep, onOpenStep }) => {
   const step = STEPS.find(({ key }) => key === lastStep);

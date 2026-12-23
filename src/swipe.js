@@ -1,4 +1,4 @@
-// Turns a swipe over a 2x2 or 3x3 cube into a move, like pushing a real cube with a
+// Turns a swipe over a 2x2, 3x3 or 4x4 cube into a move, like pushing a real cube with a
 // finger. The cube never moves in space, only the camera goes around it.
 import * as THREE from "three";
 
@@ -10,10 +10,16 @@ const AXES = ["x", "y", "z"];
 const LAYERS = {
   2: { x: ["L", "R"], y: ["D", "U"], z: ["B", "F"] },
   3: { x: ["L", "M", "R"], y: ["D", "E", "U"], z: ["B", "S", "F"] },
+  4: {
+    x: ["L", "2L", "2R", "R"],
+    y: ["D", "2D", "2U", "U"],
+    z: ["B", "2B", "2F", "F"],
+  },
 };
 
 // Seen from the positive side of their axis, these turn counter-clockwise. A
-// middle layer turns like the face that it is named after: L, D and F.
+// middle layer turns like the face that it is named after: L, D and F. The other
+// inner layers turn like the face in their name.
 const COUNTER_CLOCKWISE = ["L", "M", "D", "E", "B"];
 
 const makeCubeBox = (cubeSize) =>
@@ -69,7 +75,7 @@ export const getTurn = (camera, size, point, swipe, cubeSize = 3) => {
   const layer =
     LAYERS[cubeSize][turnAxis][Math.max(0, Math.min(cubeSize - 1, index))];
   const isClockwise =
-    rotation[turnAxis] > 0 === COUNTER_CLOCKWISE.includes(layer);
+    rotation[turnAxis] > 0 === COUNTER_CLOCKWISE.includes(layer.at(-1));
   return `${layer}${isClockwise ? "" : "'"}`;
 };
 

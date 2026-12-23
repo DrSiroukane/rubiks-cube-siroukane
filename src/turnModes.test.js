@@ -5,6 +5,7 @@ import {
   chooseNextTurnMode,
   getSwipedTurn,
   getTurnMode,
+  getTurnModes,
   widenTurn,
 } from "./turnModes.js";
 
@@ -20,6 +21,24 @@ describe("turn modes", () => {
     expect(getSwipedTurn("M'", "layers")).toBe("M'");
     expect(getSwipedTurn("R'", "wide")).toBe("r'");
     expect(getSwipedTurn("M'", "wide")).toBeNull();
+  });
+
+  it("turn two layers when an inner one of a big cube is touched", () => {
+    expect(getSwipedTurn("2R'", "layers")).toBe("r'");
+    expect(getSwipedTurn("2R'", "wide")).toBe("r'");
+    expect(getSwipedTurn("R'", "layers")).toBe("R'");
+    expect(getSwipedTurn("2R'", "faces")).toBeNull();
+  });
+
+  it("never lock the inner layers of a big cube", () => {
+    const modes = getTurnModes(4);
+    expect(modes).toEqual(["layers", "wide"]);
+    // The faces are what the user chose for the 3x3.
+    chooseNextTurnMode(modes);
+    expect(getTurnMode()).toBe("wide");
+    chooseNextTurnMode(modes);
+    expect(getTurnMode()).toBe("layers");
+    expect(getTurnModes(3)).toEqual(TURN_MODES);
   });
 
   it("only widen the faces", () => {

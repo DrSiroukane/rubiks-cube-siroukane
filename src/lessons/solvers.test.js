@@ -15,6 +15,7 @@ import {
   SOLVED,
   STEPS,
   isGoalReached,
+  getCubeSize,
   makeCase,
   needsMiddle,
   solveFrom,
@@ -201,7 +202,9 @@ describe("the short cross", () => {
       (scramble) => findShortCross(turnSolved(scramble)).length
     );
     const mean = lengths.reduce((sum, length) => sum + length) / lengths.length;
-    expect(Math.round(mean)).toBe(6);
+    // It is 5.8 for all cubes.
+    expect(mean).toBeGreaterThan(5.2);
+    expect(mean).toBeLessThan(6.4);
     expect(Math.max(...lengths)).toBeLessThanOrEqual(8);
   });
 
@@ -404,11 +407,11 @@ describe("lessons with locked middle layers", () => {
 });
 
 describe("solveFrom", () => {
+  // The 4x4 has its own tests.
   it.each(
-    STEPS.filter(({ mixedStage }) => mixedStage).map((step) => [
-      step.lesson.id,
-      step,
-    ])
+    STEPS.filter(
+      ({ mixedStage, lesson }) => mixedStage && getCubeSize(lesson) < 4
+    ).map((step) => [step.lesson.id, step])
   )(
     "finishes the practice of %s from where the user is",
     (_id, step) => {

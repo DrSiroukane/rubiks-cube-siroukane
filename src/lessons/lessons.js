@@ -1,24 +1,30 @@
-import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
+import * as moves3x3 from "../logic/moves3x3.js";
 import {
   CORNER_CYCLE,
   CORNER_TWIST,
+  FLIP_EDGE,
   LAST_EDGES,
   LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
   MINI_ENDS,
   MINI_TOP,
+  PAIR_EDGES,
   PAIR_INSERTS,
   REPEATED,
   STUCK_PAIRS,
   SWAP_DIAGONAL_CORNERS,
+  SWAP_EDGES,
   SWAP_RIGHT_CORNERS,
+  TURN_EDGE_OVER,
   WIDE_YELLOW_CROSS,
   YELLOW_CROSS,
   YELLOW_EDGE,
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
+import { BIG_SIZE, big } from "./bigCube.js";
+import { solveBig } from "./bigSolver.js";
 import {
   makeFullSolver,
   makeSmoothSolver,
@@ -59,6 +65,8 @@ import {
 // shown lists the stickers that keep their colour. Practice ends at the goal.
 
 export const SOLVED = "solved";
+
+const { invertAlgorithm } = moves3x3;
 
 const TWO_TWISTS = `${CORNER_TWIST} ${CORNER_TWIST}`;
 const FOUR_TWISTS = `${TWO_TWISTS} ${TWO_TWISTS}`;
@@ -144,10 +152,14 @@ const makeTopLesson = ([id, pack]) => ({
 });
 
 // The levels of each size of cube, which are also in en.js.
-export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4] };
+export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4], 4: [7] };
 
 export const getCubeSize = ({ level }) =>
-  PUZZLE_LEVELS[2].includes(level) ? 2 : 3;
+  Number(
+    Object.keys(PUZZLE_LEVELS).find((size) =>
+      PUZZLE_LEVELS[size].includes(level)
+    )
+  );
 
 // Turned over, to mix up the bottom.
 const BELOW_DIAGONAL = `x2 ${SWAP_DIAGONAL_CORNERS} x2`;
@@ -314,6 +326,130 @@ const MINI_LESSONS = [
         showStages: true,
         showPauses: true,
       },
+    ],
+  },
+];
+
+// White on top, or on the left.
+const WHITE_UP = "x2";
+const WHITE_LEFT = "z";
+
+const BIG_LESSONS = [
+  {
+    id: "bigMeet",
+    level: 7,
+    steps: [
+      { id: "pieces" },
+      { id: "wide", moves: ["r", "r'", "u", "u'"] },
+      { id: "plan", shown: getStage("bigEdges").shown },
+    ],
+  },
+  makeStageLesson(
+    "bigFirst",
+    [
+      { id: "lift", shown: ["D"], end: WHITE_UP, moves: ["r"] },
+      { id: "turnFirst", shown: ["D"], end: WHITE_UP, moves: ["F'", "r"] },
+      { id: "opposite", moves: ["r", "U2", "r'"] },
+      { id: "single", moves: ["r", "U", "r'"] },
+      {
+        id: "practice",
+        cases: [
+          "r U2 r'",
+          "r U r'",
+          "F r U2 r'",
+          "U' r U2 r'",
+          "F' U r U' r'",
+          "y r U2 r'",
+          "r U r' U r U' r'",
+        ],
+      },
+    ],
+    7
+  ),
+  makeStageLesson(
+    "bigSides",
+    [
+      { id: "order" },
+      { id: "hold", end: WHITE_LEFT, moves: ["z", "r U2 r'"] },
+      { id: "single", end: WHITE_LEFT, moves: ["r U r'"] },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "z r U2 r'",
+          "z r U r'",
+          "z x r U' r'",
+          "z F r U2 r'",
+          "z U r U r' F",
+          "z r U2 r' x r U r'",
+        ],
+      },
+    ],
+    7
+  ),
+  makeStageLesson(
+    "bigEdges",
+    [
+      { id: "halves", setup: big.invertAlgorithm(PAIR_EDGES) },
+      { id: "pair", moves: ["u'", "R U R'", "F R' F' R", "u"] },
+      { id: "over", moves: [TURN_EDGE_OVER, PAIR_EDGES] },
+      {
+        id: "practice",
+        cases: [
+          PAIR_EDGES,
+          `y ${PAIR_EDGES}`,
+          `R ${PAIR_EDGES}`,
+          `U' L' ${PAIR_EDGES}`,
+          `F2 ${PAIR_EDGES}`,
+          `${TURN_EDGE_OVER} ${PAIR_EDGES}`,
+          `${PAIR_EDGES} U R' ${PAIR_EDGES}`,
+        ],
+      },
+    ],
+    7
+  ),
+  makeStageLesson("bigRest", [], 7),
+  {
+    id: "bigFlip",
+    level: 7,
+    steps: [
+      { id: "look", setup: big.invertAlgorithm(FLIP_EDGE) },
+      {
+        id: "moves",
+        goal: "bigRest",
+        moves: ["r U2 x", "r U2 r U2 r'", "U2 l U2 r'", "U2 r U2 r'", "U2 r'"],
+      },
+      {
+        id: "practice",
+        goal: "bigRest",
+        cases: ["", "U ", "U' ", "U2 ", "y "].map(
+          (turn) => `${turn}${FLIP_EDGE}`
+        ),
+      },
+    ],
+  },
+  {
+    id: "bigSwap",
+    level: 7,
+    steps: [
+      { id: "look", setup: big.invertAlgorithm(SWAP_EDGES) },
+      {
+        id: "moves",
+        goal: "bigRest",
+        moves: ["r2", "F2 U2", "r2 R2", "U2 F2", "r2"],
+      },
+      {
+        id: "practice",
+        goal: "bigRest",
+        cases: ["", "U ", "U' ", "y "].map((turn) => `${turn}${SWAP_EDGES}`),
+      },
+    ],
+  },
+  {
+    id: "bigSolve",
+    level: 7,
+    steps: [
+      { id: "full", goal: "bigRest", mixedStage: "bigFirst", showStages: true },
     ],
   },
 ];
@@ -768,6 +904,7 @@ export const LESSONS = [
     ],
   },
   ...MINI_LESSONS,
+  ...BIG_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -799,7 +936,14 @@ const LESSONS_WITH_MIDDLE = [
 ];
 
 // Everywhere else, turning a middle layer can only be a mistake.
-export const needsMiddle = ({ id }) => LESSONS_WITH_MIDDLE.includes(id);
+export const needsMiddle = (lesson) =>
+  getCubeSize(lesson) === BIG_SIZE || LESSONS_WITH_MIDDLE.includes(lesson.id);
+
+// The turns that a stage of the 4x4 needs. All of them would not fit on a phone.
+const BIG_LAYERS = ["UDLRFBrxyz", "UDLRFBrxyz", "UDLRFBuyz", "UDLRFBrlxy"];
+
+export const getStageLayers = (numDone) =>
+  BIG_LAYERS[numDone] ?? BIG_LAYERS.at(-1);
 
 export const isLessonDone = (lesson, doneSteps) =>
   lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
@@ -834,15 +978,14 @@ export const isGoalReached = (goal, cube) =>
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
 const MIXED_LENGTH = 25;
+const BIG_MIXED_LENGTH = 60;
 
 // Up to here the earlier stages are done, but not this one.
-const makeMixedSetup = (stageId, isAccepted) => {
+const makeMixedSetup = (stageId, length, isAccepted) => {
   const { mixers } = getStage(stageId);
   let setup;
   do {
-    setup = Array.from({ length: MIXED_LENGTH }, () => pickRandom(mixers)).join(
-      " "
-    );
+    setup = Array.from({ length }, () => pickRandom(mixers)).join(" ");
   } while (!isAccepted(setup));
   return setup;
 };
@@ -852,14 +995,18 @@ const SOLVERS = {
   3: solveSmoothly,
   5: solveMini,
   6: solveMiniFast,
+  7: solveBig,
 };
+
+const getMoves = (lesson) =>
+  getCubeSize(lesson) === BIG_SIZE ? big : moves3x3;
 
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const currentSetup = [setup, ...movesMade].join(" ");
   const lastStage = goal === SOLVED ? undefined : goal;
   const solve = lesson.solve ?? SOLVERS[lesson.level] ?? solveLikeBeginner;
-  const parts = solve(makeCube(currentSetup), lastStage);
+  const parts = solve(getMoves(lesson).makeCube(currentSetup), lastStage);
   return {
     setup: currentSetup,
     solution: parts.map(({ moves }) => moves).join(" "),
@@ -869,20 +1016,28 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
 
 // The cube to start a step with, and the moves that finish it if there are any.
 export const makeCase = (step, previousCase) => {
-  const { moves, cases, mixedStage, setup = "", end = "" } = step;
+  const { moves, cases, mixedStage, setup = "", end = "", lesson } = step;
+  const { invertAlgorithm, makeCube } = getMoves(lesson);
   if (cases) {
     const solution = pickRandom(
       cases.filter((algorithm) => algorithm !== previousCase?.solution)
     );
-    return { setup: invertAlgorithm(solution), solution };
+    return { setup: `${end} ${invertAlgorithm(solution)}`.trim(), solution };
   }
   if (mixedStage) {
+    const solved = viewStickers(makeCube(""));
     const isUnfinished = (algorithm) =>
       !isReachedInView(
         getStage(mixedStage),
-        turnStickers(viewStickers(makeCube("")), algorithm)
+        solved.colours
+          ? { colours: big.turnColours(solved.colours, algorithm) }
+          : turnStickers(solved, algorithm)
       );
-    return { setup: makeMixedSetup(mixedStage, isUnfinished), solution: "" };
+    const length = solved.colours ? BIG_MIXED_LENGTH : MIXED_LENGTH;
+    return {
+      setup: makeMixedSetup(mixedStage, length, isUnfinished),
+      solution: "",
+    };
   }
   if (moves) {
     const solution = moves.join(" ");

@@ -1,6 +1,7 @@
 // All the words of the lessons. To add a language, translate this file.
-// Moves go between backticks. The words of Level 4 are in enWholeTop.js, and
-// those of the 2x2 in enMini.js.
+// Moves go between backticks. The words of Level 4 are in enWholeTop.js,
+// those of the 2x2 in enMini.js and those of the 4x4 in enBig.js.
+import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 
@@ -14,6 +15,7 @@ export const ui = {
     "Level 4: All yellow in one go",
     "2x2: Your first solve",
     "2x2: Solve faster",
+    "4x4: Your first solve",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -30,6 +32,11 @@ export const ui = {
   turnModes: {
     faces: "Faces only, the middle is locked",
     layers: "Any layer, also the middle",
+    wide: "Two layers together, so R does Rw",
+  },
+  // On a 4x4 there are more layers.
+  bigTurnModes: {
+    layers: "One layer, or two if you touch an inner one",
     wide: "Two layers together, so R does Rw",
   },
   lockedHints: {
@@ -79,6 +86,7 @@ export const app = {
   screens: {
     learn3: { title: "Learn" },
     learn2: { title: "Learn" },
+    learn4: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     cube3: {
@@ -89,7 +97,10 @@ export const app = {
       title: "2x2 cube",
       details: "Only corners: mix it, turn it, and see how it is solved",
     },
-    cube4: { title: "4x4 cube", details: "Watch it being solved" },
+    cube4: {
+      title: "4x4 cube",
+      details: "Turn one or two layers, and see how it becomes a 3x3",
+    },
     cube5: { title: "5x5 cube", details: "Watch it being solved" },
     example: {
       title: "Playground",
@@ -408,6 +419,7 @@ export const explanations = {
 
   ...topExplanations,
   ...makeMiniExplanations(nameColours),
+  ...makeBigExplanations(nameColours, (letter) => colours[letter]),
 };
 
 export const lessons = {
@@ -1900,4 +1912,5 @@ export const lessons = {
 
   ...topLessons,
   ...miniLessons,
+  ...bigLessons,
 };

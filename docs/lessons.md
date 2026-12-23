@@ -15,6 +15,10 @@ The 2×2 has two:
 - **Your first solve** — the white layer, then the yellow corners, with the moves of Level 1. New is that there are no centres, so the corners have to match each other.
 - **Solve faster** — the Ortega method in three stages: a white face, a yellow face, and then the sides of both layers together. It has 12 algorithms, and most of them are known from the 3×3.
 
+The 4×4 has one:
+
+- **Your first solve** — make it a 3×3 by building the centres and pairing the edges, and then solve it like in Level 1. Two lessons are about what can go wrong at the end: one edge is flipped, or two edges are swapped.
+
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
 Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. The list of lessons says how many exercises are left.
@@ -35,6 +39,9 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4                           |
 | `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                |
 | `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                            |
+| `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`             |
+| `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a 4×4         |
+| `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                            |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                       |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause           |
 
@@ -50,6 +57,12 @@ A 2×2 is a 3×3 of which only the corners count. So it uses the same moves, sta
 
 `PUZZLE_LEVELS` in `lessons.js` says which levels belong to which cube.
 
+## How the 4×4 works
+
+The moves of the 4×4 are in `src/logic/bigMoves.js`, with the same functions as those of the 3×3. Several of its pieces look the same, so the stages do not ask where a piece is. They look at the colours of all 96 places instead, which `readColours` gives as one text. When the edges are paired, `viewAsThree` in `bigCube.js` describes the cube as a 3×3, and all the stages of Level 1 work.
+
+There are more layers than buttons that fit on a phone. So `BIG_LAYERS` in `lessons.js` says which ones each stage needs.
+
 ## Add a pack
 
 1. Choose algorithms that have something in common, so that there is little to remember. [SpeedCubeDB](https://speedcubedb.com/a/3x3) is a good place to compare them.
@@ -61,4 +74,4 @@ The packs of Level 4 are in `TOP_PACKS` in `src/lessons/wholeTop.js`. Their word
 
 ## Add a language
 
-Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js` and `src/lessons/enMini.js`. The app only has English for now, so a second language also needs a way to choose it.
+Translate the values in `src/lessons/en.js`, `src/lessons/enWholeTop.js`, `src/lessons/enMini.js` and `src/lessons/enBig.js`. The app only has English for now, so a second language also needs a way to choose it.

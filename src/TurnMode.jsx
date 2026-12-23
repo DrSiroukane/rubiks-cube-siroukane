@@ -10,6 +10,7 @@ import { ui } from "./lessons/en";
 import {
   chooseNextTurnMode,
   getTurnMode,
+  getTurnModes,
   subscribeToTurnMode,
 } from "./turnModes";
 
@@ -77,14 +78,17 @@ const ICONS = {
 };
 
 // For the free cube, where the user can choose at any moment.
-export const TurnModeButton = () => {
-  const mode = useSyncExternalStore(subscribeToTurnMode, getTurnMode);
+export const TurnModeButton = ({ cubeSize }) => {
+  const saved = useSyncExternalStore(subscribeToTurnMode, getTurnMode);
   const [message, setMessage] = useState(null);
-  const label = ui.turnMode(ui.turnModes[mode]);
+  const modes = getTurnModes(cubeSize);
+  const mode = modes.includes(saved) ? saved : modes[0];
+  const names = cubeSize > 3 ? ui.bigTurnModes : ui.turnModes;
+  const label = ui.turnMode(names[mode]);
 
   const chooseNext = (event) => {
-    chooseNextTurnMode();
-    setMessage(ui.turnModes[getTurnMode()]);
+    chooseNextTurnMode(modes);
+    setMessage(names[getTurnMode()]);
     // Let the keyboard turn the cube again.
     event.currentTarget.blur();
   };

@@ -27,6 +27,7 @@ import {
   LESSONS,
   PUZZLE_LEVELS,
   getPuzzleSteps,
+  getStageLayers,
   isGoalReached,
   isLessonDone,
   isPractice,
@@ -47,6 +48,7 @@ import {
   FULL_STAGES,
   MINI_STAGES,
   STAGES,
+  BIG_STAGES,
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
@@ -57,6 +59,7 @@ const STAGES_BY_LEVEL = {
   4: FULL_STAGES,
   5: MINI_STAGES,
   6: FAST_MINI_STAGES,
+  7: BIG_STAGES,
 };
 
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
@@ -137,6 +140,18 @@ const StageList = ({ cube, stages }) => {
       ))}
     </StyledStages>
   );
+};
+
+// The buttons of the furthest stage that this cube got to. The centres come apart
+// in the middle of many algorithms, and then the buttons must not change.
+const BigTurnButtons = ({ playerState, ...props }) => {
+  const { shownCase, cube } = playerState;
+  const numDone = countStages(cube, BIG_STAGES);
+  const [furthest, setFurthest] = useState({ shownCase, numDone });
+  if (furthest.shownCase !== shownCase || furthest.numDone < numDone) {
+    setFurthest({ shownCase, numDone });
+  }
+  return <TurnButtons {...props} layers={getStageLayers(furthest.numDone)} />;
 };
 
 const LessonPanel = ({ onBack }) => {
@@ -292,12 +307,16 @@ const LessonPanel = ({ onBack }) => {
                   {ui.makeTheseMoves} <code>{currentCase.solution}</code>
                 </StyledLessonText>
               )}
-              {isYourTurn && (
-                <TurnButtons
-                  isNarrow
-                  hasFastLayers={settings.cubeSize > 2 && lesson.level >= 2}
-                />
-              )}
+              {isYourTurn &&
+                (settings.cubeSize > 3 ? (
+                  <BigTurnButtons isNarrow playerState={playerState} />
+                ) : (
+                  <TurnButtons
+                    isNarrow
+                    cubeSize={settings.cubeSize}
+                    hasFastLayers={lesson.level >= 2}
+                  />
+                ))}
               <StyledRow>
                 <PlayerControls
                   playerState={playerState}

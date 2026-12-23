@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { parseMove } from "./logic/moves3x3.js";
+import { getBigMoves } from "./logic/bigMoves.js";
+import * as moves3x3 from "./logic/moves3x3.js";
 import { findTouchedPoint, getTurn } from "./swipe.js";
 
 const SIZE = { width: 360, height: 250 };
@@ -32,7 +33,10 @@ const isSameLayer = (move, { x, y, z }) =>
 
 // Every sticker that the camera sees, in every direction that it can go.
 const makeSwipes = (camera, cubeSize) => {
-  const places = cubeSize === 2 ? [-0.5, 0.5] : [-1, 0, 1];
+  const places = Array.from(
+    { length: cubeSize },
+    (_, index) => index - (cubeSize - 1) / 2
+  );
   const swipes = [];
   for (const [index, axis] of ["x", "y", "z"].entries()) {
     const side = Math.sign(camera.position[axis]);
@@ -64,6 +68,8 @@ describe("swipes", () => {
     [3, "the left", [-9, 5, 6]],
     [2, "the front, the right and the top", [3, 3, 8]],
     [2, "the back and below", [-3, -4, -8]],
+    [4, "the front, the right and the top", [5, 5, 16]],
+    [4, "the back, the left and below", [-6, -5, -15]],
   ])("push a sticker of a %ix cube, seen from %s", (cubeSize, _name, place) => {
     const camera = makeCamera(...place);
     const swipes = makeSwipes(camera, cubeSize);
@@ -81,13 +87,19 @@ describe("swipes", () => {
       );
       expect(touched.distanceTo(sticker)).toBeLessThan(0.001);
 
+      const { parseMove } = cubeSize > 3 ? getBigMoves(cubeSize) : moves3x3;
       const move = parseMove(
         getTurn(camera, SIZE, touched, end.clone().sub(start), cubeSize)
       );
-      // The corners of a 2x2 are those of a 3x3.
+      // A cube without a middle layer skips the zero, and the corners of a 2x2
+      // are those of a 3x3.
       const piece = sticker.clone();
-      if (cubeSize === 2) piece.multiplyScalar(2);
-      piece[axis] = Math.sign(sticker[axis]);
+      if (cubeSize % 2 === 0) {
+        for (const other of ["x", "y", "z"]) {
+          piece[other] += Math.sign(piece[other]) / 2;
+        }
+      }
+      piece[axis] = Math.sign(sticker[axis]) * Math.floor(cubeSize / 2);
       expect(isSameLayer(move, piece)).toBe(true);
 
       // The same turn as three-app.js shows, which has the rows as columns.
