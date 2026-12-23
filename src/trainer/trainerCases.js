@@ -1,14 +1,15 @@
-// The cases of the algorithm trainer: the last layer of Level 2.
+// The cases of the algorithm trainer: the last layer of Level 2 and Level 3.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import {
   LAST_EDGES,
+  LAST_PIECES,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
   WIDE_YELLOW_CROSS,
   YELLOW_CROSS,
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
-import { solveFast } from "../lessons/fastSolver.js";
+import { solveFast, solveWithPll } from "../lessons/fastSolver.js";
 import { HOLDS, TOP_TURNS, join } from "../lessons/solverTools.js";
 
 // Each set has the id of the stage that it finishes.
@@ -21,6 +22,7 @@ const SETS = {
   yellowFace: YELLOW_FACE,
   lastCorners: { same: SWAP_RIGHT_CORNERS, diagonal: SWAP_DIAGONAL_CORNERS },
   lastEdges: LAST_EDGES,
+  lastPieces: LAST_PIECES,
 };
 
 export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
@@ -35,13 +37,20 @@ export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
 
 export const TRAINER_CASES = TRAINER_SETS.flatMap(({ cases }) => cases);
 
-// The line is the only one that Level 1 already teaches.
-const LESSON_STEPS = { "fastYellowCross/line": "yellowCross/line" };
+// The step that teaches a case, if it is not in the lesson of its stage.
+const LESSON_STEPS = {
+  "fastYellowCross/line": "yellowCross/line",
+  "lastPieces/jRight": "finishedSide/jRight",
+  "lastPieces/jLeft": "finishedSide/jLeft",
+  "lastPieces/f": "finishedSide/f",
+};
+
+export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;
 
 // Until the learner chooses, train what the lessons have shown.
 export const getDefaultCases = (doneSteps) => {
   const seen = TRAINER_CASES.map(({ id }) => id).filter((id) =>
-    doneSteps.includes(LESSON_STEPS[id] ?? id)
+    doneSteps.includes(getLessonStep(id))
   );
   return seen.length > 0 ? seen : TRAINER_SETS[0].cases.map(({ id }) => id);
 };
@@ -75,7 +84,8 @@ export const makeTrainerCube = (
   // The corners must stay above their centres for the last edges.
   const turns = stageId === "lastEdges" ? HOLDS : TOP_TURNS;
   const setup = join(invertAlgorithm(algorithm), pickRandom(turns, random));
-  const parts = solveFast(makeCube(setup), stageId);
+  const solve = stageId === "lastPieces" ? solveWithPll : solveFast;
+  const parts = solve(makeCube(setup), stageId);
   return {
     setup,
     parts,

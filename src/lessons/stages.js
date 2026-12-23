@@ -7,6 +7,7 @@ import {
   CORNER_CYCLE,
   CORNER_TWIST,
   LAST_EDGES,
+  LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
   SWAP_DIAGONAL_CORNERS,
@@ -250,13 +251,32 @@ export const FAST_STAGES = [
   },
 ];
 
-const ALL_STAGES = [...STAGES, ...FAST_STAGES];
+// Level 3 does the last two stages together.
+export const PLL_STAGES = [
+  ...FAST_STAGES.slice(0, 4),
+  {
+    id: "lastPieces",
+    shown: ALL_STICKERS,
+    isReached: areSolved(ALL_STICKERS),
+    mixers: [
+      ...TOP_TURNS,
+      ...fromEachSide([
+        ...Object.values(LAST_PIECES),
+        ...Object.values(LAST_EDGES),
+        SWAP_RIGHT_CORNERS,
+        SWAP_DIAGONAL_CORNERS,
+      ]),
+    ],
+  },
+];
+
+const ALL_STAGES = [...STAGES, ...FAST_STAGES, PLL_STAGES.at(-1)];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
 
 // The stages of the method that has all of these.
 export const getStagesOf = (ids) =>
-  [STAGES, FAST_STAGES].find((stages) =>
+  [STAGES, FAST_STAGES, PLL_STAGES].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );
 

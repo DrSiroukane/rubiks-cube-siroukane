@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3.js";
 import { explanations, trainer as trainerTexts } from "../lessons/en.js";
 import { STEPS, isGoalReached } from "../lessons/lessons.js";
-import { FAST_STAGES, countStages } from "../lessons/stages.js";
+import { countStages, getStagesOf } from "../lessons/stages.js";
 import { createStopwatch, formatTime } from "./stopwatch.js";
 import {
   TRAINER_CASES,
@@ -24,8 +24,8 @@ beforeEach(() => window.localStorage.clear());
 const IDS = TRAINER_CASES.map(({ id }) => id);
 
 describe("trainer cases", () => {
-  it("are the 16 algorithms of the last layer, with their words", () => {
-    expect(IDS).toHaveLength(16);
+  it("are the 19 algorithms of the last layer, with their words", () => {
+    expect(IDS).toHaveLength(19);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)
@@ -36,7 +36,8 @@ describe("trainer cases", () => {
     "%s starts unfinished from every side and is solved by its algorithm",
     (_id, trainerCase) => {
       const { stageId, algorithm } = trainerCase;
-      const index = FAST_STAGES.findIndex(({ id }) => id === stageId);
+      const stages = getStagesOf([stageId]);
+      const index = stages.findIndex(({ id }) => id === stageId);
       for (const random of [0, 0.3, 0.6, 0.9]) {
         const { setup, solution, parts } = makeTrainerCube(
           trainerCase,
@@ -44,7 +45,7 @@ describe("trainer cases", () => {
         );
         const start = makeCube(setup);
         expect(isGoalReached(stageId, start)).toBe(false);
-        expect(countStages(start, FAST_STAGES)).toBe(index);
+        expect(countStages(start, stages)).toBe(index);
         expect(isGoalReached(stageId, makeCube(`${setup} ${solution}`))).toBe(
           true
         );

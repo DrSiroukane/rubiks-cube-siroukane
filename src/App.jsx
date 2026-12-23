@@ -9,6 +9,7 @@ import { useQueryParams } from "./useQueryParams";
 const SCREENS = [
   { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
   { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
+  { id: "review", cubeSize: 3, hasPlayer: true, hasReview: true },
   { id: "timer" },
   { id: "cube2", cubeSize: 2 },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
@@ -54,6 +55,7 @@ const App = () => {
       showSettings={Boolean(screen.isExample)}
       showLessons={Boolean(screen.hasLessons)}
       showTrainer={Boolean(screen.hasTrainer)}
+      showReview={Boolean(screen.hasReview)}
       backToMainMenu={closeScreen}
     />
   ) : (

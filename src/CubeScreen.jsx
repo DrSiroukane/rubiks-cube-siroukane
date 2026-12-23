@@ -46,6 +46,7 @@ const CubeScreen = ({
   showSettings,
   showLessons,
   showTrainer,
+  showReview,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
@@ -85,17 +86,17 @@ const CubeScreen = ({
   }
 
   const { title } = app.screens[screenId];
+  const hasSidePanel = showLessons || showTrainer || showReview;
 
   return (
-    <StyledScreen
-      data-layout={getLayout(options.playerEnabled, showLessons || showTrainer)}
-    >
+    <StyledScreen data-layout={getLayout(options.playerEnabled, hasSidePanel)}>
       <div id="visualisation-container" ref={containerRef} />
       {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
           {showLessons && <LessonPanel onBack={backToMainMenu} />}
           {showTrainer && <TrainerPanel onBack={backToMainMenu} />}
-          {!showLessons && !showTrainer && (
+          {showReview && <TrainerPanel isReview onBack={backToMainMenu} />}
+          {!hasSidePanel && (
             <CubeControls
               title={title}
               options={options}

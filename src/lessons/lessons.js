@@ -3,6 +3,7 @@ import {
   CORNER_CYCLE,
   CORNER_TWIST,
   LAST_EDGES,
+  LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
   PAIR_INSERTS,
@@ -15,7 +16,7 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
-import { solveFast } from "./fastSolver.js";
+import { solveFast, solveWithPll } from "./fastSolver.js";
 import { turnStickers } from "./stickerMoves.js";
 import {
   ALL_STICKERS,
@@ -332,6 +333,50 @@ export const LESSONS = [
       { id: "full", goal: SOLVED, mixedStage: "cross", showStages: true },
     ],
   },
+  {
+    id: "lastPieces",
+    level: 3,
+    steps: [
+      { id: "goal", setup: invertAlgorithm(`${LAST_PIECES.f} U`) },
+      {
+        id: "known",
+        goal: "lastPieces",
+        moves: ["R U R' U'", "R' F R2", "U' R' U'", "R U R' F'"],
+      },
+      { id: "look", setup: invertAlgorithm(`${LAST_PIECES.jLeft} U`) },
+    ],
+  },
+  {
+    id: "finishedSide",
+    level: 3,
+    steps: [
+      {
+        id: "jRight",
+        goal: "lastPieces",
+        moves: ["R U R' F'", REPEATED, "R' F R2", "U' R'", "U'"],
+      },
+      {
+        id: "jLeft",
+        goal: "lastPieces",
+        moves: ["L' U' L F", "L' U' L U", "L F' L2", "U L", "U"],
+      },
+      {
+        id: "f",
+        goal: "lastPieces",
+        moves: ["R' U' F'", REPEATED, "R' F R2", "U' R' U'", "R U R'", "U R"],
+      },
+      {
+        id: "practice",
+        goal: "lastPieces",
+        cases: Object.values(LAST_PIECES).flatMap((algorithm) => [
+          algorithm,
+          `U ${algorithm} U`,
+          `y ${algorithm} U'`,
+        ]),
+      },
+      { id: "mixed", goal: "lastPieces", mixedStage: "lastPieces" },
+    ],
+  },
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -345,7 +390,7 @@ export const STEPS = LESSONS.flatMap((lesson) =>
   }))
 );
 
-const LESSONS_WITH_MIDDLE = ["lastEdges", "solveFaster"];
+const LESSONS_WITH_MIDDLE = ["lastEdges", "solveFaster", "finishedSide"];
 
 // Everywhere else, turning a middle layer can only be a mistake.
 export const needsMiddle = ({ id }) => LESSONS_WITH_MIDDLE.includes(id);
@@ -396,11 +441,13 @@ const makeMixedSetup = (stageId, isAccepted) => {
   return setup;
 };
 
+const SOLVERS = { 2: solveFast, 3: solveWithPll };
+
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const currentSetup = [setup, ...movesMade].join(" ");
   const lastStage = goal === SOLVED ? undefined : goal;
-  const solve = lesson.level === 2 ? solveFast : solveLikeBeginner;
+  const solve = SOLVERS[lesson.level] ?? solveLikeBeginner;
   const parts = solve(makeCube(currentSetup), lastStage);
   return {
     setup: currentSetup,

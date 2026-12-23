@@ -6,7 +6,7 @@ import {
 } from "../logic/moves3x3.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
-import { solveFast } from "./fastSolver.js";
+import { solveFast, solveWithPll } from "./fastSolver.js";
 import {
   SOLVED,
   STEPS,
@@ -18,6 +18,7 @@ import {
 import {
   FAST_STAGES,
   MIDDLE_EDGES,
+  PLL_STAGES,
   STAGES,
   WHITE_CORNERS,
   YELLOW_EDGES,
@@ -102,6 +103,7 @@ const checkEdge = (view, piece, side) => {
 describe.each([
   ["solveLikeBeginner", solveLikeBeginner, STAGES],
   ["solveFast", solveFast, FAST_STAGES],
+  ["solveWithPll", solveWithPll, PLL_STAGES],
 ])("%s", (_name, solve, stages) => {
   it("solves any cube, stage by stage, for the reasons that it gives", () => {
     for (let i = 0; i < NUM_CUBES; i++) {

@@ -271,7 +271,7 @@ const LessonPanel = ({ onBack }) => {
                 </StyledLessonText>
               )}
               {isYourTurn && (
-                <TurnButtons isNarrow hasFastLayers={lesson.level === 2} />
+                <TurnButtons isNarrow hasFastLayers={lesson.level >= 2} />
               )}
               <StyledRow>
                 <PlayerControls

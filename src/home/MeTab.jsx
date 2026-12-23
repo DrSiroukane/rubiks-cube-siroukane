@@ -15,6 +15,7 @@ import {
   getProgress,
   subscribeToProgress,
 } from "../lessons/progress";
+import { clearReviews } from "../trainer/reviews";
 import {
   clearTrainerResults,
   getTrainerState,
@@ -49,6 +50,7 @@ const confirmAndClearProgress = () => {
   if (!window.confirm(ui.confirmClear)) return;
   clearProgress();
   clearTrainerResults();
+  clearReviews();
   clearSolves();
 };
 

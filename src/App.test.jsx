@@ -544,7 +544,7 @@ describe("lessons", () => {
       click("Next");
       numSteps++;
     }
-    expect(screen.getByText("Solve with the new method")).toBeInTheDocument();
+    expect(screen.getByText("Practise: random cubes")).toBeInTheDocument();
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
@@ -738,6 +738,14 @@ describe("algorithm trainer", () => {
       "rubiks-cube-trainer",
       JSON.stringify({ chosenCases, results: {} })
     );
+    mockRandom();
+    openApp("?animationSpeed=100");
+    openTab("Practise");
+    fireEvent.click(screen.getByText("Start training"));
+    await wait(100);
+  };
+
+  const mockRandom = () => {
     // Always the same side of the cube in front. The numbers must differ, as
     // three.js makes its ids from them.
     let number = 0;
@@ -745,10 +753,6 @@ describe("algorithm trainer", () => {
       number = (number + 0.0001) % 0.2;
       return number;
     });
-    openApp("?animationSpeed=100");
-    openTab("Practise");
-    fireEvent.click(screen.getByText("Start training"));
-    await wait(100);
   };
 
   const turn = async (moves) => {
@@ -762,6 +766,37 @@ describe("algorithm trainer", () => {
 
   const getResults = () =>
     JSON.parse(window.localStorage.getItem("rubiks-cube-trainer")).results;
+
+  it("brings a known case back in the daily review", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-trainer",
+      JSON.stringify({
+        chosenCases: null,
+        results: { "yellowFace/sune": { level: 1, best: null } },
+      })
+    );
+    mockRandom();
+    openApp("?animationSpeed=100");
+    expect(screen.getByText(/^1 case to repeat/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Start the review"));
+    await wait(100);
+    expect(screen.getByText("1 to go")).toBeInTheDocument();
+    await turn(SUNE);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(screen.getByText("0 to go")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Next"));
+    expect(screen.getByText("All done for today!")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Finish"));
+    await waitForMenu();
+    expect(
+      screen.getByText(/^All done for today! 1 case comes back tomorrow/)
+    ).toBeInTheDocument();
+  });
+
+  it("does not offer a review before there is something to repeat", () => {
+    openApp();
+    expect(screen.queryByText("Daily review")).not.toBeInTheDocument();
+  });
 
   it("times a case and remembers a clean solve", async () => {
     await openTrainer(["yellowFace/sune"]);
@@ -815,10 +850,10 @@ describe("algorithm trainer", () => {
     openApp();
     openTab("Practise");
     fireEvent.click(screen.getByText("Choose the cases"));
-    expect(screen.getByText("3 of 16 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 19 cases chosen")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(3);
     fireEvent.click(screen.getByText("Antisune"));
-    expect(screen.getByText("4 of 16 cases chosen")).toBeInTheDocument();
+    expect(screen.getByText("4 of 19 cases chosen")).toBeInTheDocument();
     for (const name of ["Line", "L shape", "Only the centre", "Antisune"]) {
       fireEvent.click(screen.getByText(name));
     }

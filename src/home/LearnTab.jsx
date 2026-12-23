@@ -21,6 +21,7 @@ import {
   isLessonDone,
 } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
+import ReviewCard from "../trainer/ReviewCard";
 import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 import StepRow from "./StepRow";
@@ -97,7 +98,7 @@ const Level = ({ title, lessons, doneSteps, isOpen, onOpenStep }) => {
   );
 };
 
-const LearnTab = ({ onOpenStep }) => {
+const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   const { lastStep, doneSteps } = useSyncExternalStore(
     subscribeToProgress,
     getProgress
@@ -111,6 +112,7 @@ const LearnTab = ({ onOpenStep }) => {
   return (
     <>
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
+      <ReviewCard onStart={() => onOpenScreen("review")} />
       <Card>
         <StyledPuzzleHeader>
           <PuzzleIcon size={3} />

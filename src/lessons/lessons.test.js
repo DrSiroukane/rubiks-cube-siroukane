@@ -5,7 +5,11 @@ import {
   makeCube,
   parseAlgorithm,
 } from "../logic/moves3x3.js";
-import { SWAP_DIAGONAL_CORNERS, SWAP_RIGHT_CORNERS } from "./algorithms.js";
+import {
+  LAST_PIECES,
+  SWAP_DIAGONAL_CORNERS,
+  SWAP_RIGHT_CORNERS,
+} from "./algorithms.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
   LESSONS,
@@ -174,7 +178,7 @@ describe("steps", () => {
 
   it("only practises what has a goal", () => {
     for (const step of STEPS.filter(isPractice)) expect(step.goal).toBeTruthy();
-    expect(LESSONS.at(-1).id).toBe("solveFaster");
+    expect(LESSONS.at(-1).id).toBe("finishedSide");
   });
 });
 
@@ -357,6 +361,63 @@ describe("what the lessons say", () => {
       const last = makeCube(`${setup} ${turn} ${SWAP_DIAGONAL_CORNERS}`);
       expect(getMatchingSides(last)).toHaveLength(4);
     }
+  });
+
+  // The three stickers on top of a side, from left to right.
+  const getSideOnTop = (cube, side) => {
+    const [left, right] = { F: "LR", R: "FB", B: "RL", L: "BF" }[side];
+    const pieces = [...YELLOW_CORNERS, ...YELLOW_EDGES].map((name) =>
+      locate(cube, name)
+    );
+    return [
+      ["U", side, left],
+      ["U", side],
+      ["U", side, right],
+    ].map((place) => {
+      const piece = pieces.find(
+        (faces) =>
+          Object.values(faces).sort().join() === [...place].sort().join()
+      );
+      return Object.keys(piece).find((letter) => piece[letter] === side);
+    });
+  };
+
+  it.each([
+    ["lastPieces", "look", "R", "left"],
+    ["finishedSide", "jRight", "L", "right"],
+    ["finishedSide", "jLeft", "R", "left"],
+    ["finishedSide", "f", "L", null],
+  ])("%s/%s: the finished side is %s, and the pair is %s", (...row) => {
+    const [lessonId, stepId, finished, pair] = row;
+    const cube = makeStepCube(getStep(lessonId, stepId));
+    for (const side of "FRBL") {
+      const [a, b, c] = getSideOnTop(cube, side);
+      expect(a === b && b === c).toBe(side === finished);
+      if (side === finished) continue;
+      expect(a).not.toBe(c);
+      expect([a === b, b === c]).toEqual([pair === "left", pair === "right"]);
+    }
+  });
+
+  it("lastPieces: the two corners are the same if only edges are wrong", () => {
+    const cube = makeStepCube(getStep("lastEdges", "frontToRight"));
+    const [a, b, c] = getSideOnTop(cube, "F");
+    expect(a).toBe(c);
+    expect(a).not.toBe(b);
+  });
+
+  it("finishedSide: the algorithms are made from the T", () => {
+    const { jRight, jLeft, f } = LAST_PIECES;
+    const start = "R U R' U' R' F R2 U' R' U'";
+    expect(SWAP_RIGHT_CORNERS).toBe(`${start} R U R' F'`);
+    expect(`${jRight} U'`).toBe(`R U R' F' ${start}`);
+    expect(f).toBe(`R' U' F' ${SWAP_RIGHT_CORNERS.slice(0, -3)} U R`);
+    const mirrored = jRight.split(" ").map((move) => {
+      const [face, suffix = ""] = move;
+      const mirror = { R: "L", U: "U", F: "F" }[face];
+      return `${mirror}${{ "": "'", "'": "", 2: "2" }[suffix]}`;
+    });
+    expect(jLeft).toBe(mirrored.join(" "));
   });
 
   it.each([

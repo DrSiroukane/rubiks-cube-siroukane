@@ -7,6 +7,7 @@ export const ui = {
     "Level 0: Know the cube",
     "Level 1: Your first solve",
     "Level 2: Solve faster",
+    "Level 3: Finish in one go",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -64,6 +65,7 @@ export const app = {
   screens: {
     learn3: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
+    review: { title: "Daily review" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
@@ -106,6 +108,7 @@ export const trainer = {
     yellowFace: "Turn all the yellow stickers up.",
     lastCorners: "Put the corners in their places.",
     lastEdges: "Put the last edges in their places.",
+    lastPieces: "Finish the cube with one algorithm.",
   },
   cases: {
     "fastYellowCross/line": "Line",
@@ -124,7 +127,24 @@ export const trainer = {
     "lastEdges/frontToLeft": "Front goes left",
     "lastEdges/opposite": "Opposite sides",
     "lastEdges/neighbours": "Neighbours",
+    "lastPieces/jRight": "J, right hand (Jb)",
+    "lastPieces/jLeft": "J, left hand (Ja)",
+    "lastPieces/f": "F",
   },
+};
+
+export const review = {
+  title: "Daily review",
+  toDo: (count) =>
+    `${count} ${count === 1 ? "case" : "cases"} to repeat, so that you do not forget ${count === 1 ? "it" : "them"}. About ${Math.ceil(count / 2)} min.`,
+  start: "Start the review",
+  left: (count) => `${count} to go`,
+  done: "All done for today!",
+  next: (days, count) =>
+    `${count} ${count === 1 ? "case comes" : "cases come"} back ${days === 1 ? "tomorrow" : `in ${days} days`}.`,
+  enough:
+    "What you solve without help comes back later and later. A few minutes a day are enough.",
+  close: "Finish",
 };
 
 export const timer = {
@@ -293,6 +313,13 @@ export const explanations = {
     "Every edge belongs on the opposite side: `M2 U M2 U2 M2 U M2`.",
   neighbourEdges: () =>
     "Every edge changes places with a neighbour. Hold the cube so that the edge in front belongs on the left: `M' U M2 U M2 U M' U2 M2 U'`.",
+
+  jRight: () =>
+    "One side is finished: hold it on the left. The two matching stickers in front are on the right, so do `R U R' F' R U R' U' R' F R2 U' R'`.",
+  jLeft: () =>
+    "One side is finished: hold it on the right. The two matching stickers in front are on the left, so do `L' U' L F L' U' L U L F' L2 U L`.",
+  f: () =>
+    "One side is finished, and nothing matches on the others. Hold it on the left and do `R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R`.",
 };
 
 export const lessons = {
@@ -1186,6 +1213,104 @@ export const lessons = {
         text: [
           "Here is a mixed cube. Use what you have learned: cross, pairs, and four short stages for the top.",
           "Try to make the white cross directly at the bottom, without the daisy. Plan it before your first move.",
+        ],
+      },
+    },
+  },
+  lastPieces: {
+    title: "The last pieces in one go",
+    steps: {
+      goal: {
+        title: "One algorithm instead of two",
+        text: [
+          "You finish the cube in two steps: first the corners, then the edges. One algorithm can do both. Cubers call these the PLL algorithms.",
+          "There are 21 of them, and you already know six. The others come in packs of three. Take one pack at a time, and use it for some days before the next one.",
+          "You can stop at any pack. For a case that you do not know yet, your two steps always work.",
+        ],
+      },
+      known: {
+        title: "You already know the T",
+        text: [
+          "`R U R' U' R' F R2 U' R' U' R U R' F'`",
+          "This is your algorithm for two matching corners. It always swaps two edges too. In this case that is just what the cube needs, so it is solved at once.",
+          "Watch the moves well. All three algorithms of your first pack are made from them.",
+        ],
+        notes: [
+          "The four moves that you know.",
+          "`R' F R2`",
+          "`U' R' U'`",
+          "`R U R' F'`. Remember this end!",
+        ],
+      },
+      look: {
+        title: "Look for a finished side",
+        text: [
+          "When the top is yellow, first look for a side with three stickers of the same colour. Here it is on the right.",
+          "Then look at any other side. Are its two corners the same? Then only the edges are wrong, and you know what to do.",
+          "Do two stickers next to each other match? That is a J. Are all three different? That is the F.",
+        ],
+      },
+    },
+  },
+  finishedSide: {
+    title: "Pack 1: one finished side",
+    steps: {
+      jRight: {
+        title: "J with the right hand",
+        text: [
+          "`R U R' F' R U R' U' R' F R2 U' R'`",
+          "Hold the finished side on the left. In front, the two matching stickers are on the right, away from the finished side.",
+          "It is the T, but you begin with its end: first `R U R' F'`, then the T until you are back there.",
+        ],
+        notes: [
+          "The end of the T comes first.",
+          "Now the T from its beginning: the four moves.",
+          "`R' F R2`, like in the T.",
+          "`U' R'`, and only the top is left.",
+          "Turn the top until it matches.",
+        ],
+      },
+      jLeft: {
+        title: "J with the left hand",
+        text: [
+          "`L' U' L F L' U' L U L F' L2 U L`",
+          "Hold the finished side on the right. In front, the two matching stickers are on the left.",
+          "It is the other J in a mirror: your left hand does what your right hand did. Do both slowly, one after the other.",
+        ],
+        notes: [
+          "`R U R' F'` in the mirror.",
+          "The four moves in the mirror.",
+          "`L F' L2`",
+          "`U L`, and only the top is left.",
+          "Turn the top until it matches.",
+        ],
+      },
+      f: {
+        title: "The F",
+        text: [
+          "`R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R`",
+          "Hold the finished side on the left. On every other side, all three stickers are different.",
+          "It looks long, but you only learn the start and the end. Between them is the T without its last move.",
+        ],
+        notes: [
+          "The start is new: `R' U' F'`.",
+          "From here it is the T: the four moves.",
+          "`R' F R2`",
+          "`U' R' U'`",
+          "`R U R'`. The T would end with `F'`, but not this time.",
+          "The end: `U R` takes the start back.",
+        ],
+      },
+      practice: {
+        title: "Practise",
+        text: [
+          "One side is finished. Look at the others: a pair is a J, and no pair is the F. For a J, find the hand: with the finished side on the left, a pair away from it is for the right hand.",
+        ],
+      },
+      mixed: {
+        title: "Practise: random cubes",
+        text: [
+          "This is how it is in a real solve: the whole top is yellow, and any of the 21 cases can come. Is it one of your three new ones? Finish in one go! If not, do your two steps.",
         ],
       },
     },

@@ -14,12 +14,14 @@ import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
 import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
-import { trainer, ui } from "../lessons/en";
+import { review, trainer, ui } from "../lessons/en";
 import { isGoalReached, needsMiddle } from "../lessons/lessons";
 import { getProgress } from "../lessons/progress";
 import { countQuarterTurns } from "../lessons/solverTools";
 import { getStage, makeStickerFilter } from "../lessons/stages";
 import { usePlayer } from "../usePlayer";
+import ReviewDone from "./ReviewDone";
+import { saveForgotten, saveReviewed } from "./reviews";
 import { createStopwatch, formatTime } from "./stopwatch";
 import {
   MAX_LEVEL,
@@ -32,6 +34,7 @@ import {
   saveCleanSolve,
   saveNeededHelp,
 } from "./trainerResults";
+import { readDueCases, useReviews } from "./useReviews";
 
 // Turning the top and the cube first can always be done in other ways.
 const EXTRA_TURNS = 4;
@@ -39,9 +42,14 @@ const EXTRA_TURNS = 4;
 const FAST = 150;
 const NORMAL = 400;
 
-const makeView = (previousCase) => {
-  const { chosenCases, results } = getTrainerState();
-  const ids = chosenCases ?? getDefaultCases(getProgress().doneSteps);
+const getChosenCases = () =>
+  getTrainerState().chosenCases ?? getDefaultCases(getProgress().doneSteps);
+
+// Gives null when every review of today is done.
+const makeView = (isReview, previousCase) => {
+  const { results } = getTrainerState();
+  const ids = isReview ? readDueCases() : getChosenCases();
+  if (ids.length === 0) return null;
   const trainerCase = pickCase(ids, results, previousCase?.id);
   return {
     trainerCase,
@@ -60,13 +68,14 @@ const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
     return { time, message: trainer.tooManyMoves(count, needed) };
   }
   const { isBest } = saveCleanSolve(trainerCase.id, time);
+  saveReviewed(trainerCase.id);
   return { time, message: isBest ? trainer.newBest : null };
 };
 
-const TrainerPanel = ({ onBack }) => {
+const CasePanel = ({ view, setView, isReview, onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
-  const [view, setView] = useState(() => makeView());
+  const { due } = useReviews();
   const [clock, setClock] = useState({ time: 0 });
   const [result, setResult] = useState(null);
   const { trainerCase, isShowingMoves, hadHelp } = view;
@@ -124,6 +133,7 @@ const TrainerPanel = ({ onBack }) => {
 
   const showMoves = () => {
     saveNeededHelp(id);
+    saveForgotten(id);
     setView({ ...view, isShowingMoves: true, hadHelp: true });
   };
 
@@ -134,7 +144,11 @@ const TrainerPanel = ({ onBack }) => {
 
   return (
     <>
-      <TopBar title={trainer.title} onBack={onBack} />
+      <TopBar title={isReview ? review.title : trainer.title} onBack={onBack}>
+        {isReview && (
+          <Typography variant="body2">{review.left(due.length)}</Typography>
+        )}
+      </TopBar>
       <TurnMode
         mode={needsMiddle({ id: stageId }) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
@@ -202,7 +216,7 @@ const TrainerPanel = ({ onBack }) => {
             )}
             <Button
               variant="contained"
-              onClick={() => setView(makeView(trainerCase))}
+              onClick={() => setView(makeView(isReview, trainerCase))}
             >
               {ui.next}
             </Button>
@@ -210,6 +224,20 @@ const TrainerPanel = ({ onBack }) => {
         </StyledControls>
       </StyledPanel>
     </>
+  );
+};
+
+const TrainerPanel = ({ isReview = false, onBack }) => {
+  const [view, setView] = useState(() => makeView(isReview));
+  return view ? (
+    <CasePanel
+      view={view}
+      setView={setView}
+      isReview={isReview}
+      onBack={onBack}
+    />
+  ) : (
+    <ReviewDone onBack={onBack} />
   );
 };
 

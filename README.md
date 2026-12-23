@@ -19,7 +19,7 @@ From your first look at a 3×3 cube to a fast solve, one step at a time, on a 3D
 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
-- **Train** — solve algorithm cases against the clock. The ones you find hard come back more often.
+- **Train** — solve algorithm cases against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages.
 - **Solve** — mix a 3×3 cube and walk through the solution, forward and back. Choose the beginner method, a faster one, or the computer's shortest way. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Keep your place** — your progress is saved in the browser.
@@ -33,8 +33,9 @@ It is made for phones first, and also works on a tablet or a computer. There is 
 | **0** | Know the cube    | How the cube works, and how to read moves                   |
 | **1** | Your first solve | The beginner method, in seven stages                        |
 | **2** | Solve faster     | Corner and edge pairs, and 16 algorithms for the last layer |
+| **3** | Finish in one go | Full PLL in packs of three: the first pack is ready         |
 
-**Coming next:** an Android app, lessons for the 2×2, 4×4 and 5×5, and advanced 3×3 methods. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
+**Coming next:** more packs of algorithms, and lessons for the 2×2, 4×4 and 5×5. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
 
 ## Run it yourself
 

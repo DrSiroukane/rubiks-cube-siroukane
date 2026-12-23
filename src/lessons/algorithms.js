@@ -41,3 +41,11 @@ export const LAST_EDGES = {
   opposite: "M2 U M2 U2 M2 U M2",
   neighbours: "M' U M2 U M2 U M' U2 M2 U'",
 };
+
+// Level 3: finish the corners and the edges together. The top still has to be
+// turned at the end.
+export const LAST_PIECES = {
+  jRight: "R U R' F' R U R' U' R' F R2 U' R'",
+  jLeft: "L' U' L F L' U' L U L F' L2 U L",
+  f: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+};

@@ -1,6 +1,7 @@
-// Solves a cube the way the Level 2 lessons teach it.
+// Solves a cube the way the lessons of Level 2 and Level 3 teach it.
 import {
   LAST_EDGES,
+  LAST_PIECES,
   PAIR_INSERTS,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
@@ -24,6 +25,7 @@ import {
 import {
   FAST_STAGES,
   MIDDLE_EDGES,
+  PLL_STAGES,
   getStage,
   isReachedInView,
   sortLetters,
@@ -241,6 +243,23 @@ const solveLastEdgesPart = (view) => {
   throw new Error("Unknown last edges");
 };
 
+// One algorithm if there is one for this case, or else two like Level 2.
+const solveLastPiecesPart = (view) => {
+  for (const [id, algorithm] of Object.entries(LAST_PIECES)) {
+    for (const turn of TOP_TURNS) {
+      const lastTurn = TOP_TURNS.find((candidate) =>
+        reaches("lastPieces", view, join(turn, algorithm, candidate))
+      );
+      if (lastTurn !== undefined) {
+        return { note: { id }, moves: join(turn, algorithm, lastTurn) };
+      }
+    }
+  }
+  return reaches("lastCorners", view, "")
+    ? solveLastEdgesPart(view)
+    : solveLastCornersPart(view);
+};
+
 const PART_SOLVERS = {
   cross: solveCrossPart,
   pairs: solvePairsPart,
@@ -252,3 +271,8 @@ const PART_SOLVERS = {
 
 export const solveFast = (cube, lastStage) =>
   solveInStages(cube, FAST_STAGES, PART_SOLVERS, lastStage);
+
+const PLL_PART_SOLVERS = { ...PART_SOLVERS, lastPieces: solveLastPiecesPart };
+
+export const solveWithPll = (cube, lastStage) =>
+  solveInStages(cube, PLL_STAGES, PLL_PART_SOLVERS, lastStage);
