@@ -1,8 +1,11 @@
-// The cases of the algorithm trainer: the last layer of Level 2 and Level 3.
+// The cases of the algorithm trainer: the last layer of Levels 2 to 4, and the
+// faster method of the 2x2.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import {
   LAST_EDGES,
   LAST_PIECES,
+  MINI_ENDS,
+  MINI_TOP,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
   WIDE_YELLOW_CROSS,
@@ -11,8 +14,14 @@ import {
 } from "../lessons/algorithms.js";
 import { solveFast, solveFully, solveSmoothly } from "../lessons/fastSolver.js";
 import { PACKS, TOP_PACK_NAMES } from "../lessons/lessons.js";
+import { solveMiniFast } from "../lessons/miniSolver.js";
 import { WHOLE_TOP } from "../lessons/wholeTop.js";
-import { HOLDS, TOP_TURNS, join } from "../lessons/solverTools.js";
+import {
+  HOLDS,
+  TOP_TURNS,
+  TOP_TURNS_AND_HOLDS,
+  join,
+} from "../lessons/solverTools.js";
 
 // Each set has the id of the stage that it finishes.
 const SETS = {
@@ -26,13 +35,21 @@ const SETS = {
   lastEdges: LAST_EDGES,
   lastPieces: LAST_PIECES,
   wholeTop: WHOLE_TOP,
+  miniTop: MINI_TOP,
+  miniEnds: MINI_ENDS,
 };
+
+export const TRAINER_SIZES = [2, 3];
+
+const getSize = (stageId) => (stageId.startsWith("mini") ? 2 : 3);
 
 export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
   stageId,
+  cubeSize: getSize(stageId),
   cases: Object.entries(cases).map(([name, algorithm]) => ({
     id: `${stageId}/${name}`,
     stageId,
+    cubeSize: getSize(stageId),
     name,
     algorithm,
   })),
@@ -58,25 +75,37 @@ export const getLessonStep = (id) => LESSON_STEPS[id] ?? id;
 
 // The sets for the list to choose from. The big ones are split into the packs
 // of the lessons.
-export const TRAINER_GROUPS = TRAINER_SETS.flatMap(({ stageId, cases }) => {
-  const packIds = Object.keys(
-    { lastPieces: PACKS, wholeTop: TOP_PACK_NAMES }[stageId] ?? {}
-  );
-  if (packIds.length === 0) return { lessonId: stageId, cases };
-  return packIds.map((lessonId) => ({
-    lessonId,
-    cases: cases.filter(({ id }) =>
-      getLessonStep(id).startsWith(`${lessonId}/`)
-    ),
-  }));
-});
+export const TRAINER_GROUPS = TRAINER_SETS.flatMap(
+  ({ stageId, cubeSize, cases }) => {
+    const packIds = Object.keys(
+      { lastPieces: PACKS, wholeTop: TOP_PACK_NAMES }[stageId] ?? {}
+    );
+    if (packIds.length === 0) return { lessonId: stageId, cubeSize, cases };
+    return packIds.map((lessonId) => ({
+      lessonId,
+      cubeSize,
+      cases: cases.filter(({ id }) =>
+        getLessonStep(id).startsWith(`${lessonId}/`)
+      ),
+    }));
+  }
+);
 
 // Until the learner chooses, train what the lessons have shown.
-export const getDefaultCases = (doneSteps) => {
-  const seen = TRAINER_CASES.map(({ id }) => id).filter((id) =>
-    doneSteps.includes(getLessonStep(id))
+export const getDefaultCases = (doneSteps, cubeSize) => {
+  const sets = TRAINER_SETS.filter((set) => set.cubeSize === cubeSize);
+  const getIds = ({ cases }) => cases.map(({ id }) => id);
+  const seen = sets
+    .flatMap(getIds)
+    .filter((id) => doneSteps.includes(getLessonStep(id)));
+  return seen.length > 0 ? seen : getIds(sets[0]);
+};
+
+export const isOfSize = (cubeSize) => {
+  const ids = TRAINER_CASES.filter((other) => other.cubeSize === cubeSize).map(
+    ({ id }) => id
   );
-  return seen.length > 0 ? seen : TRAINER_SETS[0].cases.map(({ id }) => id);
+  return (id) => ids.includes(id);
 };
 
 const pickRandom = (list, random) => list[Math.floor(random() * list.length)];
@@ -100,16 +129,34 @@ export const pickCase = (ids, results, previousId, random = Math.random) => {
   return TRAINER_CASES.find(({ id }) => id === pickedId);
 };
 
-const SOLVERS = { lastPieces: solveSmoothly, wholeTop: solveFully };
+const SOLVERS = {
+  lastPieces: solveSmoothly,
+  wholeTop: solveFully,
+  miniTop: solveMiniFast,
+  miniEnds: solveMiniFast,
+};
+
+// The algorithm backwards, seen from any side.
+const getSetups = (algorithm, stageId) => {
+  const mix = invertAlgorithm(algorithm);
+  // Both layers count, so each of them can be the one with the pair, and the
+  // top does not have to fit the bottom.
+  if (stageId === "miniEnds") {
+    return ["", "x2"].flatMap((flip) =>
+      TOP_TURNS_AND_HOLDS.map((turns) => join(flip, mix, flip, turns))
+    );
+  }
+  // The corners must stay above their centres for the last edges.
+  const turns = stageId === "lastEdges" ? HOLDS : TOP_TURNS;
+  return turns.map((turn) => join(mix, turn));
+};
 
 // Mixes the cube so that this case is left, seen from any side.
 export const makeTrainerCube = (
   { algorithm, stageId },
   random = Math.random
 ) => {
-  // The corners must stay above their centres for the last edges.
-  const turns = stageId === "lastEdges" ? HOLDS : TOP_TURNS;
-  const setup = join(invertAlgorithm(algorithm), pickRandom(turns, random));
+  const setup = pickRandom(getSetups(algorithm, stageId), random);
   const solve = SOLVERS[stageId] ?? solveFast;
   const parts = solve(makeCube(setup), stageId);
   return {

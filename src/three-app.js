@@ -115,7 +115,7 @@ const threeApp = ({
   };
 
   // With the player, a 2x2 is a 3x3 of which only the corners are drawn.
-  const isMini = playerEnabled && cubeSize === 2;
+  let isMini = playerEnabled && cubeSize === 2;
 
   const getLogicSize = () => (isMini ? 3 : globals.cubeSize);
 
@@ -495,10 +495,20 @@ const threeApp = ({
       });
   };
 
+  // The daily review can go from a 3x3 to a 2x2 and back.
+  const showCubeSize = (value) => {
+    if (value === globals.cubeSize) return;
+    globals.cubeSize = value;
+    isMini = value === 2;
+    changeCubeSize();
+    emitSettingsChanged();
+  };
+
   // Shows a cube mixed up by the setup, with the moves ready in the player.
   // The id tells later player states which case they are about.
   const showCase = ({
     id,
+    cubeSize = globals.cubeSize,
     setup,
     moves,
     parts = [],
@@ -507,6 +517,7 @@ const threeApp = ({
     canSwipe,
   }) => {
     player.cancel();
+    showCubeSize(cubeSize);
     globals.solutionParts = parts;
     globals.shownCase = id;
     globals.canSwipe = canSwipe;
@@ -764,7 +775,7 @@ const threeApp = ({
         container,
         camera: globals.camera,
         controls: globals.controls,
-        cubeSize: globals.cubeSize,
+        getCubeSize: () => globals.cubeSize,
         isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
         onTurn: turnBySwipe,
       });

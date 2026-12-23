@@ -90,7 +90,7 @@ export const listenToSwipes = ({
   container,
   camera,
   controls,
-  cubeSize,
+  getCubeSize,
   isEnabled,
   onTurn,
 }) => {
@@ -113,7 +113,7 @@ export const listenToSwipes = ({
         ((event.clientX - left) / width) * 2 - 1,
         1 - ((event.clientY - top) / height) * 2
       ),
-      cubeSize
+      getCubeSize()
     );
     if (!point) return;
     start = { x: event.clientX, y: event.clientY, point, width, height };
@@ -130,7 +130,7 @@ export const listenToSwipes = ({
     const { point } = start;
     // Wait for the finger to be lifted before the next turn.
     start.point = null;
-    onTurn(getTurn(camera, start, point, swipe, cubeSize));
+    onTurn(getTurn(camera, start, point, swipe, getCubeSize()));
   };
 
   const onPointerEnd = (event) => {

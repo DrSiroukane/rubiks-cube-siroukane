@@ -23,13 +23,9 @@ import { usePlayer } from "../usePlayer";
 import ReviewDone from "./ReviewDone";
 import { saveForgotten, saveReviewed } from "./reviews";
 import { createStopwatch, formatTime } from "./stopwatch";
+import { MAX_LEVEL, isOfSize, makeTrainerCube, pickCase } from "./trainerCases";
 import {
-  MAX_LEVEL,
-  getDefaultCases,
-  makeTrainerCube,
-  pickCase,
-} from "./trainerCases";
-import {
+  getChosenCases,
   getTrainerState,
   saveCleanSolve,
   saveNeededHelp,
@@ -42,15 +38,26 @@ const EXTRA_TURNS = 4;
 const FAST = 150;
 const NORMAL = 400;
 
-const getChosenCases = () =>
-  getTrainerState().chosenCases ?? getDefaultCases(getProgress().doneSteps);
+// A review can have cases of two cubes. Stay with one of them as long as there is
+// another case of it.
+const preferSameCube = (ids, previousCase) => {
+  if (!previousCase) return ids;
+  const sameCube = ids.filter(isOfSize(previousCase.cubeSize));
+  return sameCube.some((id) => id !== previousCase.id) ? sameCube : ids;
+};
 
 // Gives null when every review of today is done.
 const makeView = (isReview, previousCase) => {
   const { results } = getTrainerState();
-  const ids = isReview ? readDueCases() : getChosenCases();
+  const ids = isReview
+    ? readDueCases()
+    : getChosenCases(getProgress().doneSteps);
   if (ids.length === 0) return null;
-  const trainerCase = pickCase(ids, results, previousCase?.id);
+  const trainerCase = pickCase(
+    preferSameCube(ids, previousCase),
+    results,
+    previousCase?.id
+  );
   return {
     trainerCase,
     cube: makeTrainerCube(trainerCase),
@@ -79,13 +86,14 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
   const [clock, setClock] = useState({ time: 0 });
   const [result, setResult] = useState(null);
   const { trainerCase, isShowingMoves, hadHelp } = view;
-  const { id, stageId } = trainerCase;
+  const { id, stageId, cubeSize } = trainerCase;
 
   useEffect(() => {
     const { cube } = view;
     threeAppActions.setAnimationSpeed(isShowingMoves ? NORMAL : FAST);
     threeAppActions.showCase({
       id: view,
+      cubeSize,
       setup: cube.setup,
       moves: isShowingMoves ? cube.solution : "",
       parts: isShowingMoves ? cube.parts : [],
@@ -126,7 +134,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
       threeAppActions.removePlayerChangedListener(onPlayerChanged);
       document.removeEventListener("visibilitychange", onVisibilityChanged);
     };
-  }, [threeAppActions, view, isShowingMoves, stageId]);
+  }, [threeAppActions, view, isShowingMoves, stageId, cubeSize]);
 
   const isDone = result?.view === view;
   const time = isDone ? result.time : clock.view === view ? clock.time : 0;
@@ -192,7 +200,9 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
             <SolutionGuide playerState={playerState} />
           )}
           <MoveList playerState={playerState} isOneRow={!isShowingMoves} />
-          {!isShowingMoves && !isDone && <TurnButtons isNarrow hasFastLayers />}
+          {!isShowingMoves && !isDone && (
+            <TurnButtons isNarrow hasFastLayers cubeSize={cubeSize} />
+          )}
           <StyledRow>
             <PlayerControls
               playerState={playerState}

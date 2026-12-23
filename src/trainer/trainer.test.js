@@ -2,20 +2,23 @@ import { LESSONS } from "../lessons/lessons.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3.js";
 import { explanations, trainer as trainerTexts } from "../lessons/en.js";
-import { STEPS, isGoalReached } from "../lessons/lessons.js";
+import { STEPS, getCubeSize, isGoalReached } from "../lessons/lessons.js";
 import { countStages, getStagesOf } from "../lessons/stages.js";
 import { createStopwatch, formatTime } from "./stopwatch.js";
 import {
   TRAINER_CASES,
   TRAINER_GROUPS,
   TRAINER_SETS,
+  TRAINER_SIZES,
   getDefaultCases,
   makeTrainerCube,
   pickCase,
 } from "./trainerCases.js";
 import {
   chooseCases,
+  chooseCubeSize,
   clearTrainerResults,
+  getChosenCases,
   getTrainerState,
   saveCleanSolve,
   saveNeededHelp,
@@ -26,8 +29,11 @@ beforeEach(() => window.localStorage.clear());
 const IDS = TRAINER_CASES.map(({ id }) => id);
 
 describe("trainer cases", () => {
-  it("are the 19 algorithms of the last layer, with their words", () => {
-    expect(IDS).toHaveLength(82);
+  it("are the algorithms of the lessons, with their words", () => {
+    const countCases = (size) =>
+      TRAINER_CASES.filter(({ cubeSize }) => cubeSize === size).length;
+    expect(TRAINER_SIZES.map(countCases)).toEqual([12, 82]);
+    expect(IDS).toHaveLength(94);
     expect(Object.keys(trainerTexts.cases).sort()).toEqual([...IDS].sort());
     expect(Object.keys(trainerTexts.goals)).toEqual(
       TRAINER_SETS.map(({ stageId }) => stageId)
@@ -39,8 +45,10 @@ describe("trainer cases", () => {
       ({ id }) => id
     );
     expect(ids.sort()).toEqual([...IDS].sort());
-    for (const { lessonId, cases } of TRAINER_GROUPS) {
-      expect(LESSONS.some(({ id }) => id === lessonId)).toBe(true);
+    for (const { lessonId, cubeSize, cases } of TRAINER_GROUPS) {
+      const lesson = LESSONS.find(({ id }) => id === lessonId);
+      expect(getCubeSize(lesson)).toBe(cubeSize);
+      expect(cases.every((other) => other.cubeSize === cubeSize)).toBe(true);
       expect(cases.length).toBeLessThanOrEqual(7);
     }
   });
@@ -50,12 +58,14 @@ describe("trainer cases", () => {
     (_id, trainerCase) => {
       const { stageId, algorithm } = trainerCase;
       const stages = getStagesOf([stageId]);
+      const setups = new Set();
       const index = stages.findIndex(({ id }) => id === stageId);
-      for (const random of [0, 0.3, 0.6, 0.9]) {
+      for (let random = 0; random < 1; random += 1 / 32) {
         const { setup, solution, parts } = makeTrainerCube(
           trainerCase,
           () => random
         );
+        setups.add(setup);
         const start = makeCube(setup);
         expect(isGoalReached(stageId, start)).toBe(false);
         expect(countStages(start, stages)).toBe(index);
@@ -67,17 +77,28 @@ describe("trainer cases", () => {
           expect(explanations[note.id](note)).toBeTruthy();
         }
       }
+      expect(setups.size).toBe(stageId === "miniEnds" ? 32 : 4);
     }
   );
 
   it("start with what the lessons have shown", () => {
-    expect(getDefaultCases([])).toEqual(IDS.slice(0, 3));
-    expect(getDefaultCases(["yellowCross/line", "yellowFace/sune"])).toEqual([
+    expect(getDefaultCases([], 3)).toEqual(IDS.slice(0, 3));
+    expect(getDefaultCases([], 2)).toHaveLength(7);
+    const doneSteps = [
+      "yellowCross/line",
+      "yellowFace/sune",
+      "miniEnds/noPairs",
+    ];
+    expect(getDefaultCases(doneSteps, 3)).toEqual([
       "fastYellowCross/line",
       "yellowFace/sune",
     ]);
+    expect(getDefaultCases(doneSteps, 2)).toEqual(["miniEnds/noPairs"]);
     // Every case can be reached this way.
-    expect(getDefaultCases(STEPS.map(({ key }) => key))).toEqual(IDS);
+    const allSteps = STEPS.map(({ key }) => key);
+    expect(
+      [3, 2].flatMap((cubeSize) => getDefaultCases(allSteps, cubeSize))
+    ).toEqual(IDS);
   });
 });
 
@@ -121,17 +142,41 @@ describe("results", () => {
     chooseCases([id]);
     saveCleanSolve(id, 5000);
     clearTrainerResults();
-    expect(getTrainerState()).toEqual({ chosenCases: [id], results: {} });
+    expect(getTrainerState()).toEqual({
+      cubeSize: 3,
+      chosenCases: { 3: [id] },
+      results: {},
+    });
+  });
+
+  it("keep the chosen cases of each cube", () => {
+    // Saved before there were cases of the 2x2.
+    window.localStorage.setItem(
+      "rubiks-cube-trainer",
+      JSON.stringify({ chosenCases: [id, "nonsense"], results: {} })
+    );
+    expect(getChosenCases([])).toEqual([id]);
+    chooseCubeSize(2);
+    expect(getChosenCases([])).toHaveLength(7);
+    chooseCases(["miniTop/sune"]);
+    expect(getChosenCases([])).toEqual(["miniTop/sune"]);
+    chooseCubeSize(3);
+    expect(getChosenCases([])).toEqual([id]);
   });
 
   it.each([
     "nonsense",
     "null",
     '{"chosenCases":3,"results":null}',
+    '{"cubeSize":7,"chosenCases":{"2":5,"9":[]}}',
     '{"results":{"yellowFace/sune":{"level":99,"best":"x"}}}',
   ])("ignore damaged data: %s", (text) => {
     window.localStorage.setItem("rubiks-cube-trainer", text);
-    expect(getTrainerState()).toEqual({ chosenCases: null, results: {} });
+    expect(getTrainerState()).toEqual({
+      cubeSize: 3,
+      chosenCases: {},
+      results: {},
+    });
   });
 });
 

@@ -2,11 +2,11 @@
 
 [← Back to the README](../README.md)
 
-The trainer is on the **Practise** tab. It shows a random case of the last layer, and you solve it on the cube by swiping or with the buttons.
+The trainer is on the **Practise** tab. Choose the 3x3 or the 2x2. It shows a random case of the last layer, and you solve it on the cube by swiping or with the buttons.
 
 ## Which cases
 
-There are 82 cases, the ones that [Level 2 to Level 4](lessons.md) teach. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the yellow cross if you have not seen any.
+There are 82 cases of the 3x3, the ones that [Level 2 to Level 4](lessons.md) teach, and the 12 cases of the faster method of the 2x2. Choose the ones to train under **Choose the cases**, one by one or a whole pack at once. Until you choose, it trains the cases that you have seen in the lessons, or the first pack if you have not seen any. Each cube has its own choice.
 
 Each case has a level from 0 to 4:
 
@@ -27,6 +27,8 @@ The clock starts when the case appears, so it includes the time to recognise it.
 The **Learn** tab shows a card when there are cases to repeat. A case takes part when its lesson is practised, or when you have solved it in the trainer.
 
 Each time you solve a case without help, it takes longer to come back: 1 day, then 3, 7, 14, 30 and 60 days. If you ask for help, it comes again on the same day and starts again at 1 day. Practising more on the same day does not change this. At most 5 cases are new on a day.
+
+One review can have cases of both cubes. It stays with one cube as long as there is another case of it, then the cube on the screen changes.
 
 Clearing your progress on the **Me** tab also clears the reviews.
 

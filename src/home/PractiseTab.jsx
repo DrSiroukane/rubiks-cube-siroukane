@@ -13,6 +13,7 @@ import { STEPS, isPractice } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import TimerCard from "../timer/TimerCard";
 import TrainerCard from "../trainer/TrainerCard";
+import { chooseCubeSize } from "../trainer/trainerResults";
 import StepRow from "./StepRow";
 
 const EXERCISES = STEPS.filter(isPractice);
@@ -62,7 +63,11 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
       <TrainerCard onStart={() => onOpenScreen("trainer")} />
       <TimerCard
         onStart={() => onOpenScreen("timer")}
-        onTrain={() => onOpenScreen("trainer")}
+        onTrain={() => {
+          // The timer is for the 3x3.
+          chooseCubeSize(3);
+          onOpenScreen("trainer");
+        }}
         onOpenStep={onOpenStep}
       />
       <Typography color="text.secondary">{app.practiseIntro}</Typography>

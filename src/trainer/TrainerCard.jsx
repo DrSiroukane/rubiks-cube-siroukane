@@ -14,20 +14,19 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { lessons as lessonTexts, trainer } from "../lessons/en";
+import { app, lessons as lessonTexts, trainer } from "../lessons/en";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import CaseIcon from "./CaseIcon";
 import { formatTime } from "./stopwatch";
-import {
-  MAX_LEVEL,
-  TRAINER_CASES,
-  TRAINER_GROUPS,
-  getDefaultCases,
-} from "./trainerCases";
+import { MAX_LEVEL, TRAINER_GROUPS, TRAINER_SIZES } from "./trainerCases";
 import {
   chooseCases,
+  chooseCubeSize,
+  getChosenCases,
   getTrainerState,
   subscribeToTrainer,
 } from "./trainerResults";
@@ -86,16 +85,17 @@ const GroupHeader = ({ title, isChosen, onToggle }) => (
 );
 
 const TrainerCard = ({ onStart }) => {
-  const { chosenCases, results } = useSyncExternalStore(
+  const { cubeSize, results } = useSyncExternalStore(
     subscribeToTrainer,
     getTrainerState
   );
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
-  const chosen = chosenCases ?? getDefaultCases(doneSteps);
+  const chosen = getChosenCases(doneSteps);
+  const groups = TRAINER_GROUPS.filter((group) => group.cubeSize === cubeSize);
 
   // Reads the saved cases again, as two quick taps can come before a render.
   const toggle = (id) => {
-    const current = getTrainerState().chosenCases ?? getDefaultCases(doneSteps);
+    const current = getChosenCases(doneSteps);
     chooseCases(
       current.includes(id)
         ? current.filter((other) => other !== id)
@@ -104,7 +104,7 @@ const TrainerCard = ({ onStart }) => {
   };
 
   const toggleGroup = (cases, isChosen) => {
-    const current = getTrainerState().chosenCases ?? getDefaultCases(doneSteps);
+    const current = getChosenCases(doneSteps);
     const ids = cases.map(({ id }) => id);
     const others = current.filter((id) => !ids.includes(id));
     chooseCases(isChosen ? [...others, ...ids] : others);
@@ -119,6 +119,26 @@ const TrainerCard = ({ onStart }) => {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           {trainer.intro}
         </Typography>
+        <ToggleButtonGroup
+          exclusive
+          fullWidth
+          size="small"
+          color="primary"
+          value={cubeSize}
+          aria-label={trainer.whichCube}
+          sx={{ mb: 1.5 }}
+          onChange={(_event, size) => size && chooseCubeSize(size)}
+        >
+          {TRAINER_SIZES.map((size) => (
+            <ToggleButton
+              key={size}
+              value={size}
+              sx={{ minHeight: 44, textTransform: "none" }}
+            >
+              {app.puzzle(size)}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
         <Button
           fullWidth
           size="large"
@@ -139,12 +159,15 @@ const TrainerCard = ({ onStart }) => {
           <div>
             <Typography>{trainer.chooseCases}</Typography>
             <Typography variant="body2" color="text.secondary">
-              {trainer.chosen(chosen.length, TRAINER_CASES.length)}
+              {trainer.chosen(
+                chosen.length,
+                groups.flatMap(({ cases }) => cases).length
+              )}
             </Typography>
           </div>
         </AccordionSummary>
         <AccordionDetails sx={{ p: 0 }}>
-          {TRAINER_GROUPS.map(({ lessonId, cases }) => (
+          {groups.map(({ lessonId, cases }) => (
             <List
               key={lessonId}
               disablePadding

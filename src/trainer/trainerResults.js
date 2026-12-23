@@ -1,8 +1,14 @@
 // Remembers in the browser which cases the learner trains, and how well.
 import { createSavedState } from "../lessons/savedState.js";
-import { MAX_LEVEL, TRAINER_CASES } from "./trainerCases.js";
+import {
+  MAX_LEVEL,
+  TRAINER_SIZES,
+  getDefaultCases,
+  isOfSize,
+} from "./trainerCases.js";
 
-const EMPTY = { chosenCases: null, results: {} };
+// The cube to train, and the chosen cases of each cube.
+const EMPTY = { cubeSize: 3, chosenCases: {}, results: {} };
 
 const isObject = (value) => typeof value === "object" && value !== null;
 
@@ -13,15 +19,25 @@ const isResult = (result) =>
   result.level <= MAX_LEVEL &&
   (result.best === null || Number.isFinite(result.best));
 
+// It was a list before there were cases of other cubes than the 3x3.
+const parseChosenCases = (chosenCases) =>
+  Object.fromEntries(
+    Object.entries(
+      Array.isArray(chosenCases) ? { 3: chosenCases } : (chosenCases ?? {})
+    )
+      .filter(
+        ([size, ids]) =>
+          TRAINER_SIZES.includes(Number(size)) && Array.isArray(ids)
+      )
+      .map(([size, ids]) => [size, ids.filter(isOfSize(Number(size)))])
+  );
+
 const { get, save, subscribe } = createSavedState(
   "rubiks-cube-trainer",
   EMPTY,
-  ({ chosenCases, results }) => ({
-    chosenCases: Array.isArray(chosenCases)
-      ? TRAINER_CASES.map(({ id }) => id).filter((id) =>
-          chosenCases.includes(id)
-        )
-      : null,
+  ({ cubeSize, chosenCases, results }) => ({
+    cubeSize: TRAINER_SIZES.includes(cubeSize) ? cubeSize : EMPTY.cubeSize,
+    chosenCases: parseChosenCases(chosenCases),
     results: Object.fromEntries(
       Object.entries(isObject(results) ? results : {}).filter(([, result]) =>
         isResult(result)
@@ -34,7 +50,18 @@ export const getTrainerState = get;
 
 export const subscribeToTrainer = subscribe;
 
-export const chooseCases = (chosenCases) => save({ ...get(), chosenCases });
+export const chooseCubeSize = (cubeSize) => save({ ...get(), cubeSize });
+
+// The cases to train of the chosen cube.
+export const getChosenCases = (doneSteps) => {
+  const { cubeSize, chosenCases } = get();
+  return chosenCases[cubeSize] ?? getDefaultCases(doneSteps, cubeSize);
+};
+
+export const chooseCases = (ids) => {
+  const { cubeSize, chosenCases } = get();
+  save({ ...get(), chosenCases: { ...chosenCases, [cubeSize]: ids } });
+};
 
 const saveResult = (id, result) =>
   save({ ...get(), results: { ...get().results, [id]: result } });

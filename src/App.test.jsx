@@ -900,6 +900,66 @@ describe("algorithm trainer", () => {
     ).toBeInTheDocument();
   });
 
+  it("repeats cases of the 3x3 and the 2x2 in one review", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-trainer",
+      JSON.stringify({
+        results: {
+          "yellowFace/sune": { level: 1, best: null },
+          "miniEnds/noPairs": { level: 1, best: null },
+        },
+      })
+    );
+    mockRandom();
+    openApp("?animationSpeed=100");
+    fireEvent.click(screen.getByText("Start the review"));
+    await wait(100);
+    const solutions = {
+      "Turn all the yellow stickers up.": SUNE,
+      "Finish both layers with one algorithm.": "R2 F2 R2",
+    };
+    const goals = new Set();
+    for (const left of [2, 1]) {
+      expect(screen.getByText(`${left} to go`)).toBeInTheDocument();
+      const isMini = !screen.queryByText("Turn all the yellow stickers up.");
+      const goal = Object.keys(solutions)[isMini ? 1 : 0];
+      expect(screen.getByText(goal)).toBeInTheDocument();
+      // A 2x2 has no middle layers.
+      expect(Boolean(screen.queryByLabelText("Turn M"))).toBe(!isMini);
+      await turn(solutions[goal]);
+      expect(screen.getByText("Well done!")).toBeInTheDocument();
+      goals.add(goal);
+      fireEvent.click(screen.getByText("Next"));
+      await wait(100);
+    }
+    expect(goals.size).toBe(2);
+    expect(screen.getByText("All done for today!")).toBeInTheDocument();
+  });
+
+  it("trains the cases of the 2x2", async () => {
+    mockRandom();
+    openApp("?animationSpeed=100");
+    openTab("Practise");
+    fireEvent.click(screen.getByText("2x2 cube", { selector: "button" }));
+    fireEvent.click(screen.getByText("Choose the cases"));
+    expect(screen.getByText("7 of 12 cases chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Choose none: 2. Yellow face"));
+    expect(screen.getByText("Start training")).toBeDisabled();
+    fireEvent.click(screen.getByText("Sune"));
+    expect(screen.getByText("1 of 12 cases chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Start training"));
+    await wait(100);
+    expect(screen.getByText("Turn the whole top yellow.")).toBeInTheDocument();
+    await turn(SUNE);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getResults()["miniTop/sune"].level).toBe(1);
+
+    await goBack();
+    fireEvent.click(screen.getByText("3x3 cube", { selector: "button" }));
+    fireEvent.click(screen.getByText("Choose the cases"));
+    expect(screen.getByText("3 of 82 cases chosen")).toBeInTheDocument();
+  });
+
   it("does not offer a review before there is something to repeat", () => {
     openApp();
     expect(screen.queryByText("Daily review")).not.toBeInTheDocument();

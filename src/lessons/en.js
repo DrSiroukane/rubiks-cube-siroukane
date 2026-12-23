@@ -125,6 +125,7 @@ export const trainer = {
   intro:
     "Solve random cases against the clock. The ones that you find hard come back more often.",
   start: "Start training",
+  whichCube: "Which cube to train",
   chooseCases: "Choose the cases",
   chosen: (count, total) => `${count} of ${total} cases chosen`,
   all: "All",
@@ -148,6 +149,8 @@ export const trainer = {
     lastEdges: "Put the last edges in their places.",
     lastPieces: "Finish the cube with one algorithm.",
     wholeTop: "Turn the whole top yellow with one algorithm.",
+    miniTop: "Turn the whole top yellow.",
+    miniEnds: "Finish both layers with one algorithm.",
   },
   cases: {
     "fastYellowCross/line": "Line",
@@ -188,6 +191,18 @@ export const trainer = {
         title,
       ])
     ),
+    "miniTop/sune": "Sune",
+    "miniTop/antisune": "Antisune",
+    "miniTop/headlights": "Headlights",
+    "miniTop/tShape": "T",
+    "miniTop/bowTie": "Bow tie",
+    "miniTop/twoSides": "Two sides with lights",
+    "miniTop/oneSide": "Lights, but no yellow on top",
+    "miniEnds/onePair": "One layer done, one pair",
+    "miniEnds/noPair": "One layer done, no pair",
+    "miniEnds/twoPairs": "A pair in both layers",
+    "miniEnds/pairAbove": "A pair in only one layer",
+    "miniEnds/noPairs": "No pair in both layers",
   },
 };
 
