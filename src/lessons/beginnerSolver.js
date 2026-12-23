@@ -53,6 +53,29 @@ const getSideLetter = (name) => name.replace("D", "");
 
 const countWhere = (names, isTrue) => names.filter(isTrue).length;
 
+// What the side faces are called after turning the whole cube.
+const NAMES_AFTER_HOLD = {
+  y: { F: "L", L: "B", B: "R", R: "F" },
+  "y'": { F: "R", R: "B", B: "L", L: "F" },
+};
+
+const BACK_COST = 1;
+
+const usesBack = (turns) => turns.includes("B");
+
+// Nobody can see what happens at the back, so turn the whole cube first.
+const avoidBack = (turns) =>
+  usesBack(turns)
+    ? Object.entries(NAMES_AFTER_HOLD)
+        .map(([hold, names]) =>
+          join(
+            hold,
+            turns.replace(/[FRBL]/g, (face) => names[face])
+          )
+        )
+        .find((moves) => !usesBack(moves))
+    : turns;
+
 // Turns that make one more petal, or null if they take away another one.
 const tryLift = (view, name, turns) => {
   const before = view;
@@ -64,7 +87,13 @@ const tryLift = (view, name, turns) => {
   const numLost =
     countWhere(whiteEdges, (other) => isHome(before, other)) -
     countWhere(whiteEdges, (other) => isHome(after, other));
-  return { moves: turns, cost: countQuarterTurns(turns) + 2 * numLost };
+  return {
+    moves: turns,
+    cost:
+      countQuarterTurns(turns) +
+      2 * numLost +
+      (usesBack(turns) ? BACK_COST : 0),
+  };
 };
 
 const makePetal = (view, name) => {
@@ -105,7 +134,7 @@ const solveCrossPart = (view) => {
     const { id, moves, name } = pickShortest(
       toLift.map((name) => ({ ...makePetal(view, name), name }))
     );
-    return { note: { id, piece: name }, moves };
+    return { note: { id, piece: name }, moves: avoidBack(moves) };
   }
   const petals = whiteEdges.filter((name) => isPetal(view, name));
   const { name, moves } = pickShortest(
@@ -117,10 +146,14 @@ const solveCrossPart = (view) => {
         (turned) => turned[name][colour] === turned[colour][colour]
       );
       const moves = join(turn, `${view[colour][colour]}2`);
-      return { name, moves, cost: countQuarterTurns(moves) };
+      return {
+        name,
+        moves,
+        cost: countQuarterTurns(moves) + (usesBack(moves) ? BACK_COST : 0),
+      };
     })
   );
-  return { note: { id: "lower", piece: name }, moves };
+  return { note: { id: "lower", piece: name }, moves: avoidBack(moves) };
 };
 
 export const solveCornersPart = (view) => {

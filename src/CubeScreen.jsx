@@ -6,6 +6,7 @@ import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
 import { StyledScreen } from "./Screen.styles";
 import SettingsButton from "./SettingsButton";
+import SideButton from "./SideButton";
 import TopBar from "./TopBar";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
@@ -89,6 +90,7 @@ const CubeScreen = ({
       <div id="visualisation-container" ref={containerRef} />
       {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
+          {options.playerEnabled && <SideButton />}
           {showLessons && <LessonPanel onBack={backToMainMenu} />}
           {showTrainer && <TrainerPanel onBack={backToMainMenu} />}
           {showReview && <TrainerPanel isReview onBack={backToMainMenu} />}

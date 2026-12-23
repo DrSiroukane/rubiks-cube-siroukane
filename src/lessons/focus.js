@@ -13,6 +13,8 @@ import {
 
 const TOP_TURNS = ["U", "U'", "U2"];
 
+const NUM_PIECES_3X3 = 26;
+
 // Every way to hold a cube.
 const HOLDS = ["", "x", "x'", "x2", "z", "z'"].flatMap((first) =>
   ["", "y", "y'", "y2"].map((second) => `${first} ${second}`.trim())
@@ -171,7 +173,27 @@ export const findPartFocus = ({ stage, note, moves }, cube, endCube) => {
   return findSolved(cube, before, after, getLetters(cube, shown));
 };
 
-// The same for groups of moves without a solver. The cubes are before the first
+// The pieces that the moves leave where they are, such as those that are solved
+// already, and the centres. They show where the others belong.
+export const findSettled = (cube, endCube, shown, moves) => {
+  const before = viewPieces(cube);
+  const after = holdLike(
+    before,
+    viewPieces(endCube),
+    invertRotations(pickRotations(moves))
+  );
+  const letters = getLetters(cube, shown);
+  const moved = findDifferent(before, after, letters);
+  // Only a bigger cube has centres that can come apart.
+  const hasFixedCentres = cube.length <= NUM_PIECES_3X3;
+  return letters
+    .map(([id]) => id)
+    .filter(
+      (id) => !moved.includes(id) || (hasFixedCentres && isCentre(before, id))
+    );
+};
+
+// The same as findPartFocus for groups of moves without a solver. The cubes are before the first
 // group and after each of them. Several groups together can be one algorithm,
 // which takes the cube apart in the middle. So a part only ends where more pieces
 // are right than before, and none of the others got lost.

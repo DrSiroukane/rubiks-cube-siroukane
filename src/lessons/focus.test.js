@@ -6,13 +6,14 @@ import {
   areInPlace,
   findGroupFocus,
   findPartFocus,
+  findSettled,
   getDrawnPieces,
 } from "./focus";
 import { solveHuge } from "./hugeSolver";
 import { solveHugeYau } from "./hugeYauSolver";
 import { STEPS, getCubeSize, getMovesOfSize, makeCase } from "./lessons";
 import { solveMini } from "./miniSolver";
-import { getPieceName } from "./stages";
+import { CENTRES, WHITE_EDGES, getPieceName, getStage } from "./stages";
 import { solveYau } from "./yauSolver";
 
 const makeMoves = (size, cube, algorithm) =>
@@ -59,7 +60,7 @@ describe("the moves of a lesson", () => {
 
   it.each([
     ["cross/lift", [["DR"]]],
-    ["cross/lower", [["DR"], ["DB"], ["DF"], ["DL"]]],
+    ["cross/lower", [["DR"], ["DF"], ["DL"], ["DB"]]],
     ["corners/threeTimes", [["DRF"], ["DRF"], ["DRF"]]],
     ["middle/right", [["RF"], ["RF"]]],
     ["shortCross/middle", [["DR"], ["DL"]]],
@@ -131,6 +132,36 @@ describe("the parts of a solver", () => {
     const pairs = parts.filter(({ stage }) => stage === "pairs");
     expect(pairs.length).toBeGreaterThan(0);
     for (const { names } of pairs) expect(names).toHaveLength(2);
+  });
+});
+
+describe("findSettled", () => {
+  const { makeCube } = getMovesOfSize(3);
+  const { shown } = getStage("cross");
+  const sortAll = (names) =>
+    names.map((name) => [...name].sort().join("")).sort();
+  const settle = (setup, moves) => {
+    const cube = makeCube(setup);
+    const endCube = makeCube(`${setup} ${moves}`);
+    return sortAll(nameAll(cube, findSettled(cube, endCube, shown, moves)));
+  };
+
+  it("has the centres and the edges that are done", () => {
+    expect(settle("R2", "R2")).toEqual(sortAll([...CENTRES, "DF", "DL", "DB"]));
+    expect(settle("", "")).toEqual(sortAll([...CENTRES, ...WHITE_EDGES]));
+  });
+
+  it("does not mind how the cube is held at the end", () => {
+    expect(settle("B2", "y R2")).toEqual(
+      sortAll([...CENTRES, "DF", "DL", "DR"])
+    );
+  });
+
+  it("does not count the pieces of a big centre that still have to move", () => {
+    const big = getMovesOfSize(4);
+    const [cube, endCube] = ["r", "r r'"].map((moves) => big.makeCube(moves));
+    const names = nameAll(cube, findSettled(cube, endCube, ["U", "L"], "r'"));
+    expect(names).toEqual(["L", "L", "L", "L", "U", "U"]);
   });
 });
 

@@ -147,7 +147,12 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
     };
   }, [threeAppActions, view, isShowingMoves, stageId, cubeSize]);
 
-  usePieceFocus({ cubeSize, playerState, view });
+  usePieceFocus({
+    cubeSize,
+    playerState,
+    view,
+    isTimed: !isShowingMoves,
+  });
 
   const isDone = result?.view === view;
   const time = isDone ? result.time : clock.view === view ? clock.time : 0;

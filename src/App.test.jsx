@@ -27,9 +27,10 @@ vi.mock("three", async (importOriginal) => {
     }
     setPixelRatio() {}
     setSize() {}
-    render(scene) {
+    render(scene, camera) {
       this.frames++;
       this.scene = scene;
+      this.camera = camera;
     }
     dispose() {
       this.disposed = true;
@@ -41,6 +42,7 @@ vi.mock("three", async (importOriginal) => {
 
 vi.mock("three/examples/jsm/controls/OrbitControls", () => ({
   OrbitControls: class {
+    addEventListener() {}
     update() {}
     reset() {}
     dispose() {}
@@ -84,6 +86,7 @@ vi.mock("@mui/icons-material", async () => ({
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
+  ThreeSixty: (await import("@mui/icons-material/ThreeSixty")).default,
   Translate: (await import("@mui/icons-material/Translate")).default,
   ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
 }));
@@ -139,6 +142,12 @@ const getLitPieces = () => {
   return findPieces()
     .filter(isLit)
     .map(({ userData }) => userData);
+};
+
+// Positive on the right side, and negative on the left.
+const getCameraAngle = () => {
+  const { x, z } = lastRenderer().camera.position;
+  return Math.atan2(x, z);
 };
 
 const hasAxes = () =>
@@ -806,11 +815,9 @@ describe("lessons", () => {
   it("gives a hint, which goes on when those pieces are solved", async () => {
     await openLesson("cross");
     for (let i = 0; i < 6; i++) click("Next");
-    const hint = () => screen.getByLabelText("Hint: which pieces?");
-    const button = hint();
-    expect(hint()).toHaveAttribute("aria-pressed", "false");
-    expect(getLitPieces()).toEqual([]);
-    fireEvent.click(hint());
+    // Level 1 starts with it.
+    const button = screen.getByLabelText("Hint: which move?");
+    expect(button).toHaveAttribute("aria-pressed", "true");
     await wait(300);
     const lit = getLitPieces();
     expect(lit).toHaveLength(1);
@@ -828,14 +835,93 @@ describe("lessons", () => {
     expect(getLitPieces()).toEqual([]);
     expect(button).toHaveAttribute("aria-pressed", "false");
 
-    // Another cube starts without a hint too.
-    fireEvent.click(button);
+    // Another cube starts with it again.
+    click("Try another");
     await wait(100);
     expect(getLitPieces()).toHaveLength(1);
+  });
+
+  it("only gives a hint from Level 2 on if the learner asks for it", async () => {
+    await openLesson("pairs");
+    for (let i = 0; i < 7; i++) click("Next");
+    const hint = () => screen.getByLabelText("Hint: which pieces?");
+    await wait(100);
+    expect(hint()).toHaveAttribute("aria-pressed", "false");
+    expect(getLitPieces()).toEqual([]);
+    fireEvent.click(hint());
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(2);
     click("Try another");
     expect(hint()).toHaveAttribute("aria-pressed", "false");
     await wait(100);
     expect(getLitPieces()).toEqual([]);
+  });
+
+  it("shows the left side for moves on the left", async () => {
+    await openLesson("middle");
+    for (let i = 0; i < 2; i++) click("Next");
+    await wait(100);
+    expect(getCameraAngle()).toBeGreaterThan(0.2);
+    // The edge goes to the left.
+    click("Next");
+    await wait(900);
+    expect(getCameraAngle()).toBeLessThan(-0.2);
+    // It stays there until the last move, and then too.
+    for (let i = 0; i < 8; i++) {
+      fireEvent.click(screen.getByLabelText("Next move"));
+      await wait(250);
+      expect(getCameraAngle()).toBeLessThan(-0.2);
+    }
+    click("Back");
+    await wait(900);
+    expect(getCameraAngle()).toBeGreaterThan(0.2);
+  });
+
+  it("follows the turns of the learner, who can also choose the side", async () => {
+    await openLesson("freePairs");
+    for (let i = 0; i < 6; i++) click("Next");
+    await wait(100);
+    // The page follows the cube after each wait, and the camera follows the page.
+    turn("U L'");
+    await wait(400);
+    await wait(900);
+    expect(getCameraAngle()).toBeLessThan(-0.2);
+    // Both sides turn, so it waits.
+    turn("R");
+    await wait(400);
+    await wait(900);
+    expect(getCameraAngle()).toBeLessThan(-0.2);
+
+    const button = screen.getByLabelText("Look from the other side");
+    fireEvent.click(button);
+    await wait(900);
+    expect(getCameraAngle()).toBeGreaterThan(0.2);
+    fireEvent.click(button);
+    await wait(900);
+    expect(getCameraAngle()).toBeLessThan(-0.2);
+    click("Try another");
+    await wait(900);
+    expect(getCameraAngle()).toBeGreaterThan(0.2);
+  });
+
+  it("keeps the colours of what is solved while the others get grey", async () => {
+    await openLesson("pairs");
+    click("Next");
+    await wait(100);
+    const isGrey = ({ geometry }) => {
+      const { array } = geometry.getAttribute("color");
+      for (let i = 0; i < array.length; i += 3) {
+        const [red, green, blue] = array.slice(i, i + 3);
+        if (Math.max(red, green, blue) - Math.min(red, green, blue) > 0.01) {
+          return false;
+        }
+      }
+      return true;
+    };
+    expect(getLitPieces()).toHaveLength(2);
+    // The top: a centre, four edges and four corners. One corner and one edge of
+    // the pair are there too.
+    expect(findPieces().filter(isGrey)).toHaveLength(8);
   });
 
   it("shows the next move of a hint until the learner turns", async () => {
@@ -846,7 +932,7 @@ describe("lessons", () => {
       fireEvent.click(screen.getByLabelText(label));
       await wait(100);
     };
-    await tap("Hint: which pieces?");
+    await wait(100);
     expect(findArrows()).toEqual([]);
     // The solution is F R U R' U' F'.
     await tap("Hint: which move?");
@@ -889,7 +975,6 @@ describe("lessons", () => {
     mockRandom();
     await openLesson("yellowCross");
     for (let i = 0; i < 4; i++) click("Next");
-    fireEvent.click(screen.getByLabelText("Hint: which pieces?"));
     await wait(100);
     expect(getLitPieces()).toHaveLength(2);
     turn("F R U R' U' F'");
@@ -997,7 +1082,7 @@ describe("lessons", () => {
   });
 
   it.each([
-    ["cross", 5, true],
+    ["pairs", 7, true],
     ["lastEdges", 6, false],
   ])(
     "locks the middle layers in %s only if it can",
@@ -1005,6 +1090,9 @@ describe("lessons", () => {
       mockSize();
       await openLesson(lesson);
       for (let i = 0; i < numSteps; i++) click("Next");
+      // Until the cube is seen from the right again.
+      await wait(100);
+      await wait(900);
       await swipe(185, 210, 0, -50);
       const hint = screen.queryByText(/^You do not need the middle layers/);
       if (isLocked) {

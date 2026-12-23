@@ -49,11 +49,19 @@ The app starts slowly, so that you can follow the pieces, and the browser rememb
 
 ## Pieces that light up, and arrows
 
-While the app makes the moves, the pieces that the current part is about get a bright rim, and the others get darker. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
+While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and the pieces that are solved keep a soft colour, as they show where the others belong. Everything else gets grey. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
 
 The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
 
-In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. Each new cube starts without it, and an exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
+
+### The side that you see
+
+The front and the top can always be seen, and also the right side or the left one. The camera goes to the side where most happens: to the left for `L' U L`, and to the right for `R U R'`. For a piece at the back it goes a bit further around. It only does so between two parts, never in the middle of an algorithm, and it is only the camera that moves, so every layer keeps its letter. When you make the moves yourself, it follows your turns, but not while the clock of the trainer is running.
+
+The button in the corner beside the cube shows the other side at any time, and you can still drag beside the cube.
+
+`src/lessons/viewSide.js` picks the side. The solvers help too: the first cross and the pairs of `src/lessons/beginnerSolver.js` and `src/lessons/fastSolver.js` never end where nobody can see them, and `src/lessons/shortCross.js` picks the shortest way that is the easiest to see.
 
 `src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens. `src/turnArrows.js` draws the arrows, and `src/lessons/nextMove.js` finds the next move of a hint.
 

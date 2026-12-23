@@ -56,6 +56,7 @@ export const ui = {
     faces: "Le milieu est bloqué. Touche le cadenas pour l'ouvrir.",
     wide: "Glisse sur une couche extérieure pour en tourner deux.",
   },
+  otherSide: "Regarder de l'autre côté",
   focus: {
     label: "Montrer les pièces et le prochain mouvement",
     on: "Les pièces de chaque étape s'éclairent, et des flèches montrent le prochain mouvement.",
@@ -753,9 +754,9 @@ export const lessons = {
         ],
         notes: [
           "Tourne le haut jusqu'à ce que l'orange soit au-dessus de l'orange. Puis `R2` le descend.",
-          "Amène le bleu au-dessus du bleu, puis `B2`.",
           "Amène le vert au-dessus du vert, puis `F2`.",
-          "Amène le rouge au-dessus du rouge, puis `L2`. Et voilà la croix !",
+          "Amène le rouge au-dessus du rouge, puis `L2`.",
+          "Le bleu est derrière. Tourne tout le cube avec `y` pour le voir. Il est déjà au-dessus de son centre, donc `R2` le descend. Et voilà la croix !",
         ],
       },
       practice: {

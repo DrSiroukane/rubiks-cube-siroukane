@@ -951,9 +951,11 @@ export const LESSONS = [
     { id: "flip", shown: [...CENTRES, "DR"], end: DAISY, moves: ["F", "R"] },
     {
       id: "lower",
-      moves: ["U' R2", "U B2", "U F2", "U' L2"],
+      // Blue is at the back, so the whole cube turns before the last one.
+      end: "y",
+      moves: ["U' R2", "U2 F2", "U' L2", "y R2"],
     },
-    { id: "practice", cases: ["U F2", "R2 U' F2", "U' R2 U2 F2", "U2 L2 B2"] },
+    { id: "practice", cases: ["U F2", "R2 U' F2", "U' R2 U2 F2", "U2 L2 F2"] },
   ]),
   makeStageLesson("corners", [
     { id: "find", setup: invertAlgorithm(REPEATED) },

@@ -55,6 +55,7 @@ export const ui = {
     faces: "The middle is locked. Tap the lock to open it.",
     wide: "Swipe on an outer layer to turn two.",
   },
+  otherSide: "Look from the other side",
   focus: {
     label: "Show the pieces and the next turn",
     on: "The pieces of each step light up, and arrows show the next turn.",
@@ -739,9 +740,9 @@ export const lessons = {
         ],
         notes: [
           "Turn the top until orange is above orange. Then `R2` sends it down.",
-          "Bring blue above blue, then `B2`.",
           "Bring green above green, then `F2`.",
-          "Bring red above red, then `L2`. That makes the cross!",
+          "Bring red above red, then `L2`.",
+          "Blue is at the back. Turn the whole cube with `y` to see it. It is already above its centre, so `R2` sends it down. That makes the cross!",
         ],
       },
       practice: {

@@ -58,9 +58,11 @@ const PLAYER_COLOR_TABLE = {
   hidden: new THREE.Color(0x555555),
 };
 
-// The pieces to watch get a bright rim, and the others get darker.
+// The pieces to watch get a bright rim. Those that are solved get darker, and the
+// others lose their colour.
 const FOCUS_COLOR = new THREE.Color(0xff40ff);
 const FADED = 0.3;
+const GREY = new THREE.Color(0x3a3a3a);
 
 // The turns of the user are never slower than this, however slowly they watch.
 const USER_SPEED = 400;
@@ -68,6 +70,20 @@ const USER_SPEED = 400;
 // While playing, each move waits a little so that its arrow can be seen first.
 // This is a part of the time of a quarter turn.
 const ARROW_TIME = 0.4;
+
+// How far the camera goes around the cube to look from a side. The normal ones are
+// where the cube starts, and the mirror image of that.
+const FAR_ANGLE = 0.7;
+const SIDE_ANGLES = {
+  right: (angle) => angle,
+  left: (angle) => -angle,
+  farRight: () => FAR_ANGLE,
+  farLeft: () => -FAR_ANGLE,
+};
+
+// In seconds.
+const GLIDE_TIME = 0.6;
+const MAX_GLIDE_STEP = 0.05;
 
 // For each size of cube.
 const SOLVERS = {
@@ -125,9 +141,11 @@ const threeApp = ({
     canSwipe: true,
     isUserTurning: false,
     isStickerShown: () => true,
-    focusedIds: null,
+    focus: null,
     areArrowsEnabled: false,
     hintedMove: null,
+    side: "right",
+    glide: null,
     turnMode: "layers",
     solveMethod: "beginner",
     disposed: false,
@@ -269,11 +287,13 @@ const threeApp = ({
   };
 
   const addFocus = (piece, color) => {
-    if (!globals.focusedIds) return color;
-    if (!globals.focusedIds.includes(piece.id)) {
-      return color.clone().multiplyScalar(FADED);
-    }
-    return color === colorTable["-"] ? FOCUS_COLOR : color;
+    if (!globals.focus) return color;
+    const { ids, settledIds } = globals.focus;
+    const isBody = color === colorTable["-"];
+    if (ids.includes(piece.id)) return isBody ? FOCUS_COLOR : color;
+    return isBody || settledIds.includes(piece.id)
+      ? color.clone().multiplyScalar(FADED)
+      : GREY;
   };
 
   const setGeometryVertexColors = (piece) => {
@@ -366,6 +386,7 @@ const threeApp = ({
     globals.animationFrameId = window.requestAnimationFrame(animate);
     globals.timer.update(timestamp);
     const delta = globals.timer.getDelta() * globals.animationMixer.timeScale;
+    updateGlide(delta);
     globals.controls.update(delta);
     globals.animationMixer.update(delta);
     globals.renderer.render(globals.scene, globals.camera);
@@ -600,10 +621,11 @@ const threeApp = ({
       });
   };
 
-  // Lights up these pieces, or none of them.
-  const setFocus = (ids) => {
-    if (String(ids) === String(globals.focusedIds)) return;
-    globals.focusedIds = ids;
+  // Lights up some pieces: { ids, settledIds }. The settled ones keep a soft colour,
+  // and the others get grey. Without a focus they all look the same.
+  const setFocus = (focus) => {
+    if (JSON.stringify(focus) === JSON.stringify(globals.focus)) return;
+    globals.focus = focus;
     paintPieces();
   };
 
@@ -637,7 +659,7 @@ const threeApp = ({
     globals.cube = cubeMoves.makeCube(setup);
     resetUiPieces(globals.cube);
     globals.isStickerShown = isStickerShown;
-    globals.focusedIds = null;
+    globals.focus = null;
     globals.hintedMove = null;
     paintPieces();
     globals.controls.reset();
@@ -773,8 +795,53 @@ const threeApp = ({
     const cameraY = (globals.cubeSize + 1) * (isFromBelow ? -1 : 1);
     const cameraZ = globals.cubeSize * 4;
     globals.camera.position.set(cameraX, cameraY, cameraZ);
+    globals.glide = null;
+    setCameraAngle(getSideAngle());
     globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
   };
+
+  const getSideAngle = () =>
+    SIDE_ANGLES[globals.side](
+      Math.atan2(globals.cubeSize + 1, globals.cubeSize * 4)
+    );
+
+  const getCameraAngle = () => {
+    const { x, z } = globals.camera.position;
+    return Math.atan2(x, z);
+  };
+
+  // Goes around the cube, but not up, down or closer.
+  const setCameraAngle = (angle) => {
+    const { x, y, z } = globals.camera.position;
+    const distance = Math.hypot(x, z);
+    globals.camera.position.set(
+      distance * Math.sin(angle),
+      y,
+      distance * Math.cos(angle)
+    );
+  };
+
+  const updateGlide = (delta) => {
+    // Wait until a swipe has ended.
+    if (!globals.glide || globals.controls.enabled === false) return;
+    const { from, to } = globals.glide;
+    // Do not jump after a frame that took long, such as when a solution is found.
+    globals.glide.time += Math.min(delta, MAX_GLIDE_STEP);
+    const part = Math.min(1, globals.glide.time / GLIDE_TIME);
+    setCameraAngle(from + (to - from) * THREE.MathUtils.smoothstep(part, 0, 1));
+    if (part === 1) globals.glide = null;
+  };
+
+  // Shows the cube from another side. Only the camera moves, so every layer keeps
+  // its letter.
+  const setSide = (side) => {
+    if (side === globals.side) return;
+    globals.side = side;
+    globals.glide = { from: getCameraAngle(), to: getSideAngle(), time: 0 };
+  };
+
+  const lookFromOtherSide = () =>
+    setSide(getCameraAngle() < 0 ? "right" : "left");
 
   const changeCubeSize = () => {
     clearUiPieces();
@@ -895,6 +962,10 @@ const threeApp = ({
     globals.controls.autoRotate = autoRotate;
     globals.controls.autoRotateSpeed = autoRotateSpeed;
     if (playerEnabled) {
+      // The user looks around, so do not take that away.
+      globals.controls.addEventListener("start", () => {
+        globals.glide = null;
+      });
       globals.stopListeningToSwipes = listenToSwipes({
         container,
         camera: globals.camera,
@@ -1070,6 +1141,8 @@ const threeApp = ({
     setFocus,
     setArrowsEnabled,
     setHintedMove,
+    setSide,
+    lookFromOtherSide,
     addLockedSwipeListener,
     removeLockedSwipeListener,
     turn,

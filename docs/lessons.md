@@ -68,6 +68,7 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together                  |
 | `src/lessons/focus.js`          | Finds the pieces that a part of a solution is about             |
 | `src/lessons/nextMove.js`       | Finds the next move for a hint, also after a wrong one          |
+| `src/lessons/viewSide.js`       | Picks the side from which the cube is seen best                 |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
 

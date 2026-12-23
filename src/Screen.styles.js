@@ -69,6 +69,14 @@ export const StyledScreen = styled.div`
   }
 `;
 
+// In a corner beside the cube.
+export const StyledCorner = styled.div`
+  grid-area: cube;
+  align-self: end;
+  justify-self: end;
+  z-index: 1;
+`;
+
 export const StyledTopBar = styled.header`
   grid-area: bar;
   min-width: 0;

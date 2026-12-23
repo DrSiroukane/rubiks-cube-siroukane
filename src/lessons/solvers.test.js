@@ -8,7 +8,8 @@ import { LAST_PIECES } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
 import { solveFast, solveFully, solveSmoothly } from "./fastSolver.js";
-import { findShortCross } from "./shortCross.js";
+import { findPartFocus } from "./focus.js";
+import { findClearCross } from "./shortCross.js";
 import {
   LESSONS,
   PACKS,
@@ -34,10 +35,12 @@ import {
   countStages,
   getStage,
   getStagesOf,
+  getStickerFaces,
   sortLetters,
   viewStickers,
 } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
+import { findBestSide } from "./viewSide.js";
 
 const NUM_CUBES = 20;
 
@@ -199,7 +202,7 @@ describe("the short cross", () => {
 
   it("takes about 6 moves, and never more than 8", () => {
     const lengths = scrambles.map(
-      (scramble) => findShortCross(turnSolved(scramble)).length
+      (scramble) => findClearCross(turnSolved(scramble)).moves.length
     );
     const mean = lengths.reduce((sum, length) => sum + length) / lengths.length;
     // It is 5.8 for all cubes.
@@ -219,12 +222,59 @@ describe("the short cross", () => {
           const view = turnSolved(`${algorithm} ${turn}`);
           return down.every((letter) => {
             const edge = view[sortLetters(`D${letter.replace("D", "")}`)];
-            return Object.entries(edge).every(([key, face]) => key === face);
+            // The whole cube may have been turned.
+            return Object.entries(edge).every(
+              ([key, face]) => view[key][key] === face
+            );
           });
         });
         expect(isRight).toBe(true);
       }
     }
+  });
+});
+
+describe("what can be seen of the solutions", () => {
+  // Goes through the parts of a stage, with the side that the app shows.
+  const findHidden = (solve, stageId, numCubes) => {
+    let numParts = 0;
+    let numHidden = 0;
+    for (let i = 0; i < numCubes; i++) {
+      let cube = makeCube(makeScramble());
+      let seen = "R";
+      for (const part of solve(cube, stageId)) {
+        const endCube = parseAlgorithm(part.moves).reduce(
+          (turned, move) => move.makeMove(turned),
+          cube
+        );
+        if (part.stage === stageId && /[UDLRFBrfl]/.test(part.moves)) {
+          const ids = findPartFocus(part, cube, endCube);
+          const side = findBestSide({ ...part, ids, cube, endCube });
+          if (side) seen = /left/i.test(side) ? "L" : "R";
+          const isHidden = endCube
+            .filter(({ id }) => ids.includes(id))
+            .map((piece) => Object.values(getStickerFaces(piece)))
+            .some((faces) => !faces.some((face) => `UF${seen}`.includes(face)));
+          numParts++;
+          if (isHidden) numHidden++;
+        }
+        cube = endCube;
+      }
+    }
+    return numHidden / numParts;
+  };
+
+  it("never puts an edge of the first cross at the back", () => {
+    expect(findHidden(solveLikeBeginner, "cross", 40)).toBe(0);
+  });
+
+  it("never puts a pair where nobody can see it", () => {
+    expect(findHidden(solveFast, "pairs", 20)).toBe(0);
+    expect(findHidden(solveSmoothly, "pairs", 20)).toBe(0);
+  });
+
+  it("rarely does so with the short cross, which has no turns to waste", () => {
+    expect(findHidden(solveFast, "cross", 60)).toBeLessThan(0.3);
   });
 });
 

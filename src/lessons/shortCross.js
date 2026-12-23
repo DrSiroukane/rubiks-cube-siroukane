@@ -73,41 +73,81 @@ const findPlaces = (view, letters) =>
     return PLACES.indexOf(edge.D + edge[letter]);
   });
 
-export const findShortCross = (view) => {
+// After this move of the list, only turns of the bottom move the edge. It is -1 for
+// an edge that nothing else moves.
+const findLastTurns = (path, moves) =>
+  SIDES.map((_, edge) =>
+    moves.findLastIndex(
+      (move, index) =>
+        !move.startsWith("D") && path[index][edge] !== path[index + 1][edge]
+    )
+  );
+
+const BACK_PLACE = PLACES.indexOf("DB");
+
+// How much of it happens where nobody can see it.
+const countHidden = (path, moves) =>
+  moves.filter((move) => move.startsWith("B")).length +
+  findLastTurns(path, moves).filter(
+    (index, edge) => index >= 0 && path[index + 1][edge] === BACK_PLACE
+  ).length;
+
+// Of all the shortest ways, the one that is the easiest to see.
+export const findClearCross = (view) => {
   distances ??= measureAll();
-  let places = findPlaces(view, findEdges(view));
-  const moves = [];
-  for (let left = distances[getKey(places)]; left > 0; left--) {
-    const index = MOVES.findIndex(
-      (_, candidate) =>
-        distances[getKey(turnPlaces(places, candidate))] === left - 1
-    );
-    moves.push(MOVES[index]);
-    places = turnPlaces(places, index);
-  }
-  return moves;
+  let best = null;
+  const search = (path, moves) => {
+    const places = path.at(-1);
+    const left = distances[getKey(places)];
+    if (left === 0) {
+      const numHidden = countHidden(path, moves);
+      if (!best || numHidden < best.numHidden)
+        best = { path, moves, numHidden };
+      return;
+    }
+    MOVES.forEach((move, index) => {
+      if (best?.numHidden === 0) return;
+      const turned = turnPlaces(places, index);
+      if (distances[getKey(turned)] !== left - 1) return;
+      search([...path, turned], [...moves, move]);
+    });
+  };
+  search([findPlaces(view, findEdges(view))], []);
+  return best;
 };
 
-// The moves until the next edge is down. After them, only turns of the bottom
-// move it. The last part can be a turn of the bottom alone.
-export const solveShortCrossPart = (view) => {
-  const moves = findShortCross(view);
-  const letters = findEdges(view);
-  const lastTurns = letters.map(() => -1);
-  let places = findPlaces(view, letters);
-  moves.forEach((move, index) => {
-    const next = turnPlaces(places, MOVES.indexOf(move));
-    if (!move.startsWith("D")) {
-      next.forEach((place, edge) => {
-        if (place !== places[edge]) lastTurns[edge] = index;
-      });
-    }
-    places = next;
-  });
+// Turning the whole cube is only worth it at the start, or if it helps a lot.
+const HOLD_COST = 1;
+const LATE_HOLD_COST = 3;
 
+const isStarted = ({ path: [places] }) =>
+  places.some((place) => PLACES[place].startsWith("D"));
+
+const pickHold = (view) => {
+  const current = { hold: "", ...findClearCross(view) };
+  if (current.numHidden === 0) return current;
+  const holdCost = isStarted(current) ? LATE_HOLD_COST : HOLD_COST;
+  return ["y", "y'", "y2"]
+    .map((hold) => ({ hold, ...findClearCross(turnStickers(view, hold)) }))
+    .reduce(
+      (best, option) =>
+        option.numHidden + holdCost <
+        best.numHidden + (best.hold ? holdCost : 0)
+          ? option
+          : best,
+      current
+    );
+};
+
+// The moves until the next edge is down. The last part can be a turn of the bottom
+// alone.
+export const solveShortCrossPart = (view) => {
+  const { hold, path, moves } = pickHold(view);
+  const letters = findEdges(turnStickers(view, hold));
+  const lastTurns = findLastTurns(path, moves);
   const end = Math.min(...lastTurns.filter((index) => index >= 0));
   if (end === Infinity) {
-    return { note: { id: "turnBottom" }, moves: join(...moves) };
+    return { note: { id: "turnBottom" }, moves: join(hold, ...moves) };
   }
   return {
     note: {
@@ -116,6 +156,6 @@ export const solveShortCrossPart = (view) => {
         .filter((_, edge) => lastTurns[edge] === end)
         .map((letter) => sortLetters(`D${letter}`)),
     },
-    moves: join(...moves.slice(0, end + 1)),
+    moves: join(hold, ...moves.slice(0, end + 1)),
   };
 };

@@ -223,14 +223,20 @@ describe("what the lessons say", () => {
     expect(locate(makeStepCube(step, 2), "DR").D).toBe("U");
   });
 
-  it("cross/lower: orange, blue, green and red go down in turn", () => {
+  it("cross/lower: orange, green, red and blue go down in turn", () => {
     const step = getStep("cross", "lower");
     for (const name of WHITE_EDGES) {
       expect(locate(makeStepCube(step), name).D).toBe("U");
     }
-    ["DR", "DB", "DF", "DL"].forEach((name, index) => {
-      expect(isSolvedPiece(makeStepCube(step, index), name)).toBe(false);
-      expect(isSolvedPiece(makeStepCube(step, index + 1), name)).toBe(true);
+    // The whole cube turns before the last one.
+    const isNextToItsCentre = (cube, name) => {
+      const edge = locate(cube, name);
+      const letter = name.replace("D", "");
+      return edge.D === "D" && edge[letter] === locate(cube, letter)[letter];
+    };
+    ["DR", "DF", "DL", "DB"].forEach((name, index) => {
+      expect(isNextToItsCentre(makeStepCube(step, index), name)).toBe(false);
+      expect(isNextToItsCentre(makeStepCube(step, index + 1), name)).toBe(true);
     });
   });
 

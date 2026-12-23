@@ -72,6 +72,8 @@ const STAGES_BY_LEVEL = {
   11: HUGE_YAU_STAGES,
 };
 
+const LEVEL_WITH_HINTS = 1;
+
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
   <TextField
     id="lesson"
@@ -218,10 +220,15 @@ const LessonPanel = ({ onBack }) => {
     if (isDone || !isPractice(step)) markStepDone(step.key);
   }, [step, isDone]);
 
-  // Only for the cube that it was asked for.
+  // Only for the cube that it was asked for. Beginners always start with it, to get
+  // used to what they have to look at.
   const hintKey = `${step.key} ${currentCase.setup}`;
-  const [hintedKey, setHintedKey] = useState(null);
-  const isHintOn = isYourTurn && hintedKey === hintKey;
+  const [chosenHint, setChosenHint] = useState(null);
+  const isHintWanted =
+    chosenHint?.key === hintKey
+      ? chosenHint.isOn
+      : lesson.level === LEVEL_WITH_HINTS;
+  const isHintOn = isYourTurn && canFocus(step) && isHintWanted;
   const { hint, showNextMove } = useHint({
     isOn: isHintOn && !isDone,
     view,
@@ -292,7 +299,7 @@ const LessonPanel = ({ onBack }) => {
                   isOn={isHintOn && !isDone}
                   disabled={isDone}
                   nextMove={hint?.nextMove}
-                  onChange={(isOn) => setHintedKey(isOn ? hintKey : null)}
+                  onChange={(isOn) => setChosenHint({ key: hintKey, isOn })}
                   onShowMove={showNextMove}
                 />
               )
