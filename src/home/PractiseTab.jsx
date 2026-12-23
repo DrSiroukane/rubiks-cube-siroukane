@@ -60,7 +60,11 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <TrainerCard onStart={() => onOpenScreen("trainer")} />
-      <TimerCard onStart={() => onOpenScreen("timer")} />
+      <TimerCard
+        onStart={() => onOpenScreen("timer")}
+        onTrain={() => onOpenScreen("trainer")}
+        onOpenStep={onOpenStep}
+      />
       <Typography color="text.secondary">{app.practiseIntro}</Typography>
       <Card>
         {ui.levels

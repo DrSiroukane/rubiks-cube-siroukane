@@ -1158,6 +1158,22 @@ describe("solve timer", () => {
     expect(getTime()).toBe("0.00");
   });
 
+  it("says what to learn next", async () => {
+    const solve = { time: 60_000, penalty: null };
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({ solves: Array(5).fill(solve) })
+    );
+    openApp();
+    openTab("Practise");
+    expect(screen.getByText(/^Your last five solves: 1:00.00/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /^Next: / }));
+    await wait(100);
+    expect(
+      screen.getByLabelText("Lesson").selectedOptions[0].parentElement.label
+    ).toBe("Level 2: Solve faster");
+  });
+
   it("works with the space bar, also after a button was used", async () => {
     await openTimer();
     const button = screen.getByText("New mix");

@@ -236,6 +236,22 @@ export const timer = {
   notSolved: "Not solved",
   delete: "Delete",
   confirmDelete: "Delete your last solve?",
+
+  // What to learn next, when there are enough solves.
+  advice: {
+    title: "What makes you faster now",
+    average: (time) => `Your last five solves: ${time} on average.`,
+    knowTheMoves:
+      "Most of your time goes into thinking what comes next. It gets better with every solve, and even more when you know the stages by heart.",
+    fewerMoves:
+      "Now the number of moves counts. Putting the corners and the edges in together saves the most, and then the last layer.",
+    moreAlgorithms:
+      "You are fast. Every case that you solve with one algorithm instead of two saves a second or more.",
+    next: (title) => `Next: ${title}`,
+    allDone:
+      "You did all the lessons for this. Train the cases that are still slow.",
+    train: "Train the cases",
+  },
 };
 
 // Named after the faces where the colours belong.

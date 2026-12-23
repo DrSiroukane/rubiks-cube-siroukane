@@ -32,6 +32,18 @@ You can change your last solve:
 
 The browser remembers the last 5000 solves. **Clear progress** on the **Me** tab removes them.
 
+## What to learn next
+
+After five solves, the card on the **Practise** tab says what would save the most time, and opens the lesson:
+
+| Average of the last 5 | What it suggests                                                    |
+| --------------------- | ------------------------------------------------------------------- |
+| 2 minutes or more     | The first lesson that is not done, from Level 1                     |
+| 45 seconds or more    | The same from Level 2, as fewer moves count the most now            |
+| Less                  | The algorithms of Level 3 and Level 4, and then the rest of Level 2 |
+
+The limits are in `src/timer/advice.js`.
+
 ## Files
 
 | File                         | Contents                       |
@@ -41,5 +53,6 @@ The browser remembers the last 5000 solves. **Clear progress** on the **Me** tab
 | `src/timer/timerStats.js`    | Best times and averages        |
 | `src/timer/timerSolves.js`   | What the browser remembers     |
 | `src/timer/TimerScreen.jsx`  | The screen                     |
+| `src/timer/advice.js`        | What to learn next             |
 | `src/timer/CubeNet.jsx`      | The picture of the mixed cube  |
 | `src/timer/TimerCard.jsx`    | The card on the Practise tab   |

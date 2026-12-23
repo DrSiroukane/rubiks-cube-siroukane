@@ -9,6 +9,9 @@ import {
   vi,
 } from "vitest";
 import { exportSolverFacelets, makeCube } from "../logic/moves3x3.js";
+import { timer as texts } from "../lessons/en.js";
+import { STEPS } from "../lessons/lessons.js";
+import { getAdvice } from "./advice.js";
 import { HOLD_TIME, STOPPED_TIME, createSolveTimer } from "./solveTimer.js";
 import {
   addSolve,
@@ -146,6 +149,62 @@ describe("numbers", () => {
     expect(formatResult(9876)).toBe("9.87");
     expect(formatResult(62_050)).toBe("1:02.05");
     expect(formatSolve({ time: 9870, penalty: PLUS_TWO })).toBe("11.87+");
+  });
+});
+
+describe("what to learn next", () => {
+  const makeSolves = (seconds, count = 5) =>
+    Array.from({ length: count }, () => ({
+      time: seconds * 1000,
+      penalty: null,
+    }));
+  const finish = (...levels) =>
+    STEPS.filter(({ lesson }) => levels.includes(lesson.level)).map(
+      ({ key }) => key
+    );
+  const getNext = (seconds, doneSteps = []) => {
+    const { step } = getAdvice(makeSolves(seconds), doneSteps);
+    return step && [step.lesson.level, step.key];
+  };
+
+  it("needs five solves", () => {
+    expect(getAdvice(makeSolves(60, 4), [])).toBeNull();
+    expect(getAdvice(makeSolves(60), [])).toMatchObject({ average: 60_000 });
+  });
+
+  it("depends on how fast the solves are", () => {
+    expect(getNext(200)).toEqual([1, "cross/goal"]);
+    expect(getNext(200, finish(1))[0]).toBe(2);
+    expect(getNext(60)[0]).toBe(2);
+    expect(getNext(60, finish(2))[0]).toBe(3);
+    expect(getNext(30)[0]).toBe(3);
+    expect(getNext(30, finish(3))[0]).toBe(4);
+    // Nothing of the easier levels is forgotten on the way.
+    expect(getNext(30, finish(3, 4))[0]).toBe(2);
+  });
+
+  it("goes on in the middle of a lesson", () => {
+    expect(getNext(200, ["cross/goal"])[1]).not.toBe("cross/goal");
+  });
+
+  it("has no lesson when all of them are done", () => {
+    for (const seconds of [200, 60, 30]) {
+      expect(getNext(seconds, finish(1, 2, 3, 4))).toBeUndefined();
+    }
+  });
+
+  it("also works when no solve was finished", () => {
+    const solves = makeSolves(20).map((solve) => ({ ...solve, penalty: DNF }));
+    const { id, average } = getAdvice(solves, []);
+    expect(average).toBe(Infinity);
+    expect(id).toBe("knowTheMoves");
+  });
+
+  it("has words for each case", () => {
+    for (const seconds of [200, 60, 30]) {
+      const { id } = getAdvice(makeSolves(seconds), []);
+      expect(texts.advice[id]).toEqual(expect.any(String));
+    }
   });
 });
 

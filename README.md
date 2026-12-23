@@ -20,7 +20,7 @@ From your first look at a 3×3 cube to a fast solve, and the 2×2 and 4×4 too, 
 - **Learn** — short lessons that show each case, play the moves and say why they work.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
 - **Train** — solve algorithm cases against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
-- **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages.
+- **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a 2×2, 3×3 or 4×4 cube and walk through the solution, forward and back. For the 3×3 and the 2×2, choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Keep your place** — your progress is saved in the browser.
 
