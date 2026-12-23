@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Button, TextField, Typography } from "@mui/material";
 import {
   StyledLessonText,
@@ -27,6 +27,7 @@ import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
 import { TurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
+import { findNames } from "./lessons/algorithmParts";
 import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
   LESSONS,
@@ -221,6 +222,10 @@ const LessonPanel = ({ onBack }) => {
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
+  const names = useMemo(
+    () => findNames(getPuzzleSteps(settings.cubeSize).slice(0, stepIndex)),
+    [settings.cubeSize, stepIndex]
+  );
   const { question } = currentCase;
   const isStill = !isYourTurn && !hasMovesToWatch && !question;
   const tour = isStill ? (step.tour ?? "sway") : undefined;
@@ -418,6 +423,7 @@ const LessonPanel = ({ onBack }) => {
                 <MoveList
                   playerState={playerState}
                   groups={step.moves ?? [currentCase.solution]}
+                  names={names}
                   isOneRow={isYourTurn}
                   onUse={demo.stop}
                 />

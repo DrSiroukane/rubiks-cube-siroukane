@@ -59,6 +59,8 @@ In an exercise, the light bulb is a hint: it lights up the pieces to solve next,
 
 While you watch, the moves are written the way cubers do it: `F (R U R' U') F'`. The parts in brackets are the ones to remember, and those that come back in many algorithms always have the same colour. Moves that are repeated are only shown once, with a number that counts along: ×5, 1 / 5, 2 / 5. The algorithms of the beginner lessons also have a name, such as the sandwich or the Sune. If a step uses several, only the current one shows its moves. The texts get the same brackets.
 
+In the exercises of the lessons, your own moves are counted in the same way: `R U R' U'` becomes “The right hand ×1”, and then ×2. While you are in the middle of one more time, its bracket stays open. A tap on the name goes back to before the last time. Only names that an earlier step has shown are used.
+
 `src/lessons/algorithmParts.js` finds the parts. A longer algorithm is split like the `moves` of the lesson that teaches it.
 
 ### The side that you see

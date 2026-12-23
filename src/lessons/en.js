@@ -939,6 +939,7 @@ export const lessons = {
         title: "Practise: one corner",
         text: [
           "One corner is missing. Turn the top until it is above its final place, in front on the right. Then repeat `R U R' U'`.",
+          "You do not have to count: the row above the buttons shows how many times you made all four moves.",
         ],
       },
       mixed: {

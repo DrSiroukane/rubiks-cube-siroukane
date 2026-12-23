@@ -1006,6 +1006,30 @@ describe("lessons", () => {
     expect(list()).toHaveTextContent("3 / 3");
   }, 20_000);
 
+  it("counts the algorithms that the learner makes in an exercise", async () => {
+    await openLesson("corners");
+    for (let i = 0; i < 8; i++) click("Next");
+    const list = () => screen.getByLabelText("Moves");
+    const make = async (moves) => {
+      turn(moves);
+      await wait(200 * moves.split(" ").length);
+    };
+    await make("U R U R'");
+    expect(list()).toHaveTextContent(/^URUR'$/);
+    await make("U'");
+    expect(list()).toHaveTextContent(/^UThe right hand ×1$/);
+    await make("R U R' U' R U");
+    expect(list()).toHaveTextContent(/^UThe right hand ×2RU$/);
+    // Goes back to before the last time, and shows its moves again.
+    fireEvent.click(screen.getByRole("button", { name: "The right hand ×2" }));
+    await wait(300);
+    expect(list()).toHaveTextContent(/^UThe right hand ×1RUR'U'RU$/);
+    expect(screen.getByLabelText("Go to move 6: R")).toHaveAttribute(
+      "aria-current",
+      "step"
+    );
+  }, 20_000);
+
   it("only shows the name of an algorithm that is not the current one", async () => {
     await openLesson("yellowCross");
     for (let i = 0; i < 3; i++) click("Next");

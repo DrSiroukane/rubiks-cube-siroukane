@@ -10,6 +10,7 @@ import { useThreeAppActions } from "./context";
 import {
   getRound,
   isInItem,
+  splitMadeMoves,
   splitWatchedMoves,
 } from "./lessons/algorithmParts";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
@@ -39,8 +40,15 @@ const Times = ({ item, currentIndex }) => {
   );
 };
 
-// groups: the moves of a step in parts, if they are watched.
-const MoveList = ({ playerState, groups, isOneRow = false, onUse }) => {
+// groups: the moves of a step in parts, if they are watched. names: of the algorithms
+// that the user knows, to count them in the moves that the user makes.
+const MoveList = ({
+  playerState,
+  groups,
+  names = [],
+  isOneRow = false,
+  onUse,
+}) => {
   const { notations, currentIndex } = playerState;
   const threeAppActions = useThreeAppActions();
   const currentMoveRef = useRef(null);
@@ -131,6 +139,49 @@ const MoveList = ({ playerState, groups, isOneRow = false, onUse }) => {
     );
   };
 
+  // The moves that are not made yet, or taken back, stay as they are.
+  const madeItems = isOneRow
+    ? splitMadeMoves(notations.slice(0, currentIndex), names)
+    : [];
+  const hasNames = madeItems.some(({ id }) => id);
+
+  const renderMade = ({
+    start: first,
+    end,
+    id,
+    times,
+    lastStart,
+    isStarted,
+  }) => {
+    if (id) {
+      return (
+        <StyledMove
+          type="button"
+          data-name
+          title={ui.goToMove(lastStart + 1, notations[lastStart])}
+          onClick={() => threeAppActions.seek(lastStart)}
+        >
+          <bdi>{ui.algorithms[id]}</bdi>{" "}
+          <StyledTimes data-started>×{times}</StyledTimes>
+        </StyledMove>
+      );
+    }
+    const moves = notations
+      .slice(first, end)
+      .map((_, i) => renderMove(first + i));
+    // The bracket closes when all the moves are made.
+    return isStarted ? <StyledPart data-open>{moves}</StyledPart> : moves;
+  };
+
+  const renderOwnMoves = () => [
+    ...madeItems.map((item) => <li key={item.start}>{renderMade(item)}</li>),
+    ...notations
+      .slice(currentIndex)
+      .map((_, i) => (
+        <li key={currentIndex + i}>{renderMove(currentIndex + i)}</li>
+      )),
+  ];
+
   const items = canSplit ? splitWatchedMoves(shown.groups) : null;
   const isAlone = items?.filter(({ id }) => id).length === 1;
 
@@ -141,24 +192,27 @@ const MoveList = ({ playerState, groups, isOneRow = false, onUse }) => {
       aria-label={ui.moves}
       data-one-row={isOneRow}
       data-in-parts={Boolean(items)}
+      data-has-names={hasNames}
       onClickCapture={onUse}
     >
-      {items
-        ? items.map((item) => (
-            <li key={item.start}>
-              {item.id ? (
-                renderNamed(item, isAlone)
-              ) : (
-                <>
-                  {renderPart(item)}
-                  <Times item={item} currentIndex={currentIndex - start} />
-                </>
-              )}
-            </li>
-          ))
-        : shownNotations.map((_, offset) => (
-            <li key={offset}>{renderMove(start + offset)}</li>
-          ))}
+      {hasNames && renderOwnMoves()}
+      {!hasNames &&
+        (items
+          ? items.map((item) => (
+              <li key={item.start}>
+                {item.id ? (
+                  renderNamed(item, isAlone)
+                ) : (
+                  <>
+                    {renderPart(item)}
+                    <Times item={item} currentIndex={currentIndex - start} />
+                  </>
+                )}
+              </li>
+            ))
+          : shownNotations.map((_, offset) => (
+              <li key={offset}>{renderMove(start + offset)}</li>
+            )))}
     </StyledMoveList>
   );
 };

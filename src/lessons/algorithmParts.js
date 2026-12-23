@@ -190,6 +190,70 @@ export const splitWatchedMoves = (groups) =>
     ? joinRepeated(splitGroups(groups))
     : splitAlgorithm(groups[0]));
 
+// The names that were shown in some steps, so that a learner knows them.
+export const findNames = (steps) => [
+  ...new Set(
+    steps
+      .filter(({ moves }) => moves)
+      .flatMap(({ moves }) => splitByName(moves) ?? [])
+      .flatMap(({ id }) => id ?? [])
+  ),
+];
+
+// Learners make a half turn with two quarter turns. Returns where the moves end, or
+// null if they are not here. isWhole: false if the last ones may still be missing.
+const matchMade = (notations, start, moves, isWhole = true) => {
+  let position = start;
+  for (const wanted of split(moves)) {
+    if (position >= notations.length) return isWhole ? null : position;
+    const made = notations[position];
+    if (made === wanted) {
+      position++;
+      continue;
+    }
+    if (!wanted.endsWith("2")) return null;
+    const [layer] = wanted;
+    if (made !== layer && made !== `${layer}'`) return null;
+    const isHalf = !isWhole && position + 1 === notations.length;
+    if (!isHalf && notations[position + 1] !== made) return null;
+    position += isHalf ? 1 : 2;
+  }
+  return position;
+};
+
+// The moves that a learner made: [{ start, end, id, times, lastStart }] for what has one
+// of these names, and [{ start, end, isStarted }] for the others. isStarted: these are
+// the first moves of one more time.
+export const splitMadeMoves = (notations, names) => {
+  const known = NAMED.filter(({ id }) => names.includes(id));
+  const items = [];
+  for (let start = 0; start < notations.length;) {
+    const last = items.at(-1);
+    const named = known.find(
+      ({ moves }) => matchMade(notations, start, moves) !== null
+    );
+    if (named) {
+      const { id, moves } = named;
+      const end = matchMade(notations, start, moves);
+      if (last?.id === id) {
+        Object.assign(last, { end, times: last.times + 1, lastStart: start });
+      } else {
+        items.push({ start, end, id, times: 1, lastStart: start });
+      }
+      start = end;
+      continue;
+    }
+    const again = known.find(({ id }) => id === last?.id);
+    const isStarted =
+      Boolean(again) &&
+      matchMade(notations, start, again.moves, false) === notations.length;
+    const end = isStarted ? notations.length : start + 1;
+    items.push({ start, end, isStarted });
+    start = end;
+  }
+  return items;
+};
+
 // Which of its times an item is in: 0 before the first one.
 export const getRound = (item, currentIndex) => {
   const { start, notations, times } = item;

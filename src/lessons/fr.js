@@ -953,6 +953,7 @@ export const lessons = {
         title: "Entraînement : un coin",
         text: [
           "Il manque un coin. Tourne le haut jusqu'à ce qu'il soit au-dessus de sa place finale, devant à droite. Puis répète `R U R' U'`.",
+          "Pas besoin de compter : la ligne au-dessus des boutons montre combien de fois tu as fait les quatre mouvements.",
         ],
       },
       mixed: {

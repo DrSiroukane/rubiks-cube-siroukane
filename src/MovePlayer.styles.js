@@ -39,6 +39,24 @@ export const StyledMoveList = styled.ol`
     max-height: 2.75rem;
   }
 
+  /* The number of times stays next to the moves that come after it. */
+  &[data-has-names="true"] {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: safe center;
+    max-width: 100%;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    li {
+      flex: none;
+    }
+    button[data-name] {
+      padding-inline: 0.5rem;
+      white-space: nowrap;
+    }
+  }
+
   /* One row that scrolls sideways, to leave room for the words. */
   ${LOW} {
     max-width: 100%;
@@ -120,6 +138,9 @@ export const StyledPart = styled.span`
   }
   &::after {
     content: ")";
+  }
+  &[data-open]::after {
+    content: none;
   }
 
   button {
