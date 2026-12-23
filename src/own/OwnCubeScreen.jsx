@@ -1,4 +1,5 @@
 import { Fragment, useState, useSyncExternalStore } from "react";
+import { PhotoCamera as CameraIcon } from "@mui/icons-material";
 import { Button, Typography } from "@mui/material";
 import CubeSizePicker from "../CubeSizePicker";
 import { StyledLessonText } from "../LessonPanel.styles";
@@ -7,8 +8,10 @@ import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { app, own } from "../lessons/words";
+import CameraScan from "./CameraScan";
 import { ColourButtons, SideEditor } from "./SideEditor";
 import {
+  StyledCameraButton,
   StyledHowTo,
   StyledNet,
   StyledOwnButtons,
@@ -30,9 +33,11 @@ import {
   getOwnCube,
   saveSetup,
   setSticker,
+  setStickers,
   subscribeToOwnCube,
 } from "./ownCube";
 import { getPaint } from "./paint";
+import { hasCamera } from "./useCamera";
 
 // Around the cube first, as that needs no thinking about what is up.
 const ORDER = [..."FRBLUD"];
@@ -108,6 +113,9 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   // On the way to another side, how to hold it matters more. The marks stay.
   const [isProblemTold, setIsProblemTold] = useState(false);
   const [isSolving, setIsSolving] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  // The camera can be wrong, so ask for a look at the sides.
+  const [isFromCamera, setIsFromCamera] = useState(false);
 
   const spots = getSpots(cubeSize, side);
   const spot = chosenSpot ?? spots.find((one) => !stickers[one]) ?? null;
@@ -120,6 +128,13 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     setSide(face);
     setChosenSpot(null);
     setIsProblemTold(false);
+    setIsFromCamera(false);
+  };
+
+  const finishCamera = () => {
+    setIsCameraOpen(false);
+    goTo(ORDER[0]);
+    setIsFromCamera(true);
   };
 
   // The first side after this one with something missing, or simply the next one.
@@ -166,8 +181,42 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     setIsSolving(false);
   };
 
+  const getTitle = () => {
+    if (toldProblem) return own.problems.title;
+    if (isFromCamera) return own.camera.doneTitle;
+    return own.sideTitle(sideIndex + 1, own.sides[side]);
+  };
+
+  const getWords = () => {
+    if (toldProblem) return describeProblem(toldProblem);
+    if (isFromCamera) return own.camera.done;
+    return own.howToHold[cubeSize === 2 ? "mini" : "normal"][side];
+  };
+
   return (
     <>
+      {hasCamera() && (
+        <StyledCameraButton>
+          <Button
+            variant="outlined"
+            startIcon={<CameraIcon />}
+            onClick={() => setIsCameraOpen(true)}
+          >
+            {own.camera.open}
+          </Button>
+          <CameraScan
+            isOpen={isCameraOpen}
+            order={ORDER}
+            cubeSize={cubeSize}
+            onSee={(names) => {
+              setStickers(names);
+              setProblem(null);
+            }}
+            onDone={finishCamera}
+            onClose={() => setIsCameraOpen(false)}
+          />
+        </StyledCameraButton>
+      )}
       <Net
         stickers={stickers}
         cubeSize={cubeSize}
@@ -177,16 +226,10 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
       />
       <StyledHowTo data-wrong={Boolean(toldProblem)} aria-live="polite">
         <Typography variant="subtitle1" component="h2">
-          {toldProblem
-            ? own.problems.title
-            : own.sideTitle(sideIndex + 1, own.sides[side])}
+          {getTitle()}
         </Typography>
         <StyledLessonText>
-          <LessonText>
-            {toldProblem
-              ? describeProblem(toldProblem)
-              : own.howToHold[cubeSize === 2 ? "mini" : "normal"][side]}
-          </LessonText>
+          <LessonText>{getWords()}</LessonText>
         </StyledLessonText>
       </StyledHowTo>
       <SideEditor

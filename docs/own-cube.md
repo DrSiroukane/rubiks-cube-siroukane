@@ -12,6 +12,14 @@ The small picture above shows all sides folded open. A tap on one of them goes t
 
 A 3×3 is held with its centres in fixed places. A 2×2 has no centres, so any side can be the front.
 
+## With the camera
+
+**Camera** fills in the same sides in the same order. The user holds a side in the square on the screen, and dots show which colours the app sees. The pictures stay on the device: `CameraScan.jsx` only keeps the average colour of each sticker, and only until the camera is closed.
+
+In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2. So their average says how the light changed them. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
+
+It can still be wrong, for example with a shiny spot on a sticker. So the user compares the sides afterwards, and corrects them as if they were typed in. Without a camera, or without the permission for it, typing works as before.
+
 ## When something does not fit
 
 Before solving, `findProblem` checks the colours, in this order:
@@ -34,7 +42,7 @@ For a 2×2, the corner at the back, on the left and at the bottom tells which co
 
 The app cannot see the real cube. So it stops after every eight turns or more, always at the end of a part, and asks "Does yours look like this?". There, all the colours can be seen. The computer method stops after every five turns.
 
-If yours looks different, the app first says how to hold it, and offers to play the last moves again. If that does not help, the user taps in the side in front. `findSlips` then tries every way to make one mistake since the last check: a move that was left out, made twice, or made in another way, and also a few moves together. It keeps those that give the colours that the user sees. One side is nearly always enough. If not, it asks for the next one. Then it shows that cube and says what probably happened, such as "It seems that you made `R2` instead of `R`". The way back becomes a part of the solution.
+If yours looks different, the app first says how to hold it, and offers to play the last moves again. If that does not help, the user taps in the side in front. `findSlips` then tries every way to make one mistake since the last check: a move that was left out, made twice, or made in another way, and also a few moves together. It keeps those that give the colours that the user sees. One side is enough in about two of three cases, and two sides nearly always. Then it shows that cube and says what probably happened, such as "It seems that you made `R2` instead of `R`". The way back becomes a part of the solution.
 
 For more than one mistake, and for a 2×2, which has no centres that say how it is held, the user types in the colours again.
 
@@ -47,6 +55,9 @@ At every check, the browser saves how far the cube is. After a phone call, the s
 | `src/own/facelets.js`       | The stickers, the checks, and the 2×2 as a 3×3              |
 | `src/own/ownCube.js`        | What the browser remembers, and the moves that mix the cube |
 | `src/own/OwnCubeScreen.jsx` | The screen for the colours                                  |
+| `src/own/CameraScan.jsx`    | The camera, side after side                                 |
+| `src/own/useCamera.js`      | Turns the camera on and off                                 |
+| `src/own/cameraColours.js`  | Names the colours that the camera sees                      |
 | `src/own/checks.js`         | Where to stop and compare                                   |
 | `src/own/slips.js`          | Finds the mistake, and the way back                         |
 | `src/own/useRealCube.js`    | What is asked, and what the answers do                      |

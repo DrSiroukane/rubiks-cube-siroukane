@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { makeCube } from "../logic/moves3x3";
+import { isOtherSide, nameColours, readSide } from "./cameraColours";
+import { getFace, getSpots, isCentre, readStickers } from "./facelets";
+
+// A real cube in white light.
+const PAINT = {
+  U: [255, 213, 0],
+  D: [250, 250, 250],
+  F: [0, 155, 72],
+  B: [0, 70, 173],
+  R: [255, 88, 0],
+  L: [183, 18, 52],
+};
+
+const toLinear = (value) => (value / 255) ** 2.2;
+const toScreen = (value) => 255 * Math.min(1, value) ** (1 / 2.2);
+
+// light: how much red, green and blue it has. Some sides are in the shade.
+const SHADES = { U: 1, F: 0.8, R: 0.55, B: 0.9, L: 0.5, D: 0.65 };
+
+const look = (stickers, light) =>
+  Object.fromEntries(
+    stickers.flatMap((letter, spot) =>
+      letter
+        ? [
+            [
+              spot,
+              PAINT[letter].map((value, part) => {
+                // The plastic also reflects the room a little.
+                const seen = (toLinear(value) + 0.02) * light[part];
+                return toScreen(seen * SHADES[getFace(spot)]);
+              }),
+            ],
+          ]
+        : []
+    )
+  );
+
+const LIGHTS = {
+  day: [1, 1, 1],
+  "a lamp": [1, 0.7, 0.35],
+  "a cloudy sky": [0.75, 0.9, 1],
+};
+
+const SCRAMBLE = "R U2 F' L D B2 R' U F2 L' D2 B U' R2 F D' L2 U B' R";
+
+const check = (algorithm, cubeSize, light) => {
+  const stickers = readStickers(makeCube(algorithm), cubeSize);
+  const names = nameColours(look(stickers, light), cubeSize);
+  expect(stickers.map((_, spot) => names[spot] ?? null)).toEqual(
+    stickers.map((letter) => letter ?? null)
+  );
+};
+
+describe("nameColours", () => {
+  it.each(Object.entries(LIGHTS))("knows a 3x3 in %s", (_name, light) => {
+    check(SCRAMBLE, 3, light);
+    check("", 3, light);
+  });
+
+  it.each(Object.entries(LIGHTS))("knows a 2x2 in %s", (_name, light) => {
+    check(SCRAMBLE, 2, light);
+  });
+
+  it("already names the first side", () => {
+    const stickers = readStickers(makeCube(SCRAMBLE), 3);
+    const front = getSpots(3, "F");
+    const seen = look(stickers, LIGHTS.day);
+    const names = nameColours(
+      Object.fromEntries(front.map((spot) => [spot, seen[spot]])),
+      3
+    );
+    expect(front.map((spot) => names[spot])).toEqual(
+      front.map((spot) => stickers[spot])
+    );
+  });
+
+  it("knows the centres, even with a logo on them", () => {
+    const stickers = readStickers(makeCube(SCRAMBLE), 3);
+    const seen = look(stickers, LIGHTS.day);
+    const white = getSpots(3, "D").find(isCentre);
+    seen[white] = [30, 60, 160];
+    const names = nameColours(seen, 3);
+    expect(stickers.map((_, spot) => names[spot])).toEqual(stickers);
+  });
+});
+
+describe("isOtherSide", () => {
+  it("only doubts if the colours are far apart", () => {
+    expect(isOtherSide(PAINT.B, "F")).toBe(true);
+    expect(isOtherSide(PAINT.L, "B")).toBe(true);
+    expect(isOtherSide(PAINT.F, "F")).toBe(false);
+    // In warm light nobody can be sure about these.
+    expect(isOtherSide(PAINT.L, "R")).toBe(false);
+    expect(isOtherSide(PAINT.U, "D")).toBe(false);
+  });
+});
+
+describe("readSide", () => {
+  it("reads the middle of each sticker, without shiny spots", () => {
+    const width = 30;
+    const data = new Uint8ClampedArray(4 * width * width);
+    for (let y = 0; y < width; y++) {
+      for (let x = 0; x < width; x++) {
+        const index = 3 * Math.floor(y / 10) + Math.floor(x / 10);
+        const isEdge = x % 10 < 2 || y % 10 < 2;
+        const isShiny = x % 10 === 4 && y % 10 === 4;
+        const value = isShiny ? 255 : isEdge ? 0 : 20 * index + 10;
+        data.set([value, value, value, 255], 4 * (y * width + x));
+      }
+    }
+    const seen = readSide({ data, width }, 3, "R");
+    expect(getSpots(3, "R").map((spot) => seen[spot][0])).toEqual([
+      10, 30, 50, 70, 90, 110, 130, 150, 170,
+    ]);
+  });
+});

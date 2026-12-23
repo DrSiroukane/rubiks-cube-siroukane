@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from "react";
+import { Close as CloseIcon } from "@mui/icons-material";
+import { Button, Dialog, IconButton, Typography } from "@mui/material";
+import { StyledRow } from "../Screen.styles";
+import { own } from "../lessons/words";
+import {
+  FRAME,
+  StyledCamera,
+  StyledCells,
+  StyledView,
+} from "./CameraScan.styles";
+import { isOtherSide, nameColours, readSide } from "./cameraColours";
+import { getSpots, isCentre } from "./facelets";
+import { getPaint } from "./paint";
+import { useCamera } from "./useCamera";
+
+// Enough for the colours, and quick on any phone.
+const PICTURE_SIZE = 96;
+
+const LOOK_EVERY = 250;
+
+// What is in the frame on the screen, as a small square picture.
+const takePicture = (video, canvas) => {
+  const { videoWidth, videoHeight } = video;
+  if (!videoWidth || !videoHeight) return null;
+  const whole = Math.min(videoWidth, videoHeight);
+  const size = FRAME * whole;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(
+    video,
+    (videoWidth - size) / 2,
+    (videoHeight - size) / 2,
+    size,
+    size,
+    0,
+    0,
+    PICTURE_SIZE,
+    PICTURE_SIZE
+  );
+  return context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE);
+};
+
+const looksWrong = (seen, cubeSize, side) =>
+  cubeSize === 3 &&
+  isOtherSide(seen[getSpots(cubeSize, side).find(isCentre)], side);
+
+const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const camera = useCamera(videoRef);
+  // The colours of the sides so far, as the camera saw them. Each new side also helps to
+  // name the ones before it.
+  const [sides, setSides] = useState([]);
+  const [names, setNames] = useState({});
+  const [isDoubtful, setIsDoubtful] = useState(false);
+
+  const side = order[sides.length];
+  const spots = side ? getSpots(cubeSize, side) : [];
+
+  // Shows what the app sees, so that the user knows if the cube is held well.
+  useEffect(() => {
+    if (camera !== "on" || !side) return;
+    const intervalId = setInterval(() => {
+      const picture = takePicture(videoRef.current, canvasRef.current);
+      if (!picture) return;
+      const seen = readSide(picture, cubeSize, side);
+      setNames(nameColours(Object.assign({}, ...sides, seen), cubeSize));
+      // The user has turned the cube to the right side.
+      if (!looksWrong(seen, cubeSize, side)) setIsDoubtful(false);
+    }, LOOK_EVERY);
+    return () => clearInterval(intervalId);
+  }, [camera, cubeSize, side, sides]);
+
+  const take = () => {
+    const picture = takePicture(videoRef.current, canvasRef.current);
+    if (!picture) return;
+    const seen = readSide(picture, cubeSize, side);
+    if (!isDoubtful && looksWrong(seen, cubeSize, side)) {
+      setIsDoubtful(true);
+      return;
+    }
+    setIsDoubtful(false);
+    const all = [...sides, seen];
+    onSee(nameColours(Object.assign({}, ...all), cubeSize));
+    if (all.length === order.length) onDone();
+    else setSides(all);
+  };
+
+  const goBack = () => {
+    setIsDoubtful(false);
+    setSides(sides.slice(0, -1));
+  };
+
+  const isOn = camera === "on";
+  const hold = own.howToHold[cubeSize === 2 ? "mini" : "normal"][side];
+
+  const getWords = () => {
+    if (!isOn) return own.camera[camera];
+    return isDoubtful ? own.camera.otherSide(own.holdColours[side]) : hold;
+  };
+
+  return (
+    <StyledCamera>
+      <header>
+        <Typography variant="h6" component="h2">
+          {own.sideTitle(sides.length + 1, own.sides[side])}
+        </Typography>
+        <IconButton aria-label={own.camera.close} onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
+      </header>
+      <Typography data-doubtful={isDoubtful} aria-live="polite">
+        {getWords()}
+      </Typography>
+      <StyledView>
+        <video ref={videoRef} muted playsInline hidden={!isOn} />
+        <canvas
+          ref={canvasRef}
+          width={PICTURE_SIZE}
+          height={PICTURE_SIZE}
+          hidden
+        />
+        {isOn && (
+          <StyledCells
+            dir="ltr"
+            aria-hidden="true"
+            style={{ gridTemplateColumns: `repeat(${cubeSize}, 1fr)` }}
+          >
+            {spots.map((spot) => (
+              <span key={spot}>
+                {names[spot] && <i style={getPaint(names[spot])} />}
+              </span>
+            ))}
+          </StyledCells>
+        )}
+      </StyledView>
+      <Typography variant="body2" color="text.secondary">
+        {own.camera.fit} {own.camera.private}
+      </Typography>
+      <StyledRow data-spread="true">
+        <Button disabled={sides.length === 0} onClick={goBack}>
+          {own.camera.previous}
+        </Button>
+        <Button
+          variant="contained"
+          size="large"
+          disabled={!isOn}
+          onClick={take}
+        >
+          {isDoubtful ? own.camera.takeAnyway : own.camera.take}
+        </Button>
+      </StyledRow>
+    </StyledCamera>
+  );
+};
+
+// Fills in the colours of a real cube, side after side. The user checks them later.
+// onSee: gets the colours of all the sides so far, as { [spot]: colour }.
+const CameraScan = ({ isOpen, ...props }) => (
+  <Dialog
+    fullScreen
+    open={isOpen}
+    slotProps={{ paper: { sx: { background: "var(--screen)" } } }}
+    onClose={props.onClose}
+  >
+    <CameraPanel {...props} />
+  </Dialog>
+);
+
+export default CameraScan;

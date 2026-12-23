@@ -66,6 +66,15 @@ export const setSticker = (index, colour) => {
   );
 };
 
+// names: { [index]: colour }, as the camera sees them. The centres stay as they are.
+export const setStickers = (names) => {
+  const { cubeSize, stickers } = get();
+  saveOf(
+    "stickers",
+    stickers[cubeSize].map((old, index) => names[index] ?? old)
+  );
+};
+
 export const clearStickers = () =>
   saveOf("stickers", makeEmpty(get().cubeSize));
 

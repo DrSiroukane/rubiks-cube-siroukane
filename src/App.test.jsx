@@ -110,6 +110,7 @@ vi.mock("@mui/icons-material", async () => ({
   LightbulbOutlined: (await import("@mui/icons-material/LightbulbOutlined"))
     .default,
   Lock: (await import("@mui/icons-material/Lock")).default,
+  PhotoCamera: (await import("@mui/icons-material/PhotoCamera")).default,
   LockOpen: (await import("@mui/icons-material/LockOpen")).default,
   Pause: (await import("@mui/icons-material/Pause")).default,
   Person: (await import("@mui/icons-material/Person")).default,
@@ -2315,6 +2316,103 @@ describe("main menu", () => {
       await screen.findByLabelText("White, 0 left", {}, { timeout: 5_000 })
     ).toBeInTheDocument();
   }, 40_000);
+
+  describe("with a camera", () => {
+    const PAINT = {
+      U: [240, 215, 30],
+      D: [235, 235, 235],
+      F: [20, 150, 65],
+      B: [20, 75, 180],
+      R: [250, 115, 20],
+      L: [190, 25, 35],
+    };
+    let side = "F";
+    let stopTrack;
+
+    beforeEach(() => {
+      stopTrack = vi.fn();
+      const stream = { getTracks: () => [{ stop: stopTrack }] };
+      vi.stubGlobal("navigator", {
+        ...window.navigator,
+        userAgent: window.navigator.userAgent,
+        mediaDevices: { getUserMedia: vi.fn(async () => stream) },
+      });
+      vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+      vi.spyOn(HTMLVideoElement.prototype, "videoWidth", "get").mockReturnValue(
+        640
+      );
+      vi.spyOn(
+        HTMLVideoElement.prototype,
+        "videoHeight",
+        "get"
+      ).mockReturnValue(480);
+      const stickers = readStickers(makeCube("R U F'"));
+      const { getContext } = HTMLCanvasElement.prototype;
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+        function (...args) {
+          // The others are drawn on by the cube.
+          if (this.width !== 96) return getContext?.apply(this, args) ?? null;
+          return {
+            drawImage: () => {},
+            getImageData: (_x, _y, width) => {
+              const spots = getSpots(3, side);
+              const data = new Uint8ClampedArray(4 * width * width);
+              for (let i = 0; i < width * width; i++) {
+                const row = Math.floor((3 * Math.floor(i / width)) / width);
+                const column = Math.floor((3 * (i % width)) / width);
+                const letter = stickers[spots[3 * row + column]];
+                data.set([...PAINT[letter], 255], 4 * i);
+              }
+              return { data, width };
+            },
+          };
+        }
+      );
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    const click = (text) => fireEvent.click(screen.getByText(text));
+
+    it("fills in the colours of a real cube", async () => {
+      await openScreen("My own cube");
+      click("Camera");
+      await waitFor(() =>
+        expect(screen.getByText("Take this side")).toBeEnabled()
+      );
+      // The wrong side.
+      side = "B";
+      click("Take this side");
+      expect(
+        screen.getByText(/^The centre does not look green/)
+      ).toBeInTheDocument();
+      for (const face of "FRBLUD") {
+        side = face;
+        fireEvent.click(screen.getByText(/^Take (this side|it anyway)$/));
+      }
+      expect(screen.getByText("All six sides are in")).toBeInTheDocument();
+      const saved = JSON.parse(window.localStorage.getItem("rubiks-cube-own"));
+      expect(saved.stickers[3]).toEqual(readStickers(makeCube("R U F'")));
+      await waitFor(() => expect(stopTrack).toHaveBeenCalled());
+    });
+
+    it("says what to do without permission", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      navigator.mediaDevices.getUserMedia.mockRejectedValue(
+        Object.assign(new Error("No"), { name: "NotAllowedError" })
+      );
+      await openScreen("My own cube");
+      click("Camera");
+      expect(
+        await screen.findByText(/^The app is not allowed to use the camera/)
+      ).toBeInTheDocument();
+      expect(screen.getByText("Take this side")).toBeDisabled();
+      fireEvent.click(screen.getByLabelText("Close the camera"));
+      await waitFor(() =>
+        expect(screen.queryByText("Take this side")).not.toBeInTheDocument()
+      );
+    });
+  });
 
   it("finds out what went wrong with the real cube", async () => {
     const click = (text) => fireEvent.click(screen.getByText(text));

@@ -520,6 +520,25 @@ export const own = {
     tryAgain: "Try again",
     typeAll: "Type in the colours",
   },
+  // The colours of a real cube, from the camera.
+  camera: {
+    open: "Camera",
+    close: "Close the camera",
+    waiting: "Asking for the camera…",
+    refused:
+      "The app is not allowed to use the camera. Allow it in the settings of your browser, or type in the colours.",
+    failed:
+      "The camera did not start. Close it and try again, or type in the colours.",
+    fit: "Let the side fill the square. The dots show which colours the app sees, and get better with every side.",
+    private: "The pictures stay on your device.",
+    previous: "Previous side",
+    take: "Take this side",
+    takeAnyway: "Take it anyway",
+    doneTitle: "All six sides are in",
+    done: "Compare every side with your cube before you solve it. In the light of a lamp, red, orange and yellow look alike. Is one wrong? Tap it, and then the right colour.",
+    otherSide: (colour) =>
+      `The centre does not look ${colour}. Is this the right side?`,
+  },
   changeColours: "Change colours",
 };
 

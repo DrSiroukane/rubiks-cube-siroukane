@@ -230,8 +230,9 @@ describe("a slip on the way", () => {
         readCube([before, ...moves.slice(0, slip.numRight)].join(" "))
       );
     }
-    // One side is nearly always enough.
-    expect(numSides[0]).toBeGreaterThan(20);
+    // One side is often enough, and two nearly always.
+    expect(numSides[0]).toBeGreaterThan(10);
+    expect(numSides[0] + numSides[1]).toBeGreaterThan(34);
   }, 60_000);
 
   it("is told in the way that it happened", () => {

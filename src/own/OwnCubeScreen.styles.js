@@ -15,13 +15,13 @@ export const StyledOwnCube = styled.div`
   gap: 0.75rem;
   align-content: safe space-between;
   grid-template:
-    "size" auto
-    "net" auto
-    "words" auto
-    "side" auto
-    "colours" auto
-    "buttons" auto
-    / minmax(0, 1fr);
+    "size camera" auto
+    "net net" auto
+    "words words" auto
+    "side side" auto
+    "colours colours" auto
+    "buttons buttons" auto
+    / minmax(0, 1fr) auto;
 
   @media (max-height: 700px) {
     gap: 0.375rem;
@@ -31,12 +31,12 @@ export const StyledOwnCube = styled.div`
     max-width: 56rem;
     gap: 0.25rem 1.5rem;
     grid-template:
-      "size side" auto
-      "net side" auto
-      "words side" minmax(min-content, 1fr)
-      "words colours" auto
-      "buttons buttons" auto
-      / minmax(0, 1fr) minmax(0, 1fr);
+      "size camera side" auto
+      "net net side" auto
+      "words words side" minmax(min-content, 1fr)
+      "words words colours" auto
+      "buttons buttons buttons" auto
+      / minmax(0, 1fr) auto minmax(0, 1fr);
   }
 `;
 
@@ -45,6 +45,16 @@ export const StyledSize = styled.div`
 
   .MuiToggleButtonGroup-root {
     margin: 0;
+  }
+`;
+
+// Beside the choice of the cube, if the device has a camera.
+export const StyledCameraButton = styled.div`
+  grid-area: camera;
+  margin-inline-start: 0.75rem;
+
+  button {
+    min-height: 2.75rem;
   }
 `;
 

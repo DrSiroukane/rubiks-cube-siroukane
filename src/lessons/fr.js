@@ -531,6 +531,25 @@ export const own = {
     tryAgain: "Réessayer",
     typeAll: "Entrer les couleurs",
   },
+  // The colours of a real cube, from the camera.
+  camera: {
+    open: "Caméra",
+    close: "Fermer la caméra",
+    waiting: "Demande d'accès à la caméra…",
+    refused:
+      "L'application n'a pas le droit d'utiliser la caméra. Autorise-la dans les réglages de ton navigateur, ou saisis les couleurs.",
+    failed:
+      "La caméra n'a pas démarré. Ferme-la et réessaie, ou saisis les couleurs.",
+    fit: "La face doit remplir le carré. Les points montrent les couleurs que l'application voit, et sont plus justes à chaque face.",
+    private: "Les images restent sur ton appareil.",
+    previous: "Face précédente",
+    take: "Prendre cette face",
+    takeAnyway: "Prendre quand même",
+    doneTitle: "Les six faces sont là",
+    done: "Compare chaque face avec ton cube avant de le résoudre. À la lumière d'une lampe, le rouge, l'orange et le jaune se ressemblent. Il y en a un de faux ? Touche-le, puis la bonne couleur.",
+    otherSide: (colour) =>
+      `On ne voit pas ${colour} au centre. Est-ce la bonne face ?`,
+  },
   changeColours: "Changer les couleurs",
 };
 
