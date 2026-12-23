@@ -15,19 +15,19 @@ You need the Node.js version in `.nvmrc`.
 
 ## Structure
 
-| Path                                    | Contents                                                                  |
-| --------------------------------------- | ------------------------------------------------------------------------- |
-| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                               |
-| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player              |
-| `src/swipe.js`                          | Turns a swipe over the cube into a move                                   |
-| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons           |
-| `src/trainer/`                          | The [algorithm trainer](trainer.md)                                       |
-| `src/timer/`                            | The [solve timer](timer.md) for a real cube                               |
-| `src/home/`                             | The four tabs of the main menu                                            |
-| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the 2×2, 3×3 and 4×4 screens |
-| `src/Screen.styles.js`                  | The layout for phones, tablets and computers                              |
-| `src/navigation.js`                     | The open tab and screen, kept in the browser history                      |
-| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)           |
+| Path                                    | Contents                                                        |
+| --------------------------------------- | --------------------------------------------------------------- |
+| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                     |
+| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player    |
+| `src/swipe.js`                          | Turns a swipe over the cube into a move                         |
+| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons |
+| `src/trainer/`                          | The [algorithm trainer](trainer.md)                             |
+| `src/timer/`                            | The [solve timer](timer.md) for a real cube                     |
+| `src/home/`                             | The four tabs of the main menu                                  |
+| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens   |
+| `src/Screen.styles.js`                  | The layout for phones, tablets and computers                    |
+| `src/navigation.js`                     | The open tab and screen, kept in the browser history            |
+| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`) |
 
 The code of the original project is mostly in `src/three-app.js` and `src/logic/`. Changes there are kept small.
 

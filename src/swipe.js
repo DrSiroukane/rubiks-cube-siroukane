@@ -1,4 +1,4 @@
-// Turns a swipe over a 2x2, 3x3 or 4x4 cube into a move, like pushing a real cube with a
+// Turns a swipe over a cube into a move, like pushing a real cube with a
 // finger. The cube never moves in space, only the camera goes around it.
 import * as THREE from "three";
 
@@ -14,6 +14,11 @@ const LAYERS = {
     x: ["L", "2L", "2R", "R"],
     y: ["D", "2D", "2U", "U"],
     z: ["B", "2B", "2F", "F"],
+  },
+  5: {
+    x: ["L", "2L", "M", "2R", "R"],
+    y: ["D", "2D", "E", "2U", "U"],
+    z: ["B", "2B", "S", "2F", "F"],
   },
 };
 

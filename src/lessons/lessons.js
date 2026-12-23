@@ -3,6 +3,11 @@ import {
   CORNER_CYCLE,
   CORNER_TWIST,
   FLIP_EDGE,
+  FLIP_OUTER_PARTS,
+  INSERT_CORNER_PIECE,
+  INSERT_SIDE_PIECE,
+  JOIN_LOWER,
+  JOIN_UPPER,
   LAST_EDGES,
   LAST_PIECES,
   MIDDLE_LEFT,
@@ -23,8 +28,9 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
-import { BIG_SIZE, big } from "./bigCube.js";
+import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
+import { solveHuge } from "./hugeSolver.js";
 import {
   makeFullSolver,
   makeSmoothSolver,
@@ -152,7 +158,7 @@ const makeTopLesson = ([id, pack]) => ({
 });
 
 // The levels of each size of cube, which are also in en.js.
-export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4], 4: [7] };
+export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4], 4: [7], 5: [8] };
 
 export const getCubeSize = ({ level }) =>
   Number(
@@ -450,6 +456,129 @@ const BIG_LESSONS = [
     level: 7,
     steps: [
       { id: "full", goal: "bigRest", mixedStage: "bigFirst", showStages: true },
+    ],
+  },
+];
+
+const HUGE_LESSONS = [
+  {
+    id: "hugeMeet",
+    level: 8,
+    steps: [
+      { id: "pieces" },
+      { id: "moves", moves: ["r", "r'", "l'", "l", "M'", "M"] },
+      { id: "plan", shown: getStage("hugeEdges").shown },
+    ],
+  },
+  makeStageLesson(
+    "hugeFirst",
+    [
+      { id: "three", moves: ["r", "U2", "r'"] },
+      { id: "two", moves: ["r", "U", "r'"] },
+      { id: "corner", moves: ["r U l'", "U' r'", "U l"] },
+      { id: "side", moves: ["r U M'", "U' r'", "U M"] },
+      {
+        id: "practice",
+        cases: [
+          "r U2 r'",
+          "r U r'",
+          INSERT_CORNER_PIECE,
+          INSERT_SIDE_PIECE,
+          `F ${INSERT_CORNER_PIECE}`,
+          `U' ${INSERT_SIDE_PIECE}`,
+          `y ${INSERT_SIDE_PIECE}`,
+          `F' U r U2 r' ${INSERT_CORNER_PIECE}`,
+        ],
+      },
+    ],
+    8
+  ),
+  makeStageLesson(
+    "hugeSides",
+    [
+      { id: "hold", end: WHITE_LEFT, moves: ["z", "r U2 r'"] },
+      {
+        id: "lastTwo",
+        end: WHITE_LEFT,
+        moves: [INSERT_CORNER_PIECE, INSERT_SIDE_PIECE],
+      },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "z r U2 r'",
+          "z x r U r'",
+          `z ${INSERT_CORNER_PIECE}`,
+          `z ${INSERT_SIDE_PIECE}`,
+          `z F' ${INSERT_SIDE_PIECE}`,
+          `z U2 ${INSERT_CORNER_PIECE}`,
+          `z F r U' r' F' ${INSERT_CORNER_PIECE}`,
+        ],
+      },
+    ],
+    8
+  ),
+  makeStageLesson(
+    "hugeEdges",
+    [
+      { id: "upper", moves: ["u'", "R U R'", "u"] },
+      { id: "lower", moves: ["d", "R U R'", "d'"] },
+      { id: "over", moves: [TURN_EDGE_OVER, JOIN_UPPER] },
+      {
+        id: "practice",
+        // Each of them takes two or three joins to get to nine edges.
+        cases: [
+          [JOIN_UPPER, "F2 U2", JOIN_LOWER, "L U'", JOIN_UPPER],
+          [JOIN_LOWER, "y U'", JOIN_UPPER, "D' F", JOIN_LOWER],
+          [JOIN_UPPER, "D L2", JOIN_UPPER, "y R", JOIN_LOWER],
+          [JOIN_LOWER, "L' U2", JOIN_LOWER, "y' D2 F'", JOIN_UPPER],
+          [JOIN_UPPER, "y2 U", JOIN_LOWER, "F2 D", JOIN_LOWER],
+        ].map((parts) => parts.join(" ")),
+      },
+    ],
+    8
+  ),
+  makeStageLesson(
+    "hugeLast",
+    [
+      { id: "exchange", moves: ["u'", "R U R'", "F R' F' R", "u"] },
+      { id: "look", setup: huge.invertAlgorithm(FLIP_OUTER_PARTS) },
+      {
+        id: "flip",
+        moves: [
+          "r U2 x",
+          "r U2 r U2 r' M",
+          "U2 l U2 r'",
+          "U2 r U2 r'",
+          "U2 r'",
+        ],
+      },
+      {
+        id: "practice",
+        cases: [
+          PAIR_EDGES,
+          `y ${PAIR_EDGES}`,
+          `F2 ${PAIR_EDGES}`,
+          `${TURN_EDGE_OVER} ${PAIR_EDGES}`,
+          FLIP_OUTER_PARTS,
+          `U ${FLIP_OUTER_PARTS}`,
+          `F' ${FLIP_OUTER_PARTS}`,
+        ],
+      },
+    ],
+    8
+  ),
+  makeStageLesson("hugeRest", [], 8),
+  {
+    id: "hugeSolve",
+    level: 8,
+    steps: [
+      {
+        id: "full",
+        goal: "hugeRest",
+        mixedStage: "hugeFirst",
+        showStages: true,
+      },
     ],
   },
 ];
@@ -905,6 +1034,7 @@ export const LESSONS = [
   },
   ...MINI_LESSONS,
   ...BIG_LESSONS,
+  ...HUGE_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -937,13 +1067,17 @@ const LESSONS_WITH_MIDDLE = [
 
 // Everywhere else, turning a middle layer can only be a mistake.
 export const needsMiddle = (lesson) =>
-  getCubeSize(lesson) === BIG_SIZE || LESSONS_WITH_MIDDLE.includes(lesson.id);
+  getCubeSize(lesson) > 3 || LESSONS_WITH_MIDDLE.includes(lesson.id);
 
-// The turns that a stage of the 4x4 needs. All of them would not fit on a phone.
-const BIG_LAYERS = ["UDLRFBrxyz", "UDLRFBrxyz", "UDLRFBuyz", "UDLRFBrlxy"];
+// The turns that each stage of a big cube needs, by level. All of them would not
+// fit on a phone.
+const BIG_LAYERS = {
+  7: ["UDLRFBrxyz", "UDLRFBrxyz", "UDLRFBuxyz", "UDLRFBrlxy"],
+  8: ["UDFBrlMxyz", "UDFBrlMxyz", "UDLRFudxyz", "URFLurlMxy", "UDLRFBxyz"],
+};
 
-export const getStageLayers = (numDone) =>
-  BIG_LAYERS[numDone] ?? BIG_LAYERS.at(-1);
+export const getStageLayers = (level, numDone) =>
+  BIG_LAYERS[level][numDone] ?? BIG_LAYERS[level].at(-1);
 
 export const isLessonDone = (lesson, doneSteps) =>
   lesson.steps.every(({ id }) => doneSteps.includes(`${lesson.id}/${id}`));
@@ -996,10 +1130,13 @@ const SOLVERS = {
   5: solveMini,
   6: solveMiniFast,
   7: solveBig,
+  8: solveHuge,
 };
 
-const getMoves = (lesson) =>
-  getCubeSize(lesson) === BIG_SIZE ? big : moves3x3;
+const getMoves = (lesson) => {
+  const size = getCubeSize(lesson);
+  return size > 3 ? getBigCube(size) : moves3x3;
+};
 
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
@@ -1017,7 +1154,7 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
 // The cube to start a step with, and the moves that finish it if there are any.
 export const makeCase = (step, previousCase) => {
   const { moves, cases, mixedStage, setup = "", end = "", lesson } = step;
-  const { invertAlgorithm, makeCube } = getMoves(lesson);
+  const { invertAlgorithm, makeCube, turnColours } = getMoves(lesson);
   if (cases) {
     const solution = pickRandom(
       cases.filter((algorithm) => algorithm !== previousCase?.solution)
@@ -1030,7 +1167,7 @@ export const makeCase = (step, previousCase) => {
       !isReachedInView(
         getStage(mixedStage),
         solved.colours
-          ? { colours: big.turnColours(solved.colours, algorithm) }
+          ? { colours: turnColours(solved.colours, algorithm) }
           : turnStickers(solved, algorithm)
       );
     const length = solved.colours ? BIG_MIXED_LENGTH : MIXED_LENGTH;

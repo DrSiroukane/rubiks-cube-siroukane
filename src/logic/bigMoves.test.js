@@ -19,9 +19,13 @@ describe.each(SIZES)("moves of a %ix cube", (size) => {
     ["u'", "U' 2U'"],
     ["f2", "F2 2F2"],
     ["3l", "L 2L", 5],
-    ["x", "R M' L'"],
-    ["y", "U E' D'"],
-    ["z", "F S B'"],
+    ["x", "R M' L'", 4],
+    ["y", "U E' D'", 4],
+    ["z", "F S B'", 4],
+    ["x", "r M' l'", 5],
+    ["y", "u E' d'", 5],
+    ["z", "f S b'", 5],
+    ["M'", "3r r'", 5],
     ["x", "r l'", 4],
     ["y", "u d'", 4],
     ["z", "f b'", 4],
@@ -62,6 +66,20 @@ describe.each(SIZES)("moves of a %ix cube", (size) => {
       isSame(moves, `${algorithm} ${invertAlgorithm(algorithm)}`, "")
     ).toBe(true);
     expect(isSame(moves, algorithm, "")).toBe(false);
+  });
+
+  it("give the same cube at once as one after the other", () => {
+    const algorithm = "R u F' 2L2 b M y r' E2 x D f2 S' z' 3r l";
+    const together = makeCube(algorithm);
+    const oneByOne = moves
+      .parseAlgorithm(algorithm)
+      .reduce((cube, move) => move.makeMove(cube), getSolvedCube(size));
+    const simplify = ({ x, y, z, faces, accTransform3 }) => ({
+      position: [x, y, z].map((v) => v + 0),
+      faces,
+      transform: accTransform3.toArray().map((row) => row.map((v) => v + 0)),
+    });
+    expect(together.map(simplify)).toEqual(oneByOne.map(simplify));
   });
 
   it("are the same in the fast model", () => {

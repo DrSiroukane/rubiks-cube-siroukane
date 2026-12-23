@@ -6,6 +6,7 @@ import * as L from "./logic";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { solveFast, solveFully } from "./lessons/fastSolver";
 import { solveBig } from "./lessons/bigSolver";
+import { solveHuge } from "./lessons/hugeSolver";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
 import { listenToSwipes } from "./swipe";
@@ -59,6 +60,7 @@ const SOLVERS = {
   2: { beginner: solveMini, fast: solveMiniFast },
   3: { beginner: solveLikeBeginner, fast: solveFast, full: solveFully },
   4: { beginner: solveBig },
+  5: { beginner: solveHuge },
 };
 
 const threeApp = ({

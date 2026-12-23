@@ -196,16 +196,6 @@ describe.each([2, 3, 4, 5])("%i cube screen", (size) => {
   });
 });
 
-describe("cube without a step player", () => {
-  it("can be mixed and solved with one button", async () => {
-    await openScreen("5x5 cube", "?animationSpeed=100&scrambleMoves=10");
-    const button = screen.getByText("Scramble & Solve");
-    fireEvent.click(button);
-    expect(button).toBeDisabled();
-    await screen.findByText(/^Step 1 of/, {}, { timeout: 5_000 });
-  });
-});
-
 describe("example screen", () => {
   it.each([2, 3, 4, 5])(
     "survives opening and closing the settings panel with size %i",
@@ -550,7 +540,7 @@ describe("move player", () => {
     // There is only one way to solve it, and its layers cannot be locked.
     expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
     expect(
-      screen.getByLabelText(/^What a swipe turns: One layer, or two/)
+      screen.getByLabelText(/^What a swipe turns: Any layer/)
     ).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(200);
@@ -566,8 +556,21 @@ describe("move player", () => {
     expect(countPieces()).toBe(NUM_PIECES[4]);
   });
 
-  it("is not shown on the 5x5 screen", async () => {
-    await openScreen("5x5 cube");
+  it("also shows it for a 5x5", async () => {
+    await openScreen("5x5 cube", "?animationSpeed=100");
+    fireEvent.click(screen.getByLabelText("Turn r"));
+    await wait(200);
+    fireEvent.click(screen.getByText("Solve"));
+    await wait(600);
+    fireEvent.click(getMoves().at(-1));
+    click("Next move");
+    await wait(500);
+    expect(screen.getByText(/^Solved/)).toBeInTheDocument();
+    expect(countPieces()).toBe(NUM_PIECES[5]);
+  });
+
+  it("is not shown on the playground", async () => {
+    await openScreen("Playground");
     expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
   });
 });
@@ -1094,6 +1097,23 @@ describe("main menu", () => {
     fireEvent.click(screen.getByLabelText("Turn u'"));
     await wait(300);
     expect(screen.getByLabelText("Turn u")).toBeInTheDocument();
+  });
+
+  it("has separate lessons for the 5x5", async () => {
+    openApp();
+    fireEvent.click(screen.getByText("5x5: Your first solve"));
+    fireEvent.click(screen.getByRole("button", { name: /^Meet the 5x5/ }));
+    await wait(100);
+    expect(countPieces()).toBe(NUM_PIECES[5]);
+    const lesson = screen.getByLabelText("Lesson");
+    expect(within(lesson).getAllByRole("option")).toHaveLength(7);
+    fireEvent.change(lesson, { target: { value: "hugeSolve" } });
+    await wait(100);
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(5);
+    expect(screen.getByLabelText("Turn M")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Turn u")).not.toBeInTheDocument();
   });
 
   it("goes straight to an exercise", async () => {

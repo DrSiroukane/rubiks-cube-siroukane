@@ -5,7 +5,9 @@
 // - R: the right face, and r or Rw: the right two layers
 // - 3r or 3Rw: the right three layers
 // - 2R: only the second layer from the right
-// - M, E and S: everything between two faces, and x, y and z: the whole cube
+// - M, E and S: the middle layer, which is both inner layers of a 4x4
+// - x, y and z: the whole cube
+import * as math from "mathjs";
 import { getCubeDimensions } from "./coordsLists.js";
 import { getSolvedCube, lookupMoveId, makeMoves } from "./index.js";
 import { range } from "./utils.js";
@@ -29,7 +31,10 @@ const FOLLOWED = { x: "R", y: "U", z: "F", M: "L", E: "D", S: "F" };
 const getLayers = (name, cubeSize) => {
   const all = range(cubeSize);
   if ("xyz".includes(name)) return [FOLLOWED[name], all];
-  if ("MES".includes(name)) return [FOLLOWED[name], all.slice(1, -1)];
+  if ("MES".includes(name)) {
+    const depth = Math.ceil(cubeSize / 2) - 1;
+    return [FOLLOWED[name], all.slice(depth, cubeSize - depth)];
+  }
   const letter = name.at(-1);
   const face = letter.toUpperCase();
   if (letter === face) return [face, [name.length > 1 ? 1 : 0]];
@@ -89,6 +94,9 @@ const rotate = (vector, rows) =>
       vector.reduce((sum, value, row) => sum + value * rows[row][column], 0) + 0
   );
 
+// Each position of a piece as one number.
+const toNumber = ([x, y, z]) => (x + 2) * 25 + (y + 2) * 5 + z + 2;
+
 const getFace = (normal) =>
   Object.keys(NORMALS).find(
     (face) => NORMALS[face].join() === normal.map((v) => v + 0).join()
@@ -146,8 +154,37 @@ const makeBigMoves = (cubeSize) => {
       ? [moves.get(id), moves.get(id)]
       : null;
 
-  const makeCube = (algorithm) =>
-    makeMoves(parseAlgorithm(algorithm), getSolvedCube(cubeSize));
+  const fastMoves = new Map();
+
+  const getFastMove = (move) => {
+    if (!fastMoves.has(move.id)) {
+      const isTurning = [];
+      for (const position of move.coordsList)
+        isTurning[toNumber(position)] = true;
+      fastMoves.set(move.id, {
+        isTurning,
+        rows: move.rotationMatrix3.toArray(),
+      });
+    }
+    return fastMoves.get(move.id);
+  };
+
+  // The same as making one move after the other, but a mix can have hundreds of
+  // them, so it only makes the pieces once.
+  const makeCube = (algorithm) => {
+    const fast = parseAlgorithm(algorithm).map(getFastMove);
+    return getSolvedCube(cubeSize).map((piece) => {
+      let position = [piece.x, piece.y, piece.z];
+      let transform = piece.accTransform3.toArray();
+      for (const { isTurning, rows } of fast) {
+        if (!isTurning[toNumber(position)]) continue;
+        position = rotate(position, rows);
+        transform = transform.map((row) => rotate(row, rows));
+      }
+      const [x, y, z] = position;
+      return { ...piece, x, y, z, accTransform3: math.matrix(transform) };
+    });
+  };
 
   const places = makePlaces(cubeSize);
   const indexes = new Map(

@@ -2,14 +2,14 @@
 
 [← Back to the README](../README.md)
 
-On the 2×2, 3×3 and 4×4 screens, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. The 3×3 has four methods:
+On every cube screen but the playground, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. The 3×3 has four methods:
 
 - **Beginner** — the seven stages of Level 1 of the [lessons](lessons.md), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
 - **Faster** — the same with the six stages of Level 2, in about 75 moves.
 - **Expert** — the four stages of Level 4: cross, pairs, the yellow top and the last pieces (CFOP), in about 60 moves.
 - **Computer** — [Kociemba's algorithm](solving.md#the-computer-solver), in about 20 moves.
 
-The 2×2 has three of them: **Beginner** in about 85 moves, **Faster** in about 25, and **Computer**, which finds the shortest way and never needs more than 11. The 4×4 only has **Beginner**, in about 340 moves.
+The 2×2 has three of them: **Beginner** in about 85 moves, **Faster** in about 25, and **Computer**, which finds the shortest way and never needs more than 11. The 4×4 and the 5×5 only have **Beginner**, in about 340 and 430 moves.
 
 You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
 
@@ -27,7 +27,7 @@ On the 3×3, the button at the top chooses what a swipe turns, at any moment:
 
 With **Rw**, the turn buttons and the keyboard turn two layers too. The move list writes `Rw` as `r`, like the lessons. The keyboard and the **M** button always turn the middle. The browser remembers your choice. In the lessons and the trainer, the middle is locked by itself wherever it is not needed, which is everywhere before the last edges of Level 2.
 
-The 4×4 has only the last two, as nobody can solve it with the faces alone. With the open lock, a swipe on an inner layer takes the outer one along: it does `r`, and not the inner layer alone. The rules are in `src/turnModes.js`.
+The 4×4 and the 5×5 have only the last two, as nobody can solve them with the faces alone. With the open lock, a swipe on the layer next to a face takes that face along: it does `r`, and not the inner layer alone. The middle layer of a 5×5 turns alone. The rules are in `src/turnModes.js`.
 
 In a lesson you can swipe when it is your turn. While you watch the moves, dragging only looks around.
 

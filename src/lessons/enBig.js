@@ -1,14 +1,25 @@
 // All the words of the 4x4 lessons. They belong to en.js. To add a language,
 // translate this file too. Moves go between backticks.
 
-const COUNTS = { 1: "One", 2: "Two", 3: "Three" };
+const COUNTS = [
+  "None",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+];
 
 // Why the 4x4 solver makes each part of a solution. The rest is like on a 3x3.
 export const makeBigExplanations = (nameColours, nameColour) => ({
-  bigCentre: ({ colour, count }) =>
-    count === 4
+  bigCentre: ({ colour, count, numCentres }) =>
+    count === numCentres
       ? `Now the ${nameColour(colour)} centre is complete, on top.`
-      : `${COUNTS[count]} of the four ${nameColour(colour)} centre pieces ${count === 1 ? "is" : "are"} on top after this.`,
+      : `${COUNTS[count]} of the ${COUNTS[numCentres].toLowerCase()} ${nameColour(colour)} centre pieces ${count === 1 ? "is" : "are"} on top after this.`,
   bigPair: ({ pieces, isOver }) =>
     `Bring the halves of the ${nameColours(pieces[0])} edge to the front, one on the left and one on the right. ${
       isOver

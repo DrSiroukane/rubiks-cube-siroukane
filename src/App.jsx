@@ -11,13 +11,14 @@ const SCREENS = [
   { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
   { id: "learn2", cubeSize: 2, hasPlayer: true, hasLessons: true },
   { id: "learn4", cubeSize: 4, hasPlayer: true, hasLessons: true },
+  { id: "learn5", cubeSize: 5, hasPlayer: true, hasLessons: true },
   { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
   { id: "review", cubeSize: 3, hasPlayer: true, hasReview: true },
   { id: "timer" },
   { id: "cube2", cubeSize: 2, hasPlayer: true },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4, hasPlayer: true },
-  { id: "cube5", cubeSize: 5 },
+  { id: "cube5", cubeSize: 5, hasPlayer: true },
   { id: "example", isExample: true },
 ];
 

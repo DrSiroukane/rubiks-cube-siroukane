@@ -407,7 +407,7 @@ describe("lessons with locked middle layers", () => {
 });
 
 describe("solveFrom", () => {
-  // The 4x4 has its own tests.
+  // The big cubes have their own tests.
   it.each(
     STEPS.filter(
       ({ mixedStage, lesson }) => mixedStage && getCubeSize(lesson) < 4

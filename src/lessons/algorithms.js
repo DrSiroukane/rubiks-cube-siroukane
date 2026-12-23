@@ -101,3 +101,18 @@ export const TURN_EDGE_OVER = "R U R' F R' F' R";
 export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;
 export const FLIP_EDGE = "r U2 x r U2 r U2 r' U2 l U2 r' U2 r U2 r' U2 r'";
 export const SWAP_EDGES = "r2 F2 U2 r2 R2 U2 F2 r2";
+
+// Only for the 5x5. The same seven moves add one piece to the centre on top: one
+// at a corner of the centre, or one next to its middle.
+export const INSERT_CORNER_PIECE = "r U l' U' r' U l";
+export const INSERT_SIDE_PIECE = "r U M' U' r' U M";
+
+// Joins an outer part to the middle of the edge on the right, and puts that edge
+// away. The part comes from the left, from the upper or the lower half.
+export const JOIN_UPPER = "u' R U R' u";
+export const JOIN_LOWER = "d R U R' d'";
+
+// Turns the outer parts of the edge in front over, and keeps the middle. It is
+// FLIP_EDGE with one M, as a 5x5 has a middle layer.
+export const FLIP_OUTER_PARTS =
+  "r U2 x r U2 r U2 r' M U2 l U2 r' U2 r U2 r' U2 r'";

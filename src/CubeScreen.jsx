@@ -3,7 +3,6 @@ import { Button, Stack, Typography } from "@mui/material";
 import LessonPanel from "./LessonPanel";
 import MovePlayer from "./MovePlayer";
 import MoveStep from "./MoveStep";
-import ScrambleButton from "./ScrambleButton";
 import { StyledScreen } from "./Screen.styles";
 import SettingsButton from "./SettingsButton";
 import TopBar from "./TopBar";
@@ -31,14 +30,7 @@ const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
         />
       )}
     </TopBar>
-    {options.playerEnabled ? (
-      <MovePlayer />
-    ) : (
-      <>
-        <MoveStep />
-        {!showSettings && <ScrambleButton />}
-      </>
-    )}
+    {options.playerEnabled ? <MovePlayer /> : <MoveStep />}
   </>
 );
 

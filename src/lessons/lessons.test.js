@@ -12,7 +12,7 @@ import {
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
 } from "./algorithms.js";
-import { BIG_SIZE, big } from "./bigCube.js";
+import { getBigCube } from "./bigCube.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
   SOLVED,
@@ -34,9 +34,10 @@ import {
   viewStickers,
 } from "./stages.js";
 
-const isBig = ({ lesson }) => getCubeSize(lesson) === BIG_SIZE;
+const isBig = ({ lesson }) => getCubeSize(lesson) > 3;
 
-const getMoves = (step) => (isBig(step) ? big : { parseAlgorithm });
+const getMoves = (step) =>
+  isBig(step) ? getBigCube(getCubeSize(step.lesson)) : { parseAlgorithm };
 
 const getStep = (lessonId, stepId) =>
   STEPS.find(({ id, lesson }) => id === stepId && lesson.id === lessonId);
@@ -131,7 +132,7 @@ describe("texts", () => {
 });
 
 describe("steps", () => {
-  // The 4x4 has its own tests.
+  // The big cubes have their own tests.
   const steps = STEPS.filter((step) => !isBig(step));
   const stepsToWatch = steps.filter(({ moves }) => moves);
   const stepsWithCases = steps.filter(({ cases }) => cases);

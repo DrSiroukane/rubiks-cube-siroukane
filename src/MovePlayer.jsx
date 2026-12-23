@@ -18,6 +18,7 @@ const METHODS = {
   2: ["beginner", "fast", "computer"],
   3: ["beginner", "fast", "full", "computer"],
   4: ["beginner"],
+  5: ["beginner"],
 };
 
 const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (

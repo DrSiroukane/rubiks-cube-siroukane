@@ -49,6 +49,7 @@ import {
   MINI_STAGES,
   STAGES,
   BIG_STAGES,
+  HUGE_STAGES,
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
@@ -60,6 +61,7 @@ const STAGES_BY_LEVEL = {
   5: MINI_STAGES,
   6: FAST_MINI_STAGES,
   7: BIG_STAGES,
+  8: HUGE_STAGES,
 };
 
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
@@ -142,16 +144,21 @@ const StageList = ({ cube, stages }) => {
   );
 };
 
-// The buttons of the furthest stage that this cube got to. The centres come apart
-// in the middle of many algorithms, and then the buttons must not change.
-const BigTurnButtons = ({ playerState, ...props }) => {
+// The buttons of the furthest stage that this cube got to, up to the goal. The
+// centres come apart in the middle of many algorithms, and then the buttons must
+// not change.
+const BigTurnButtons = ({ playerState, step, ...props }) => {
+  const { level } = step.lesson;
+  const stages = STAGES_BY_LEVEL[level];
   const { shownCase, cube } = playerState;
-  const numDone = countStages(cube, BIG_STAGES);
+  const numDone = countStages(cube, stages);
   const [furthest, setFurthest] = useState({ shownCase, numDone });
   if (furthest.shownCase !== shownCase || furthest.numDone < numDone) {
     setFurthest({ shownCase, numDone });
   }
-  return <TurnButtons {...props} layers={getStageLayers(furthest.numDone)} />;
+  const goalIndex = stages.findIndex(({ id }) => id === step.goal);
+  const layers = getStageLayers(level, Math.min(furthest.numDone, goalIndex));
+  return <TurnButtons {...props} layers={layers} />;
 };
 
 const LessonPanel = ({ onBack }) => {
@@ -309,7 +316,11 @@ const LessonPanel = ({ onBack }) => {
               )}
               {isYourTurn &&
                 (settings.cubeSize > 3 ? (
-                  <BigTurnButtons isNarrow playerState={playerState} />
+                  <BigTurnButtons
+                    isNarrow
+                    playerState={playerState}
+                    step={step}
+                  />
                 ) : (
                   <TurnButtons
                     isNarrow

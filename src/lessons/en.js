@@ -1,7 +1,9 @@
 // All the words of the lessons. To add a language, translate this file.
 // Moves go between backticks. The words of Level 4 are in enWholeTop.js,
-// those of the 2x2 in enMini.js and those of the 4x4 in enBig.js.
+// those of the 2x2 in enMini.js those of the 4x4 in enBig.js, and those of the 5x5 in
+// enHuge.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
+import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 
@@ -16,6 +18,7 @@ export const ui = {
     "2x2: Your first solve",
     "2x2: Solve faster",
     "4x4: Your first solve",
+    "5x5: Your first solve",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -34,9 +37,9 @@ export const ui = {
     layers: "Any layer, also the middle",
     wide: "Two layers together, so R does Rw",
   },
-  // On a 4x4 there are more layers.
+  // A 4x4 and a 5x5 have more layers.
   bigTurnModes: {
-    layers: "One layer, or two if you touch an inner one",
+    layers: "Any layer. One that is next to a face takes that face along",
     wide: "Two layers together, so R does Rw",
   },
   lockedHints: {
@@ -79,7 +82,6 @@ export const app = {
   exercisesDone: (count, total) => `${count} of ${total} exercises solved`,
   exercisesLeft: (count) =>
     `${count} ${count === 1 ? "exercise" : "exercises"} to solve`,
-  comingSoon: "Lessons coming soon",
 
   practiseIntro: "Every exercise of the lessons, with a new cube each time.",
 
@@ -87,6 +89,7 @@ export const app = {
     learn3: { title: "Learn" },
     learn2: { title: "Learn" },
     learn4: { title: "Learn" },
+    learn5: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     cube3: {
@@ -101,13 +104,15 @@ export const app = {
       title: "4x4 cube",
       details: "Turn one or two layers, and see how it becomes a 3x3",
     },
-    cube5: { title: "5x5 cube", details: "Watch it being solved" },
+    cube5: {
+      title: "5x5 cube",
+      details: "Build bigger centres and longer edges",
+    },
     example: {
       title: "Playground",
       details: "Any size, with all the settings",
     },
   },
-  scrambleAndSolve: "Scramble & Solve",
 
   yourProgress: "Your progress",
   about: "About",
@@ -436,6 +441,7 @@ export const explanations = {
   ...topExplanations,
   ...makeMiniExplanations(nameColours),
   ...makeBigExplanations(nameColours, (letter) => colours[letter]),
+  ...makeHugeExplanations(nameColours),
 };
 
 export const lessons = {
@@ -1929,4 +1935,5 @@ export const lessons = {
   ...topLessons,
   ...miniLessons,
   ...bigLessons,
+  ...hugeLessons,
 };

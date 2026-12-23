@@ -28,8 +28,7 @@ import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 import StepRow from "./StepRow";
 
-const SIZES_WITH_LESSONS = [3, 2, 4];
-const SIZES_WITHOUT_LESSONS = [5];
+const SIZES = [3, 2, 4, 5];
 
 const ContinueCard = ({ lastStep, onOpenStep }) => {
   const step = STEPS.find(({ key }) => key === lastStep);
@@ -150,7 +149,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
     <>
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
       <ReviewCard onStart={() => onOpenScreen("review")} />
-      {SIZES_WITH_LESSONS.map((size) => (
+      {SIZES.map((size) => (
         <PuzzleCard
           key={size}
           size={size}
@@ -159,15 +158,6 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
           onOpenStep={onOpenStep}
         />
       ))}
-      <Card sx={{ opacity: 0.6 }}>
-        {SIZES_WITHOUT_LESSONS.map((size) => (
-          <StyledPuzzleHeader key={size}>
-            <PuzzleIcon size={size} />
-            <Typography component="div">{app.puzzle(size)}</Typography>
-            <Typography variant="body2">{app.comingSoon}</Typography>
-          </StyledPuzzleHeader>
-        ))}
-      </Card>
     </>
   );
 };

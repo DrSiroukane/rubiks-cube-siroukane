@@ -6,26 +6,26 @@
 import {
   CORNER_CYCLE,
   CORNER_TWIST,
+  FLIP_OUTER_PARTS,
+  INSERT_SIDE_PIECE,
+  JOIN_LOWER,
+  JOIN_UPPER,
   LAST_EDGES,
   LAST_PIECES,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
   MINI_ENDS,
   MINI_TOP,
+  PAIR_EDGES,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
+  TURN_EDGE_OVER,
   WIDE_YELLOW_CROSS,
   YELLOW_CROSS,
   YELLOW_EDGE,
   YELLOW_FACE,
 } from "./algorithms.js";
-import {
-  areCentresDone,
-  areEdgesDone,
-  areFirstCentresDone,
-  big,
-  viewAsThree,
-} from "./bigCube.js";
+import { big, huge } from "./bigCube.js";
 import { WHOLE_TOP } from "./wholeTop.js";
 
 const FACE_LETTERS = "UDLRFB";
@@ -68,12 +68,16 @@ const getFace = (piece, localFace) => {
 };
 
 const NUM_PIECES_3X3 = 26;
+const NUM_PIECES_4X4 = 56;
 
 // Says which face each sticker is on as the cube is held now,
-// e.g. { DF: { D: "U", F: "F" }, ... }. On a 4x4 several pieces have the same
-// name, so there it gives the colours of all the places instead.
+// e.g. { DF: { D: "U", F: "F" }, ... }. On a big cube several pieces have the
+// same name, so there it gives the colours of all the places instead.
 export const viewStickers = (cube) => {
-  if (cube.length > NUM_PIECES_3X3) return { colours: big.readColours(cube) };
+  if (cube.length > NUM_PIECES_3X3) {
+    const { readColours } = cube.length > NUM_PIECES_4X4 ? huge : big;
+    return { colours: readColours(cube) };
+  }
   return Object.fromEntries(
     cube.map((piece) => [
       getPieceName(piece),
@@ -394,45 +398,80 @@ export const FAST_MINI_STAGES = [
 
 const NAMES_OF_EDGES = [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES];
 
-// Turning a face never takes the centres or the paired edges of a 4x4 apart.
+// Turning a face never takes the centres or the edges of a big cube apart.
 const MIXING_FACES = fromEachSide(["R", "U", "F'", "D2"]);
 
-// The 4x4 becomes a 3x3: first the centres, then the edges.
-export const BIG_STAGES = [
+// The first two stages of a big cube are the centres.
+const makeCentreStages = (names, cube, moreMixers) => [
   {
-    id: "bigFirst",
+    id: names.first,
     shown: ["U", "D"],
-    isReached: ({ colours }) => areFirstCentresDone(colours),
+    isReached: ({ colours }) => cube.areFirstCentresDone(colours),
     mixers: ["R", "U", "F", "r", "u", "f", "r2", "u'", "l", "b"],
   },
   {
-    id: "bigSides",
+    id: names.sides,
     shown: CENTRES,
-    isReached: ({ colours }) => areCentresDone(colours),
+    isReached: ({ colours }) => cube.areCentresDone(colours),
     // With white on the left, these only mix the other four.
-    mixers: ["r U r'", "r U2 r'", "F", "U'", "l' F l", "x"].map(
+    mixers: ["r U r'", "r U2 r'", "F", "U'", "l' F l", "x", ...moreMixers].map(
       (moves) => `z ${moves} z'`
     ),
   },
-  {
-    id: "bigEdges",
-    shown: [...CENTRES, ...NAMES_OF_EDGES],
-    isReached: ({ colours }) => areEdgesDone(colours),
-    // This takes edges apart, and keeps the centres.
-    mixers: MIXING_FACES.map((face) => `${face} u' R U R' u`),
-  },
-  {
-    id: "bigRest",
-    shown: ALL_STICKERS,
-    isReached: ({ colours }) =>
-      areEdgesDone(colours) &&
-      countStagesInView(viewAsThree(colours)) === STAGES.length,
-    mixers: MIXING_FACES,
-  },
 ];
 
-// The last stage of a 4x4 has all the stages of a 3x3.
-const BIG_STAGES_IN_PARTS = [...BIG_STAGES.slice(0, 3), ...STAGES];
+// And in the last one it is a 3x3.
+const makeRestStage = (id, cube) => ({
+  id,
+  shown: ALL_STICKERS,
+  isReached: ({ colours }) =>
+    cube.areEdgesDone(colours) &&
+    countStagesInView(cube.viewAsThree(colours)) === STAGES.length,
+  mixers: MIXING_FACES,
+});
+
+const CENTRES_AND_EDGES = [...CENTRES, ...NAMES_OF_EDGES];
+
+export const BIG_STAGES = [
+  ...makeCentreStages({ first: "bigFirst", sides: "bigSides" }, big, []),
+  {
+    id: "bigEdges",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) => big.areEdgesDone(colours),
+    // This takes edges apart, and keeps the centres.
+    mixers: MIXING_FACES.map((face) => `${face} ${JOIN_UPPER}`),
+  },
+  makeRestStage("bigRest", big),
+];
+
+export const HUGE_STAGES = [
+  ...makeCentreStages({ first: "hugeFirst", sides: "hugeSides" }, huge, [
+    INSERT_SIDE_PIECE,
+  ]),
+  {
+    id: "hugeEdges",
+    shown: CENTRES_AND_EDGES,
+    // The last ones need other moves.
+    isReached: ({ colours }) =>
+      huge.areCentresDone(colours) && huge.countPairs(colours) >= 9,
+    mixers: MIXING_FACES.flatMap((face) => [
+      `${face} ${JOIN_UPPER}`,
+      `${face} ${JOIN_LOWER}`,
+    ]),
+  },
+  {
+    id: "hugeLast",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) => huge.areEdgesDone(colours),
+    // These only take the edges in front on the left and on the right apart.
+    mixers: [PAIR_EDGES, TURN_EDGE_OVER, "F2", `F ${FLIP_OUTER_PARTS} F'`],
+  },
+  makeRestStage("hugeRest", huge),
+];
+
+// The last stage of a big cube has all the stages of a 3x3.
+const BIG_STAGES_IN_PARTS = [...BIG_STAGES.slice(0, -1), ...STAGES];
+const HUGE_STAGES_IN_PARTS = [...HUGE_STAGES.slice(0, -1), ...STAGES];
 
 const ALL_STAGES = [
   ...STAGES,
@@ -442,6 +481,7 @@ const ALL_STAGES = [
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
   ...BIG_STAGES,
+  ...HUGE_STAGES,
 ];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
@@ -457,6 +497,8 @@ export const getStagesOf = (ids) =>
     FAST_MINI_STAGES,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
+    HUGE_STAGES,
+    HUGE_STAGES_IN_PARTS,
   ].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );

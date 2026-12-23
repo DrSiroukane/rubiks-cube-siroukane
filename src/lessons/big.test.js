@@ -5,29 +5,10 @@ import {
   SWAP_EDGES,
   TURN_EDGE_OVER,
 } from "./algorithms.js";
-import {
-  CENTRES,
-  EDGES,
-  areCentresDone,
-  areEdgesDone,
-  areFirstCentresDone,
-  big,
-  countCentres,
-  countPairs,
-  isPaired,
-  viewAsThree,
-} from "./bigCube.js";
+import { big } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
 import { explanations } from "./en.js";
-import {
-  STEPS,
-  getPuzzleSteps,
-  getStageLayers,
-  isGoalReached,
-  isPractice,
-  makeCase,
-  solveFrom,
-} from "./lessons.js";
+import { STEPS, makeCase } from "./lessons.js";
 import {
   BIG_STAGES,
   STAGES,
@@ -41,7 +22,21 @@ import {
 } from "./stages.js";
 import { makeCube as makeThree } from "../logic/moves3x3.js";
 
-const { invertAlgorithm, isSolvedHoweverHeld, makeCube, turnColours } = big;
+const {
+  CENTRES,
+  EDGES,
+  areCentresDone,
+  areEdgesDone,
+  areFirstCentresDone,
+  countCentres,
+  countPairs,
+  invertAlgorithm,
+  isPaired,
+  isSolvedHoweverHeld,
+  makeCube,
+  turnColours,
+  viewAsThree,
+} = big;
 
 const SOLVED = big.readColours(makeCube(""));
 
@@ -69,10 +64,6 @@ const readStep = (lessonId, stepId, numGroups = 0) => {
     `${setup} ${(step.moves ?? []).slice(0, numGroups).join(" ")}`
   );
 };
-
-const steps = getPuzzleSteps(4);
-const getName = ({ id, lesson }) => `${lesson.id}/${id}`;
-const named = (list) => list.map((step) => [getName(step), step]);
 
 // Where the places of a centre are, seen on the right half and so on.
 const getCentre = (colours, face, isInHalf) =>
@@ -218,101 +209,6 @@ describe("4x4 solver", () => {
       expect(sortLetters(Object.values(view[name]))).toBe(name);
     }
     expect(turnColours(SOLVED, `${SWAP_EDGES} ${SWAP_EDGES}`)).toBe(SOLVED);
-  });
-});
-
-describe("4x4 lessons", () => {
-  it.each(named(steps.filter(({ moves }) => moves)))(
-    "%s starts unfinished and ends finished",
-    (_name, step) => {
-      const { setup, solution } = makeCase(step);
-      const end = turnColours(SOLVED, `${setup} ${solution}`);
-      expect(end).toBe(turnColours(SOLVED, step.end ?? ""));
-      if (!step.goal || step.end === "x2") return;
-      expect(isGoalReached(step.goal, makeCube(setup))).toBe(false);
-    }
-  );
-
-  it.each(named(steps.filter(({ cases }) => cases)))(
-    "%s has cases that need every earlier stage and reach the goal",
-    (_name, step) => {
-      const index = BIG_STAGES.findIndex(({ id }) => id === step.goal);
-      for (const algorithm of step.cases) {
-        const setup = `${step.end ?? ""} ${invertAlgorithm(algorithm)}`;
-        expect(countStages(makeCube(setup), BIG_STAGES), algorithm).toBe(index);
-        expect(countStages(makeCube(`${setup} ${algorithm}`), BIG_STAGES)).toBe(
-          4
-        );
-      }
-    }
-  );
-
-  it.each(named(steps.filter(({ mixedStage }) => mixedStage)))(
-    "%s starts at its stage, and can be helped from anywhere",
-    (_name, step) => {
-      const index = BIG_STAGES.findIndex(({ id }) => id === step.mixedStage);
-      const goal = BIG_STAGES.findIndex(({ id }) => id === step.goal);
-      for (let i = 0; i < 4; i++) {
-        const current = makeCase(step);
-        expect(countStages(makeCube(current.setup), BIG_STAGES)).toBe(index);
-        const { setup, solution } = solveFrom(step, current, ["r", "U", "F'"]);
-        expect(
-          countStages(makeCube(`${setup} ${solution}`), BIG_STAGES)
-        ).toBeGreaterThan(goal);
-      }
-    },
-    30_000
-  );
-
-  it("mixes a cube well", () => {
-    const getMean = (lessonId, count) => {
-      const step = getStep(lessonId, "mixed");
-      const counts = Array.from({ length: 20 }, () =>
-        count(turnColours(SOLVED, makeCase(step).setup))
-      );
-      return counts.reduce((sum, one) => sum + one) / counts.length;
-    };
-    // How many pieces are right already. By chance it is one of four in a
-    // centre, and one of 23 edges.
-    expect(
-      getMean("bigFirst", (colours) => countCentres(colours, "U", "U"))
-    ).toBeLessThan(2);
-    expect(
-      getMean("bigSides", (colours) => countCentres(colours, "F", "F"))
-    ).toBeLessThan(2);
-    expect(getMean("bigEdges", countPairs)).toBeLessThan(2.5);
-  });
-
-  it("shows every button that the solution of a stage needs", () => {
-    for (let i = 0; i < 5; i++) {
-      const scramble = makeScramble();
-      let cube = makeCube(scramble);
-      let numDone = 0;
-      for (const { note, moves } of solveBig(cube)) {
-        numDone = Math.max(numDone, countStages(cube, BIG_STAGES));
-        const layers = getStageLayers(numDone);
-        expect(layers.length).toBeLessThanOrEqual(10);
-        for (const move of moves.split(" ")) {
-          expect(layers, `${note.id}: ${moves}`).toContain(move[0]);
-          cube = big.parseMove(move).makeMove(cube);
-        }
-      }
-    }
-  }, 30_000);
-
-  it("practises everything that it teaches", () => {
-    expect(steps.filter(isPractice).map(getName)).toEqual([
-      "bigFirst/practice",
-      "bigFirst/mixed",
-      "bigSides/practice",
-      "bigSides/mixed",
-      "bigEdges/practice",
-      "bigEdges/mixed",
-      "bigRest/mixed",
-      "bigFlip/practice",
-      "bigSwap/practice",
-      "bigSolve/full",
-    ]);
   });
 });
 

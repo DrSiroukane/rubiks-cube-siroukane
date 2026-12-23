@@ -70,6 +70,8 @@ describe("swipes", () => {
     [2, "the back and below", [-3, -4, -8]],
     [4, "the front, the right and the top", [5, 5, 16]],
     [4, "the back, the left and below", [-6, -5, -15]],
+    [5, "the front, the right and the top", [5, 5, 16]],
+    [5, "the back, the left and below", [-6, -5, -15]],
   ])("push a sticker of a %ix cube, seen from %s", (cubeSize, _name, place) => {
     const camera = makeCamera(...place);
     const swipes = makeSwipes(camera, cubeSize);
