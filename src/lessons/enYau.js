@@ -50,7 +50,7 @@ export const yauLessons = {
       idea: {
         title: "White edges come first",
         text: [
-          "You can solve a 4x4 now. This way needs about 200 turns instead of 340. Robert Yau found it, and most fast solvers use it.",
+          "You can solve a 4x4 now. This way needs about 200 turns instead of 340. Robert Yau found it, and most fast solvers use it. So it is called the Yau method.",
           "After the white and the yellow centre, join three white edges at once. The other centres are still open, so you can turn `r` as much as you like. Later that is not so easy.",
         ],
       },

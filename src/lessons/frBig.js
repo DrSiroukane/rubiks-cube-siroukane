@@ -74,6 +74,7 @@ export const bigLessons = {
         text: [
           "On construit d'abord le centre blanc, puis le jaune du côté opposé.",
           "Seules les couleurs comptent. Toutes les pièces du centre blanc sont pareilles, donc chacune peut aller n'importe où dans le centre blanc.",
+          "Les cubeurs appellent cette méthode “reduction” (réduction) : tu rends d'abord le grand cube aussi simple qu'un 3x3.",
         ],
       },
       lift: {

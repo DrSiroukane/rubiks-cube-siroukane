@@ -1715,6 +1715,46 @@ describe("lessons", () => {
     ).toBeInTheDocument();
   }, 30_000);
 
+  it("draws the top from above in the lessons about the last layer", async () => {
+    const findDrawing = () =>
+      screen.queryByRole("img", { name: "The top, seen from above" });
+    const count = (selector) => findDrawing().querySelectorAll(selector).length;
+    await openLesson("yellowCross");
+    await wait(100);
+    // The goal is on the cube already.
+    expect(findDrawing()).toBeNull();
+    click("Next");
+    await wait(100);
+    // The yellow line has three on the top, and two edges show it on the side.
+    expect(count('[data-sticker="U"]')).toBe(5);
+    expect(count("[data-arrow]")).toBe(0);
+
+    // In the middle of the moves, it stays.
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(400);
+    expect(count('[data-sticker="U"]')).toBe(5);
+    expect(count('[data-sticker="hidden"]')).toBe(6);
+
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "yellowEdges" },
+    });
+    click("Next");
+    await wait(100);
+    expect(count('[data-layer="line"] [data-arrow="double"]')).toBe(1);
+    click("Next");
+    click("Next");
+    await wait(100);
+    // It would be the answer to the questions.
+    expect(findDrawing()).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "cross" },
+    });
+    click("Next");
+    await wait(100);
+    expect(findDrawing()).toBeNull();
+  });
+
   it("only ticks moves that the learner watched", async () => {
     await openLesson("yellowCross");
     click("Next");
@@ -2091,6 +2131,16 @@ describe("main menu", () => {
       await loadWords("en");
     }
   }, 30_000);
+
+  it("shows the names that cubers use", async () => {
+    openApp();
+    await waitForMenu();
+    // The level, and its last lesson.
+    expect(screen.getAllByText("CFOP")).toHaveLength(2);
+    expect(screen.getAllByText("F2L")[0].closest("button")).toHaveTextContent(
+      "2. Corner and edge pairs F2L 0 of 9 steps"
+    );
+  });
 
   it("changes the colours and the size of the text", async () => {
     window.history.replaceState(null, "", "/");

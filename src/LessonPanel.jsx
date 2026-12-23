@@ -5,6 +5,7 @@ import {
   StyledNote,
   StyledStages,
 } from "./LessonPanel.styles";
+import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
 import LessonText, { LessonParagraphs } from "./LessonText";
@@ -376,6 +377,16 @@ const LessonPanel = ({ onBack }) => {
         mode={needsMiddle(lesson) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
       />
+      {/* A question would be answered by it. */}
+      {!question && (
+        <CaseFigure
+          playerState={playerState}
+          view={view}
+          viewKey={hintKey}
+          stageId={step.goal}
+          isOnlyRead={isOnlyRead}
+        />
+      )}
       <CubeMessage
         isOpen={isDone && isHintOn && readKey !== hintKey}
         message={ui.withoutHint}

@@ -53,7 +53,7 @@ export const hugeYauLessons = {
       idea: {
         title: "The way of the 4x4",
         text: [
-          "The faster way of the 4x4 works here too: three white edges come before the other centres. You need about 340 turns instead of 430.",
+          "The faster way of the 4x4 works here too: three white edges come before the other centres. You need about 340 turns instead of 430. It has the same name too: the Yau method.",
           "It helps a lot if you know the faster 4x4 lessons and Level 2 of the 3x3. Then only a few things here are new.",
         ],
       },

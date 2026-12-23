@@ -1,6 +1,7 @@
 import { Check as DoneIcon, Star as NextIcon } from "@mui/icons-material";
 import { Typography } from "@mui/material";
 import { ui } from "../lessons/words";
+import RealName from "./RealName";
 import {
   StyledLessonButton,
   StyledNode,
@@ -34,48 +35,55 @@ const Node = ({ state, number, part }) => (
 
 // The lessons of a level along a winding road. Nothing is locked, as some people
 // already know the first ones.
-// lessons: [{ id, title, details, isDone, isNext, part }], where part is how much of it
+// lessons: [{ id, title, realName, details, isDone, isNext, part }], where part is how much of it
 // is done.
 const LessonPath = ({ lessons, onSelect }) => (
   <StyledPath>
-    {lessons.map(({ id, title, details, isDone, isNext, part }, index) => (
-      <li key={id}>
-        <StyledLessonButton
-          type="button"
-          aria-current={isNext ? "step" : undefined}
-          onClick={() => onSelect(id)}
-        >
-          <span>
-            <Typography component="span" sx={{ display: "block" }}>
-              {title}
-            </Typography>{" "}
-            <Typography
-              component="span"
-              variant="body2"
-              color="text.secondary"
-              sx={{ display: "block" }}
-            >
-              {details}
-            </Typography>
-          </span>
-          <Node
-            state={isDone ? "done" : isNext ? "next" : "open"}
-            number={index + 1}
-            part={part}
-          />
-        </StyledLessonButton>
-        {index < lessons.length - 1 && (
-          <StyledRoad
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            data-done={isDone}
+    {lessons.map(
+      ({ id, title, realName, details, isDone, isNext, part }, index) => (
+        <li key={id}>
+          <StyledLessonButton
+            type="button"
+            aria-current={isNext ? "step" : undefined}
+            onClick={() => onSelect(id)}
           >
-            <path d="M0,12 C0,75 100,30 100,100" />
-          </StyledRoad>
-        )}
-      </li>
-    ))}
+            <span>
+              <Typography component="span" sx={{ display: "block" }}>
+                {title}
+              </Typography>{" "}
+              {realName && (
+                <>
+                  <RealName>{realName}</RealName>{" "}
+                </>
+              )}
+              <Typography
+                component="span"
+                variant="body2"
+                color="text.secondary"
+                sx={{ display: "block" }}
+              >
+                {details}
+              </Typography>
+            </span>
+            <Node
+              state={isDone ? "done" : isNext ? "next" : "open"}
+              number={index + 1}
+              part={part}
+            />
+          </StyledLessonButton>
+          {index < lessons.length - 1 && (
+            <StyledRoad
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              data-done={isDone}
+            >
+              <path d="M0,12 C0,75 100,30 100,100" />
+            </StyledRoad>
+          )}
+        </li>
+      )
+    )}
   </StyledPath>
 );
 

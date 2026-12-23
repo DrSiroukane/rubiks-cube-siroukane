@@ -49,7 +49,7 @@ export const hugeYauLessons = {
       idea: {
         title: "La méthode du 4x4",
         text: [
-          "La méthode rapide du 4x4 marche ici aussi : trois arêtes blanches viennent avant les autres centres. Il te faut environ 340 tours au lieu de 430.",
+          "La méthode rapide du 4x4 marche ici aussi : trois arêtes blanches viennent avant les autres centres. Il te faut environ 340 tours au lieu de 430. Elle porte aussi le même nom : la méthode Yau.",
           "Ça aide beaucoup de connaître les leçons rapides du 4x4 et le niveau 2 du 3x3. Alors, peu de choses sont nouvelles ici.",
         ],
       },

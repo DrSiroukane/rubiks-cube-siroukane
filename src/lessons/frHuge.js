@@ -64,6 +64,7 @@ export const hugeLessons = {
         text: [
           "Construis le centre blanc autour de la pièce blanche du milieu, puis le jaune de l'autre côté.",
           "Tiens en haut le centre que tu construis. Il y a deux sortes de pièces : aux coins du centre, et sur ses côtés. Elles n'échangent jamais leurs places.",
+          "Comme sur le 4x4, cette méthode s'appelle “reduction” (réduction).",
         ],
       },
       three: {

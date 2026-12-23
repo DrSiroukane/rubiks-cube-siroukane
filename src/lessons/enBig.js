@@ -76,6 +76,7 @@ export const bigLessons = {
         text: [
           "First we build the white centre, and then the yellow one on the opposite side.",
           "Only the colours count. All white centre pieces are the same, so any of them may go anywhere in the white centre.",
+          "Cubers call this way reduction: you first make the big cube as simple as a 3x3.",
         ],
       },
       lift: {

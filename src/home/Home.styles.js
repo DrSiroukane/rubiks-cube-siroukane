@@ -79,3 +79,14 @@ export const StyledLicense = styled.details`
     opacity: 0.8;
   }
 `;
+
+export const StyledRealName = styled.span`
+  display: inline-block;
+  margin: 0.125rem 0;
+  padding: 0 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 1rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  line-height: 1.5;
+`;

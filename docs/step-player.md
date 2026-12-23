@@ -75,6 +75,8 @@ The front and the top can always be seen, and also the right side or the left on
 
 On the last layer, what to do often depends on the back. So in those lessons the cube slowly shows all its sides once before the moves are played, with a short stop at each, and **Play** waits for it. In some steps it does that again before a later part. **Next move** does not wait. The exercises that start on the last layer begin with the same look, and your first turn ends it.
 
+In the other corner, a flat picture shows the top layer from above, like cubers draw it. If the step is about the yellow face, it has a yellow bar for each yellow sticker on the sides. If pieces have to change places, arrows show where they go. It follows the cube, and stays as it was in the middle of an algorithm. The exercises and the algorithm trainer have it too, but not the questions, as it would answer them. `src/lessons/caseFigure.js` finds what is on it, and `src/CaseFigure.jsx` draws it.
+
 The button in the corner beside the cube shows the other side at any time, and you can still drag beside the cube.
 
 `src/lessons/viewSide.js` picks the side. The solvers help too: the first cross and the pairs of `src/lessons/beginnerSolver.js` and `src/lessons/fastSolver.js` never end where nobody can see them, and `src/lessons/shortCross.js` picks the shortest way that is the easiest to see.

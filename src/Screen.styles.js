@@ -79,6 +79,47 @@ export const StyledCorner = styled.div`
   z-index: 1;
 `;
 
+// In the corner on the other side of the cube. A swipe goes through it.
+export const StyledFigure = styled.div`
+  grid-area: cube;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  width: 9rem;
+  margin: 1rem;
+  pointer-events: none;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+  rect {
+    stroke: #444c58;
+    stroke-width: 0.03;
+  }
+  path {
+    fill: #16202c;
+    stroke: #16202c;
+    stroke-width: 0.1;
+  }
+  /* Behind the arrows, so that they can be seen on any colour. */
+  [data-layer="outline"] path {
+    fill: #ffffff;
+    stroke: #ffffff;
+    stroke-width: 0.22;
+  }
+
+  ${NARROW} {
+    width: 84px;
+    margin: 0 0.5rem;
+  }
+
+  ${LOW} {
+    width: 76px;
+    margin: 0.5rem;
+  }
+`;
+
 export const StyledTopBar = styled.header`
   grid-area: bar;
   min-width: 0;

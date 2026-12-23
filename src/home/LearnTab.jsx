@@ -22,11 +22,13 @@ import {
   isExtra,
   isLessonDone,
 } from "../lessons/lessons";
+import { getLessonName, getLevelName } from "../lessons/realNames";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import ReviewCard from "../trainer/ReviewCard";
 import { StyledPuzzleHeader } from "./Home.styles";
 import LessonPath from "./LessonPath";
 import PuzzleIcon from "./PuzzleIcon";
+import RealName from "./RealName";
 
 const SIZES = [3, 2, 4, 5];
 
@@ -71,6 +73,7 @@ const describeLesson = (lesson, doneSteps) => {
 
 const Level = ({
   title,
+  realName,
   lessons,
   nextLesson,
   doneSteps,
@@ -85,6 +88,7 @@ const Level = ({
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <div>
           <Typography>{title}</Typography>
+          <RealName>{realName}</RealName>
           <Typography variant="body2" color="text.secondary">
             {app.lessonsDone(numDone, lessons.length)}
           </Typography>
@@ -95,6 +99,7 @@ const Level = ({
           lessons={lessons.map((lesson) => ({
             id: lesson.id,
             title: lessonTexts[lesson.id].title,
+            realName: getLessonName(lesson.id),
             details: describeLesson(lesson, doneSteps),
             isDone: isLessonDone(lesson, doneSteps),
             isNext: lesson === nextLesson,
@@ -143,6 +148,7 @@ const PuzzleCard = ({ size, openLevel, nextLesson, doneSteps, onOpenStep }) => {
         <Level
           key={level}
           title={ui.levels[level]}
+          realName={getLevelName(level)}
           lessons={lessons.filter((lesson) => lesson.level === level)}
           doneSteps={doneSteps}
           nextLesson={nextLesson}

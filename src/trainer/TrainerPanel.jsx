@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Typography } from "@mui/material";
+import CaseFigure from "../CaseFigure";
 import { FocusButton } from "../FocusButton";
 import MoveList from "../MoveList";
 import PlayerControls from "../PlayerControls";
@@ -182,6 +183,12 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
       <TurnMode
         mode={isBig || needsMiddle({ id: stageId }) ? "layers" : "faces"}
         hint={ui.middleNotNeeded}
+      />
+      <CaseFigure
+        playerState={playerState}
+        view={view}
+        viewKey={view.cube.setup}
+        stageId={stageId}
       />
       <StyledPanel>
         <StyledWords>

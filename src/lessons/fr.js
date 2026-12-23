@@ -44,6 +44,7 @@ export const ui = {
   solveForTick: "Résous-le pour avoir la ✓",
   watchForTick: "Regarde tout pour avoir la ✓",
   watched: "Tout est vu",
+  topFromAbove: "Le haut, vu d'en haut",
   turnMode: (name) => `Ce que tourne ton doigt : ${name}`,
   turnModes: {
     faces: "Seulement les faces, le milieu est bloqué",
@@ -1074,6 +1075,7 @@ export const lessons = {
         text: [
           "Regarde seulement les arêtes jaunes en haut. Si elles forment une ligne, tiens-la de gauche à droite et fais ceci une fois.",
           "Pense à un sandwich : `F` et `F'` sont le pain. À l'intérieur, il y a la main droite, les quatre mouvements que tu connais.",
+          "Le petit dessin montre le haut vu d'en haut. Une barre jaune à côté est un autocollant jaune sur le côté.",
         ],
         notes: [
           "Tourne l'avant.",
@@ -1133,6 +1135,7 @@ export const lessons = {
         text: [
           "Tourne le haut jusqu'à ce qu'exactement deux arêtes correspondent à leurs centres. Tiens ces deux-là derrière et à droite.",
           "Les mouvements échangent les deux autres. Les cubeurs les appellent le Sune. Puis tourne le haut jusqu'à ce que tout corresponde.",
+          "Sur le petit dessin, une flèche montre quelles arêtes échangent leurs places.",
         ],
         notes: [
           "Échange les arêtes de devant et de gauche.",
@@ -1281,6 +1284,7 @@ export const lessons = {
         text: [
           "Tu connais maintenant toutes les étapes. Voici un cube mélangé : résous-le du début à la fin.",
           "La liste montre les étapes terminées. Une coche peut disparaître au milieu d'une séquence et revenir à la fin.",
+          "Cette façon de résoudre le cube s'appelle la méthode débutant, ou couche par couche. En anglais, c'est “layer by layer”.",
         ],
       },
     },
@@ -1293,6 +1297,7 @@ export const lessons = {
         text: [
           "Au niveau 1, les arêtes blanches montent d'abord, puis redescendent. Cela prend environ 11 mouvements. Directement en bas, environ 6 suffisent, et il n'en faut jamais plus de 8.",
           "Il faut un peu d'entraînement, alors ne te presse pas. Si tu es perdu, la méthode que tu connais marche toujours.",
+          "Ce niveau mène à CFOP, la méthode de la plupart des cubeurs rapides. Ses quatre lettres sont cross (la croix), F2L, OLL et PLL. Tu vas les découvrir une par une.",
         ],
       },
       middle: {
@@ -1457,6 +1462,7 @@ export const lessons = {
         title: "Ne jamais répéter",
         text: [
           "Tu connais déjà la croix jaune. Avec un algorithme de plus, tu n'auras plus jamais à faire deux fois les mêmes mouvements.",
+          "Les cubeurs appellent cette étape et la suivante 2-look OLL : tout le haut devient jaune, et tu le regardes deux fois.",
         ],
       },
       wide: {
@@ -1508,6 +1514,7 @@ export const lessons = {
           "Maintenant, tous les autocollants jaunes passent en haut avec un seul algorithme. Les côtés n'ont pas encore besoin de correspondre.",
           "Compte d'abord les coins jaunes en haut. Un : c'est un Sune ou un Antisune. Deux : phares, T ou nœud papillon. Aucun : deux côtés ou un côté.",
           "Apprends un cas à la fois, et ne commence le suivant que quand tu n'as plus besoin de réfléchir.",
+          "C'est la deuxième moitié de 2-look OLL.",
         ],
       },
       sune: {
@@ -1606,6 +1613,7 @@ export const lessons = {
         text: [
           "Le haut est jaune. Maintenant, les coins doivent correspondre aux centres. Il n'y a que deux cas.",
           "Regarde les côtés : est-ce que l'un d'eux a deux coins de la même couleur ?",
+          "Les cubeurs appellent cette étape et la suivante 2-look PLL : les dernières pièces vont à leur place finale, et tu regardes deux fois.",
         ],
       },
       same: {
@@ -1655,6 +1663,7 @@ export const lessons = {
         title: "Les quatre dernières arêtes",
         text: [
           "Seules les quatre dernières arêtes peuvent encore être fausses, et il n'y a que quatre cas. Après, le cube est résolu.",
+          "C'est la deuxième moitié de 2-look PLL.",
         ],
       },
       middle: {

@@ -43,6 +43,7 @@ export const ui = {
   solveForTick: "Solve it to get the ✓",
   watchForTick: "Watch it all to get the ✓",
   watched: "All watched",
+  topFromAbove: "The top, seen from above",
   turnMode: (name) => `What a swipe turns: ${name}`,
   turnModes: {
     faces: "Faces only, the middle is locked",
@@ -1060,6 +1061,7 @@ export const lessons = {
         text: [
           "Look only at the yellow edges on top. If they make a line, hold it from left to right and do this once.",
           "Think of a sandwich: `F` and `F'` are the bread. Inside is the right hand, the four moves that you know.",
+          "The small picture shows the top from above. A yellow bar next to it is a yellow sticker on the side.",
         ],
         notes: [
           "Turn the front.",
@@ -1119,6 +1121,7 @@ export const lessons = {
         text: [
           "Turn the top until exactly two edges match their centres. Hold those two at the back and on the right.",
           "The moves swap the other two. Cubers call them the Sune. Then turn the top until everything matches.",
+          "In the small picture, an arrow shows which edges change places.",
         ],
         notes: [
           "Swap the edges in front and on the left.",
@@ -1267,6 +1270,7 @@ export const lessons = {
         text: [
           "You know every stage now. Here is a mixed cube: solve it from start to finish.",
           "The list shows which stages are done. A tick can go away in the middle of a sequence and come back at the end.",
+          "This way to solve the cube is called layer by layer, or the beginner method.",
         ],
       },
     },
@@ -1279,6 +1283,7 @@ export const lessons = {
         text: [
           "In Level 1, the white edges go up first and then down again. That takes about 11 moves. Directly at the bottom, about 6 are enough, and you never need more than 8.",
           "It takes some practice, so do not hurry. If you get lost, the way you know still works.",
+          "This level is the way to CFOP, the method of most fast cubers. Its four letters are cross, F2L, OLL and PLL. You will meet them one by one.",
         ],
       },
       middle: {
@@ -1443,6 +1448,7 @@ export const lessons = {
         title: "Never repeat",
         text: [
           "You already know the yellow cross. With one more algorithm you never have to do the same moves twice.",
+          "Cubers call this stage and the next one 2-look OLL: the whole top gets yellow, and you look at it two times.",
         ],
       },
       wide: {
@@ -1494,6 +1500,7 @@ export const lessons = {
           "Now all the yellow stickers go to the top in one algorithm. The sides do not have to match yet.",
           "First count the corners that are yellow on top. One: it is a Sune or an Antisune. Two: headlights, T or bow tie. None: two sides or one side.",
           "Learn one case at a time, and only start the next one when you do not have to think any more.",
+          "This is the second half of 2-look OLL.",
         ],
       },
       sune: {
@@ -1590,6 +1597,7 @@ export const lessons = {
         text: [
           "The top is yellow. Now the corners must match the centres. There are only two cases.",
           "Look at the sides: does one of them have two corners of the same colour?",
+          "Cubers call this stage and the next one 2-look PLL: the last pieces go to their final places, and you look two times.",
         ],
       },
       same: {
@@ -1639,6 +1647,7 @@ export const lessons = {
         title: "The last four edges",
         text: [
           "Only the last four edges can still be wrong, and there are only four cases. After this the cube is solved.",
+          "This is the second half of 2-look PLL.",
         ],
       },
       middle: {

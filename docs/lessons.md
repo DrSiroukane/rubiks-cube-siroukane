@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-On the **Learn** tab, the lessons of a level are on a winding path. A green button is done, a ring shows how much of a lesson is done, and the star is where to go on: with the last lesson, or with the next one if that is done. Nothing is locked, as some people already know the first lessons. `src/home/LessonPath.jsx` draws it, and `findNextLesson` in `src/lessons/lessons.js` finds the star.
+On the **Learn** tab, the lessons of a level are on a winding path. A green button is done, a ring shows how much of a lesson is done, and the star is where to go on: with the last lesson, or with the next one if that is done. A small tag has the name that cubers use, such as F2L or 2-look OLL, for who wants to search for more. Nothing is locked, as some people already know the first lessons. `src/home/LessonPath.jsx` draws it, and `findNextLesson` in `src/lessons/lessons.js` finds the star.
 
 The 3×3 has five levels, and two extra ones:
 
@@ -53,6 +53,7 @@ Your progress is saved in the browser. A step with moves gets a tick when you ha
 | `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts               |
 | `src/lessons/topCorners.js`     | The algorithms of the first extra level, split into their parts |
 | `src/lessons/winterTop.js`      | The same for the second extra level                             |
+| `src/lessons/realNames.js`      | What cubers call the methods and their parts                    |
 | `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done       |
 | `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use             |
 | `src/lessons/progress.js`       | What the browser remembers                                      |

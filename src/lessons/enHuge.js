@@ -67,6 +67,7 @@ export const hugeLessons = {
         text: [
           "Build the white centre around the white middle piece, and then the yellow one on the other side.",
           "Hold the centre that you build on top. There are two kinds of pieces: at the corners of the centre, and at its sides. They never change places with each other.",
+          "As on the 4x4, this way is called reduction.",
         ],
       },
       three: {
