@@ -9,7 +9,7 @@ import {
 import license from "../../LICENSE.md?raw";
 import Version from "../Version";
 import { app, ui } from "../lessons/en";
-import { LESSONS, countDoneSteps } from "../lessons/lessons";
+import { LESSONS, LEVELS, countDoneSteps } from "../lessons/lessons";
 import {
   clearProgress,
   getProgress,
@@ -64,10 +64,10 @@ const MeTab = () => {
           <Typography variant="h6" component="h2">
             {app.yourProgress}
           </Typography>
-          {ui.levels.map((title, level) => (
+          {LEVELS.map((level) => (
             <LevelProgress
-              key={title}
-              title={title}
+              key={level}
+              title={ui.levels[level]}
               lessons={LESSONS.filter((lesson) => lesson.level === level)}
               doneSteps={doneSteps}
             />

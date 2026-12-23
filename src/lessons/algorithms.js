@@ -96,6 +96,13 @@ export const MINI_ENDS = {
   noPairs: "R2 F2 R2",
 };
 
+// 4x4: the same as in Level 2, but without wide turns.
+export const SINGLE_YELLOW_CROSS = "F U R U' R' F'";
+export const BIG_YELLOW_FACE = {
+  tShape: "L F R' F' L' F R F'",
+  bowTie: "F' L F R' F' L' F R",
+};
+
 // 4x4: r and u turn two layers.
 export const TURN_EDGE_OVER = "R U R' F R' F' R";
 export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;
@@ -111,6 +118,8 @@ export const INSERT_SIDE_PIECE = "r U M' U' r' U M";
 // away. The part comes from the left, from the upper or the lower half.
 export const JOIN_UPPER = "u' R U R' u";
 export const JOIN_LOWER = "d R U R' d'";
+// The same as the first one, for the edge on the left.
+export const JOIN_UPPER_LEFT = "u L' U' L u'";
 
 // Turns the outer parts of the edge in front over, and keeps the middle. It is
 // FLIP_EDGE with one M, as a 5x5 has a middle layer.

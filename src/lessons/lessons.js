@@ -8,6 +8,7 @@ import {
   INSERT_SIDE_PIECE,
   JOIN_LOWER,
   JOIN_UPPER,
+  JOIN_UPPER_LEFT,
   LAST_EDGES,
   LAST_PIECES,
   MIDDLE_LEFT,
@@ -30,6 +31,7 @@ import {
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
+import { solveYau } from "./yauSolver.js";
 import { solveHuge } from "./hugeSolver.js";
 import {
   makeFullSolver,
@@ -158,7 +160,15 @@ const makeTopLesson = ([id, pack]) => ({
 });
 
 // The levels of each size of cube, which are also in en.js.
-export const PUZZLE_LEVELS = { 2: [5, 6], 3: [0, 1, 2, 3, 4], 4: [7], 5: [8] };
+export const PUZZLE_LEVELS = {
+  2: [5, 6],
+  3: [0, 1, 2, 3, 4],
+  4: [7, 9],
+  5: [8],
+};
+
+// In the order in which the lessons follow each other.
+export const LEVELS = [3, 2, 4, 5].flatMap((size) => PUZZLE_LEVELS[size]);
 
 export const getCubeSize = ({ level }) =>
   Number(
@@ -456,6 +466,116 @@ const BIG_LESSONS = [
     level: 7,
     steps: [
       { id: "full", goal: "bigRest", mixedStage: "bigFirst", showStages: true },
+    ],
+  },
+];
+
+const YAU_LESSONS = [
+  {
+    id: "yauMeet",
+    level: 9,
+    steps: [
+      { id: "idea", shown: getStage("yauThree").shown },
+      { id: "plan", shown: getStage("yauEdges").shown },
+    ],
+  },
+  makeStageLesson(
+    "yauThree",
+    [
+      { id: "pair", end: WHITE_LEFT, moves: ["r", "F'"] },
+      { id: "turnFirst", end: WHITE_LEFT, moves: ["U'", "r2", "F"] },
+      { id: "order", end: WHITE_LEFT, moves: ["r'", "L", "F'", "L'"] },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "r F' r B",
+          "r2 F r' U",
+          "U r F' r' B'",
+          "r' L F' L' r2 B'",
+          "F' r2 D' r F'",
+          "r B' U r' F",
+        ],
+      },
+    ],
+    9
+  ),
+  makeStageLesson(
+    "yauSides",
+    [
+      { id: "gap", end: WHITE_LEFT, moves: ["r U2 r'"] },
+      { id: "bring", end: WHITE_LEFT, moves: ["x L", "U", "x' L'", "r U2 r'"] },
+      {
+        id: "practice",
+        end: WHITE_LEFT,
+        cases: [
+          "r U2 r'",
+          "r U r'",
+          "U r' U' r",
+          "x L r U2 r'",
+          "x L U x' L' r U2 r'",
+          "r U2 r' x' L' r U r'",
+        ],
+      },
+    ],
+    9
+  ),
+  makeStageLesson(
+    "yauCross",
+    [
+      { id: "join", moves: ["u'", "R U R'", "u", "U' F2"] },
+      {
+        id: "practice",
+        cases: [
+          `${JOIN_UPPER} U' F2`,
+          `${JOIN_UPPER_LEFT} U F2`,
+          `U ${JOIN_UPPER} U' F2`,
+          `R U' R' ${JOIN_UPPER} U' F2`,
+          `y ${JOIN_UPPER} U' F2`,
+          `F' ${JOIN_UPPER_LEFT} U F2`,
+        ],
+      },
+    ],
+    9
+  ),
+  makeStageLesson(
+    "yauEdges",
+    [
+      { id: "join", moves: ["u'", "R U R'", "u"] },
+      { id: "left", moves: ["u", "L' U' L", "u'"] },
+      { id: "choose", moves: ["U", JOIN_UPPER] },
+      { id: "lastTwo", moves: [PAIR_EDGES] },
+      {
+        id: "practice",
+        cases: [
+          JOIN_UPPER,
+          JOIN_UPPER_LEFT,
+          `y ${JOIN_UPPER}`,
+          `U' ${JOIN_UPPER}`,
+          `U R' U R ${JOIN_UPPER}`,
+          `${JOIN_UPPER} U y ${JOIN_UPPER_LEFT}`,
+          `U ${PAIR_EDGES}`,
+        ],
+      },
+    ],
+    9
+  ),
+  makeStageLesson(
+    "yauRest",
+    [{ id: "single", moves: ["F", "U R U' R'", "F'"] }, { id: "wrong" }],
+    9
+  ),
+  {
+    id: "yauSolve",
+    level: 9,
+    steps: [
+      {
+        id: "full",
+        goal: "yauRest",
+        mixedStage: "bigFirst",
+        showStages: true,
+        showPauses: true,
+      },
     ],
   },
 ];
@@ -1034,6 +1154,7 @@ export const LESSONS = [
   },
   ...MINI_LESSONS,
   ...BIG_LESSONS,
+  ...YAU_LESSONS,
   ...HUGE_LESSONS,
 ];
 
@@ -1073,6 +1194,14 @@ export const needsMiddle = (lesson) =>
 // fit on a phone.
 const BIG_LAYERS = {
   7: ["UDLRFBrxyz", "UDLRFBrxyz", "UDLRFBuxyz", "UDLRFBrlxy"],
+  9: [
+    "UDLRFBrxyz",
+    "UDLRFBrxyz",
+    "UDLRFBrxyz",
+    "UDLRFBuxyz",
+    "UDLRFBuxyz",
+    "UDLRFrlMxy",
+  ],
   8: ["UDFBrlMxyz", "UDFBrlMxyz", "UDLRFudxyz", "URFLurlMxy", "UDLRFBxyz"],
 };
 
@@ -1131,6 +1260,7 @@ const SOLVERS = {
   6: solveMiniFast,
   7: solveBig,
   8: solveHuge,
+  9: solveYau,
 };
 
 const getMoves = (lesson) => {

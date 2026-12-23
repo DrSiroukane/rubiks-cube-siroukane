@@ -50,6 +50,7 @@ The 4×4 cube:
 | Level | Goal             | What you learn                                                                                      |
 | ----- | ---------------- | --------------------------------------------------------------------------------------------------- |
 | **1** | Your first solve | Make it a 3×3: build the centres, pair the edges, and fix the two things that never happen on a 3×3 |
+| **2** | Solve faster     | The Yau method: the white cross comes first, and edges get paired two at a time                     |
 
 The 5×5 cube:
 

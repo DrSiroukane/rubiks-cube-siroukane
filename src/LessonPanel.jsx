@@ -50,6 +50,7 @@ import {
   STAGES,
   BIG_STAGES,
   HUGE_STAGES,
+  YAU_STAGES,
   countStages,
   makeStickerFilter,
 } from "./lessons/stages";
@@ -62,6 +63,7 @@ const STAGES_BY_LEVEL = {
   6: FAST_MINI_STAGES,
   7: BIG_STAGES,
   8: HUGE_STAGES,
+  9: YAU_STAGES,
 };
 
 const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (

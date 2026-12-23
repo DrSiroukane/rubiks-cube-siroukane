@@ -15,9 +15,10 @@ The 2×2 has two:
 - **Your first solve** — the white layer, then the yellow corners, with the moves of Level 1. New is that there are no centres, so the corners have to match each other.
 - **Solve faster** — the Ortega method in three stages: a white face, a yellow face, and then the sides of both layers together. It has 12 algorithms, and most of them are known from the 3×3.
 
-The 4×4 has one:
+The 4×4 has two:
 
 - **Your first solve** — make it a 3×3 by building the centres and pairing the edges, and then solve it like in Level 1. Two lessons are about what can go wrong at the end: one edge is flipped, or two edges are swapped.
+- **Solve faster** — the Yau method: three white edges come before the other centres, so that the white cross is finished on the way. The other edges get paired two at a time with one short move, and the rest is like Level 2.
 
 The 5×5 has one too:
 
@@ -44,11 +45,14 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                |
 | `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                            |
 | `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`             |
+| `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`      |
 | `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`             |
 | `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube    |
 | `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                      |
 | `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                            |
 | `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                            |
+| `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons             |
+| `src/lessons/whiteEdges.js`     | How the white edges of a 4×4 fit together                 |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                       |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause           |
 

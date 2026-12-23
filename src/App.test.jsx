@@ -537,8 +537,7 @@ describe("move player", () => {
   it("shows how a 4x4 becomes a 3x3", async () => {
     await openScreen("4x4 cube", "?animationSpeed=100&scrambleMoves=3");
     expect(countPieces()).toBe(NUM_PIECES[4]);
-    // There is only one way to solve it, and its layers cannot be locked.
-    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
+    // Its layers cannot be locked.
     expect(
       screen.getByLabelText(/^What a swipe turns: Any layer/)
     ).toBeInTheDocument();
@@ -556,8 +555,30 @@ describe("move player", () => {
     expect(countPieces()).toBe(NUM_PIECES[4]);
   });
 
+  it("knows a faster way for a 4x4", async () => {
+    await openScreen("4x4 cube", "?animationSpeed=100");
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "fast" },
+    });
+    for (const turn of ["r", "F", "U", "r", "B"]) {
+      fireEvent.click(screen.getByLabelText(`Turn ${turn}`));
+    }
+    await wait(800);
+    fireEvent.click(screen.getByText("Solve"));
+    await wait(500);
+    fireEvent.click(
+      screen.getByRole("button", { name: /2. Three white edges/ })
+    );
+    expect(
+      screen.getByRole("heading", { name: "2. Three white edges" })
+    ).toBeInTheDocument();
+    expect(getMoves().length).toBeGreaterThan(0);
+  });
+
   it("also shows it for a 5x5", async () => {
     await openScreen("5x5 cube", "?animationSpeed=100");
+    // There is only one way to solve it.
+    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(200);
     fireEvent.click(screen.getByText("Solve"));
@@ -1141,7 +1162,12 @@ describe("main menu", () => {
     await wait(100);
     expect(countPieces()).toBe(NUM_PIECES[4]);
     const lesson = screen.getByLabelText("Lesson");
-    expect(within(lesson).getAllByRole("option")).toHaveLength(8);
+    expect(within(lesson).getAllByRole("option")).toHaveLength(15);
+    fireEvent.change(lesson, { target: { value: "yauSolve" } });
+    await wait(100);
+    expect(
+      within(screen.getByLabelText("Stages")).getAllByRole("listitem")
+    ).toHaveLength(6);
     fireEvent.change(lesson, { target: { value: "bigSolve" } });
     await wait(100);
     expect(

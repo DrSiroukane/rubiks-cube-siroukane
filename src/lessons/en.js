@@ -1,11 +1,12 @@
 // All the words of the lessons. To add a language, translate this file.
 // Moves go between backticks. The words of Level 4 are in enWholeTop.js,
-// those of the 2x2 in enMini.js those of the 4x4 in enBig.js, and those of the 5x5 in
-// enHuge.js.
+// those of the 2x2 in enMini.js, those of the 4x4 in enBig.js and enYau.js, and
+// those of the 5x5 in enHuge.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
+import { makeYauExplanations, yauLessons } from "./enYau.js";
 
 export const ui = {
   lesson: "Lesson",
@@ -19,6 +20,7 @@ export const ui = {
     "2x2: Solve faster",
     "4x4: Your first solve",
     "5x5: Your first solve",
+    "4x4: Solve faster",
   ],
   step: (number, total) => `Step ${number} of ${total}`,
   steps: "Steps",
@@ -273,6 +275,8 @@ export const timer = {
       "Now each stage should be one algorithm. Turning the whole top yellow at once, and then finishing both layers together, saves the most.",
     bigStages:
       "Most of the time goes into the centres and the edges, not into the 3x3 at the end. Look for the next pieces while your hands still turn.",
+    whiteEdgesFirst:
+      "Now fewer turns count. Joining three white edges before the other centres saves about 100 of them.",
     next: (title) => `Next: ${title}`,
     allDoneBig:
       "You did all the lessons for this cube. From here, more solves make you faster.",
@@ -306,6 +310,11 @@ const placeNames = {
 const getSideColour = (piece) => colours[piece.replace("D", "")];
 
 // Why the solver makes each part of a solution.
+const bigExplanations = makeBigExplanations(
+  nameColours,
+  (letter) => colours[letter]
+);
+
 export const explanations = {
   whiteBelow: () => "Hold the cube with white below and yellow on top.",
 
@@ -463,7 +472,8 @@ export const explanations = {
 
   ...topExplanations,
   ...makeMiniExplanations(nameColours),
-  ...makeBigExplanations(nameColours, (letter) => colours[letter]),
+  ...bigExplanations,
+  ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
 };
 
@@ -1958,5 +1968,6 @@ export const lessons = {
   ...topLessons,
   ...miniLessons,
   ...bigLessons,
+  ...yauLessons,
   ...hugeLessons,
 };

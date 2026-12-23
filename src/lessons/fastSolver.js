@@ -348,8 +348,8 @@ const PART_SOLVERS = {
   lastEdges: solveLastEdgesPart,
 };
 
-export const solveFast = (cube, lastStage) =>
-  solveInStages(cube, FAST_STAGES, PART_SOLVERS, lastStage);
+export const solveFast = (cube, lastStage, options) =>
+  solveInStages(cube, FAST_STAGES, PART_SOLVERS, lastStage, options);
 
 // How the lessons after "Your faster solve" solve a cube.
 // It only uses the algorithms for the last pieces that are known.

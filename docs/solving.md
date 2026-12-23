@@ -30,6 +30,8 @@ The solutions of the lessons after _Your faster solve_ also put pairs in at the 
 
 `src/lessons/bigSolver.js` makes a 4×4 into a 3×3, and leaves the rest to the beginner solver. It takes about 340 moves: 45 for the centres, 110 for the edges and the rest like on a 3×3. In half of all solves an edge is flipped at the yellow cross, and in half of them two edges are swapped at the end. The solver notices it at the same moment as a person does.
 
+`src/lessons/yauSolver.js` solves a 4×4 the faster way, in about 200 moves. It joins the white edges with a small search that only looks at where their halves are, and keeps the ones that are done. When it pairs the other edges, it tries every short way to bring them together, and takes the one that costs the fewest turns for each pair. At the end it uses the solver of Level 2, but without wide turns, as those would be three layers on a 4×4.
+
 `src/lessons/hugeSolver.js` does the same for a 5×5, in about 430 moves. There it is the outer parts of the last edge that are the wrong way round in half of all solves.
 
 ## The computer solver

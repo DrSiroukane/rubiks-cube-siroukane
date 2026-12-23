@@ -9,7 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { app, lessons as lessonTexts, ui } from "../lessons/en";
-import { STEPS, isPractice } from "../lessons/lessons";
+import { LEVELS, STEPS, isPractice } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import TimerCard from "../timer/TimerCard";
 import TrainerCard from "../trainer/TrainerCard";
@@ -71,22 +71,20 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
       />
       <Typography color="text.secondary">{app.practiseIntro}</Typography>
       <Card>
-        {ui.levels
-          .map((title, level) => ({
-            title,
-            level,
-            steps: EXERCISES.filter(({ lesson }) => lesson.level === level),
-          }))
-          .map(({ title, level, steps }) => (
-            <LevelExercises
-              key={title}
-              title={title}
-              steps={steps}
-              doneSteps={doneSteps}
-              isOpen={level === lastLevel}
-              onOpenStep={onOpenStep}
-            />
-          ))}
+        {LEVELS.map((level) => ({
+          title: ui.levels[level],
+          level,
+          steps: EXERCISES.filter(({ lesson }) => lesson.level === level),
+        })).map(({ title, level, steps }) => (
+          <LevelExercises
+            key={title}
+            title={title}
+            steps={steps}
+            doneSteps={doneSteps}
+            isOpen={level === lastLevel}
+            onOpenStep={onOpenStep}
+          />
+        ))}
       </Card>
     </>
   );

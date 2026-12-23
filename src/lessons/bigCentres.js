@@ -51,7 +51,13 @@ const RING = ["U", "F", "D", "B"];
 const RING_HOLDS = ["", "x", "x2", "x'"];
 
 // The moves in inserts add single stickers to the top, and keep everything else.
-export const makeCentreSolver = (cube, inserts = []) => {
+// For the centres on the sides, sideTurns are what turns the other faces, and
+// finishHold can add something to the way the cube is held.
+export const makeCentreSolver = (
+  cube,
+  inserts = [],
+  { sideTurns, finishHold = (_, hold) => hold } = {}
+) => {
   const { CENTRES, numCentres, countCentres, findCentre, turnColours } = cube;
   const { numbers, prepare } = makeBigTools(cube);
 
@@ -73,18 +79,26 @@ export const makeCentreSolver = (cube, inserts = []) => {
   // First turn another face, so that its stickers are in the half that moves.
   const READY = ["", ...["F", "B", "D"].flatMap(turnsOf)];
 
-  let centreMoves;
-
-  const getCentreMoves = () => {
-    centreMoves ??= READY.flatMap((ready) =>
-      TOP_TURNS.flatMap((turn) =>
-        [...LIFTS, ...LIFTS_AND_BACK, ...inserts].map((lift) =>
-          prepare(join(ready, turn, lift))
+  const makeCentreMoves = (allReady) =>
+    allReady
+      .flatMap((ready) =>
+        TOP_TURNS.flatMap((turn) =>
+          [...LIFTS, ...LIFTS_AND_BACK, ...inserts].map((lift) =>
+            prepare(join(ready, turn, lift))
+          )
         )
       )
-    ).sort(byCost);
-    return centreMoves;
-  };
+      .sort(byCost);
+
+  let centreMoves;
+  let sideMoves;
+
+  const getCentreMoves = () => (centreMoves ??= makeCentreMoves(READY));
+
+  const getSideMoves = () =>
+    (sideMoves ??= sideTurns
+      ? makeCentreMoves(["", ...sideTurns])
+      : getCentreMoves());
 
   // The same as countCentres after some moves, without turning the whole cube.
   const countAfter = (colours, sources, face, colour) =>
@@ -98,9 +112,9 @@ export const makeCentreSolver = (cube, inserts = []) => {
     );
 
   // The moves that cost the least for each sticker that they add to the top.
-  const findMoreOnTop = (colours, colour, kept) => {
+  const findMoreOnTop = (allMoves, colours, colour, kept) => {
     const before = countCentres(colours, "U", colour);
-    const options = getCentreMoves()
+    const options = allMoves
       .map(({ moves, cost, sources }) => {
         const count = countAfter(colours, sources, "U", colour);
         return count > before && isKept(colours, sources, kept)
@@ -113,24 +127,29 @@ export const makeCentreSolver = (cube, inserts = []) => {
 
   // If nothing can be added at once, first make a move that helps. Gives nothing
   // if the stickers are where these moves do not come.
-  const buildOnTop = (colours, colour, kept) => {
-    const best = findMoreOnTop(colours, colour, kept);
+  const buildOnTop = (allMoves, colours, colour, kept) => {
+    const best = findMoreOnTop(allMoves, colours, colour, kept);
     if (best) return best;
     const before = countCentres(colours, "U", colour);
-    for (const { moves, sources } of getCentreMoves()) {
+    for (const { moves, sources } of allMoves) {
       if (countAfter(colours, sources, "U", colour) < before) continue;
       if (!isKept(colours, sources, kept)) continue;
-      const next = findMoreOnTop(applySources(colours, sources), colour, kept);
+      const next = findMoreOnTop(
+        allMoves,
+        applySources(colours, sources),
+        colour,
+        kept
+      );
       if (next) return { ...next, moves: join(moves, next.moves) };
     }
     return null;
   };
 
-  const makeCentrePart = (colours, options) => {
+  const makeCentrePart = (allMoves, colours, options) => {
     const { hold, moves, colour, count } = pickShortest(
       options.flatMap(({ hold, colour, kept }) => {
         const held = turnColours(colours, hold);
-        const best = buildOnTop(held, colour, kept);
+        const best = buildOnTop(allMoves, held, colour, kept);
         if (!best) return [];
         const cost = best.cost + countQuarterTurns(hold) / 2;
         return [{ ...best, hold, colour, cost }];
@@ -146,6 +165,7 @@ export const makeCentreSolver = (cube, inserts = []) => {
     const whiteFace = findCentre(colours, WHITE);
     if (whiteFace) {
       return makeCentrePart(
+        getCentreMoves(),
         colours,
         HOLDS.map((hold) => ({
           hold: join(TO_BOTTOM[whiteFace], hold),
@@ -160,6 +180,7 @@ export const makeCentreSolver = (cube, inserts = []) => {
         .map((face) => ({ face, cost: -countCentres(colours, face, WHITE) }))
     ).face;
     return makeCentrePart(
+      getCentreMoves(),
       colours,
       HOLDS.map((hold) => ({
         hold: join(TO_TOP[face], hold),
@@ -213,6 +234,7 @@ export const makeCentreSolver = (cube, inserts = []) => {
     const whiteLeft = join(TO_BOTTOM[findCentre(colours, WHITE)], "z");
     const { ring, most } = planRing(turnColours(colours, whiteLeft));
     return makeCentrePart(
+      getSideMoves(),
       colours,
       ring.flatMap(({ colour, count }, index) => {
         if (count !== most) return [];
@@ -222,7 +244,10 @@ export const makeCentreSolver = (cube, inserts = []) => {
         );
         return [
           {
-            hold: shortenHold(join(whiteLeft, RING_HOLDS[index])),
+            hold: finishHold(
+              colours,
+              shortenHold(join(whiteLeft, RING_HOLDS[index]))
+            ),
             colour,
             kept: `LR${kept.join("")}`,
           },

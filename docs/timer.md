@@ -50,7 +50,7 @@ After five solves with a cube, the card on the **Practise** tab says what would 
 | 45 seconds or more    | The same from Level 2, as fewer moves count the most now            |
 | Less                  | The algorithms of Level 3 and Level 4, and then the rest of Level 2 |
 
-For the 2×2, it starts with the beginner lessons from 30 seconds, and with the faster method below that. For the 4×4 and the 5×5, it is the next lesson of that cube.
+For the 2×2, it starts with the beginner lessons from 30 seconds, and with the faster method below that. For the 4×4 it does the same from 3 minutes. For the 5×5, it is the next lesson of that cube.
 
 The limits are in `src/timer/advice.js`.
 

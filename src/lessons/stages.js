@@ -6,10 +6,12 @@
 import {
   CORNER_CYCLE,
   CORNER_TWIST,
+  FLIP_EDGE,
   FLIP_OUTER_PARTS,
   INSERT_SIDE_PIECE,
   JOIN_LOWER,
   JOIN_UPPER,
+  JOIN_UPPER_LEFT,
   LAST_EDGES,
   LAST_PIECES,
   MIDDLE_LEFT,
@@ -18,6 +20,7 @@ import {
   MINI_TOP,
   PAIR_EDGES,
   SWAP_DIAGONAL_CORNERS,
+  SWAP_EDGES,
   SWAP_RIGHT_CORNERS,
   TURN_EDGE_OVER,
   WIDE_YELLOW_CROSS,
@@ -26,6 +29,7 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { big, huge } from "./bigCube.js";
+import { areThreeWhiteEdgesDone, isWhiteCrossDone } from "./whiteEdges.js";
 import { WHOLE_TOP } from "./wholeTop.js";
 
 const FACE_LETTERS = "UDLRFB";
@@ -444,6 +448,56 @@ export const BIG_STAGES = [
   makeRestStage("bigRest", big),
 ];
 
+// The faster way for a 4x4, by Robert Yau: three white edges come before the other
+// centres.
+const JOINS = [JOIN_UPPER, JOIN_UPPER_LEFT];
+
+export const YAU_STAGES = [
+  BIG_STAGES[0],
+  {
+    id: "yauThree",
+    shown: ["U", "D", ...WHITE_EDGES],
+    isReached: ({ colours }) =>
+      big.areFirstCentresDone(colours) && areThreeWhiteEdgesDone(colours),
+    // With white on the left, these keep the white and the yellow centre.
+    mixers: ["F", "U'", "R", "L", "B2", "D", "r", "r2", "r'"].map(
+      (moves) => `z ${moves} z'`
+    ),
+  },
+  {
+    id: "yauSides",
+    shown: [...CENTRES, ...WHITE_EDGES],
+    isReached: ({ colours }) =>
+      big.areCentresDone(colours) && areThreeWhiteEdgesDone(colours),
+    // Only the white edge that is on top at the start gets lost.
+    mixers: ["r U r'", "r U2 r'", "r2 U' r2", "U'", "x L U x' L'", "r"].map(
+      (moves) => `z ${moves} z'`
+    ),
+  },
+  {
+    id: "yauCross",
+    shown: [...CENTRES, ...WHITE_EDGES],
+    isReached: ({ colours }) => isWhiteCrossDone(colours),
+    // And here the one in front.
+    mixers: ["F", "U", "F U' F'", ...JOINS, `F' ${JOIN_UPPER}`, "B U B'"],
+  },
+  {
+    id: "yauEdges",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) =>
+      isWhiteCrossDone(colours) && big.areEdgesDone(colours),
+    mixers: fromEachSide(
+      ["R U R'", "R' U' R", "U"].flatMap((moves) =>
+        JOINS.map((algorithm) => `${moves} ${algorithm}`)
+      )
+    ),
+  },
+  {
+    ...makeRestStage("yauRest", big),
+    mixers: [...getMixers("corners"), FLIP_EDGE, SWAP_EDGES],
+  },
+];
+
 export const HUGE_STAGES = [
   ...makeCentreStages({ first: "hugeFirst", sides: "hugeSides" }, huge, [
     INSERT_SIDE_PIECE,
@@ -469,8 +523,13 @@ export const HUGE_STAGES = [
   makeRestStage("hugeRest", huge),
 ];
 
-// The last stage of a big cube has all the stages of a 3x3.
+// The last stage of a big cube has all the stages of a 3x3. The faster way has the
+// cross already.
 const BIG_STAGES_IN_PARTS = [...BIG_STAGES.slice(0, -1), ...STAGES];
+const YAU_STAGES_IN_PARTS = [
+  ...YAU_STAGES.slice(0, -1),
+  ...FAST_STAGES.slice(1),
+];
 const HUGE_STAGES_IN_PARTS = [...HUGE_STAGES.slice(0, -1), ...STAGES];
 
 const ALL_STAGES = [
@@ -481,6 +540,7 @@ const ALL_STAGES = [
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
   ...BIG_STAGES,
+  ...YAU_STAGES,
   ...HUGE_STAGES,
 ];
 
@@ -497,6 +557,8 @@ export const getStagesOf = (ids) =>
     FAST_MINI_STAGES,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
+    YAU_STAGES,
+    YAU_STAGES_IN_PARTS,
     HUGE_STAGES,
     HUGE_STAGES_IN_PARTS,
   ].find((stages) =>

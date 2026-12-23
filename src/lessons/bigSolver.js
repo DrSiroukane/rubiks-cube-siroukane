@@ -117,8 +117,10 @@ const isOddOrder = (order) =>
     ).length
   );
 
-const areCornersOdd = (view) => {
-  const names = YELLOW_CORNERS.map(sortLetters);
+// Whether these pieces, which have each other's places, need an odd number of
+// swaps.
+export const areOddlyPlaced = (view, pieces) => {
+  const names = pieces.map(sortLetters);
   const homes = names.map((name) =>
     sortLetters([...name].map((letter) => view[letter][letter]))
   );
@@ -179,7 +181,7 @@ export const solveBig = (cube, lastStage = "bigRest") => {
     add({ stage: "yellowCross", note: { id: "bigFlip" }, moves });
   }
   solveUpTo("yellowEdges");
-  if (areCornersOdd(viewAsThree(colours))) {
+  if (areOddlyPlaced(viewAsThree(colours), YELLOW_CORNERS)) {
     add({
       stage: "placeCorners",
       note: { id: "bigSwap" },

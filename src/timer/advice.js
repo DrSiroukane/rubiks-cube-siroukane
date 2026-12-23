@@ -16,7 +16,10 @@ const ADVICE = {
     { id: "fewerMoves", from: 45_000, levels: [2, 3, 4] },
     { id: "moreAlgorithms", from: 0, levels: [3, 4, 2] },
   ],
-  4: [{ id: "bigStages", from: 0, levels: [7] }],
+  4: [
+    { id: "bigStages", from: 180_000, levels: [7, 9] },
+    { id: "whiteEdgesFirst", from: 0, levels: [9, 7] },
+  ],
   5: [{ id: "bigStages", from: 0, levels: [8] }],
 };
 
