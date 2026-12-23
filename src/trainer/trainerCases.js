@@ -9,7 +9,7 @@ import {
   YELLOW_CROSS,
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
-import { solveFast, solveWithPll } from "../lessons/fastSolver.js";
+import { solveFast, solveSmoothly } from "../lessons/fastSolver.js";
 import { HOLDS, TOP_TURNS, join } from "../lessons/solverTools.js";
 
 // Each set has the id of the stage that it finishes.
@@ -84,7 +84,7 @@ export const makeTrainerCube = (
   // The corners must stay above their centres for the last edges.
   const turns = stageId === "lastEdges" ? HOLDS : TOP_TURNS;
   const setup = join(invertAlgorithm(algorithm), pickRandom(turns, random));
-  const solve = stageId === "lastPieces" ? solveWithPll : solveFast;
+  const solve = stageId === "lastPieces" ? solveSmoothly : solveFast;
   const parts = solve(makeCube(setup), stageId);
   return {
     setup,

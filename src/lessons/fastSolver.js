@@ -9,7 +9,7 @@ import {
   YELLOW_CROSS,
   YELLOW_FACE,
 } from "./algorithms.js";
-import { solveCrossPart } from "./beginnerSolver.js";
+import { solveShortCrossPart } from "./shortCross.js";
 import {
   HOLDS,
   TOP_TURNS,
@@ -37,9 +37,12 @@ const middleEdges = MIDDLE_EDGES.map(sortLetters);
 const getCorner = (edge) => sortLetters(`D${edge}`);
 
 // Everything needed to put in a pair whose place is in front on the right.
+const TURNS_ON_TOP = ["U", "U'", "U2"];
+const TURNS_ON_RIGHT = TURNS_ON_TOP.map((turn) => `R ${turn} R'`);
+const TURNS_IN_FRONT = TURNS_ON_TOP.map((turn) => `F' ${turn} F`);
 const TURNS_FOR_PAIRS = [
-  ...["U", "U'", "U2"],
-  ...["U", "U'", "U2"].flatMap((turn) => [`R ${turn} R'`, `F' ${turn} F`]),
+  ...TURNS_ON_TOP,
+  ...TURNS_ON_RIGHT.flatMap((turns, index) => [turns, TURNS_IN_FRONT[index]]),
 ];
 
 // Where the two pieces are, with their colours named after where they belong.
@@ -78,7 +81,7 @@ const invert = (turns) =>
     .join(" ");
 
 // The shortest way to solve each pair, found by going back from a solved one.
-const findPairSolutions = () => {
+const findPairSolutions = (allTurns) => {
   const centres = { F: SOLVED_PAIR.F, R: SOLVED_PAIR.R };
   const solutions = new Map();
   let queue = [{ view: SOLVED_PAIR, steps: [], cost: 0 }];
@@ -88,7 +91,7 @@ const findPairSolutions = () => {
     const key = getPairKey(next.view, "RF");
     if (solutions.has(key)) continue;
     solutions.set(key, next);
-    for (const turns of TURNS_FOR_PAIRS) {
+    for (const turns of allTurns) {
       // The centres do not move, so put them back.
       const view = { ...turnStickers(next.view, invert(turns)), ...centres };
       if (solutions.has(getPairKey(view, "RF"))) continue;
@@ -105,7 +108,7 @@ const findPairSolutions = () => {
 let pairSolutions;
 
 const findPairOption = (view, edge) => {
-  pairSolutions ??= findPairSolutions();
+  pairSolutions ??= findPairSolutions(TURNS_FOR_PAIRS);
   const hold = findTurns(view, HOLDS, (held) => areCentresOn(held, edge, "RF"));
   const held = turnStickers(view, hold);
   const solution = pairSolutions.get(getPairKey(held, edge));
@@ -157,8 +160,8 @@ const takeOutPair = (view) => {
   return { note: { id: "takeOutPair" }, moves };
 };
 
-const solvePairsPart = (view) => {
-  const options = findPairOptions(view);
+const solvePairsPart = (view, option) => {
+  const options = option ? [option] : findPairOptions(view);
   if (options.length === 0) return takeOutPair(view);
 
   const { edge, hold, steps } = pickShortest(options);
@@ -260,8 +263,78 @@ const solveLastPiecesPart = (view) => {
     : solveLastCornersPart(view);
 };
 
+// The other places can also be reached without turning the whole cube. These are
+// the turns for it, as they would be after the hold that brings the place in
+// front on the right. At the back, turns of the back itself are left out.
+const FREE_PLACES = {
+  "y'": { place: "frontLeft", turns: TURNS_FOR_PAIRS },
+  y: { place: "backRight", turns: [...TURNS_ON_TOP, ...TURNS_IN_FRONT] },
+  y2: { place: "backLeft", turns: [...TURNS_ON_TOP, ...TURNS_ON_RIGHT] },
+};
+
+// Looking at the cube again after turning it costs time.
+const HOLD_COST = 3;
+
+// The same turns without the hold before them.
+const withoutHold = (turns, hold) => {
+  const faces = Object.fromEntries(
+    [..."UDLRFB"].map((face) => [
+      turnStickers({ centre: { face } }, hold).centre.face,
+      face,
+    ])
+  );
+  return turns.replace(/[UDLRFB]/g, (face) => faces[face]);
+};
+
+const freeSolutions = new Map();
+
+const findFreePairOption = (view, edge) => {
+  const hold = findTurns(view, HOLDS, (held) => areCentresOn(held, edge, "RF"));
+  if (!hold) return null;
+  const { place, turns } = FREE_PLACES[hold];
+  if (!freeSolutions.has(hold)) {
+    freeSolutions.set(hold, findPairSolutions(turns));
+  }
+  const key = getPairKey(turnStickers(view, hold), edge);
+  const solution = freeSolutions.get(hold).get(key);
+  return (
+    solution && {
+      edge,
+      place,
+      steps: solution.steps.map((step) => withoutHold(step, hold)),
+      cost: solution.cost,
+    }
+  );
+};
+
+// Like solvePairsPart, but the cube stays as it is whenever that is easy.
+const solveFreePairsPart = (view) => {
+  const options = findPairOptions(view);
+  const freeOptions = options
+    .map(({ edge }) => findFreePairOption(view, edge))
+    .filter(Boolean);
+  if (freeOptions.length === 0) return solvePairsPart(view);
+  const best = pickShortest(freeOptions);
+  const other = pickShortest(
+    options.map((option) => ({
+      ...option,
+      cost: option.cost + (option.hold ? HOLD_COST : 0),
+    }))
+  );
+  if (other.cost <= best.cost) return solvePairsPart(view, other);
+
+  const { edge, place, steps } = best;
+  const piece = getCorner(edge);
+  return steps.length === 1
+    ? { note: { id: "insertThere", piece, place }, moves: steps[0] }
+    : {
+        note: { id: "prepareThere", piece, place },
+        moves: join(...steps.slice(0, -1)),
+      };
+};
+
 const PART_SOLVERS = {
-  cross: solveCrossPart,
+  cross: solveShortCrossPart,
   pairs: solvePairsPart,
   fastYellowCross: solveYellowCrossPart,
   yellowFace: solveYellowFacePart,
@@ -272,7 +345,12 @@ const PART_SOLVERS = {
 export const solveFast = (cube, lastStage) =>
   solveInStages(cube, FAST_STAGES, PART_SOLVERS, lastStage);
 
-const PLL_PART_SOLVERS = { ...PART_SOLVERS, lastPieces: solveLastPiecesPart };
+// How the lessons after "Your faster solve" solve a cube.
+const SMOOTH_PART_SOLVERS = {
+  ...PART_SOLVERS,
+  pairs: solveFreePairsPart,
+  lastPieces: solveLastPiecesPart,
+};
 
-export const solveWithPll = (cube, lastStage) =>
-  solveInStages(cube, PLL_STAGES, PLL_PART_SOLVERS, lastStage);
+export const solveSmoothly = (cube, lastStage) =>
+  solveInStages(cube, PLL_STAGES, SMOOTH_PART_SOLVERS, lastStage);

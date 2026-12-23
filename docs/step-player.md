@@ -5,7 +5,7 @@
 On the 3×3×3 screen, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. There are three methods:
 
 - **Beginner** — the seven stages of Level 1 of the [lessons](lessons.md), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
-- **Faster** — the same with the six stages of Level 2, in about 80 moves.
+- **Faster** — the same with the six stages of Level 2, in about 75 moves.
 - **Computer** — [Kociemba's algorithm](solving.md#the-computer-solver), in about 20 moves.
 
 You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.

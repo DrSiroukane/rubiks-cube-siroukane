@@ -97,7 +97,7 @@ const makePetal = (view, name) => {
   return { ...pickShortest(tryAll(options)), id: "flip" };
 };
 
-export const solveCrossPart = (view) => {
+const solveCrossPart = (view) => {
   const toLift = whiteEdges.filter(
     (name) => !isHome(view, name) && !isPetal(view, name)
   );

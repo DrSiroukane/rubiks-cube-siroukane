@@ -20,7 +20,11 @@ Level 2 also uses **`M`**, the middle layer between left and right, and small le
 
 ## Solutions like a person
 
-`src/lessons/beginnerSolver.js` and `src/lessons/fastSolver.js` solve a 3×3 cube stage by stage, exactly as the [lessons](lessons.md) teach it. Each part of a solution comes with the reason for it. They take about 170 and 80 moves.
+`src/lessons/beginnerSolver.js` and `src/lessons/fastSolver.js` solve a 3×3 cube stage by stage, exactly as the [lessons](lessons.md) teach it. Each part of a solution comes with the reason for it. They take about 170 and 75 moves.
+
+The daisy of Level 1 is easy to understand, but long. From Level 2 on, `src/lessons/shortCross.js` makes the white cross in the fewest moves instead: about 6, and never more than 8. It looks at all 190,080 ways to place the four white edges once, which takes less than a second.
+
+The solutions of the lessons after _Your faster solve_ also put pairs in at the back and on the left, so that the whole cube is turned less often.
 
 ## The computer solver
 

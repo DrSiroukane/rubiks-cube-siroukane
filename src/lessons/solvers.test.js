@@ -6,7 +6,8 @@ import {
 } from "../logic/moves3x3.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { explanations } from "./en.js";
-import { solveFast, solveWithPll } from "./fastSolver.js";
+import { solveFast, solveSmoothly } from "./fastSolver.js";
+import { findShortCross } from "./shortCross.js";
 import {
   SOLVED,
   STEPS,
@@ -21,6 +22,7 @@ import {
   PLL_STAGES,
   STAGES,
   WHITE_CORNERS,
+  WHITE_EDGES,
   YELLOW_EDGES,
   countStages,
   getStagesOf,
@@ -71,6 +73,21 @@ const CHECKS = {
   dot: (view) => {
     for (const name of YELLOW_EDGES) expect(view[name].U).not.toBe("U");
   },
+  crossEdge: (view, { pieces }) => expect(pieces).not.toHaveLength(0),
+  turnBottom: (view) => {
+    for (const name of WHITE_EDGES) expect(view[sortLetters(name)].D).toBe("D");
+  },
+  insertThere: (view, { piece, place }) => {
+    const [side, face] = {
+      frontLeft: ["L", "F"],
+      backRight: ["R", "B"],
+      backLeft: ["L", "B"],
+    }[place];
+    const centres = [...piece.replace("D", "")].map(
+      (letter) => view[letter][letter]
+    );
+    expect(centres.sort()).toEqual([side, face].sort());
+  },
   joinedFront: (view, { piece }) => checkPair(view, piece, "L", "UF"),
   joinedRight: (view, { piece }) => checkPair(view, piece, "B", "UR"),
   apartBack: (view, { piece }) => checkPair(view, piece, "R", "UB"),
@@ -103,7 +120,7 @@ const checkEdge = (view, piece, side) => {
 describe.each([
   ["solveLikeBeginner", solveLikeBeginner, STAGES],
   ["solveFast", solveFast, FAST_STAGES],
-  ["solveWithPll", solveWithPll, PLL_STAGES],
+  ["solveSmoothly", solveSmoothly, PLL_STAGES],
 ])("%s", (_name, solve, stages) => {
   it("solves any cube, stage by stage, for the reasons that it gives", () => {
     for (let i = 0; i < NUM_CUBES; i++) {
@@ -144,6 +161,41 @@ describe.each([
     const moves = parts.map((part) => part.moves).join(" ");
     const end = makeCube(`${scramble} ${moves}`);
     expect(countStages(end, stages)).toBeGreaterThan(1);
+  });
+});
+
+describe("the short cross", () => {
+  const turnSolved = (algorithm) => viewStickers(makeCube(algorithm));
+  const scrambles = Array.from({ length: 60 }, () =>
+    makeScramble().split(" ").slice(0, 25).join(" ")
+  );
+
+  it("takes about 6 moves, and never more than 8", () => {
+    const lengths = scrambles.map(
+      (scramble) => findShortCross(turnSolved(scramble)).length
+    );
+    const mean = lengths.reduce((sum, length) => sum + length) / lengths.length;
+    expect(Math.round(mean)).toBe(6);
+    expect(Math.max(...lengths)).toBeLessThanOrEqual(8);
+  });
+
+  it("puts each edge down, right next to the others", () => {
+    for (const scramble of scrambles) {
+      const down = [];
+      let algorithm = scramble;
+      for (const { note, moves } of solveFast(makeCube(scramble), "cross")) {
+        algorithm += ` ${moves}`;
+        down.push(...(note.pieces ?? []));
+        const isRight = ["", "D", "D'", "D2"].some((turn) => {
+          const view = turnSolved(`${algorithm} ${turn}`);
+          return down.every((letter) => {
+            const edge = view[sortLetters(`D${letter.replace("D", "")}`)];
+            return Object.entries(edge).every(([key, face]) => key === face);
+          });
+        });
+        expect(isRight).toBe(true);
+      }
+    }
   });
 });
 

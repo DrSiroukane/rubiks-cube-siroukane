@@ -2,6 +2,13 @@
 
 // Level 1
 export const REPEATED = "R U R' U'";
+// A pair with one or both pieces already in the place, but not solved.
+export const STUCK_PAIRS = {
+  cornerIn: "U R U' R' U' F' U F",
+  edgeIn: "R U R' U' R U R' U' R U R'",
+  bothIn: "R U' R' U F' U2 F U2 F' U F",
+};
+
 export const MIDDLE_RIGHT = "U R U' R' U' F' U F";
 export const MIDDLE_LEFT = "U' L' U L U F U' F'";
 export const YELLOW_CROSS = "F R U R' U' F'";

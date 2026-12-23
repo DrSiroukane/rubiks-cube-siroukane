@@ -8,6 +8,7 @@ import {
   MIDDLE_RIGHT,
   PAIR_INSERTS,
   REPEATED,
+  STUCK_PAIRS,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
   WIDE_YELLOW_CROSS,
@@ -16,7 +17,7 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
-import { solveFast, solveWithPll } from "./fastSolver.js";
+import { solveFast, solveSmoothly } from "./fastSolver.js";
 import { turnStickers } from "./stickerMoves.js";
 import {
   ALL_STICKERS,
@@ -43,6 +44,8 @@ import {
 // - mixedStage: a stage to practise from a random cube with the earlier ones done.
 // - none of these: a cube to look at, made by "setup".
 //
+// showPauses tells the user how long they stopped between two moves.
+//
 // shown lists the stickers that keep their colour. Practice ends at the goal.
 
 export const SOLVED = "solved";
@@ -55,15 +58,16 @@ const repeat = (algorithm, count) => Array(count).fill(algorithm);
 const DAISY = "F2 R2 B2 L2";
 const BELOW = "below";
 
-const makeStageLesson = (id, steps, level = 1) => {
-  const { shown } = getStage(id);
+// Most lessons are named after the stage that they teach.
+const makeStageLesson = (id, steps, level = 1, stageId = id) => {
+  const { shown } = getStage(stageId);
   return {
     id,
     level,
     steps: [
       { id: "goal", shown },
-      ...steps.map((step) => ({ shown, goal: id, ...step })),
-      { id: "mixed", shown, goal: id, mixedStage: id },
+      ...steps.map((step) => ({ shown, goal: stageId, ...step })),
+      { id: "mixed", shown, goal: stageId, mixedStage: stageId },
     ],
   };
 };
@@ -218,6 +222,30 @@ export const LESSONS = [
     ],
   },
   makeStageLesson(
+    "shortCross",
+    [
+      { id: "middle", moves: ["R'", "L"] },
+      { id: "flippedTop", moves: ["U'", "R'", "F", "R"] },
+      { id: "flippedBottom", moves: ["F'", "D", "R'", "D'"] },
+      { id: "order", moves: ["R2", "D'"] },
+      {
+        id: "practice",
+        cases: [
+          "R' L",
+          "D R'",
+          "U F2",
+          "U' R' F R",
+          "F' D R' D'",
+          "R2 D'",
+          "B L'",
+          "L2 F2 D",
+        ],
+      },
+    ],
+    2,
+    "cross"
+  ),
+  makeStageLesson(
     "pairs",
     [
       { id: "joinedFront", moves: PAIR_INSERTS.joinedFront.split(" ") },
@@ -334,6 +362,63 @@ export const LESSONS = [
     ],
   },
   {
+    ...makeStageLesson(
+      "freePairs",
+      [
+        { id: "left", moves: ["L'", "U", "L"] },
+        { id: "back", moves: ["R' U R", "U'", "L U' L'"] },
+        { id: "cornerIn", moves: ["U R U' R'", "U' F' U F"] },
+        { id: "edgeIn", moves: ["R U R' U'", "R U R' U'", "R U R'"] },
+        { id: "bothIn", moves: ["R U' R'", "U F' U2 F U2", "F' U F"] },
+        {
+          id: "practice",
+          cases: [
+            "L' U L",
+            "U L' U L",
+            "U' L' U' L",
+            "R' U R",
+            "U2 R' U R",
+            "R' U' R",
+            "L U' L'",
+            "U L U L'",
+            ...Object.values(STUCK_PAIRS),
+          ],
+        },
+      ],
+      2,
+      "pairs"
+    ),
+    solve: solveSmoothly,
+  },
+  {
+    id: "lookAhead",
+    level: 2,
+    solve: solveSmoothly,
+    steps: [
+      { id: "pauses" },
+      {
+        id: "next",
+        shown: getStage("pairs").shown,
+        goal: "pairs",
+        moves: ["R U' R'", "U'", "L' U L"],
+      },
+      {
+        id: "mixed",
+        shown: getStage("pairs").shown,
+        goal: "pairs",
+        mixedStage: "pairs",
+        showPauses: true,
+      },
+      {
+        id: "flow",
+        shown: getStage("pairs").shown,
+        goal: "pairs",
+        mixedStage: "cross",
+        showPauses: true,
+      },
+    ],
+  },
+  {
     id: "lastPieces",
     level: 3,
     steps: [
@@ -441,13 +526,13 @@ const makeMixedSetup = (stageId, isAccepted) => {
   return setup;
 };
 
-const SOLVERS = { 2: solveFast, 3: solveWithPll };
+const SOLVERS = { 2: solveFast, 3: solveSmoothly };
 
 // A case that starts where the user is now, with a solution up to the goal.
 export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const currentSetup = [setup, ...movesMade].join(" ");
   const lastStage = goal === SOLVED ? undefined : goal;
-  const solve = SOLVERS[lesson.level] ?? solveLikeBeginner;
+  const solve = lesson.solve ?? SOLVERS[lesson.level] ?? solveLikeBeginner;
   const parts = solve(makeCube(currentSetup), lastStage);
   return {
     setup: currentSetup,

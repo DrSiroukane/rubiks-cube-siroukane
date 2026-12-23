@@ -600,6 +600,33 @@ describe("lessons", () => {
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
   });
 
+  it("measures the longest pause between two moves", async () => {
+    await openLesson("lookAhead");
+    for (let i = 0; i < 2; i++) click("Next");
+    const getPause = () => {
+      const text = document.querySelector("[data-pauses]").textContent;
+      return [text, Number(/: ([\d.]+) s$/.exec(text)[1])];
+    };
+    expect(getPause()[0]).toBe("0 moves · Longest pause: 0.0 s");
+    // Thinking before the first move is free.
+    await wait(400);
+    turn("U");
+    await wait(600);
+    expect(getPause()[0]).toBe("1 move · Longest pause: 0.0 s");
+    turn("R");
+    await wait(300);
+    expect(getPause()[0]).toMatch(/^2 moves/);
+    const longest = getPause()[1];
+    expect(longest).toBeGreaterThanOrEqual(0.5);
+    // A shorter one changes nothing.
+    turn("U");
+    await wait(300);
+    expect(getPause()[1]).toBe(longest);
+
+    click("Show me");
+    expect(document.querySelector("[data-pauses]")).toBeNull();
+  });
+
   it.each([
     ["cross", 5, true],
     ["lastEdges", 6, false],

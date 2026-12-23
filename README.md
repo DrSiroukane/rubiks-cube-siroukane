@@ -28,12 +28,12 @@ It is made for phones first, and also works on a tablet or a computer. There is 
 
 ## What it teaches
 
-| Level | Goal             | What you learn                                              |
-| ----- | ---------------- | ----------------------------------------------------------- |
-| **0** | Know the cube    | How the cube works, and how to read moves                   |
-| **1** | Your first solve | The beginner method, in seven stages                        |
-| **2** | Solve faster     | Corner and edge pairs, and 16 algorithms for the last layer |
-| **3** | Finish in one go | Full PLL in packs of three: the first pack is ready         |
+| Level | Goal             | What you learn                                                                                  |
+| ----- | ---------------- | ----------------------------------------------------------------------------------------------- |
+| **0** | Know the cube    | How the cube works, and how to read moves                                                       |
+| **1** | Your first solve | The beginner method, in seven stages                                                            |
+| **2** | Solve faster     | A short white cross, corner and edge pairs, 16 algorithms for the last layer, and looking ahead |
+| **3** | Finish in one go | Full PLL in packs of three: the first pack is ready                                             |
 
 **Coming next:** more packs of algorithms, and lessons for the 2×2, 4×4 and 5×5. You can already watch a 2×2, 4×4 or 5×5 being mixed and solved.
 

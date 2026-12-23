@@ -8,6 +8,7 @@ import {
 import LessonText from "./LessonText";
 import MoveList from "./MoveList";
 import { StyledMove, StyledSteps } from "./MovePlayer.styles";
+import PauseMeter from "./PauseMeter";
 import PlayerControls from "./PlayerControls";
 import PracticeStatus from "./PracticeStatus";
 import {
@@ -261,6 +262,9 @@ const LessonPanel = ({ onBack }) => {
           )}
           {playerState.solutionParts.length > 0 && (
             <SolutionGuide playerState={playerState} />
+          )}
+          {isYourTurn && step.showPauses && (
+            <PauseMeter view={view} goal={step.goal} />
           )}
           {(isYourTurn || hasMovesToWatch) && (
             <>

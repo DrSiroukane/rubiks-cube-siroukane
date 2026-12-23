@@ -6,7 +6,7 @@ There are four levels:
 
 - **Level 0** — how the cube works, and how moves are written.
 - **Level 1** — the beginner (layer by layer) method, in seven stages.
-- **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms.
+- **Level 2** — a faster method in six stages: the cross, corner and edge pairs (F2L), and the last layer in four short stages with 16 algorithms. It ends with two lessons for a smoother solve: pairs at all four places, and looking ahead.
 - **Level 3** — finish the last corners and edges in one go (PLL). The algorithms come in packs of three that belong together, and the first pack is ready. For a case that is not taught yet, the two steps of Level 2 always work.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
@@ -24,10 +24,12 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/progress.js`       | What the browser remembers                                      |
 | `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part        |
 | `src/lessons/fastSolver.js`     | The same for Level 2 and Level 3                                |
+| `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
+| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
 
 ## Add a step
 
-1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done.
+1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves.
 2. Add its words to `src/lessons/en.js`, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
 3. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
 

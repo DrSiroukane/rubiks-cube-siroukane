@@ -7,6 +7,7 @@ import {
 } from "../logic/moves3x3.js";
 import {
   LAST_PIECES,
+  STUCK_PAIRS,
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
 } from "./algorithms.js";
@@ -325,6 +326,114 @@ describe("what the lessons say", () => {
   });
 
   // Where yellow faces on each corner on top.
+  const COLOURS_DOWN = [..."FRBL"];
+  // The colour of the white edge at the bottom of each side, going round.
+  const getOrderBelow = (cube) =>
+    COLOURS_DOWN.map((side) =>
+      COLOURS_DOWN.find((letter) => {
+        const edge = locate(cube, `D${letter}`);
+        return edge.D === "D" && edge[letter] === side;
+      })
+    );
+
+  it("shortCross/middle: white is in front, next to its own sides", () => {
+    const start = makeStepCube(getStep("shortCross", "middle"));
+    expect(locate(start, "DR")).toEqual({ D: "F", R: "R" });
+    expect(locate(start, "DL")).toEqual({ D: "F", L: "L" });
+  });
+
+  it("shortCross/flippedTop: the green edge goes through the middle", () => {
+    const step = getStep("shortCross", "flippedTop");
+    expect(locate(makeStepCube(step), "DF")).toEqual({ D: "F", F: "U" });
+    expect(Object.values(locate(makeStepCube(step, 1), "DF"))).toContain("R");
+    expect(locate(makeStepCube(step, 2), "DF")).toEqual({ D: "R", F: "F" });
+    expect(isSolvedPiece(makeStepCube(step, 1), "DR")).toBe(true);
+    expect(isSolvedPiece(makeStepCube(step, 2), "DR")).toBe(false);
+    expect(isSolvedPiece(makeStepCube(step, 3), "DF")).toBe(true);
+  });
+
+  it("shortCross/flippedBottom: the free place comes to the edge", () => {
+    const step = getStep("shortCross", "flippedBottom");
+    expect(locate(makeStepCube(step), "DF")).toEqual({ D: "F", F: "D" });
+    expect(locate(makeStepCube(step, 1), "DF")).toEqual({ D: "F", F: "R" });
+    expect(getOrderBelow(makeStepCube(step, 2))[1]).toBeUndefined();
+    expect(getOrderBelow(makeStepCube(step, 3))).toEqual([..."LFRB"]);
+  });
+
+  it("shortCross/order: three edges in order, but none matches", () => {
+    const step = getStep("shortCross", "order");
+    const start = makeStepCube(step);
+    expect(getSolvedPieces(start, WHITE_EDGES)).toEqual([]);
+    // In front, on the right, at the back and on the left.
+    expect(getOrderBelow(start)).toEqual(["L", undefined, "R", "B"]);
+    expect(getOrderBelow(makeStepCube(step, 1))).toEqual([..."LFRB"]);
+  });
+
+  it("freePairs/back: one pair is at the back, the other on the right", () => {
+    const step = getStep("freePairs", "back");
+    const start = makeStepCube(step);
+    expect(locate(start, "RB")).toEqual({ R: "B", B: "U" });
+    expect(locate(start, "DRB")).toEqual({ D: "L", R: "B", B: "U" });
+    expect(locate(makeStepCube(step, 1), "LB")).toEqual({ L: "R", B: "U" });
+    expect(locate(makeStepCube(step, 2), "LB")).toEqual({ L: "B", B: "U" });
+  });
+
+  // The pairs of the texts that have no step of their own.
+  it.each([
+    ["L' U L", "DLF", { D: "R", L: "F", F: "U" }, { L: "F", F: "U" }],
+    ["L' U' L", "DLF", { D: "L", L: "U", F: "F" }, { L: "B", F: "U" }],
+    ["R' U R", "DRB", { D: "L", R: "B", B: "U" }, { R: "B", B: "U" }],
+    ["R' U' R", "DRB", { D: "R", R: "U", B: "B" }, { R: "F", B: "U" }],
+    ["L U' L'", "DLB", { D: "R", L: "B", B: "U" }, { L: "B", B: "U" }],
+    ["L U L'", "DLB", { D: "L", L: "U", B: "B" }, { L: "F", B: "U" }],
+  ])("freePairs: %s solves the pair that it says", (moves, name, ...places) => {
+    const start = makeCube(invertAlgorithm(moves));
+    expect(locate(start, name)).toEqual(places[0]);
+    expect(locate(start, name.slice(1))).toEqual(places[1]);
+  });
+
+  it("freePairs: a piece is already in, and the parts do what they say", () => {
+    const joinedFront = { D: "R", R: "U", F: "F" };
+    const cornerIn = getStep("freePairs", "cornerIn");
+    expect(isSolvedPiece(makeStepCube(cornerIn), "DRF")).toBe(true);
+    expect(locate(makeStepCube(cornerIn, 1), "DRF")).toEqual(joinedFront);
+    expect(locate(makeStepCube(cornerIn, 1), "RF")).toEqual({ R: "U", F: "F" });
+
+    const edgeIn = getStep("freePairs", "edgeIn");
+    expect(isSolvedPiece(makeStepCube(edgeIn), "RF")).toBe(true);
+    expect(locate(makeStepCube(edgeIn), "DRF").D).toBe("U");
+    expect(locate(makeStepCube(edgeIn, 2), "DRF").D).toBe("R");
+    expect(locate(makeStepCube(edgeIn, 2), "RF")).toEqual({ R: "B", F: "U" });
+
+    const bothIn = getStep("freePairs", "bothIn");
+    expect(isSolvedPiece(makeStepCube(bothIn), "DRF")).toBe(true);
+    expect(locate(makeStepCube(bothIn), "RF")).toEqual({ R: "F", F: "R" });
+    const joined = makeStepCube(getStep("pairs", "joinedRight"));
+    for (const name of ["DRF", "RF"]) {
+      expect(locate(makeStepCube(bothIn, 2), name)).toEqual(
+        locate(joined, name)
+      );
+    }
+  });
+
+  it("freePairs: the steps teach the algorithms that are practised", () => {
+    for (const [id, algorithm] of Object.entries(STUCK_PAIRS)) {
+      expect(getStep("freePairs", id).moves.join(" ")).toBe(algorithm);
+    }
+  });
+
+  it("lookAhead/next: the second pair goes from the back to the left", () => {
+    const step = getStep("lookAhead", "next");
+    const getPair = (count) =>
+      ["DLF", "LF"].map((name) => locate(makeStepCube(step, count), name));
+    expect(getPair(0)).toEqual([
+      { D: "L", L: "B", F: "U" },
+      { L: "B", F: "U" },
+    ]);
+    expect(getPair(1)[1]).toEqual({ L: "L", F: "U" });
+    expect(getPair(2)[1]).toEqual({ L: "F", F: "U" });
+  });
+
   it.each([
     ["sune", { LF: "U", RF: "F" }],
     ["antisune", { RB: "U", RF: "R" }],

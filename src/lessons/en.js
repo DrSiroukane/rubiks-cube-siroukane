@@ -31,6 +31,8 @@ export const ui = {
     wide: "Swipe on an outer layer to turn two.",
   },
   middleNotNeeded: "You do not need the middle layers here.",
+  pauses: (count, time) =>
+    `${count} ${count === 1 ? "move" : "moves"} · Longest pause: ${time} s`,
   makeTheseMoves: "Make these moves:",
   wellDone: "Well done!",
   tryAnother: "Try another",
@@ -200,6 +202,12 @@ const nameColours = (piece) => {
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 };
 
+const placeNames = {
+  frontLeft: "in front on the left",
+  backRight: "at the back on the right",
+  backLeft: "at the back on the left",
+};
+
 const getSideColour = (piece) => colours[piece.replace("D", "")];
 
 // Why the solver makes each part of a solution.
@@ -214,6 +222,13 @@ export const explanations = {
     `The white sticker of the ${nameColours(piece)} edge faces the side. Move the edge to the middle layer first, then lift it.`,
   lower: ({ piece }) =>
     `Bring the ${getSideColour(piece)} petal above the ${getSideColour(piece)} centre. Then turn that face twice to send it down.`,
+
+  crossEdge: ({ pieces }) =>
+    pieces.length === 1
+      ? `Put the ${nameColours(pieces[0])} edge at the bottom, with white facing down. It only has to be right next to the other white edges, as the bottom can still turn.`
+      : `This puts ${pieces.length} edges at the bottom together: ${pieces.map(nameColours).join(", ")}.`,
+  turnBottom: () =>
+    "The white edges are right next to each other. Turn the bottom until they match their centres.",
 
   aboveCorner: ({ piece }) =>
     `Bring the ${nameColours(piece)} corner above its place, in front on the right.`,
@@ -274,6 +289,10 @@ export const explanations = {
   apartLeft: () =>
     "White faces you and the edge is on the left. `F' U' F` joins them and puts them in.",
   insertPair: () => "Three moves join the pair and put it in.",
+  prepareThere: ({ piece, place }) =>
+    `The place of the ${nameColours(piece)} pair is ${placeNames[place]}. Move the corner and the edge until they are easy to put in, without turning the whole cube.`,
+  insertThere: ({ piece, place }) =>
+    `Three moves put the ${nameColours(piece)} pair in, ${placeNames[place]}.`,
   takeOutPair: () =>
     "A corner or an edge is stuck in the wrong place. Take it out first.",
 
@@ -841,6 +860,80 @@ export const lessons = {
       },
     },
   },
+  shortCross: {
+    title: "1. White cross, no daisy",
+    steps: {
+      goal: {
+        title: "Leave out the daisy",
+        text: [
+          "With the daisy, the white edges go up first and then down again. That takes about 11 moves. Directly at the bottom, about 6 are enough, and you never need more than 8.",
+          "It takes some practice, so do not hurry. If you get lost, the daisy still works.",
+        ],
+      },
+      middle: {
+        title: "One move is enough",
+        text: [
+          "Look at the two white stickers in front, in the middle layer. Each edge is next to its own side.",
+          "Do not lift these edges to the top. One turn of the side sends each one straight down.",
+        ],
+        notes: [
+          "White moves from the front to the bottom, and orange stays on the right.",
+          "The mirror image on the left.",
+        ],
+      },
+      flippedTop: {
+        title: "Flipped on top",
+        text: [
+          "The green edge is on top, but white faces you. `F2` would put it in the wrong way round.",
+          "Send it through the middle layer instead. The edge below moves away for a moment and then comes back.",
+        ],
+        notes: [
+          "Bring the edge to the right.",
+          "Now green is in front, next to its centre. The orange edge has moved away.",
+          "`F` sends the green edge down, with white at the bottom.",
+          "Bring the orange edge back.",
+        ],
+      },
+      flippedBottom: {
+        title: "Flipped at the bottom",
+        text: [
+          "Here the green edge is in its place, but white faces you.",
+          "The trick is to turn the bottom, so that the right place comes to the edge.",
+        ],
+        notes: [
+          "Take the edge out. White is still in front.",
+          "Turn the bottom. The free place of the green edge comes to the right.",
+          "Send the edge down into it.",
+          "Turn the bottom back. All four edges match.",
+        ],
+      },
+      order: {
+        title: "Right next to each other",
+        text: [
+          "Three white edges are at the bottom, and none of them matches its centre. That is fine: they are in the right order.",
+          "Going round to the right, the order is always green, orange, blue, red. Put the edges in that order, and turn the bottom only once, at the end.",
+        ],
+        notes: [
+          "The green edge goes between red and orange, where it belongs.",
+          "One turn of the bottom, and all four match.",
+        ],
+      },
+      practice: {
+        title: "Practise: the last few moves",
+        text: [
+          "The cross is four moves away or less. Find the white edges first, and think before you turn.",
+          "Is an edge flipped? Send it through the middle layer.",
+        ],
+      },
+      mixed: {
+        title: "Practise: the whole cross",
+        text: [
+          "This cube is fully mixed. Look for a white edge that needs only one or two moves, and start there.",
+          "Then plan more before you begin: first two edges, later all four. The solution of the app is always one of the shortest.",
+        ],
+      },
+    },
+  },
   pairs: {
     title: "2. Corner and edge pairs",
     steps: {
@@ -848,7 +941,7 @@ export const lessons = {
         title: "Two pieces at once",
         text: [
           "In Level 1 you placed the white corners first and the middle edges after that. Now you put each corner in together with its edge.",
-          "This saves the most time of all: a whole solve takes about 80 moves instead of 170. It is often called F2L, the first two layers.",
+          "This saves the most time of all: a whole solve takes about 75 moves instead of 170. It is often called F2L, the first two layers.",
           "There is not much to learn by heart. Watch how the two pieces come together.",
         ],
       },
@@ -1212,7 +1305,131 @@ export const lessons = {
         title: "Solve with the new method",
         text: [
           "Here is a mixed cube. Use what you have learned: cross, pairs, and four short stages for the top.",
-          "Try to make the white cross directly at the bottom, without the daisy. Plan it before your first move.",
+          "Make the white cross directly at the bottom, without the daisy. Plan it before your first move.",
+        ],
+      },
+    },
+  },
+  freePairs: {
+    title: "Pairs from anywhere",
+    steps: {
+      goal: {
+        title: "Keep the cube still",
+        text: [
+          "Until now you turned the whole cube to bring each place to the front on the right. After every such turn, you have to find your pieces again.",
+          "Here you learn to put pairs in at the other three places too, and what to do when a piece is already below.",
+        ],
+      },
+      left: {
+        title: "In front on the left",
+        text: [
+          "The mirror image of what you know. A joined pair in front goes in with `L' U L`.",
+          "When white faces left and the edge is at the back, `L' U' L` joins them and puts them in.",
+        ],
+        notes: [
+          "`L'` opens the place on the left.",
+          "`U` moves the pair above it.",
+          "`L` closes it, with the pair inside.",
+        ],
+      },
+      back: {
+        title: "At the back",
+        text: [
+          "A joined pair at the back goes in with `R' U R` on the right, or `L U' L'` on the left.",
+          "When white faces the side and the edge is in front, it is `R' U' R` on the right, or `L U L'` on the left.",
+          "You cannot see the back, but the colours on top tell you enough.",
+        ],
+        notes: [
+          "The orange and blue pair is at the back, with blue on top. It goes in on the right.",
+          "The red and blue pair is on the right. Bring it to the back.",
+          "It goes in on the left.",
+        ],
+      },
+      cornerIn: {
+        title: "The corner is already in",
+        text: [
+          "The corner is right, and only its edge is on top. You know this one from the middle layer in Level 1.",
+          "Now look at it again: the first four moves make a joined pair!",
+        ],
+        notes: [
+          "The corner comes out and joins the edge.",
+          "The pair goes back in together.",
+        ],
+      },
+      edgeIn: {
+        title: "The edge is already in",
+        text: [
+          "The edge is right, and its corner is above it with white on top.",
+          "Do `R U R'` three times, with `U'` in between.",
+        ],
+        notes: [
+          "The edge comes out.",
+          "Now white faces right and the edge is at the back.",
+          "The case that you know.",
+        ],
+      },
+      bothIn: {
+        title: "The edge is flipped",
+        text: [
+          "Both pieces are in their place, but the edge is the wrong way round. This is one of the longest cases.",
+          "Follow the three parts: take them out, join them, put them in.",
+        ],
+        notes: [
+          "Both pieces come out.",
+          "This makes a joined pair on the right.",
+          "`F' U F` puts it in.",
+        ],
+      },
+      practice: {
+        title: "Practise: one pair",
+        text: [
+          "One pair is missing, at any of the four places. Try to solve it without turning the whole cube.",
+        ],
+      },
+      mixed: {
+        title: "Practise: all four pairs",
+        text: [
+          "Before each pair, look at all the pieces on top and choose the easiest pair, wherever its place is.",
+          "Turning the whole cube is still allowed. Just try to do it less often.",
+        ],
+      },
+    },
+  },
+  lookAhead: {
+    title: "Look ahead",
+    steps: {
+      pauses: {
+        title: "Pauses cost the most",
+        text: [
+          "A solve of 70 moves at two moves a second takes 35 seconds. With eight pauses of three seconds, it takes 59.",
+          "So you do not need faster hands yet. You need to know your next moves before the last ones are finished.",
+          "The secret sounds strange: turn more slowly, so that your eyes have time to look for the next pair.",
+        ],
+      },
+      next: {
+        title: "Do not watch your hands",
+        text: [
+          "You know `R U' R'` well, so your hands can do it alone. Use that time to look at the other pieces.",
+          "Before you start, find the red and green pair. It is at the back, already joined. Where will it go?",
+        ],
+        notes: [
+          "The first pair goes in. Watch the red and green pair move from the back to the left.",
+          "You know where it is, so go on at once: bring it to the front.",
+          "And put it in. No pause at all!",
+        ],
+      },
+      mixed: {
+        title: "Practise: four pairs, no hurry",
+        text: [
+          "The cross is done. Look for the first pair as long as you like, as the clock only starts with your first move.",
+          "Then turn slowly and evenly, and look for the next pair while you turn. The app shows your longest pause. Try to make it shorter each time.",
+        ],
+      },
+      flow: {
+        title: "Practise: from the cross to the pairs",
+        text: [
+          "Plan the whole cross before your first move. Then you can look for the first pair while you make it.",
+          "Go on with all four pairs. Many people stop longest right after the cross. Do you?",
         ],
       },
     },
