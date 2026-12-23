@@ -15,20 +15,21 @@ You need the Node.js version in `.nvmrc`.
 
 ## Structure
 
-| Path                                    | Contents                                                        |
-| --------------------------------------- | --------------------------------------------------------------- |
-| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                     |
-| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player    |
-| `src/swipe.js`                          | Turns a swipe over the cube into a move                         |
-| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons |
-| `src/trainer/`                          | The [algorithm trainer](trainer.md)                             |
-| `src/timer/`                            | The [solve timer](timer.md) for a real cube                     |
-| `src/home/`                             | The four tabs of the main menu                                  |
-| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens   |
-| `src/Screen.styles.js`                  | The layout for phones, tablets and computers                    |
-| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                |
-| `src/navigation.js`                     | The open tab and screen, kept in the browser history            |
-| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`) |
+| Path                                    | Contents                                                          |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                       |
+| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player      |
+| `src/swipe.js`                          | Turns a swipe over the cube into a move                           |
+| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons   |
+| `src/trainer/`                          | The [algorithm trainer](trainer.md)                               |
+| `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right |
+| `src/timer/`                            | The [solve timer](timer.md) for a real cube                       |
+| `src/home/`                             | The four tabs of the main menu                                    |
+| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens     |
+| `src/Screen.styles.js`                  | The layout for phones, tablets and computers                      |
+| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                  |
+| `src/navigation.js`                     | The open tab and screen, kept in the browser history              |
+| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)   |
 
 Colours that do not come from MUI are variables in `src/appearance.css`, once for dark and once for light. Use those instead of fixed colours, and look at a new screen in both, and with very large text on a small phone.
 

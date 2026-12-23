@@ -10,7 +10,7 @@ import {
 import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import { useThreeAppActions } from "./context";
-import { ui } from "./lessons/words";
+import { own, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
 import { usePlayer } from "./usePlayer";
@@ -45,7 +45,8 @@ const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (
   </TextField>
 );
 
-const MovePlayer = () => {
+// isOwnCube: the user typed in its colours, so the app must not mix it.
+const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
@@ -61,6 +62,11 @@ const MovePlayer = () => {
         >
           {getPlayerStatus(playerState, isSolving)}
         </Typography>
+        {isOwnCube && playerState.hasSolution && playerState.position === 0 && (
+          <Typography sx={{ textAlign: "center" }}>
+            {own.holdToSolve[settings.cubeSize === 2 ? "mini" : "normal"]}
+          </Typography>
+        )}
         {playerState.solutionParts.length > 0 && (
           <SolutionGuide playerState={playerState} />
         )}
@@ -80,13 +86,17 @@ const MovePlayer = () => {
             animationSpeed={settings.animationSpeed}
           />
           <StyledRow as="span" style={{ width: "auto", rowGap: "0.75rem" }}>
-            <Button
-              variant="contained"
-              disabled={isSolving}
-              onClick={() => threeAppActions.setScrambleEnabled(true)}
-            >
-              {ui.scramble}
-            </Button>
+            {isOwnCube ? (
+              <Button onClick={onChangeColours}>{own.changeColours}</Button>
+            ) : (
+              <Button
+                variant="contained"
+                disabled={isSolving}
+                onClick={() => threeAppActions.setScrambleEnabled(true)}
+              >
+                {ui.scramble}
+              </Button>
+            )}
             <Button
               variant="outlined"
               disabled={

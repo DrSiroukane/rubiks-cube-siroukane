@@ -218,6 +218,12 @@ export const app = {
     learn5: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
+    own: {
+      title: "Mon propre cube",
+      details: "Entre ses couleurs, et vois comment le résoudre pas à pas",
+    },
+    own2: { title: "Mon propre cube" },
+    own3: { title: "Mon propre cube" },
     cube3: {
       title: "Cube 3x3",
       details:
@@ -382,6 +388,77 @@ export const review = {
   enough:
     "Ce que tu résous sans aide revient de plus en plus tard. Quelques minutes par jour suffisent.",
   close: "Terminer",
+};
+
+export const own = {
+  allSides: "Toutes les faces",
+  sides: {
+    F: "Avant",
+    R: "Droite",
+    B: "Arrière",
+    L: "Gauche",
+    U: "Haut",
+    D: "Bas",
+  },
+  sideTitle: (number, side) => `Face ${number} sur 6 : ${side}`,
+  howToHold: {
+    normal: {
+      F: "Tiens le centre vert face à toi, avec le jaune en haut.",
+      R: "Tourne tout le cube vers la gauche. Le centre orange est face à toi, et le jaune reste en haut.",
+      B: "Tourne-le encore vers la gauche. Le centre bleu est face à toi, et le jaune reste en haut.",
+      L: "Tourne-le encore vers la gauche. Le centre rouge est face à toi, et le jaune reste en haut.",
+      U: "Maintenant, le centre jaune est face à toi, avec le côté bleu en haut.",
+      D: "Maintenant, le centre blanc est face à toi, avec le côté vert en haut.",
+    },
+    mini: {
+      F: "Choisis n'importe quelle face comme avant. Retiens-la, et retiens ce qui est en haut.",
+      R: "Tourne tout le cube vers la gauche, pour avoir sa face droite devant toi. Le haut reste en haut.",
+      B: "Tourne-le encore vers la gauche. Le haut reste en haut.",
+      L: "Tourne-le encore vers la gauche. Le haut reste en haut.",
+      U: "Reviens à l'avant. Puis bascule le haut vers toi.",
+      D: "Reviens à l'avant. Puis bascule le bas vers toi.",
+    },
+  },
+  colours: {
+    U: "Jaune",
+    D: "Blanc",
+    F: "Vert",
+    B: "Bleu",
+    R: "Orange",
+    L: "Rouge",
+  },
+  noColour: "pas encore de couleur",
+  sticker: (number, colour) => `Autocollant ${number} : ${colour}`,
+  chooseColour: "Couleurs",
+  colourLeft: (colour, count) => `${colour}, reste ${count}`,
+  clear: "Effacer",
+  confirmClear: "Effacer toutes les couleurs de ce cube ?",
+  nextSide: "Face suivante",
+  solve: "Résoudre",
+  solving: "Je réfléchis…",
+  problems: {
+    title: "Quelque chose ne va pas encore",
+    empty: "Il manque encore la couleur de certains autocollants.",
+    tooMany: (colour, count, needed) =>
+      `${colour} : cette couleur est là ${count} fois, mais il en faut ${needed}. Compare encore chaque face avec ton cube.`,
+    noSuchPiece:
+      "Les autocollants marqués ont des couleurs qui ne sont jamais ensemble sur une pièce. Compare-les encore avec ton cube.",
+    twice:
+      "Deux des pièces marquées ont les mêmes couleurs, mais chaque pièce n'existe qu'une fois. Compare-les encore avec ton cube.",
+    twistedCorner:
+      "Toutes les pièces sont là, mais un coin est tordu, et aucun mouvement ne peut faire ça. Compare encore les coins avec ton cube. S'ils sont justes, quelqu'un a tordu un coin à la main. Tords n'importe quel coin, et corrige ses couleurs ici. Si ça ne va toujours pas, tords-le encore une fois.",
+    flippedEdge:
+      "Toutes les pièces sont là, mais une arête est à l'envers, et aucun mouvement ne peut faire ça. Compare encore les arêtes avec ton cube. Si elles sont justes, quelqu'un a démonté le cube. Sors n'importe quelle arête, retourne-la, et corrige ses couleurs ici.",
+    swappedPieces:
+      "Toutes les pièces sont là, mais deux d'entre elles ont échangé leurs places, et aucun mouvement ne peut faire ça. Compare encore chaque face avec ton cube. Si tout est juste, quelqu'un a démonté le cube. Sors deux arêtes, échange-les, et corrige leurs couleurs ici.",
+    failed: "Ça n'a pas marché. Essaie encore une fois.",
+  },
+  holdToSolve: {
+    normal:
+      "Tiens ton cube avec le vert devant et le jaune en haut. Puis fais les mêmes mouvements.",
+    mini: "Tiens ton cube avec la face que tu as choisie devant, comme au début. Puis fais les mêmes mouvements.",
+  },
+  changeColours: "Changer les couleurs",
 };
 
 export const timer = {

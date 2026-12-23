@@ -211,6 +211,12 @@ export const app = {
     learn5: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
+    own: {
+      title: "My own cube",
+      details: "Type in its colours, and see how to solve it step by step",
+    },
+    own2: { title: "My own cube" },
+    own3: { title: "My own cube" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
@@ -372,6 +378,77 @@ export const review = {
   enough:
     "What you solve without help comes back later and later. A few minutes a day are enough.",
   close: "Finish",
+};
+
+export const own = {
+  allSides: "All sides",
+  sides: {
+    F: "Front",
+    R: "Right",
+    B: "Back",
+    L: "Left",
+    U: "Top",
+    D: "Bottom",
+  },
+  sideTitle: (number, side) => `Side ${number} of 6: ${side}`,
+  howToHold: {
+    normal: {
+      F: "Hold the green centre towards you, with yellow on top.",
+      R: "Turn the whole cube to the left. The orange centre faces you, and yellow stays on top.",
+      B: "Turn it to the left again. The blue centre faces you, and yellow stays on top.",
+      L: "Turn it to the left again. The red centre faces you, and yellow stays on top.",
+      U: "Now the yellow centre faces you, with the blue side on top.",
+      D: "Now the white centre faces you, with the green side on top.",
+    },
+    mini: {
+      F: "Choose any side as the front. Remember it, and remember what is on top.",
+      R: "Turn the whole cube to the left, so that its right side faces you. The top stays on top.",
+      B: "Turn it to the left again. The top stays on top.",
+      L: "Turn it to the left again. The top stays on top.",
+      U: "Go back to the front. Then tip the top towards you.",
+      D: "Go back to the front. Then tip the bottom towards you.",
+    },
+  },
+  colours: {
+    U: "Yellow",
+    D: "White",
+    F: "Green",
+    B: "Blue",
+    R: "Orange",
+    L: "Red",
+  },
+  noColour: "no colour yet",
+  sticker: (number, colour) => `Sticker ${number}: ${colour}`,
+  chooseColour: "Colours",
+  colourLeft: (colour, count) => `${colour}, ${count} left`,
+  clear: "Clear",
+  confirmClear: "Remove all the colours of this cube?",
+  nextSide: "Next side",
+  solve: "Solve it",
+  solving: "Thinking…",
+  problems: {
+    title: "Something does not fit yet",
+    empty: "Some stickers have no colour yet.",
+    tooMany: (colour, count, needed) =>
+      `${colour} is there ${count} times, but it must be ${needed} times. Compare each side with your cube again.`,
+    noSuchPiece:
+      "The marked stickers have colours that are never together on one piece. Compare them with your cube again.",
+    twice:
+      "Two of the marked pieces have the same colours, but there is only one of each piece. Compare them with your cube again.",
+    twistedCorner:
+      "All the pieces are there, but one corner is twisted, and no turn can do that. Compare the corners with your cube again. If they are right, somebody has twisted a corner by hand. Twist any corner, and correct its colours here. If it still does not fit, twist it once more.",
+    flippedEdge:
+      "All the pieces are there, but one edge is the wrong way round, and no turn can do that. Compare the edges with your cube again. If they are right, somebody has taken the cube apart. Take out any edge, turn it round, and correct its colours here.",
+    swappedPieces:
+      "All the pieces are there, but two of them have changed places, and no turn can do that. Compare each side with your cube again. If all is right, somebody has taken the cube apart. Take out any two edges, swap them, and correct their colours here.",
+    failed: "That did not work. Please try again.",
+  },
+  holdToSolve: {
+    normal:
+      "Hold your cube with green in front and yellow on top. Then make the same moves.",
+    mini: "Hold your cube with the side that you chose in front, as at the start. Then make the same moves.",
+  },
+  changeColours: "Change colours",
 };
 
 export const timer = {

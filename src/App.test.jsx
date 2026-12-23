@@ -2132,6 +2132,76 @@ describe("main menu", () => {
     }
   }, 30_000);
 
+  it("solves the user's own cube from its colours", async () => {
+    const click = (text) => fireEvent.click(screen.getByText(text));
+    await openScreen("My own cube");
+    // A solved cube after R, as somebody sees it from side to side.
+    const sides = [
+      ["Front", "FFW FFW FFW"],
+      ["Right", "RRR RRR RRR"],
+      ["Back", "YBB YBB YBB"],
+      ["Left", "LLL LLL LLL"],
+      ["Top", "YYF YYF YYF"],
+      ["Bottom", "WWB WWB WWB"],
+    ];
+    const names = {
+      F: "Green",
+      R: "Orange",
+      B: "Blue",
+      L: "Red",
+      Y: "Yellow",
+      W: "White",
+    };
+    const paint = (letter) =>
+      fireEvent.click(
+        within(screen.getByRole("group", { name: "Colours" })).getByLabelText(
+          new RegExp(`^${names[letter]}`)
+        )
+      );
+    for (const [index, [side, colours]] of sides.entries()) {
+      expect(
+        screen.getByText(`Side ${index + 1} of 6: ${side}`)
+      ).toBeInTheDocument();
+      const letters = [...colours.replaceAll(" ", "")];
+      // The centre is there already.
+      letters.filter((_, spot) => spot !== 4).forEach(paint);
+      if (index < 5) click("Next side");
+    }
+    expect(screen.getByLabelText("Yellow, 0 left")).toBeInTheDocument();
+
+    // A mistake on the last side.
+    fireEvent.click(screen.getByLabelText("Sticker 1: White"));
+    paint("L");
+    click("Solve it");
+    expect(document.body).toHaveTextContent(
+      "Red is there 10 times, but it must be 9 times"
+    );
+    fireEvent.click(screen.getByLabelText("Sticker 1: Red"));
+    paint("W");
+    click("Solve it");
+    await waitFor(
+      () => expect(screen.getByText(/^Next move 1 of/)).toBeInTheDocument(),
+      { timeout: 15_000 }
+    );
+    expect(document.body).toHaveTextContent(
+      "Hold your cube with green in front and yellow on top."
+    );
+    expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "computer" },
+    });
+    await waitFor(
+      () => expect(screen.getByText(/^Next move 1 of 8: R$/)).toBeVisible(),
+      { timeout: 15_000 }
+    );
+
+    // The colours are still there.
+    click("Change colours");
+    expect(
+      await screen.findByLabelText("White, 0 left", {}, { timeout: 5_000 })
+    ).toBeInTheDocument();
+  }, 40_000);
+
   it("shows the names that cubers use", async () => {
     openApp();
     await waitForMenu();

@@ -19,7 +19,13 @@ const getLayout = (playerEnabled, hasSidePanel) => {
   return playerEnabled ? "player" : undefined;
 };
 
-const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
+const CubeControls = ({
+  title,
+  options,
+  showSettings,
+  isOwnCube,
+  backToMainMenu,
+}) => (
   <>
     <TopBar title={title} onBack={backToMainMenu}>
       {options.playerEnabled && options.cubeSize > 2 && (
@@ -33,7 +39,11 @@ const CubeControls = ({ title, options, showSettings, backToMainMenu }) => (
         />
       )}
     </TopBar>
-    {options.playerEnabled ? <MovePlayer /> : <MoveStep />}
+    {options.playerEnabled ? (
+      <MovePlayer isOwnCube={isOwnCube} onChangeColours={backToMainMenu} />
+    ) : (
+      <MoveStep />
+    )}
   </>
 );
 
@@ -44,10 +54,12 @@ const CubeScreen = ({
   showLessons,
   showTrainer,
   showReview,
+  ownSetup,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
+  const [initialSetup] = useState(ownSetup);
   const [threeAppActions, setThreeAppActions] = useState(null);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -58,7 +70,12 @@ const CubeScreen = ({
     const start = async () => {
       try {
         await actions.init(containerRef.current);
-        if (isCurrent) setThreeAppActions(actions);
+        if (!isCurrent) return;
+        if (initialSetup !== undefined) {
+          actions.showSetup(initialSetup);
+          actions.solve();
+        }
+        setThreeAppActions(actions);
       } catch (error) {
         console.error("Failed to initialise the cube:", error);
         if (isCurrent) setHasFailed(true);
@@ -71,7 +88,7 @@ const CubeScreen = ({
       isCurrent = false;
       actions.dispose();
     };
-  }, [initialOptions]);
+  }, [initialOptions, initialSetup]);
 
   if (hasFailed) {
     return (
@@ -99,6 +116,7 @@ const CubeScreen = ({
               title={title}
               options={options}
               showSettings={showSettings}
+              isOwnCube={ownSetup !== undefined}
               backToMainMenu={backToMainMenu}
             />
           )}

@@ -21,6 +21,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 - **See what matters** — the pieces of each step light up, and arrows show the next turn, while the app turns the cube slowly. The camera goes to the side where it happens. In an exercise, the light bulb shows which ones come next, and with a second tap the next move.
 - **Recognise the case** — on the last layer, a small flat picture shows the top from above, with yellow bars or arrows, like the ones that cubers use everywhere. The lessons also say the real names, such as F2L, OLL and PLL.
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are.
+- **Solve your own cube** — type in the colours of a real 2x2 or 3x3. The app says kindly if something cannot be right, and then shows how to solve it, step by step.
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. For the 3×3 and the 2×2, choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
@@ -82,6 +83,7 @@ Then open the address that it shows.
 
 - [Lessons](docs/lessons.md) — how they are built, and how to add a step or a language
 - [Algorithm trainer](docs/trainer.md) — how it picks cases and measures time
+- [My own cube](docs/own-cube.md) — typing in the colours of a real cube, and what can be wrong with them
 - [Solve timer](docs/timer.md) — how it mixes, times and counts
 - [Step player](docs/step-player.md) — every control and keyboard shortcut
 - [Solving](docs/solving.md) — notation, and how each solver works

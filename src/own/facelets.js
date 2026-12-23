@@ -101,8 +101,7 @@ const isOdd = (order) =>
     2 ===
   1;
 
-const sumTwists = (pieces) =>
-  pieces.reduce((sum, { twist }) => sum + twist, 0);
+const sumTwists = (pieces) => pieces.reduce((sum, { twist }) => sum + twist, 0);
 
 // Without centres, one corner says how the cube is held.
 const findCentres = (stickers) =>
@@ -157,7 +156,10 @@ export const findProblem = (stickers, cubeSize) => {
 
   const unknown = pieces.flat().filter(({ piece }) => piece === null);
   if (unknown.length > 0) {
-    return { id: "noSuchPiece", spots: unknown.flatMap((place) => place.spots) };
+    return {
+      id: "noSuchPiece",
+      spots: unknown.flatMap((place) => place.spots),
+    };
   }
   const twice = pieces.flatMap(findTwice);
   if (twice.length > 0) return { id: "twice", spots: twice };

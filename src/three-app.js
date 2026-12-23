@@ -871,6 +871,14 @@ const threeApp = ({
     action();
   };
 
+  // Shows a cube mixed up by the setup, for the user to turn or to solve.
+  const showSetup = (setup) => {
+    player.cancel();
+    globals.cube = cubeMoves.makeCube(setup);
+    resetUiPieces(globals.cube);
+    loadPlayer([]);
+  };
+
   // Finds a solution for the cube as it is now.
   const solve = () => {
     if (globals.scrambleEnabled) return;
@@ -1453,6 +1461,7 @@ const threeApp = ({
     turn,
     solve,
     setSolveMethod,
+    showSetup,
     setTurnMode,
     play: watch(player.play),
     pause,

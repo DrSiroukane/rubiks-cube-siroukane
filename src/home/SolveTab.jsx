@@ -3,7 +3,14 @@ import { app } from "../lessons/words";
 import { StyledPuzzleHeader } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 
-const ICON_SIZES = { cube3: 3, cube2: 2, cube4: 4, cube5: 5, example: 3 };
+const ICON_SIZES = {
+  own: 3,
+  cube3: 3,
+  cube2: 2,
+  cube4: 4,
+  cube5: 5,
+  example: 3,
+};
 
 const SolveTab = ({ onOpenScreen }) =>
   Object.entries(ICON_SIZES).map(([id, size]) => (

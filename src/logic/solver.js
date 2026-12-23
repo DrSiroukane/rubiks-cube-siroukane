@@ -42,6 +42,9 @@ export const makeRandomScramble = async () => {
   return Cube.inverse(solve(Cube.random()));
 };
 
+// The stickers in the order of exportSolverFacelets.
+export const solveFacelets = (facelets) =>
+  solveState((Cube) => Cube.fromString(facelets));
+
 // Solves a cube without knowing how it was scrambled.
-export const solveCube = (cube) =>
-  solveState((Cube) => Cube.fromString(exportSolverFacelets(cube)));
+export const solveCube = (cube) => solveFacelets(exportSolverFacelets(cube));

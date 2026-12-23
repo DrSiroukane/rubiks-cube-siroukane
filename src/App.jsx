@@ -4,6 +4,8 @@ import HomeScreen from "./home/HomeScreen";
 import { getCubeSize } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
+import OwnCubeScreen from "./own/OwnCubeScreen";
+import { getOwnCube } from "./own/ownCube";
 import TimerScreen from "./timer/TimerScreen";
 import { useQueryParams } from "./useQueryParams";
 import { getWatchingSpeed } from "./watching";
@@ -20,6 +22,9 @@ const SCREENS = [
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4, hasPlayer: true },
   { id: "cube5", cubeSize: 5, hasPlayer: true },
+  { id: "own" },
+  { id: "own2", cubeSize: 2, hasPlayer: true, isOwn: true },
+  { id: "own3", cubeSize: 3, hasPlayer: true, isOwn: true },
   { id: "example", isExample: true },
 ];
 
@@ -57,6 +62,15 @@ const App = () => {
 
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
 
+  if (screen?.id === "own") {
+    return (
+      <OwnCubeScreen
+        onBack={closeScreen}
+        onOpenSolution={(cubeSize) => openScreen(`own${cubeSize}`)}
+      />
+    );
+  }
+
   return screen ? (
     <CubeScreen
       key={screen.id}
@@ -70,6 +84,7 @@ const App = () => {
       showLessons={Boolean(screen.hasLessons)}
       showTrainer={Boolean(screen.hasTrainer)}
       showReview={Boolean(screen.hasReview)}
+      ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
       backToMainMenu={closeScreen}
     />
   ) : (
