@@ -19,6 +19,7 @@ import {
   StyledControls,
   StyledPanel,
   StyledRow,
+  StyledStepInBar,
   StyledWords,
 } from "./Screen.styles";
 import SolutionGuide from "./SolutionGuide";
@@ -140,7 +141,7 @@ const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
 const StepButtons = ({ steps, step, doneSteps, onSelect }) => {
   const { lesson } = step;
   return (
-    <StyledSteps>
+    <StyledSteps data-steps>
       <Typography variant="caption">
         {ui.step(step.number, lesson.steps.length)}
       </Typography>
@@ -342,12 +343,14 @@ const LessonPanel = ({ onBack }) => {
             : hasMovesToWatch && <FocusButton />
         }
       >
-        <LessonPicker
-          levels={PUZZLE_LEVELS[settings.cubeSize]}
-          lessonId={lesson.id}
-          doneSteps={doneSteps}
-          onSelect={goToLesson}
-        />
+        <StyledStepInBar data-step={ui.step(step.number, lesson.steps.length)}>
+          <LessonPicker
+            levels={PUZZLE_LEVELS[settings.cubeSize]}
+            lessonId={lesson.id}
+            doneSteps={doneSteps}
+            onSelect={goToLesson}
+          />
+        </StyledStepInBar>
       </TopBar>
       <TurnMode
         mode={needsMiddle(lesson) ? "layers" : "faces"}

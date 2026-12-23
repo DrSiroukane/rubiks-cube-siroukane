@@ -52,7 +52,7 @@ export const StyledScreen = styled.div`
       grid-template:
         "cube bar" auto
         "cube panel" minmax(0, 1fr)
-        / minmax(0, 1fr) minmax(0, 28rem);
+        / minmax(0, 1fr) minmax(0, clamp(28rem, 100vw - 100vh, 40rem));
     }
   }
 
@@ -90,6 +90,31 @@ export const StyledTopBar = styled.header`
   > div {
     flex: 1;
     min-width: 0;
+  }
+
+  ${LOW} {
+    padding: 0 0.25rem;
+
+    .MuiIconButton-root {
+      padding: 0.5rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+`;
+
+// Says in the bar which step it is, where the row of the steps is out of sight.
+export const StyledStepInBar = styled.div`
+  display: flex;
+  align-items: center;
+
+  ${LOW} {
+    &::after {
+      content: attr(data-step);
+      flex-shrink: 0;
+      padding: 0 0.5rem;
+      font-size: 0.75rem;
+    }
   }
 `;
 
@@ -145,8 +170,23 @@ export const StyledWords = styled.div`
     flex-shrink: 0;
   }
 
+  /* The words come first, and the title is not much bigger than them. */
   ${LOW} {
-    min-height: 3rem;
+    gap: 0.25rem;
+
+    > [data-steps] {
+      order: 1;
+
+      /* The bar already says which step it is. */
+      > :first-child {
+        display: none;
+      }
+    }
+
+    > h1 {
+      font-size: 1.1rem;
+      line-height: 1.4;
+    }
   }
 `;
 
