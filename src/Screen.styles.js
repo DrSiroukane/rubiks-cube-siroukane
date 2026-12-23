@@ -4,6 +4,8 @@ import styled from "@emotion/styled";
 export const TOUCH = "@media (max-width: 800px), (pointer: coarse)";
 const NARROW = "@media (max-width: 800px)";
 export const LOW = "@media (max-height: 500px) and (orientation: landscape)";
+// A small phone, or one where the bar of the browser takes room.
+const SHORT = "@media (max-height: 600px) and (orientation: portrait)";
 
 // A cube, with a bar on top and maybe a panel with everything about the cube.
 export const StyledScreen = styled.div`
@@ -104,6 +106,18 @@ export const StyledPanel = styled.section`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  /* The row that stays at the bottom does not cover what has the focus. */
+  scroll-padding-bottom: 4rem;
+  /* A glow above that row as long as there is more behind it, like for the words. */
+  background:
+    linear-gradient(#000, #000) bottom / 100% 5.5rem no-repeat local,
+    linear-gradient(transparent, rgba(144, 202, 249, 0.45)) 0
+      calc(100% - 3rem) / 100% 1.25rem no-repeat scroll;
+
+  ${SHORT} {
+    padding-bottom: 0.25rem;
+    gap: 0.25rem;
+  }
 
   ${LOW} {
     padding: 0 0.5rem 0.25rem;
@@ -154,19 +168,50 @@ export const StyledControls = styled.div`
     overflow-y: auto;
   }
 
+  ${SHORT} {
+    gap: 0.25rem;
+  }
+
   ${LOW} {
     gap: 0.25rem;
   }
 `;
 
-// The rows at the bottom, next to each other if the screen is low and wide.
+// Stays at the bottom if there is no room for everything, and covers the rest.
+const AT_BOTTOM = `
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #000;
+  /* Also covers the edge of the panel below it. */
+  box-shadow: 0 1rem #000;
+`;
+
+// The rows at the bottom, next to each other if the screen is low and wide. The last
+// one always stays in reach.
 export const StyledButtonRows = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  /* The last row can only move up as far as the box that it is in. */
+  display: contents;
+
+  > div {
+    flex-shrink: 0;
+  }
+
+  > :last-child {
+    ${AT_BOTTOM}
+    flex-wrap: nowrap;
+
+    /* A long message takes two lines instead of pushing a button away. */
+    > :not(button) {
+      min-width: 0;
+      text-align: center;
+    }
+  }
 
   ${LOW} {
+    ${AT_BOTTOM}
+    width: 100%;
+    display: flex;
     flex-flow: row wrap;
     gap: 0.25rem;
 

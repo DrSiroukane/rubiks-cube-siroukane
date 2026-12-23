@@ -12,6 +12,7 @@ const PracticeStatus = ({ isDone, task = ui.yourTurn }) => (
       alignItems: "center",
       gap: 0.5,
       fontWeight: 500,
+      textWrap: "balance",
       color: isDone ? "success.light" : undefined,
       // There the words of the lesson need the room more.
       [LOW]: { display: isDone ? "flex" : "none" },
