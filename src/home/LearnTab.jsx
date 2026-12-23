@@ -27,6 +27,7 @@ import { getProgress, subscribeToProgress } from "../lessons/progress";
 import ReviewCard from "../trainer/ReviewCard";
 import { StyledPuzzleHeader } from "./Home.styles";
 import LessonPath from "./LessonPath";
+import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
 import RealName from "./RealName";
 
@@ -57,6 +58,7 @@ const ContinueCard = ({ lastStep, onOpenStep }) => {
         >
           {step ? app.continue : app.start}
         </Button>
+        <LastDays />
       </CardContent>
     </Card>
   );

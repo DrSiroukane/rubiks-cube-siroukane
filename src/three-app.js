@@ -28,6 +28,7 @@ import { createStickerSigns } from "./signs/stickerSigns";
 import { createTurnArrows } from "./turnArrows";
 import { createTurnClock } from "./turnClock";
 import { getSwipedTurn } from "./turnModes";
+import { playTurnSound } from "./turnSound";
 
 const url = new URL(document.location);
 const searchParams = url.searchParams;
@@ -650,7 +651,11 @@ const threeApp = ({
       const start = () =>
         animateMove(
           direction > 0 ? move : cubeMoves.getOppositeMove(move),
-          onDone
+          () => {
+            // Holding the cube in another way makes no sound.
+            if (!/^[xyz]/.test(cubeMoves.formatMove(move))) playTurnSound();
+            onDone();
+          }
         );
       if (direction > 0) lookRoundAt(index);
       return isLookingRound() ? waitForLook(start) : start();

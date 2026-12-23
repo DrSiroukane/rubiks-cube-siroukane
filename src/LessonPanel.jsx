@@ -30,6 +30,7 @@ import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
 import { TurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
+import { markPracticeDay } from "./home/practiceDays";
 import { findNames } from "./lessons/algorithmParts";
 import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
@@ -293,6 +294,8 @@ const LessonPanel = ({ onBack }) => {
   useEffect(() => {
     saveLastStep(step.key);
     if (isDone || isQuizDone || isWatched || isOnlyRead) markStepDone(step.key);
+    // Reading alone is not practice yet.
+    if (isDone || isQuizDone || isWatched) markPracticeDay();
   }, [step, isDone, isQuizDone, isWatched, isOnlyRead]);
 
   // Only for the cube that it was asked for.

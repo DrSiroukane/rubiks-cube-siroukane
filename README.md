@@ -26,8 +26,8 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. For the 3×3 and the 2×2, choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Choose your language** — English, French or Arabic, with the button at the top. The app starts in the language of your browser.
-- **Make it easy to read** — light or dark colours, or the same as your phone, larger text, and signs on the stickers for people who see some colours alike. The gear at the top has them all.
-- **Keep your place** — your progress is saved in the browser.
+- **Make it easy to read** — light or dark colours, or the same as your phone, larger text, and signs on the stickers for people who see some colours alike. The gear at the top has them all, and switches off the soft click of each turn.
+- **Keep your place** — your progress is saved in the browser. The app also counts your days of practice, and a day without the cube takes nothing away.
 
 It is made for phones first, and also works on a tablet or a computer. There is nothing to install and no account.
 

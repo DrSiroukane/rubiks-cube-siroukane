@@ -41,6 +41,10 @@ Who solves a whole cube without the light and without **Show me** gets a trophy 
 
 Your progress is saved in the browser. A step with moves gets a tick when you have watched all of them. Going straight to the last one does not count. A step that only has words gets it when you open it, and an exercise when you have solved it yourself. You can always go on without a tick. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
 
+## Days of practice
+
+An exercise, moves that were watched to the end, a case of the trainer or a solve with the timer make a day of practice. The Learn tab shows the number and the last seven days. It is not a streak that breaks: the number never goes down, and the words never say what was missed. After a long break they say that everything is still there. The browser only remembers the number and the last seven of these days (`src/home/practiceDays.js`).
+
 ## Files
 
 | File                            | Contents                                                        |

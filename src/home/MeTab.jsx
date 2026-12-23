@@ -23,6 +23,7 @@ import {
 } from "../trainer/trainerResults";
 import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
 import { StyledLicense } from "./Home.styles";
+import { clearPracticeDays } from "./practiceDays";
 
 const LevelProgress = ({ title, lessons, doneSteps }) => {
   const numSteps = lessons.flatMap(({ steps }) => steps).length;
@@ -45,6 +46,7 @@ const LevelProgress = ({ title, lessons, doneSteps }) => {
 const confirmAndClearProgress = () => {
   if (!window.confirm(ui.confirmClear)) return;
   clearProgress();
+  clearPracticeDays();
   clearTrainerResults();
   clearReviews();
   clearSolves();

@@ -196,6 +196,15 @@ export const ui = {
 
 export const app = {
   mainMenu: "Menu principal",
+  // Le nombre de jours d'entraînement, qui ne diminue jamais.
+  days: {
+    today: (count) => `Jour ${count} d'entraînement. Bravo !`,
+    notYet: (count) =>
+      `Déjà ${plural(count, "jour", "jours")} d'entraînement. Un exercice aujourd'hui, et tu en as un de plus.`,
+    welcomeBack: (count) =>
+      `Te revoilà ! Rien n'est perdu : tu as toujours ${plural(count, "jour", "jours")} d'entraînement.`,
+    lastDays: "Les sept derniers jours",
+  },
   settings: {
     title: "Réglages",
     close: "Fermer",
@@ -205,6 +214,7 @@ export const app = {
     textSize: "Taille du texte",
     textSizes: { normal: "Normale", large: "Grande", largest: "Très grande" },
     // For people who mix up some of the colours.
+    sound: "Un petit clic à chaque mouvement",
     signs: "Signes sur les autocollants",
     offOn: { off: "Non", on: "Oui" },
   },

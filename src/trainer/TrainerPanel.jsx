@@ -17,6 +17,7 @@ import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
 import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
+import { markPracticeDay } from "../home/practiceDays";
 import { review, trainer, ui } from "../lessons/words";
 import {
   getLayersOfStage,
@@ -77,6 +78,7 @@ const makeView = (isReview, previousCase) => {
 
 // Remembers how it went, and says so.
 const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
+  markPracticeDay();
   if (hadHelp) return { message: trainer.solvedAfterHelp };
   const count = countQuarterTurns(notations.join(" "));
   const needed = countQuarterTurns(cube.solution);

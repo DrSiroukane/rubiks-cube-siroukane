@@ -15,6 +15,7 @@ import {
   StyledTimer,
 } from "./Timer.styles";
 import { createSolveTimer } from "./solveTimer";
+import { markPracticeDay } from "../home/practiceDays";
 import { makeTimerScramble } from "./timerScramble";
 import {
   addSolve,
@@ -73,6 +74,7 @@ const TimerScreen = ({ onBack }) => {
       const time = timer.stop();
       if (time === null) return false;
       addSolve(time, scramble);
+      markPracticeDay();
       setHasSolved(true);
       setScramble(null);
       return true;

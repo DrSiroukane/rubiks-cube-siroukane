@@ -194,6 +194,14 @@ export const ui = {
 
 export const app = {
   mainMenu: "القائمة الرئيسية",
+  // عدد أيام التدريب، ولا ينقص أبدًا.
+  days: {
+    today: (count) => `أيام التدريب: ${count}. أحسنت اليوم!`,
+    notYet: (count) =>
+      `أيام التدريب حتى الآن: ${count}. تمرين واحد اليوم يضيف يومًا آخر.`,
+    welcomeBack: (count) => `أهلًا بعودتك! لم يضع شيء. أيام تدريبك: ${count}.`,
+    lastDays: "الأيام السبعة الأخيرة",
+  },
   settings: {
     title: "الإعدادات",
     close: "إغلاق",
@@ -203,6 +211,7 @@ export const app = {
     textSize: "حجم النص",
     textSizes: { normal: "عادي", large: "كبير", largest: "كبير جدًا" },
     // For people who mix up some of the colours.
+    sound: "نقرة خفيفة مع كل حركة",
     signs: "رموز على الملصقات",
     offOn: { off: "لا", on: "نعم" },
   },

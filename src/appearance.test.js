@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   chooseSigns,
+  chooseSound,
   chooseTextSize,
   chooseTheme,
   getAppearance,
@@ -39,6 +40,7 @@ describe("the appearance", () => {
       theme: "dark",
       textSize: "normal",
       hasSigns: false,
+      hasSound: true,
     });
     expect(getShownTheme()).toBe("dark");
   });
@@ -47,10 +49,12 @@ describe("the appearance", () => {
     chooseTheme("light");
     chooseTextSize("large");
     chooseSigns(true);
+    chooseSound(false);
     expect(JSON.parse(window.localStorage.getItem(KEY))).toEqual({
       theme: "light",
       textSize: "large",
       hasSigns: true,
+      hasSound: false,
     });
     expect(getShownTheme()).toBe("light");
   });
@@ -77,6 +81,7 @@ describe("the appearance", () => {
         theme: "dark",
         textSize: "normal",
         hasSigns: false,
+        hasSound: true,
       });
     }
   );

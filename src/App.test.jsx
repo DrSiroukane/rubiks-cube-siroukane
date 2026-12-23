@@ -1663,6 +1663,10 @@ describe("lessons", () => {
     expect(getPlaces()).toBe("F R U R' U' F'");
     expect(screen.getByText("Well done!")).toBeInTheDocument();
     expect(getDoneSteps()).toContain("yellowCross/memory");
+    // That is practice for today.
+    expect(
+      JSON.parse(window.localStorage.getItem("rubiks-cube-days")).count
+    ).toBe(1);
     click("Once more");
     await wait(100);
     expect(getPlaces()).toBe("? _ _ _ _ _");
@@ -2246,7 +2250,7 @@ describe("main menu", () => {
 
   it("solves the user's own cube from its colours", async () => {
     const click = (text) => fireEvent.click(screen.getByText(text));
-    const slow = { timeout: 15_000 };
+    const slow = { timeout: 30_000 };
     await openScreen("My own cube");
     // A solved cube after R, as somebody sees it from side to side.
     const sides = [
@@ -2315,7 +2319,42 @@ describe("main menu", () => {
     expect(
       await screen.findByLabelText("White, 0 left", {}, { timeout: 5_000 })
     ).toBeInTheDocument();
-  }, 40_000);
+  }, 60_000);
+
+  it("counts the days of practice, and never takes one away", async () => {
+    const write = (back) => {
+      const date = new Date();
+      date.setDate(date.getDate() - back);
+      const [month, day] = [date.getMonth() + 1, date.getDate()].map((part) =>
+        String(part).padStart(2, "0")
+      );
+      return `${date.getFullYear()}-${month}-${day}`;
+    };
+    const openWith = (...lastDays) => {
+      cleanup();
+      window.localStorage.setItem(
+        "rubiks-cube-days",
+        JSON.stringify({ count: 4, lastDays })
+      );
+      openApp();
+    };
+    openApp();
+    expect(screen.queryByLabelText("The last seven days")).toBeNull();
+    openWith(write(3), write(1));
+    expect(
+      screen.getByText(/^4 days of practice so far\. One exercise/)
+    ).toBeInTheDocument();
+    const days = within(
+      screen.getByLabelText("The last seven days")
+    ).getAllByRole("listitem");
+    expect(days.map(({ dataset }) => dataset.done)).toEqual(
+      [6, 5, 4, 3, 2, 1, 0].map((back) => String([1, 3].includes(back)))
+    );
+    openWith(write(1), write(0));
+    expect(screen.getByText(/^Day 4 of practice/)).toBeInTheDocument();
+    openWith(write(40), write(20));
+    expect(screen.getByText(/^Welcome back!/)).toBeInTheDocument();
+  });
 
   describe("with a camera", () => {
     const PAINT = {

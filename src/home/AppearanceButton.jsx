@@ -14,6 +14,7 @@ import {
   TEXT_SIZES,
   THEMES,
   chooseSigns,
+  chooseSound,
   chooseTextSize,
   chooseTheme,
   getAppearance,
@@ -23,6 +24,7 @@ import { app } from "../lessons/words";
 import { getPaint } from "../own/paint";
 import { SignOfButton } from "../signs/Sign";
 import { SIGNS } from "../signs/shapes";
+import { playTurnSound } from "../turnSound";
 import { StyledSettings, StyledSignSample } from "./Home.styles";
 
 const Choice = ({ title, options, names, value, onChange }) => (
@@ -55,7 +57,7 @@ const Choice = ({ title, options, names, value, onChange }) => (
 // What it changes can be seen at once behind it.
 const AppearanceButton = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, textSize, hasSigns } = useSyncExternalStore(
+  const { theme, textSize, hasSigns, hasSound } = useSyncExternalStore(
     subscribeToAppearance,
     getAppearance
   );
@@ -132,6 +134,17 @@ const AppearanceButton = () => {
               </span>
             ))}
           </StyledSignSample>
+          <Choice
+            title={words.sound}
+            options={["off", "on"]}
+            names={words.offOn}
+            value={hasSound ? "on" : "off"}
+            onChange={(option) => {
+              chooseSound(option === "on");
+              // To hear what it is like.
+              playTurnSound();
+            }}
+          />
         </StyledSettings>
       </Drawer>
     </>

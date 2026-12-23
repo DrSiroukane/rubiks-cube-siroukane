@@ -198,6 +198,15 @@ export const ui = {
 // Everything around the lessons.
 export const app = {
   mainMenu: "Main menu",
+  // How many days the learner practised. The number never goes down.
+  days: {
+    today: (count) => `Day ${count} of practice. Well done!`,
+    notYet: (count) =>
+      `${count} ${count === 1 ? "day" : "days"} of practice so far. One exercise today adds another.`,
+    welcomeBack: (count) =>
+      `Welcome back! Your ${count} ${count === 1 ? "day" : "days"} of practice ${count === 1 ? "is" : "are"} still here.`,
+    lastDays: "The last seven days",
+  },
   settings: {
     title: "Settings",
     close: "Close",
@@ -207,6 +216,7 @@ export const app = {
     textSize: "Text size",
     textSizes: { normal: "Normal", large: "Large", largest: "Very large" },
     // For people who mix up some of the colours.
+    sound: "A soft click with each turn",
     signs: "Signs on the stickers",
     offOn: { off: "Off", on: "On" },
   },

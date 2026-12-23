@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useThreeAppActions } from "./context";
 import { prefersLessMotion } from "./lessMotion";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
+import { setQuiet } from "./turnSound";
 
 // In milliseconds.
 const TIME_IN_GROUP = 150;
@@ -42,6 +43,11 @@ export const useDemo = ({ isEnabled, view, groups, note, playerState }) => {
     }, pause);
     return () => clearTimeout(timeoutId);
   }, [threeAppActions, isResting, position, total, pause]);
+
+  useEffect(() => {
+    setQuiet(isRunning);
+    return () => setQuiet(false);
+  }, [isRunning]);
 
   // The keys of the player also take over.
   useEffect(() => {

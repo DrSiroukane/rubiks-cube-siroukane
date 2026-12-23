@@ -105,3 +105,42 @@ export const StyledRealName = styled.span`
   font-size: 0.75rem;
   line-height: 1.5;
 `;
+
+// The last seven days, in one row.
+export const StyledDays = styled.div`
+  margin-top: 1rem;
+  text-align: center;
+
+  ol {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: min(0.5rem, 1.5vw);
+  }
+  li {
+    flex: 0 1 2rem;
+    min-width: 0;
+  }
+  span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--soft);
+    font-size: 0.8rem;
+  }
+  [data-done="true"] span {
+    background: #0b7a56;
+    color: #ffffff;
+  }
+  [aria-current] span {
+    border: 2px solid var(--accent);
+  }
+  svg {
+    font-size: 1.1rem;
+  }
+`;
