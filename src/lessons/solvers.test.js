@@ -199,6 +199,10 @@ describe("the short cross", () => {
   const scrambles = Array.from({ length: 60 }, () =>
     makeScramble().split(" ").slice(0, 25).join(" ")
   );
+  // Here, an edge that was down once left again.
+  scrambles.push(
+    "F' F2 U U B' F' L2 R2 B L2 L U' U U' U' D2 R R' R2 U D' R2 D' R B"
+  );
 
   it("takes about 6 moves, and never more than 8", () => {
     const lengths = scrambles.map(

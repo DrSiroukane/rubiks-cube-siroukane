@@ -85,11 +85,17 @@ const findLastTurns = (path, moves) =>
 
 const BACK_PLACE = PLACES.indexOf("DB");
 
-// How much of it happens where nobody can see it.
+// How much of it happens where nobody can see it. Each move counts on its own, so
+// that the rest of the best way is still the best one after a part of it. If not, an
+// edge that is down could leave again.
 const countHidden = (path, moves) =>
-  moves.filter((move) => move.startsWith("B")).length +
-  findLastTurns(path, moves).filter(
-    (index, edge) => index >= 0 && path[index + 1][edge] === BACK_PLACE
+  moves.filter(
+    (move, index) =>
+      move.startsWith("B") ||
+      (!move.startsWith("D") &&
+        path[index + 1].some(
+          (place, edge) => place === BACK_PLACE && path[index][edge] !== place
+        ))
   ).length;
 
 // Of all the shortest ways, the one that is the easiest to see.
