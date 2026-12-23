@@ -31,7 +31,9 @@ Each stage shows its goal, explains how to recognise each case, plays the moves 
 
 The cube shows what the words are about. While you read, the camera moves around it, and it looks from below if the step is about white. Short moves play over and over with a note for each part, until you touch the buttons of the player. The names of the colours have their own colour, and the words that a beginner has to learn are bold where a step uses them first. A blue glow under the text means that there is more to read. For people who ask their device for less motion, nothing moves by itself.
 
-Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. The list of lessons says how many exercises are left.
+Most lessons of Level 0 and Level 1 have a step with small questions, such as "Tap a corner" or "Tap the place where it belongs". You answer by tapping the cube, and dragging still looks around it. A wrong answer says what you tapped and what to look for. After two wrong answers, or with **Show me**, the right one lights up, and the question comes back at the end with another cube.
+
+Your progress is saved in the browser. A step gets a tick when you have read it or, for an exercise, when you have solved it yourself. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
 
 ## Files
 
@@ -73,14 +75,21 @@ Your progress is saved in the browser. A step gets a tick when you have read it 
 | `src/lessons/viewSide.js`       | Picks the side from which the cube is seen best                 |
 | `src/lessons/shortCross.js`     | The white cross in the fewest moves                             |
 | `src/lessons/markWords.js`      | Finds the colours and the words to learn in a text              |
+| `src/lessons/questions.js`      | The questions: which cube they need, and what is right          |
+| `src/lessons/questionCase.js`   | Makes a cube for a question                                     |
+| `src/lessons/enQuestions.js`    | The words of the questions, which belong to `en.js`             |
 | `src/useDemo.js`                | Plays short moves over and over                                 |
+| `src/useQuestion.js`            | Remembers the answer, and lights up the pieces                  |
+| `src/QuestionBox.jsx`           | Shows the question and what to know about the answer            |
+| `src/taps.js`                   | Tells a tap on the cube from a drag                             |
 | `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                 |
 
 ## Add a step
 
 1. Add the step to its lesson in `src/lessons/lessons.js`. `moves` is a list of parts to watch, `cases` is a list of algorithms to practise, and `mixedStage` starts from a random cube where only the earlier stages are done. `showPauses` tells the user how long they stopped between two moves. The app finds the pieces to light up by itself, among the stickers of `shown`. If it lights up the wrong ones, list the right ones in `focus`, or leave it empty (`[]`) for a step that solves nothing. `isDemo` plays the moves over and over, which is good for one or a few moves. `views` says where to look from in each part, and `tour` how the camera moves in a step without moves. The comment at the top of the file explains them all.
 2. Add its words to `src/lessons/en.js`, and to the other languages, under the same ids. Write moves between backticks. A step with `moves` needs one note for each part.
-3. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
+3. For a step with questions, list their ids in `questions`. The questions themselves are in `src/lessons/questions.js`: which cube they need, and which pieces are right. Their words are in `src/lessons/enQuestions.js`, and in the same file of the other languages.
+4. Run `npm test`. The tests check that every step has words, that its moves reach the goal, and that what the lessons say about the cube is true.
 
 ## How the 2×2 works
 
@@ -111,7 +120,7 @@ The app is in English, French and Arabic. Everything outside of `src/lessons` ge
 
 To add a language:
 
-1. Copy `en.js` and the eight files that belong to it, and translate the values. Moves stay the same, between backticks. `ar.js` and its files, for example, are the Arabic ones.
+1. Copy `en.js` and the nine files that belong to it, and translate the values. Moves stay the same, between backticks. `ar.js` and its files, for example, are the Arabic ones.
 2. Add the names of the colours and the words to learn to `markWords.js`, with all their forms.
 3. Add it to `LANGUAGES` in `words.js`. A language that is written from right to left needs `isRightToLeft`, which turns the whole layout around. Moves, times and the cube stay as they are, because they have their own `dir="ltr"`.
 4. Run `npm test`. `words.test.js` checks that no text is missing or still in English, and that every text has the same moves and numbers as the English one.

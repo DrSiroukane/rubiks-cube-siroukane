@@ -53,6 +53,13 @@ export const StyledNote = styled.div`
   padding: 0.25rem 0.75rem;
   min-height: 3rem;
   align-self: stretch;
+
+  &[data-status="right"] {
+    border-color: #30ff50;
+  }
+  &[data-status="wrong"] {
+    border-color: #ff6b5e;
+  }
 `;
 
 export const StyledStages = styled.ol`

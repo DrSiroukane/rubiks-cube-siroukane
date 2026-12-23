@@ -45,6 +45,7 @@ export let app;
 export let explanations;
 export let lessons;
 export let marks;
+export let questions;
 export let review;
 export let timer;
 export let trainer;
@@ -52,6 +53,7 @@ export let ui;
 
 export const loadWords = async (language) => {
   const words = await LANGUAGES[language].load();
-  ({ app, explanations, lessons, review, timer, trainer, ui } = words);
+  ({ app, explanations, lessons, questions, review, timer, trainer, ui } =
+    words);
   marks = MARKS[language];
 };

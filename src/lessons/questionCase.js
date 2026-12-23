@@ -1,0 +1,36 @@
+// Makes a cube for a question, and picks what the question is about.
+import { makeCase } from "./lessons.js";
+import { makeCube } from "../logic/moves3x3.js";
+import { QUESTIONS, findAnswers, viewPlaces } from "./questions.js";
+import { ALL_STICKERS } from "./stages.js";
+
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Gives a case like those of the other steps, with the question in it.
+export const makeQuestionCase = (step, id) => {
+  const {
+    mixedStage,
+    setups = [""],
+    canAsk,
+    letters,
+    shown = ALL_STICKERS,
+    maxAnswers = Infinity,
+  } = QUESTIONS[id];
+  for (;;) {
+    const { setup } = mixedStage
+      ? makeCase({ lesson: step.lesson, mixedStage })
+      : { setup: pickRandom(setups) };
+    const places = viewPlaces(makeCube(setup));
+    const asked = canAsk && pickRandom(places.filter(canAsk));
+    const question = { id, asked, letter: letters && pickRandom(letters) };
+    const numAnswers = findAnswers(question, places).length;
+    if ((!canAsk || asked) && numAnswers > 0 && numAnswers <= maxAnswers) {
+      return {
+        setup,
+        solution: "",
+        question,
+        shown: [...shown, ...(asked ? [asked.name] : [])],
+      };
+    }
+  }
+};

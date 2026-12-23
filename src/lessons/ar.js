@@ -5,6 +5,7 @@ import { bigLessons, makeBigExplanations } from "./arBig.js";
 import { hugeLessons, makeHugeExplanations } from "./arHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./arHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./arMini.js";
+import { makeQuestions, quiz } from "./arQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./arCorners.js";
 import { topCases, topExplanations, topLessons } from "./arWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./arWinter.js";
@@ -73,6 +74,16 @@ export const ui = {
     off: "أُوقف التلميح.",
   },
   withoutHint: "أحسنت! جرّب الآن مكعبًا آخر دون الضوء.",
+  question: {
+    left: (count) =>
+      count === 1 ? "السؤال الأخير" : `الأسئلة الباقية: ${count}`,
+    next: "السؤال التالي",
+    comesBack: "سيعود هذا السؤال في النهاية، مع مكعب آخر.",
+    shown: "الإجابة تضيء الآن بالأخضر. المسها.",
+    allDone: "أجبت عن كل الأسئلة. يمكنك أن تتابع!",
+    again: "ابدأ من جديد",
+    forTick: "أجب عن الكل لتحصل على ✓",
+  },
   middleNotNeeded: "لا تحتاج هنا إلى طبقات الوسط.",
   pauses: (count, time) => `الحركات: ${count} · أطول توقّف: ${time} ث`,
   makeTheseMoves: "قم بهذه الحركات:",
@@ -416,6 +427,8 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
+export const questions = makeQuestions(nameColours);
+
 export const explanations = {
   whiteBelow: () => "أمسك المكعب والأبيض في الأسفل والأصفر في الأعلى.",
 
@@ -670,6 +683,7 @@ export const lessons = {
         ],
         notes: ["أعد الأسفل إلى مكانه فتتطابق الجوانب. هذه طبقة محلولة."],
       },
+      quiz,
     },
   },
   moves: {
@@ -690,6 +704,7 @@ export const lessons = {
           "`B` هو الوجه الخلفي (back). أنت تنظر الآن من الخلف.",
         ],
       },
+      quiz,
       first: {
         title: "لفّتك الأولى",
         text: [
@@ -803,6 +818,7 @@ export const lessons = {
           "الأزرق في الخلف. أدر المكعب كله بالحركة `y` لتراه. هو فوق مركزه بالفعل، لذلك `R2` تنزله. ها هي علامة الزائد!",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب: أكمل علامة الزائد",
         text: [
@@ -884,6 +900,7 @@ export const lessons = {
           "الآن يتجه الأبيض إلى الأعلى، فقم بالحركات ثلاث مرات أخرى.",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب: زاوية واحدة",
         text: [
@@ -948,6 +965,7 @@ export const lessons = {
           "أعلاها برتقالي، إذن تذهب يمينًا. الآن هي محلولة.",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب: حافة واحدة",
         text: [
@@ -1049,6 +1067,7 @@ export const lessons = {
           "أدر الأعلى لتتطابق الجوانب.",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب",
         text: [
@@ -1093,6 +1112,7 @@ export const lessons = {
           "المرة الثانية تضع كل زاوية في مكانها.",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب",
         text: [
@@ -1153,6 +1173,7 @@ export const lessons = {
           "أدر الأعلى حتى يتطابق كل شيء.",
         ],
       },
+      quiz,
       practice: {
         title: "تدريب",
         text: [

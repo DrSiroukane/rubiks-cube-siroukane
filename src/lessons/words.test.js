@@ -45,6 +45,7 @@ const makeNotes = (id) =>
               pieces: pieces.slice(0, count),
               piece: pieces[count % 3],
               colour: "UDLRF"[count - 1],
+              letter: "UDLRFB"[is ? count : count - 1],
               numCentres: isOther ? 9 : 4,
               algorithm: is ? "u' R U R' u" : "d R U R' d'",
               joined: pieces.map((piece, index) => ({
@@ -65,7 +66,9 @@ const makeNotes = (id) =>
   );
 
 const getTexts = (words, group, id) => {
-  if (group !== "explanations") return NUMBERS.map((args) => words(...args));
+  if (group !== "explanations" && group !== "questions") {
+    return NUMBERS.map((args) => words(...args));
+  }
   return makeNotes(id).map((note) => words(note));
 };
 

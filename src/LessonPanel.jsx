@@ -13,6 +13,7 @@ import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PauseMeter from "./PauseMeter";
 import PlayerControls from "./PlayerControls";
 import PracticeStatus from "./PracticeStatus";
+import QuestionBox from "./QuestionBox";
 import {
   StyledButtonRows,
   StyledControls,
@@ -31,6 +32,7 @@ import {
   PUZZLE_LEVELS,
   getPuzzleSteps,
   getStageLayers,
+  isExercise,
   isGoalReached,
   isLessonDone,
   isPractice,
@@ -39,6 +41,7 @@ import {
   solveFrom,
 } from "./lessons/lessons";
 import { getGroupIndex } from "./lessons/moveGroups";
+import { makeQuestionCase } from "./lessons/questionCase";
 import {
   getProgress,
   markStepDone,
@@ -61,6 +64,7 @@ import {
 import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
 import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
+import { useQuestion } from "./useQuestion";
 
 const STAGES_BY_LEVEL = {
   2: FAST_STAGES,
@@ -78,11 +82,19 @@ const LEVEL_WITH_HINTS = 1;
 
 // What the panel is about. Beginners start an exercise with the light on, to get used
 // to what they have to look at. When they have solved it once, they try without it.
-const makeView = (steps, stepIndex, previousCase) => {
+const makeView = (
+  steps,
+  stepIndex,
+  { previousCase, questions = steps[stepIndex].questions } = {}
+) => {
   const step = steps[stepIndex];
   return {
     stepIndex,
-    currentCase: makeCase(step, previousCase),
+    // The first one is asked now.
+    questions,
+    currentCase: questions
+      ? makeQuestionCase(step, questions[0])
+      : makeCase(step, previousCase),
     isShowingMoves: false,
     startsWithHint:
       step.lesson.level === LEVEL_WITH_HINTS &&
@@ -204,7 +216,8 @@ const LessonPanel = ({ onBack }) => {
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
-  const isStill = !isYourTurn && !hasMovesToWatch;
+  const { question } = currentCase;
+  const isStill = !isYourTurn && !hasMovesToWatch && !question;
   const tour = isStill ? (step.tour ?? "sway") : undefined;
   const isDone =
     isYourTurn &&
@@ -220,19 +233,25 @@ const LessonPanel = ({ onBack }) => {
       setup: currentCase.setup,
       moves: isYourTurn ? "" : currentCase.solution,
       parts: isYourTurn ? [] : currentCase.parts,
-      isStickerShown: makeStickerFilter(step.shown),
+      isStickerShown: makeStickerFilter(currentCase.shown ?? step.shown),
       isFromBelow: step.view === "below",
       tour,
       // Only look around while watching, so that a swipe cannot spoil the moves.
       canSwipe: isYourTurn,
+      canTap: Boolean(question),
     });
-  }, [threeAppActions, view, currentCase, isYourTurn, step, tour]);
+  }, [threeAppActions, view, currentCase, isYourTurn, step, tour, question]);
+
+  // After the cube is shown, as this lights up its pieces.
+  const answer = useQuestion({ view, question });
+  const isQuizDone =
+    answer.isRight && !answer.hadHelp && view.questions.length === 1;
 
   // Reading a step is enough, but an exercise must be solved.
   useEffect(() => {
     saveLastStep(step.key);
-    if (isDone || !isPractice(step)) markStepDone(step.key);
-  }, [step, isDone]);
+    if (isDone || isQuizDone || !isExercise(step)) markStepDone(step.key);
+  }, [step, isDone, isQuizDone]);
 
   // Only for the cube that it was asked for.
   const hintKey = `${step.key} ${currentCase.setup}`;
@@ -260,7 +279,15 @@ const LessonPanel = ({ onBack }) => {
   const goToLesson = (id) =>
     goToStep(steps.findIndex((candidate) => candidate.lesson.id === id));
 
-  const tryAnother = () => setView(makeView(steps, stepIndex, currentCase));
+  const tryAnother = () =>
+    setView(makeView(steps, stepIndex, { previousCase: currentCase }));
+
+  // A question that was not right at once comes back at the end.
+  const askNext = () => {
+    const [asked, ...others] = view.questions;
+    const questions = answer.hadHelp ? [...others, asked] : others;
+    setView(makeView(steps, stepIndex, { questions }));
+  };
 
   const tryMyself = () => setView({ ...view, isShowingMoves: false });
 
@@ -360,6 +387,15 @@ const LessonPanel = ({ onBack }) => {
               </StyledLessonText>
             </StyledNote>
           )}
+          {question && (
+            <QuestionBox
+              question={question}
+              answer={answer}
+              numLeft={view.questions.length}
+              onNext={askNext}
+              onStartAgain={() => goToStep(stepIndex)}
+            />
+          )}
           {playerState.solutionParts.length > 0 && (
             <SolutionGuide playerState={playerState} />
           )}
@@ -432,6 +468,16 @@ const LessonPanel = ({ onBack }) => {
                   isDone={isDone}
                   task={
                     doneSteps.includes(step.key) ? ui.yourTurn : ui.solveForTick
+                  }
+                />
+              )}
+              {question && (
+                <PracticeStatus
+                  isDone={isQuizDone}
+                  task={
+                    doneSteps.includes(step.key)
+                      ? ui.yourTurn
+                      : ui.question.forTick
                   }
                 />
               )}

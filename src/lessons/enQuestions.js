@@ -1,0 +1,143 @@
+// The English words of the questions, which belong to en.js. The wrong answers get
+// how many stickers the tapped piece has, to say what it is.
+export const quiz = {
+  title: "Can you find it?",
+  text: [
+    "Answer by tapping the cube. Drag it to look at the other sides. Take your time: a wrong answer does no harm.",
+  ],
+};
+
+const KINDS = {
+  1: "That is a centre: it has 1 sticker.",
+  2: "That is an edge: it has 2 stickers.",
+  3: "That is a corner: it has 3 stickers.",
+};
+
+const MEANINGS = {
+  R: "right",
+  L: "left",
+  U: "up",
+  D: "down",
+  F: "front",
+  B: "back",
+};
+
+const sayKind = ({ count }) => KINDS[count];
+
+export const makeQuestions = (nameColours) => {
+  const betweenCentres = ({ piece }) =>
+    `Not there. Its colours are ${nameColours(piece)}. Find the centres with those colours: its place is between them.`;
+
+  return {
+    corner: {
+      ask: "Tap a corner.",
+      right: "Right! A corner has 3 stickers.",
+      wrong: sayKind,
+    },
+    edge: {
+      ask: "Tap an edge.",
+      right: "Right! An edge has 2 stickers.",
+      wrong: sayKind,
+    },
+    centre: {
+      ask: "Tap a centre.",
+      right:
+        "Right! A centre has 1 sticker, and it never goes to another place.",
+      wrong: sayKind,
+    },
+    topLayer: {
+      ask: "Tap a piece of the top layer.",
+      right: "Right! The top layer is the one with the yellow centre.",
+      wrong:
+        "That piece is lower. Find the yellow centre, and tap a piece next to it.",
+    },
+    edgePlace: {
+      ask: ({ piece }) =>
+        `The ${nameColours(piece)} edge lights up. Tap the place where it belongs.`,
+      right: "Right! It belongs between the two centres of its colours.",
+      wrong: betweenCentres,
+    },
+    letter: {
+      ask: ({ letter }) =>
+        `Tap the face that \`${letter}\` turns. If you cannot see it, drag the cube.`,
+      right: ({ letter }) =>
+        `Right! \`${letter}\` is short for ${MEANINGS[letter]}.`,
+      wrong: ({ letter }) =>
+        `Not that face. \`${letter}\` is short for ${MEANINGS[letter]}.`,
+    },
+    whiteEdge: {
+      ask: "Tap an edge with white on it.",
+      right: "Right! That is one of the four white edges.",
+      wrong: ({ count }) =>
+        count === 2
+          ? "That is an edge, but it has no white."
+          : `${KINDS[count]} Look for white on an edge.`,
+    },
+    flippedPetal: {
+      ask: "One white edge in the top layer is flipped. Tap it.",
+      right:
+        "Right! Its white sticker faces the side, so it is not a petal yet.",
+      wrong:
+        "Not that one. Look for an edge in the top layer with white on its side, not on top.",
+    },
+    petal: {
+      ask: "One petal is already above its own centre. Tap it.",
+      right:
+        "Right! Its side colour matches the centre below it. Now that face can turn twice.",
+      wrong:
+        "Not that one. Compare the side colour of each petal with the centre below it. Drag the cube to see all four.",
+    },
+    whiteCorner: {
+      ask: "Tap a white corner in the top layer.",
+      right: "Right! You can put that corner in its place.",
+      wrong: ({ count }) =>
+        count === 3
+          ? "That corner has no white, or it is not in the top layer."
+          : `${KINDS[count]} Look for white on a corner.`,
+    },
+    cornerPlace: {
+      ask: ({ piece }) =>
+        `The ${nameColours(piece)} corner lights up. Tap the place where it belongs.`,
+      right:
+        "Right! White goes below, and the other two colours match the centres on the sides.",
+      wrong:
+        "Not there. White belongs below. Look at the other two colours, and find the place between those two centres.",
+    },
+    noYellow: {
+      ask: "Tap an edge in the top layer without yellow.",
+      right: "Right! That edge belongs in the middle layer.",
+      wrong:
+        "Not that one. Look at the edges in the top layer. Both stickers count: the one on top and the one on the side.",
+    },
+    middlePlace: {
+      ask: ({ piece }) =>
+        `The ${nameColours(piece)} edge lights up. Tap the place where it belongs.`,
+      right: "Right! It belongs in the middle layer, between its two centres.",
+      wrong: betweenCentres,
+    },
+    matchingEdge: {
+      ask: "Tap an edge in the top layer that matches the centre below it.",
+      right: "Right! Its side colour is the same as that centre.",
+      wrong:
+        "Not that one. Compare the side colour of each edge on top with the centre below it.",
+    },
+    placedCorner: {
+      ask: "One yellow corner is already in its own place. Tap it.",
+      right: "Right! It is between the centres of its colours.",
+      wrong:
+        "Not that one. The three colours of the corner must be those of the three faces around it, even if it is twisted.",
+    },
+    twistedCorner: {
+      ask: "Tap a corner that is still twisted.",
+      right: "Right! Its yellow sticker is not on top.",
+      wrong:
+        "Not that one. Look at the corners on top: on a twisted one, yellow faces the side.",
+    },
+    workingCorner: {
+      ask: "Where do you hold a twisted corner for `R' D' R D`? Tap that place.",
+      right:
+        "Right! On top, in front on the right. For the next corner, you turn only the top.",
+      wrong: "Not there. It is in the top layer, near your right hand.",
+    },
+  };
+};

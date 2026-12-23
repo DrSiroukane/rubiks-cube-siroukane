@@ -3,6 +3,7 @@ import {
   ADD_CORNER_PIECE,
   CORNER_CYCLE,
   CORNER_TWIST,
+  DAISY,
   FLIP_EDGE,
   FLIP_OUTER_PARTS,
   INSERT_CORNER_PIECE,
@@ -77,6 +78,7 @@ import {
 //   cube made by "end".
 // - cases: algorithms to practise. The cube starts as each of them would solve it.
 // - mixedStage: a stage to practise from a random cube with the earlier ones done.
+// - questions: ids of what to ask about the cube, which are in questions.js.
 // - none of these: a cube to look at, made by "setup".
 //
 // isDemo plays the moves over and over until the user takes over.
@@ -99,7 +101,6 @@ const FOUR_TWISTS = `${TWO_TWISTS} ${TWO_TWISTS}`;
 
 const repeat = (algorithm, count) => Array(count).fill(algorithm);
 
-const DAISY = "F2 R2 B2 L2";
 const BELOW = "below";
 
 // Most lessons are named after the stage that they teach.
@@ -980,6 +981,10 @@ export const LESSONS = [
         view: BELOW,
         moves: ["D'"],
       },
+      {
+        id: "quiz",
+        questions: ["corner", "edge", "centre", "topLayer", "edgePlace"],
+      },
     ],
   },
   {
@@ -994,6 +999,7 @@ export const LESSONS = [
         moves: ["R", "L", "U", "D", "F", "B"],
         views: ["R", "L", "U", "D", "F", "B"],
       },
+      { id: "quiz", questions: ["sideLetter", "frontLetter", "hiddenLetter"] },
       {
         id: "first",
         goal: SOLVED,
@@ -1046,6 +1052,7 @@ export const LESSONS = [
       end: "y",
       moves: ["U' R2", "U2 F2", "U' L2", "y R2"],
     },
+    { id: "quiz", questions: ["whiteEdge", "flippedPetal", "petal"] },
     { id: "practice", cases: ["U F2", "R2 U' F2", "U' R2 U2 F2", "U2 L2 F2"] },
   ]),
   makeStageLesson("corners", [
@@ -1062,6 +1069,7 @@ export const LESSONS = [
     { id: "threeTimes", moves: repeat(REPEATED, 3) },
     { id: "fiveTimes", moves: repeat(REPEATED, 5) },
     { id: "stuck", moves: [REPEATED, repeat(REPEATED, 3).join(" ")] },
+    { id: "quiz", questions: ["whiteCorner", "cornerPlace", "cornerPlace"] },
     {
       id: "practice",
       cases: [
@@ -1086,6 +1094,7 @@ export const LESSONS = [
     { id: "right", moves: ["U R U' R'", "U' F' U F"] },
     { id: "left", moves: ["U' L' U L", "U F U' F'"] },
     { id: "stuck", moves: [MIDDLE_RIGHT, "U2", MIDDLE_RIGHT] },
+    { id: "quiz", questions: ["noYellow", "middlePlace", "noYellow"] },
     {
       id: "practice",
       cases: [
@@ -1118,6 +1127,7 @@ export const LESSONS = [
       id: "opposite",
       moves: [YELLOW_EDGE, "U2", "y", YELLOW_EDGE, "U"],
     },
+    { id: "quiz", questions: ["matchingEdge", "matchingEdge"] },
     {
       id: "practice",
       cases: [
@@ -1133,6 +1143,7 @@ export const LESSONS = [
     [
       { id: "cycle", moves: [CORNER_CYCLE] },
       { id: "twice", moves: repeat(CORNER_CYCLE, 2) },
+      { id: "quiz", questions: ["placedCorner", "placedCorner"] },
       {
         id: "practice",
         cases: [
@@ -1156,6 +1167,7 @@ export const LESSONS = [
         id: "three",
         moves: [TWO_TWISTS, "U", TWO_TWISTS, "U", TWO_TWISTS, "U2"],
       },
+      { id: "quiz", questions: ["twistedCorner", "workingCorner"] },
       {
         id: "practice",
         cases: TWISTED_CASES,
@@ -1639,7 +1651,7 @@ export const countExercisesLeft = (lesson, doneSteps) => {
   const steps = STEPS.filter(
     (step) => step.lesson === lesson && !doneSteps.includes(step.key)
   );
-  return steps.every(isPractice) ? steps.length : 0;
+  return steps.every(isExercise) ? steps.length : 0;
 };
 
 // Where to go on with a lesson, or its first step if everything is done.
@@ -1650,6 +1662,9 @@ export const getNextStep = (lesson, doneSteps) => {
 
 export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);
+
+// Reading these is not enough for a tick.
+export const isExercise = (step) => isPractice(step) || Boolean(step.questions);
 
 export const isGoalReached = (goal, cube) =>
   goal === SOLVED

@@ -6,6 +6,7 @@ import { bigLessons, makeBigExplanations } from "./enBig.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
+import { makeQuestions, quiz } from "./enQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./enWinter.js";
@@ -72,6 +73,17 @@ export const ui = {
   },
   // When an exercise was solved with the light on.
   withoutHint: "Well done! Now try another one without the light.",
+  question: {
+    left: (count) =>
+      count === 1 ? "The last question" : `${count} questions to go`,
+    next: "Next question",
+    // After a wrong answer.
+    comesBack: "This question comes back at the end, with another cube.",
+    shown: "The answer now lights up in green. Tap it.",
+    allDone: "All answered. You are ready to go on!",
+    again: "Start again",
+    forTick: "Answer all to get the ✓",
+  },
   middleNotNeeded: "You do not need the middle layers here.",
   pauses: (count, time) =>
     `${count} ${count === 1 ? "move" : "moves"} · Longest pause: ${time} s`,
@@ -425,6 +437,8 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
+export const questions = makeQuestions(nameColours);
+
 export const explanations = {
   whiteBelow: () => "Hold the cube with white below and yellow on top.",
 
@@ -684,6 +698,7 @@ export const lessons = {
           "Turn the bottom back and the sides match. That is a solved layer.",
         ],
       },
+      quiz,
     },
   },
   moves: {
@@ -704,6 +719,7 @@ export const lessons = {
           "`B` is the back face. Now you look from behind.",
         ],
       },
+      quiz,
       first: {
         title: "Your first turn",
         text: [
@@ -819,6 +835,7 @@ export const lessons = {
           "Blue is at the back. Turn the whole cube with `y` to see it. It is already above its centre, so `R2` sends it down. That makes the cross!",
         ],
       },
+      quiz,
       practice: {
         title: "Practise: finish the cross",
         text: [
@@ -900,6 +917,7 @@ export const lessons = {
           "Now white faces up, so do the moves three more times.",
         ],
       },
+      quiz,
       practice: {
         title: "Practise: one corner",
         text: [
@@ -966,6 +984,7 @@ export const lessons = {
           "The top is orange, so it goes right. Now it is solved.",
         ],
       },
+      quiz,
       practice: {
         title: "Practise: one edge",
         text: [
@@ -1074,6 +1093,7 @@ export const lessons = {
           "Turn the top to match the sides.",
         ],
       },
+      quiz,
       practice: {
         title: "Practise",
         text: [
@@ -1118,6 +1138,7 @@ export const lessons = {
           "The second time puts every corner in its place.",
         ],
       },
+      quiz,
       practice: {
         title: "Practise",
         text: [
@@ -1178,6 +1199,7 @@ export const lessons = {
           "Turn the top until it matches.",
         ],
       },
+      quiz,
       practice: {
         title: "Practise",
         text: [

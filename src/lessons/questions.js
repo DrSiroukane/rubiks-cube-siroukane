@@ -1,0 +1,168 @@
+// Questions that the learner answers by tapping a piece of the cube. Their words are
+// in enQuestions.js, under the same ids.
+//
+// Every question has:
+// - isAnswer: whether a tap is right. It gets the tapped piece, with its name and
+//   place in the letters of the faces, and the face that was tapped.
+// It can also have:
+// - mixedStage: a random cube with the earlier stages done.
+// - setups: other cubes to choose from. Without both, the cube is solved.
+// - canAsk: which pieces the question can be about. One of them lights up.
+// - letters: one of them is in the question.
+// - shown: the stickers that keep their colour, if not all of them. The asked piece
+//   is always shown.
+// - maxAnswers: a cube with more right pieces than this would be too easy.
+// - words: the words to use, if they are not under the id of the question.
+import { DAISY } from "./algorithms.js";
+import {
+  CENTRES,
+  WHITE_EDGES,
+  YELLOW_EDGES,
+  getPieceName,
+  getStage,
+  getStickerFaces,
+  sortLetters,
+} from "./stages.js";
+
+const isCentre = ({ name }) => name.length === 1;
+const isEdge = ({ name }) => name.length === 2;
+const isCorner = ({ name }) => name.length === 3;
+const isWhite = ({ name }) => name.includes("D");
+const isYellow = ({ name }) => name.includes("U");
+const isOnTop = ({ place }) => place.includes("U");
+const isInPlace = ({ name, place }) => name === place;
+const isBelongingTo = (tapped, asked) => tapped.place === asked.name;
+
+// The front, the right and the top can be seen without turning the cube.
+const isInSight = ({ place }) => /[UFR]/.test(place);
+
+const isSolved = ({ faces }) =>
+  Object.entries(faces).every(([letter, face]) => letter === face);
+
+const isPetal = (piece) =>
+  isEdge(piece) && isWhite(piece) && piece.faces.D === "U";
+
+const sideMatches = ({ name, faces }) => {
+  const side = name.replace(/[UD]/, "");
+  return faces[side] === side;
+};
+
+const makeLetterQuestion = (letters) => ({
+  words: "letter",
+  letters,
+  isAnswer: ({ face }, { letter }) => face === letter,
+});
+
+const FLIPPED_PETAL = `${DAISY} R' F'`;
+
+export const QUESTIONS = {
+  corner: { mixedStage: "cross", isAnswer: isCorner },
+  edge: { mixedStage: "cross", isAnswer: isEdge },
+  centre: { mixedStage: "cross", isAnswer: isCentre },
+  topLayer: { mixedStage: "cross", isAnswer: isOnTop },
+  edgePlace: {
+    mixedStage: "cross",
+    shown: CENTRES,
+    canAsk: (piece) => isEdge(piece) && !isInPlace(piece) && isInSight(piece),
+    isAnswer: isBelongingTo,
+  },
+
+  sideLetter: makeLetterQuestion(["R", "L"]),
+  frontLetter: makeLetterQuestion(["U", "F"]),
+  hiddenLetter: makeLetterQuestion(["D", "B"]),
+
+  whiteEdge: {
+    mixedStage: "cross",
+    isAnswer: (piece) => isEdge(piece) && isWhite(piece),
+  },
+  flippedPetal: {
+    setups: ["", "y", "y'", "y2"].map(
+      (turn) => `${turn} ${FLIPPED_PETAL} ${turn.replace(/^y$/, "y'")}`
+    ),
+    shown: [...CENTRES, ...WHITE_EDGES],
+    isAnswer: (piece) =>
+      isEdge(piece) && isWhite(piece) && isOnTop(piece) && !isPetal(piece),
+  },
+  petal: {
+    // Only one petal is above its own centre.
+    setups: [
+      "L2 B2 U' B2 R2 U2 F2",
+      "F2 U R2 B2 U L2",
+      "R2 U' L2 F2 U' B2",
+      "U' R2 B2 U L2 U2 F2",
+      "U' L2 U L2 F2 R2 U B2",
+      "R2 F2 U B2 U F2 U L2",
+    ],
+    shown: [...CENTRES, ...WHITE_EDGES],
+    isAnswer: (piece) => isPetal(piece) && sideMatches(piece),
+  },
+
+  whiteCorner: {
+    mixedStage: "corners",
+    isAnswer: (piece) => isCorner(piece) && isWhite(piece) && isOnTop(piece),
+  },
+  cornerPlace: {
+    mixedStage: "corners",
+    shown: getStage("cross").shown,
+    canAsk: (piece) =>
+      isCorner(piece) && isWhite(piece) && isOnTop(piece) && isInSight(piece),
+    isAnswer: isBelongingTo,
+  },
+
+  noYellow: {
+    mixedStage: "middle",
+    maxAnswers: 3,
+    isAnswer: (piece) => isEdge(piece) && isOnTop(piece) && !isYellow(piece),
+  },
+  middlePlace: {
+    mixedStage: "middle",
+    shown: getStage("corners").shown,
+    canAsk: (piece) => isEdge(piece) && isOnTop(piece) && !isYellow(piece),
+    isAnswer: isBelongingTo,
+  },
+
+  matchingEdge: {
+    mixedStage: "yellowEdges",
+    shown: getStage("yellowEdges").shown,
+    maxAnswers: 2,
+    isAnswer: (piece) => YELLOW_EDGES.includes(piece.name) && isSolved(piece),
+  },
+
+  placedCorner: {
+    mixedStage: "placeCorners",
+    maxAnswers: 1,
+    isAnswer: (piece) => isCorner(piece) && isYellow(piece) && isInPlace(piece),
+  },
+
+  twistedCorner: {
+    mixedStage: "twistCorners",
+    maxAnswers: 3,
+    isAnswer: (piece) => isCorner(piece) && !isSolved(piece),
+  },
+  workingCorner: {
+    mixedStage: "twistCorners",
+    isAnswer: ({ place }) => place === sortLetters("UFR"),
+  },
+};
+
+// Where each piece of a cube is, and what is on it.
+export const viewPlaces = (cube) =>
+  cube.map((piece) => {
+    const faces = getStickerFaces(piece);
+    return {
+      id: piece.id,
+      name: getPieceName(piece),
+      place: sortLetters(Object.values(faces)),
+      faces,
+    };
+  });
+
+export const isAnswer = ({ id, letter, asked }, tapped) =>
+  QUESTIONS[id].isAnswer(tapped, { ...asked, letter });
+
+// All the pieces that would be right. Any sticker of the right face would do, so for
+// that the centre stands for the whole face.
+export const findAnswers = (question, places) =>
+  places.filter((piece) =>
+    question.letter ? piece.name === question.letter : isAnswer(question, piece)
+  );

@@ -9,14 +9,14 @@ import {
   Typography,
 } from "@mui/material";
 import { app, lessons as lessonTexts, ui } from "../lessons/words";
-import { LEVELS, STEPS, isPractice } from "../lessons/lessons";
+import { LEVELS, STEPS, isExercise } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import TimerCard from "../timer/TimerCard";
 import TrainerCard from "../trainer/TrainerCard";
 import { chooseCubeSize } from "../trainer/trainerResults";
 import StepRow from "./StepRow";
 
-const EXERCISES = STEPS.filter(isPractice);
+const EXERCISES = STEPS.filter(isExercise);
 
 const LevelExercises = ({ title, steps, doneSteps, isOpen, onOpenStep }) => (
   <Accordion defaultExpanded={isOpen} disableGutters elevation={0}>

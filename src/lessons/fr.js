@@ -5,6 +5,7 @@ import { bigLessons, makeBigExplanations } from "./frBig.js";
 import { hugeLessons, makeHugeExplanations } from "./frHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./frHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./frMini.js";
+import { makeQuestions, quiz } from "./frQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./frCorners.js";
 import { topCases, topExplanations, topLessons } from "./frWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./frWinter.js";
@@ -73,6 +74,16 @@ export const ui = {
     off: "L'indice est désactivé.",
   },
   withoutHint: "Bravo ! Essaie maintenant un autre cube sans la lumière.",
+  question: {
+    left: (count) =>
+      count === 1 ? "Dernière question" : `Encore ${count} questions`,
+    next: "Question suivante",
+    comesBack: "Cette question revient à la fin, avec un autre cube.",
+    shown: "La réponse s'allume en vert. Touche-la.",
+    allDone: "Tout est juste. Tu peux continuer !",
+    again: "Recommencer",
+    forTick: "Réponds à tout : ✓",
+  },
   middleNotNeeded: "Ici, tu n'as pas besoin des tranches du milieu.",
   pauses: (count, time) =>
     `${plural(count, "mouvement", "mouvements")} · Plus longue pause : ${time} s`,
@@ -437,6 +448,8 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
+export const questions = makeQuestions(nameColours);
+
 export const explanations = {
   whiteBelow: () => "Tiens le cube avec le blanc en bas et le jaune en haut.",
 
@@ -697,6 +710,7 @@ export const lessons = {
           "Remets le bas en place et les côtés correspondent. Voilà un étage résolu.",
         ],
       },
+      quiz,
     },
   },
   moves: {
@@ -717,6 +731,7 @@ export const lessons = {
           "`B` est la face arrière (back). Là, tu regardes de derrière.",
         ],
       },
+      quiz,
       first: {
         title: "Ton premier mouvement",
         text: [
@@ -832,6 +847,7 @@ export const lessons = {
           "Le bleu est derrière. Tourne tout le cube avec `y` pour le voir. Il est déjà au-dessus de son centre, donc `R2` le descend. Et voilà la croix !",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement : finir la croix",
         text: [
@@ -917,6 +933,7 @@ export const lessons = {
           "Maintenant le blanc est en haut, donc fais les mouvements encore trois fois.",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement : un coin",
         text: [
@@ -983,6 +1000,7 @@ export const lessons = {
           "Le dessus est orange, donc elle va à droite. Maintenant elle est résolue.",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement : une arête",
         text: [
@@ -1091,6 +1109,7 @@ export const lessons = {
           "Tourne le haut pour aligner les côtés.",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement",
         text: [
@@ -1135,6 +1154,7 @@ export const lessons = {
           "La deuxième fois met chaque coin à sa place.",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement",
         text: [
@@ -1195,6 +1215,7 @@ export const lessons = {
           "Tourne le haut jusqu'à ce que tout corresponde.",
         ],
       },
+      quiz,
       practice: {
         title: "Entraînement",
         text: [

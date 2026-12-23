@@ -1,6 +1,7 @@
 // The algorithms that the lessons teach and the solvers use.
 
 // Level 1
+export const DAISY = "F2 R2 B2 L2";
 export const REPEATED = "R U R' U'";
 export const MIDDLE_RIGHT = "U R U' R' U' F' U F";
 export const MIDDLE_LEFT = "U' L' U L U F U' F'";

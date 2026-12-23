@@ -11,7 +11,8 @@ import { solveHugeYau } from "./lessons/hugeYauSolver";
 import { solveYau } from "./lessons/yauSolver";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
-import { listenToSwipes } from "./swipe";
+import { findTouchedPoint, listenToSwipes } from "./swipe";
+import { listenToTaps } from "./taps";
 import { createMovePlayer } from "./logic/movePlayer";
 import { getBigMoves } from "./logic/bigMoves";
 import * as moves3x3 from "./logic/moves3x3";
@@ -63,6 +64,13 @@ const PLAYER_COLOR_TABLE = {
 // others lose their colour.
 const FOCUS_COLOR = new THREE.Color(0xff40ff);
 const FADED = 0.3;
+
+// The rims of the pieces of a question.
+const MARK_COLORS = {
+  asked: FOCUS_COLOR,
+  right: new THREE.Color(0x30ff50),
+  wrong: new THREE.Color(0xff2020),
+};
 const GREY = new THREE.Color(0x3a3a3a);
 
 // The turns of the user are never slower than this, however slowly they watch.
@@ -176,9 +184,11 @@ const threeApp = ({
     solutionParts: [],
     shownCase: undefined,
     canSwipe: true,
+    canTap: false,
     isUserTurning: false,
     isStickerShown: () => true,
     focus: null,
+    marks: {},
     areArrowsEnabled: false,
     hintedMove: null,
     side: "right",
@@ -209,6 +219,7 @@ const threeApp = ({
   const MOVE_STEP_CHANGED_EVENT_NAME = "move-step-changed";
   const PLAYER_CHANGED_EVENT_NAME = "player-changed";
   const LOCKED_SWIPE_EVENT_NAME = "locked-swipe";
+  const TAP_EVENT_NAME = "tap";
 
   const eventEmitter = new EventEmitter();
 
@@ -217,6 +228,12 @@ const threeApp = ({
 
   const removeLockedSwipeListener = (listener) =>
     eventEmitter.off(LOCKED_SWIPE_EVENT_NAME, listener);
+
+  const addTapListener = (listener) =>
+    eventEmitter.on(TAP_EVENT_NAME, listener);
+
+  const removeTapListener = (listener) =>
+    eventEmitter.off(TAP_EVENT_NAME, listener);
 
   const addSettingsChangedListener = (listener) =>
     eventEmitter.on(SETTINGS_CHANGED_EVENT_NAME, listener);
@@ -325,9 +342,11 @@ const threeApp = ({
   };
 
   const addFocus = (piece, color) => {
+    const isBody = color === colorTable["-"];
+    const mark = globals.marks[piece.id];
+    if (mark) return isBody ? MARK_COLORS[mark] : color;
     if (!globals.focus) return color;
     const { ids, settledIds } = globals.focus;
-    const isBody = color === colorTable["-"];
     if (ids.includes(piece.id)) return isBody ? FOCUS_COLOR : color;
     return isBody || settledIds.includes(piece.id)
       ? color.clone().multiplyScalar(FADED)
@@ -667,6 +686,12 @@ const threeApp = ({
     paintPieces();
   };
 
+  // Gives some pieces a coloured rim, and leaves the others as they are: { id: "right" }.
+  const setMarks = (marks) => {
+    globals.marks = marks;
+    paintPieces();
+  };
+
   // The trainer and the daily review can go from any cube to any other.
   const showCubeSize = (value) => {
     if (value === globals.cubeSize) return;
@@ -689,16 +714,19 @@ const threeApp = ({
     isFromBelow,
     tour,
     canSwipe,
+    canTap = false,
   }) => {
     player.cancel();
     showCubeSize(cubeSize);
     globals.solutionParts = parts;
     globals.shownCase = id;
     globals.canSwipe = canSwipe;
+    globals.canTap = canTap;
     globals.cube = cubeMoves.makeCube(setup);
     resetUiPieces(globals.cube);
     globals.isStickerShown = isStickerShown;
     globals.focus = null;
+    globals.marks = {};
     globals.hintedMove = null;
     paintPieces();
     globals.controls.reset();
@@ -706,6 +734,27 @@ const threeApp = ({
     positionCamera(isFromBelow);
     if (tour && !prefersLessMotion()) globals.tour = { kind: tour, time: 0 };
     loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
+  };
+
+  // Finds the piece and the face under a tap.
+  const tapPiece = (screenPosition) => {
+    if (!globals.canTap) return;
+    const point = findTouchedPoint(
+      globals.camera,
+      screenPosition,
+      globals.cubeSize
+    );
+    if (!point) return;
+    const { userData } = globals.puzzleGroup.children.reduce((best, uiPiece) =>
+      uiPiece.position.distanceTo(point) < best.position.distanceTo(point)
+        ? uiPiece
+        : best
+    );
+    const axis = ["x", "y", "z"].reduce((best, other) =>
+      Math.abs(point[other]) > Math.abs(point[best]) ? other : best
+    );
+    const face = { x: "LR", y: "DU", z: "BF" }[axis][point[axis] > 0 ? 1 : 0];
+    eventEmitter.emit(TAP_EVENT_NAME, { id: userData, face });
   };
 
   const turnBySwipe = (swipedNotation) => {
@@ -717,7 +766,8 @@ const threeApp = ({
   // Makes a move chosen by the user. It counts as a step of the solution if it is
   // the right one. If not, it replaces the moves that have not been made yet.
   const turn = (notation) => {
-    if (globals.scrambleEnabled) return;
+    // A question is about the cube as it is.
+    if (globals.scrambleEnabled || globals.canTap) return;
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
     globals.isUserTurning = true;
@@ -901,9 +951,9 @@ const threeApp = ({
   };
 
   // Shows the cube from another side. Only the camera moves, so every layer keeps
-  // its letter.
-  const setSide = (side) => {
-    if (side === globals.side) return;
+  // its letter. isAgain turns back to it if the user has looked around since.
+  const setSide = (side, { isAgain = false } = {}) => {
+    if (side === globals.side && !isAgain) return;
     globals.side = side;
     const from = getLook();
     const to = { ...from, ...getSideLook() };
@@ -1049,6 +1099,10 @@ const threeApp = ({
         isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
         onTurn: turnBySwipe,
       });
+      globals.stopListeningToTaps = listenToTaps({
+        container,
+        onTap: tapPiece,
+      });
     }
 
     globals.timer = new THREE.Timer();
@@ -1093,6 +1147,7 @@ const threeApp = ({
     window.removeEventListener("resize", onWindowResize);
     globals.resizeObserver?.disconnect();
     globals.stopListeningToSwipes?.();
+    globals.stopListeningToTaps?.();
     document.removeEventListener("keydown", onDocumentKeyDown);
     eventEmitter.removeAllListeners();
     pieceMaterial.dispose();
@@ -1214,6 +1269,9 @@ const threeApp = ({
     getPlayerState,
     showCase,
     setFocus,
+    setMarks,
+    addTapListener,
+    removeTapListener,
     setArrowsEnabled,
     setHintedMove,
     setSide,
