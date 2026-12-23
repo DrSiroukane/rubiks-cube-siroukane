@@ -417,6 +417,7 @@ const LessonPanel = ({ onBack }) => {
               {!lesson.hidesLetters && (
                 <MoveList
                   playerState={playerState}
+                  groups={step.moves ?? [currentCase.solution]}
                   isOneRow={isYourTurn}
                   onUse={demo.stop}
                 />

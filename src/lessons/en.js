@@ -103,6 +103,21 @@ export const ui = {
   play: "Play",
   pause: "Pause",
   moves: "Moves",
+  // Which time a part of the moves is made.
+  times: (number, total) => `Time ${number} of ${total}`,
+  // Names that are easy to remember. The last ones are what cubers call them.
+  algorithms: {
+    rightHand: "The right hand",
+    leftHand: "The left hand",
+    sandwich: "The sandwich",
+    bigSandwich: "The big sandwich",
+    edgeRight: "Edge to the right",
+    edgeLeft: "Edge to the left",
+    lift: "The lift",
+    sune: "Sune",
+    antisune: "Antisune",
+    niklas: "Niklas",
+  },
   goToMove: (number, notation) => `Go to move ${number}: ${notation}`,
   scramble: "Scramble",
   solve: "Solve",
@@ -878,7 +893,7 @@ export const lessons = {
         title: "Four moves to remember",
         text: [
           "`R U R' U'` is the most useful sequence on the cube. Repeat it until the corner is in its final place with white below.",
-          "If white faces right, once is enough.",
+          "If white faces right, once is enough. Your right hand can do all of them, so we call them the right hand.",
         ],
         notes: [
           "`R` brings the empty spot up.",
@@ -1017,7 +1032,7 @@ export const lessons = {
         title: "A line",
         text: [
           "Look only at the yellow edges on top. If they make a line, hold it from left to right and do this once.",
-          "You already know the part in the middle.",
+          "Think of a sandwich: `F` and `F'` are the bread. Inside is the right hand, the four moves that you know.",
         ],
         notes: [
           "Turn the front.",
@@ -1043,7 +1058,7 @@ export const lessons = {
         ],
         notes: [
           "This makes an L, in front and on the right.",
-          "Turn the top so that the L is at the back and on the left.",
+          "Turn the top so that the L is at the back and on the left. Or leave it, and turn the whole cube with `y2`.",
           "The L becomes a line.",
           "The line becomes a cross.",
         ],
@@ -1076,7 +1091,7 @@ export const lessons = {
         title: "Two edges next to each other",
         text: [
           "Turn the top until exactly two edges match their centres. Hold those two at the back and on the right.",
-          "The moves swap the other two. Then turn the top until everything matches.",
+          "The moves swap the other two. Cubers call them the Sune. Then turn the top until everything matches.",
         ],
         notes: [
           "Swap the edges in front and on the left.",
@@ -1126,7 +1141,7 @@ export const lessons = {
         title: "Move three corners",
         text: [
           "Find a corner that is already in its final place, even if it is twisted. Hold it in front on the right.",
-          "The other three corners change places, and that one stays.",
+          "The other three corners change places, and that one stays. Cubers call these moves the Niklas. The sides take turns: right up, left up, right down, left down.",
         ],
         notes: ["The corner in front on the right stays where it is."],
       },
@@ -1179,7 +1194,7 @@ export const lessons = {
         title: "Two twisted corners",
         text: [
           "Hold a twisted corner in front on the right. Repeat `R' D' R D` until its yellow sticker is on top.",
-          "You need two rounds if yellow faces right, and four if it faces you.",
+          "Think of a lift: one round takes the corner down, and the next one brings it up again. You need two rounds if yellow faces right, and four if it faces you.",
         ],
         notes: [
           "Two rounds, and yellow is on top. The rest looks broken: keep going.",

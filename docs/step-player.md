@@ -55,6 +55,12 @@ The light bulb at the top turns all this off and on, and the browser remembers i
 
 In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. In the middle of an algorithm, or after a wrong turn, it stays with the same stage and leads back. The last corners can be twisted at any place on top, and it follows the way that you do it. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. When they have solved an exercise once, its next cubes start without the light. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 
+### Algorithms in parts
+
+While you watch, the moves are written the way cubers do it: `F (R U R' U') F'`. The parts in brackets are the ones to remember, and those that come back in many algorithms always have the same colour. Moves that are repeated are only shown once, with a number that counts along: ×5, 1 / 5, 2 / 5. The algorithms of the beginner lessons also have a name, such as the sandwich or the Sune. If a step uses several, only the current one shows its moves. The texts get the same brackets.
+
+`src/lessons/algorithmParts.js` finds the parts. A longer algorithm is split like the `moves` of the lesson that teaches it.
+
 ### The side that you see
 
 The front and the top can always be seen, and also the right side or the left one. The camera goes to the side where most happens: to the left for `L' U L`, and to the right for `R U R'`. For a piece at the back it goes a bit further around. It only does so between two parts, never in the middle of an algorithm, and it is only the camera that moves, so every layer keeps its letter. When you make the moves yourself, it follows your turns, but not while the clock of the trainer is running. If you turn the cube to look from another side, that view stays until the next cube. Only a hint about pieces that you cannot see from there turns it again.

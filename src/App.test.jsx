@@ -977,6 +977,50 @@ describe("lessons", () => {
     expect(screen.getByText(/is the left face/)).toBeInTheDocument();
   });
 
+  it("shows moves that are repeated once, and counts the times", async () => {
+    await openLesson("corners");
+    for (let i = 0; i < 3; i++) click("Next");
+    const list = () => screen.getByLabelText("Moves");
+    const getMoves = () =>
+      within(list())
+        .getAllByRole("button")
+        .map((move) => move.textContent);
+    expect(list()).toHaveTextContent("The right hand×3");
+    const makeMoves = async (count) => {
+      for (let i = 0; i < count; i++) {
+        fireEvent.click(screen.getByLabelText("Next move"));
+        await wait(200);
+      }
+    };
+    await makeMoves(1);
+    expect(list()).toHaveTextContent("1 / 3");
+    await makeMoves(4);
+    expect(screen.getByLabelText("Time 2 of 3")).toHaveTextContent("2 / 3");
+    expect(getMoves()).toEqual(["R", "U", "R'", "U'"]);
+    // The buttons are about this time.
+    fireEvent.click(screen.getByLabelText("Go to move 7: R'"));
+    expect(
+      screen.getByLabelText("Go to move 7: R'").getAttribute("aria-current")
+    ).toBe("step");
+    await makeMoves(6);
+    expect(list()).toHaveTextContent("3 / 3");
+  }, 20_000);
+
+  it("only shows the name of an algorithm that is not the current one", async () => {
+    await openLesson("yellowCross");
+    for (let i = 0; i < 3; i++) click("Next");
+    const last = screen.getByRole("button", { name: "The sandwich ×2" });
+    fireEvent.click(last);
+    await wait(50);
+    expect(screen.getByLabelText("Go to move 8: F")).toHaveAttribute(
+      "aria-current",
+      "step"
+    );
+    expect(
+      screen.getByRole("button", { name: "The sandwich" })
+    ).toBeInTheDocument();
+  });
+
   it("lights up the pieces that the moves are about", async () => {
     await openLesson("moves");
     // Nothing gets solved there.
@@ -1531,19 +1575,27 @@ describe("lessons", () => {
 
     // Watching the answer does not count, not even after going back.
     click("Show me");
-    fireEvent.click(
-      within(screen.getByLabelText("Moves")).getAllByRole("button").at(-1)
-    );
-    fireEvent.click(screen.getByLabelText("Next move"));
-    await wait(300);
+    while (!screen.getByLabelText("Next move").disabled) {
+      fireEvent.click(
+        within(screen.getByLabelText("Moves")).getAllByRole("button").at(-1)
+      );
+      fireEvent.click(screen.getByLabelText("Next move"));
+      await wait(300);
+    }
     click("Let me try");
     await wait(100);
     expect(getStepButtons()[7]).toBe("8");
 
     click("Show me");
+    // The four moves are only there once, with a number.
     const moves = within(screen.getByLabelText("Moves"))
-      .getAllByRole("button")
-      .map((move) => move.textContent)
+      .getAllByRole("listitem")
+      .map((item) => {
+        const [, times = 1] = item.textContent.match(/×(\d)/) ?? [];
+        const buttons = within(item).getAllByRole("button");
+        const unit = buttons.map((move) => move.textContent).join(" ");
+        return Array(Number(times)).fill(unit).join(" ");
+      })
       .join(" ");
     click("Let me try");
     turn(moves);

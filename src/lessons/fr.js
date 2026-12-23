@@ -103,6 +103,19 @@ export const ui = {
   play: "Lecture",
   pause: "Pause",
   moves: "Mouvements",
+  times: (number, total) => `Fois ${number} sur ${total}`,
+  algorithms: {
+    rightHand: "La main droite",
+    leftHand: "La main gauche",
+    sandwich: "Le sandwich",
+    bigSandwich: "Le grand sandwich",
+    edgeRight: "L'arête à droite",
+    edgeLeft: "L'arête à gauche",
+    lift: "L'ascenseur",
+    sune: "Sune",
+    antisune: "Antisune",
+    niklas: "Niklas",
+  },
   goToMove: (number, notation) => `Aller au mouvement ${number} : ${notation}`,
   scramble: "Mélanger",
   solve: "Résoudre",
@@ -890,7 +903,7 @@ export const lessons = {
         title: "Quatre mouvements à retenir",
         text: [
           "`R U R' U'` est la séquence la plus utile du cube. Répète-la jusqu'à ce que le coin soit à sa place finale avec le blanc en bas.",
-          "Si le blanc regarde à droite, une fois suffit.",
+          "Si le blanc regarde à droite, une fois suffit. Ta main droite peut les faire tous, alors on les appelle la main droite.",
         ],
         notes: [
           "`R` monte l'emplacement vide.",
@@ -1033,7 +1046,7 @@ export const lessons = {
         title: "Une ligne",
         text: [
           "Regarde seulement les arêtes jaunes en haut. Si elles forment une ligne, tiens-la de gauche à droite et fais ceci une fois.",
-          "Tu connais déjà la partie du milieu.",
+          "Pense à un sandwich : `F` et `F'` sont le pain. À l'intérieur, il y a la main droite, les quatre mouvements que tu connais.",
         ],
         notes: [
           "Tourne l'avant.",
@@ -1059,7 +1072,7 @@ export const lessons = {
         ],
         notes: [
           "Cela donne un L, devant et à droite.",
-          "Tourne le haut pour que le L soit derrière et à gauche.",
+          "Tourne le haut pour que le L soit derrière et à gauche. Ou laisse-le, et tourne tout le cube avec `y2`.",
           "Le L devient une ligne.",
           "La ligne devient une croix.",
         ],
@@ -1092,7 +1105,7 @@ export const lessons = {
         title: "Deux arêtes voisines",
         text: [
           "Tourne le haut jusqu'à ce qu'exactement deux arêtes correspondent à leurs centres. Tiens ces deux-là derrière et à droite.",
-          "Les mouvements échangent les deux autres. Puis tourne le haut jusqu'à ce que tout corresponde.",
+          "Les mouvements échangent les deux autres. Les cubeurs les appellent le Sune. Puis tourne le haut jusqu'à ce que tout corresponde.",
         ],
         notes: [
           "Échange les arêtes de devant et de gauche.",
@@ -1142,7 +1155,7 @@ export const lessons = {
         title: "Déplacer trois coins",
         text: [
           "Trouve un coin qui est déjà à sa place finale, même s'il est mal orienté. Tiens-le devant à droite.",
-          "Les trois autres coins changent de place, et celui-là reste.",
+          "Les trois autres coins changent de place, et celui-là reste. Les cubeurs appellent ces mouvements le Niklas. Les côtés jouent à tour de rôle : la droite monte, la gauche monte, la droite descend, la gauche descend.",
         ],
         notes: ["Le coin devant à droite reste où il est."],
       },
@@ -1195,7 +1208,7 @@ export const lessons = {
         title: "Deux coins mal orientés",
         text: [
           "Tiens un coin mal orienté devant à droite. Répète `R' D' R D` jusqu'à ce que son autocollant jaune soit en haut.",
-          "Il faut deux tours si le jaune regarde à droite, et quatre s'il est face à toi.",
+          "Pense à un ascenseur : un tour fait descendre le coin, et le suivant le fait remonter. Il faut deux tours si le jaune regarde à droite, et quatre s'il est face à toi.",
         ],
         notes: [
           "Deux tours, et le jaune est en haut. Le reste a l'air cassé : continue.",

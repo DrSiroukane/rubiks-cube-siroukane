@@ -1,12 +1,34 @@
+import { Fragment } from "react";
+import { StyledPartOfText } from "./LessonPanel.styles";
+import { splitAlgorithm } from "./lessons/algorithmParts";
 import { markParagraphs, markWords } from "./lessons/markWords";
 import { marks } from "./lessons/words";
+
+// Longer algorithms get brackets, to be easier to remember.
+const Moves = ({ children }) => {
+  const parts = splitAlgorithm(children);
+  if (parts.every(({ notations }) => notations.length === 1)) return children;
+  return parts.map(({ start, notations, times, colour }, index) => {
+    const moves = notations.join(" ");
+    const isInBrackets = notations.length > 1 && parts.length > 1;
+    return (
+      <Fragment key={start}>
+        {index > 0 && " "}
+        <StyledPartOfText data-colour={colour}>
+          {isInBrackets ? `(${moves})` : moves}
+        </StyledPartOfText>
+        {times > 1 && `×${times}`}
+      </Fragment>
+    );
+  });
+};
 
 const MarkedWords = ({ parts }) =>
   parts.map(({ text, isMoves, colour, isKeyWord }, index) => {
     if (isMoves) {
       return (
         <code key={index} dir="ltr">
-          {text}
+          <Moves>{text}</Moves>
         </code>
       );
     }

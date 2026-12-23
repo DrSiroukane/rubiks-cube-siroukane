@@ -1,4 +1,13 @@
 import styled from "@emotion/styled";
+import { PART_COLOURS } from "./MovePlayer.styles";
+
+// The same colours as in the row of moves.
+export const StyledPartOfText = styled.span`
+  &[data-colour] {
+    ${PART_COLOURS}
+    color: var(--part);
+  }
+`;
 
 export const StyledLessonText = styled.div`
   line-height: 1.5;

@@ -13,6 +13,27 @@ export const StyledMoveList = styled.ol`
   justify-content: center;
   gap: 0.25rem;
 
+  /* The brackets need some room too. */
+  &[data-in-parts="true"] {
+    align-items: flex-end;
+    gap: 0.125rem 0.25rem;
+    max-height: 7rem;
+
+    li {
+      display: flex;
+      align-items: center;
+    }
+    button {
+      min-width: 2.1rem;
+      padding-inline: 0.1rem;
+    }
+    button[data-name] {
+      min-height: 2.25rem;
+      padding-inline: 0.35rem;
+      white-space: nowrap;
+    }
+  }
+
   /* Next to the turn buttons there is no room for more. */
   &[data-one-row="true"] {
     max-height: 2.75rem;
@@ -22,6 +43,9 @@ export const StyledMoveList = styled.ol`
   ${LOW} {
     max-width: 100%;
     flex-wrap: nowrap;
+    &[data-in-parts="true"] {
+      align-items: center;
+    }
     justify-content: safe center;
     overflow: auto hidden;
     scrollbar-width: none;
@@ -59,6 +83,93 @@ export const StyledMove = styled.button`
   ${TOUCH} {
     min-width: 2.75rem;
     min-height: 2.75rem;
+  }
+`;
+
+// Moves that belong together, between brackets. Those that come back in many algorithms
+// always have the same colour, which is none of the cube.
+export const PART_COLOURS = `
+  --part: rgba(255, 255, 255, 0.6);
+
+  &[data-colour="rightHand"] {
+    --part: #ce93d8;
+  }
+  &[data-colour="leftHand"] {
+    --part: #80cbc4;
+  }
+  &[data-colour="hammer"] {
+    --part: #f48fb1;
+  }
+  &[data-colour="lift"] {
+    --part: #90caf9;
+  }
+`;
+
+export const StyledPart = styled.span`
+  ${PART_COLOURS}
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+
+  &::before,
+  &::after {
+    content: "(";
+    color: var(--part);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  &::after {
+    content: ")";
+  }
+
+  button {
+    border-bottom-color: var(--part);
+  }
+`;
+
+// How many times, which is easier to remember than all the moves.
+export const StyledTimes = styled.span`
+  display: inline-block;
+  min-width: 2.75rem;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.16);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+
+  &[data-started="true"] {
+    background: #90caf9;
+    color: #000000;
+  }
+`;
+
+// An algorithm with a name.
+export const StyledAlgorithm = styled.div`
+  text-align: center;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+  }
+  > div:first-of-type {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  ${LOW} {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+
+    > div {
+      flex-wrap: nowrap;
+    }
   }
 `;
 
