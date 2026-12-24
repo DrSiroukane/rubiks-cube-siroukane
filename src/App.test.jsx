@@ -1629,6 +1629,26 @@ describe("lessons", () => {
     JSON.parse(window.localStorage.getItem("rubiks-cube-lessons"));
   const getDoneSteps = () => getSaved().doneSteps;
 
+  it("asks for the big sandwich from memory, with two layers", async () => {
+    await openLesson("fastYellowCross");
+    while (screen.queryByText("From memory: the big sandwich") === null) {
+      click("Next");
+    }
+    expect(document.body).not.toHaveTextContent("f R U R' U' f'");
+    // Only the front face is the small sandwich.
+    turn("F");
+    await wait(300);
+    expect(screen.getByText(/^Not that one/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Previous move"));
+    await wait(300);
+    for (const move of ["f", "R", "U", "R'", "U'", "f'"]) {
+      fireEvent.click(screen.getByLabelText(`Turn ${move}`));
+    }
+    await wait(1200);
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    expect(getDoneSteps()).toContain("fastYellowCross/memory");
+  });
+
   it("lets the learner make an algorithm from memory", async () => {
     await openLesson("yellowCross");
     for (let i = 0; i < 5; i++) click("Next");
@@ -1996,7 +2016,7 @@ describe("lessons", () => {
 
   it("helps with a random cube the Level 2 way", async () => {
     await openLesson("yellowFace");
-    for (let i = 0; i < 9; i++) click("Next");
+    for (let i = 0; i < 10; i++) click("Next");
     click("Show me");
     expect(
       screen.getByRole("heading", { name: "4. The yellow face" })

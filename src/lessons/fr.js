@@ -1748,6 +1748,14 @@ export const lessons = {
           "Ligne, de gauche à droite : `F R U R' U' F'`. L, devant et à droite : `f R U R' U' f'`. Seulement le centre : les deux.",
         ],
       },
+      memory: {
+        title: "De mémoire : le grand sandwich",
+        text: [
+          "Fais le grand sandwich sans lire ses mouvements, et le L devient la croix jaune.",
+          "Pour t'aider : c'est le sandwich que tu connais, mais avec du pain plus épais. Le pain est la face de devant avec la tranche du milieu qui est derrière. Son bouton a une petite lettre.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Entraînement : cubes au hasard",
         text: ["Les deux premiers étages sont faits. Fais la croix jaune."],
@@ -1844,6 +1852,14 @@ export const lessons = {
         text: [
           "Combien de coins sont jaunes en haut ? Trouve le cas, tiens-le comme il faut et fais son algorithme.",
           "Pas de souci si tu dois en revoir un : utilise « Montre-moi ».",
+        ],
+      },
+      memory: {
+        title: "De mémoire : Antisune",
+        text: [
+          "Fais l'Antisune sans lire ses mouvements, et tout le haut est jaune.",
+          "Pour t'aider : comme dans le Sune, le côté droit monte, descend, monte et descend. Mais entre les deux, le haut tourne dans l'autre sens. Et il tourne deux fois la première fois, pas la dernière.",
+          MEMORY_HELP,
         ],
       },
       mixed: {

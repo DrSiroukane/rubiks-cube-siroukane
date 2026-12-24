@@ -1309,6 +1309,7 @@ export const LESSONS = [
           `${YELLOW_CROSS} ${WIDE_YELLOW_CROSS}`,
         ],
       },
+      { id: "memory", isMemory: true, cases: [WIDE_YELLOW_CROSS] },
     ],
     2
   ),
@@ -1329,6 +1330,8 @@ export const LESSONS = [
           `${["U", "U'", "U2"][index % 3]} ${algorithm}`,
         ]),
       },
+      // Level 1 already asks for Sune.
+      { id: "memory", isMemory: true, cases: [YELLOW_FACE.antisune] },
     ],
     2
   ),

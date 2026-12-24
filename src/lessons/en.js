@@ -1732,6 +1732,14 @@ export const lessons = {
           "Line, from left to right: `F R U R' U' F'`. L, in front and on the right: `f R U R' U' f'`. Only the centre: both.",
         ],
       },
+      memory: {
+        title: "From memory: the big sandwich",
+        text: [
+          "Make the big sandwich without reading its moves, and the L becomes the yellow cross.",
+          "This helps: it is the sandwich that you know, but with thicker bread. The bread is the front face together with the middle layer behind it. Its button has a small letter.",
+          MEMORY_HELP,
+        ],
+      },
       mixed: {
         title: "Practise: random cubes",
         text: ["The first two layers are done. Make the yellow cross."],
@@ -1828,6 +1836,14 @@ export const lessons = {
         text: [
           "How many corners are yellow on top? Find the case, hold it the right way and do its algorithm.",
           "Do not worry if you have to look one up: use “Show me”.",
+        ],
+      },
+      memory: {
+        title: "From memory: Antisune",
+        text: [
+          "Make Antisune without reading its moves, and the whole top is yellow.",
+          "This helps: like in Sune, the right side goes up, down, up and down. But in between, the top turns the other way. And it turns twice the first time, not the last time.",
+          MEMORY_HELP,
         ],
       },
       mixed: {

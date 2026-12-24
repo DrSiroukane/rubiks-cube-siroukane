@@ -35,7 +35,7 @@ The cube shows what the words are about. While you read, the camera moves around
 
 Most lessons of Level 0 and Level 1 have a step with small questions, such as "Tap a corner" or "Where is it when the cube is solved? Tap that place.". You answer by tapping the cube, and dragging still looks around it. A wrong answer says what you tapped and what to look for. After two wrong answers, or with **Show me**, the right one lights up, and the question comes back at the end with another cube.
 
-Each lesson of Level 1 that teaches an algorithm with a name asks for it once **from memory**. Its moves are not written anywhere. There is an empty place for each one, which fills in with every right move. A wrong move is told at once, and you take it back. There, the light bulb shows the next move with the first tap. In the code, such a step has `isMemory`, and its `cases` are only the algorithms themselves.
+Each lesson that teaches an algorithm with a name asks for it once **from memory**: all of them in Level 1, and the big sandwich and Antisune in Level 2. Its moves are not written anywhere. There is an empty place for each one, which fills in with every right move. A wrong move is told at once, and you take it back. There, the light bulb shows the next move with the first tap. In the code, such a step has `isMemory`, and its `cases` are only the algorithms themselves.
 
 Who solves a whole cube without the light and without **Show me** gets a trophy next to the tick, in the lesson and on the road of the Learn tab. The light at the start of the first solve does not matter if it is off before the first turn.
 
