@@ -70,7 +70,13 @@ export default fixupConfigRules([
     },
   },
   {
-    files: ["vite.config.js", "eslint.config.js"],
+    files: ["src/offline/serviceWorker.js"],
+    languageOptions: {
+      globals: globals.serviceworker,
+    },
+  },
+  {
+    files: ["vite.config.js", "eslint.config.js", "scripts/*.js"],
     languageOptions: {
       globals: globals.node,
     },

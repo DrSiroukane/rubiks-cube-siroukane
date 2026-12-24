@@ -196,6 +196,11 @@ export const ui = {
 
 export const app = {
   mainMenu: "Menu principal",
+  // Sur un appareil qui a tous les fichiers.
+  offline: {
+    title: "Fonctionne sans internet",
+    text: "Tout est maintenant sur cet appareil. Tu peux donc ouvrir ce site dans un bus ou dans un avion, à la même adresse que d'habitude. Ajoute-le à tes favoris pour le retrouver vite.",
+  },
   // La progression dans un fichier.
   backup: {
     title: "Mets ta progression à l'abri",

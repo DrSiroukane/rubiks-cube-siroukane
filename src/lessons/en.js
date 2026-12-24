@@ -198,6 +198,11 @@ export const ui = {
 // Everything around the lessons.
 export const app = {
   mainMenu: "Main menu",
+  // On a device that has all the files.
+  offline: {
+    title: "Works without internet",
+    text: "Everything is now on this device. So you can open this site on a bus or on a plane, at the same address as always. Add it to your bookmarks to find it quickly.",
+  },
   // The progress in a file.
   backup: {
     title: "Keep your progress safe",

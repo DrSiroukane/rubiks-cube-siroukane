@@ -26,6 +26,7 @@ You need the Node.js version in `.nvmrc`.
 | `src/signs/`                            | The sign of each colour, on the cube and in the drawings          |
 | `src/timer/`                            | The [solve timer](timer.md) for a real cube                       |
 | `src/home/`                             | The four tabs of the main menu                                    |
+| `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)       |
 | `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens     |
 | `src/Screen.styles.js`                  | The layout for phones, tablets and computers                      |
 | `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                  |
@@ -37,6 +38,15 @@ Colours that do not come from MUI are variables in `src/appearance.css`, once fo
 Some people see red, orange and green alike. They can turn on a sign for each colour in the settings. So whatever draws stickers needs `Sign` from `src/signs/Sign.jsx`, which only shows it when it is on. The names of the colours in the lessons get theirs from `LessonPanel.styles.js`.
 
 The code of the original project is mostly in `src/three-app.js` and `src/logic/`. Changes there are kept small.
+
+## Without internet
+
+After the first visit, the app also opens without internet. `npm run build` writes `dist/sw.js` for that: `scripts/offlinePlugin.js` puts the list of files in front of `src/offline/serviceWorker.js`, a service worker. The browser runs it in the background, and it keeps the files on the device.
+
+- With internet, the page always comes from the site, so a new version shows at the next visit. The page on the device is only for when there is no internet, or no answer within three seconds.
+- A new file in `public/` or `src/` is added to the list by itself. `NOT_NEEDED` in the plugin has the ones to leave out.
+- `npm run dev` does not use it. To try it, use `npm run build` and `npm run preview`, open the app, stop the preview and reload.
+- Never just delete it: the devices of learners would keep the old one. To switch it off, publish a `sw.js` that deletes its caches and calls `self.registration.unregister()`.
 
 ## Deployment
 

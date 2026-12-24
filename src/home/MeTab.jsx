@@ -23,6 +23,7 @@ import {
 } from "../trainer/trainerResults";
 import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
 import BackupCard from "./BackupCard";
+import OfflineCard from "./OfflineCard";
 import { StyledLicense } from "./Home.styles";
 import {
   clearPracticeDays,
@@ -97,6 +98,7 @@ const MeTab = () => {
         </CardContent>
       </Card>
       <BackupCard isEmpty={isEmpty} />
+      <OfflineCard />
       <Card>
         <CardContent>
           <Typography variant="h6" component="h2">

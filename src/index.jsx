@@ -8,6 +8,7 @@ import "./appearance.css";
 import App from "./App";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
+import { keepForOffline } from "./offline/offline";
 
 const root = createRoot(document.getElementById("react-container"));
 root.render(
@@ -19,3 +20,8 @@ root.render(
     </AppearanceProvider>
   </React.StrictMode>
 );
+
+// Later, so that the first visit is not slower.
+if (import.meta.env.PROD) {
+  window.addEventListener("load", keepForOffline, { once: true });
+}
