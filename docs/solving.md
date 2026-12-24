@@ -47,7 +47,7 @@ The implementation is provided by [rubik-solver](https://www.npmjs.com/package/r
 
 For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the mixed cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
 
-For a 4×4, `src/lessons/bigShortest.js` finds about 57 turns in about half a second on a computer. First it makes the 4×4 into a 3×3 in about 35 turns, and Kociemba's algorithm does the rest:
+For a 4×4, `src/lessons/bigShortest.js` finds about 60 turns in about half a second on a computer. First it makes the 4×4 into a 3×3 in about 38 turns, and Kociemba's algorithm does the rest:
 
 1. The centres of two opposite colours come to the left and the right.
 2. The other centres come to the right pair of opposite sides. From here on, no edge can end up flipped.
