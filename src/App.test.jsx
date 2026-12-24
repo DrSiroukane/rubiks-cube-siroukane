@@ -2531,6 +2531,18 @@ describe("main menu", () => {
         const top = { U: "Blue", D: "Green" }[face] ?? "Yellow";
         const camera = within(screen.getByRole("dialog"));
         expect(camera.getByText(`${top} on top`)).toBeInTheDocument();
+        // The user forgets to turn the cube. The centres are too much alike to see it.
+        if (face === "U") {
+          side = "L";
+          click("Take this side");
+          expect(screen.getByRole("dialog")).toHaveTextContent(
+            "This is still the side from before."
+          );
+          side = face;
+          await waitFor(() =>
+            expect(screen.getByText("Take this side")).toBeInTheDocument()
+          );
+        }
         click("Take this side");
       }
       expect(

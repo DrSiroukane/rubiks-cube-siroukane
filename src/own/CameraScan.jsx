@@ -12,7 +12,12 @@ import {
   StyledView,
 } from "./CameraScan.styles";
 import HoldFrame from "./HoldFrame";
-import { isOtherSide, nameColours, readSide } from "./cameraColours";
+import {
+  isOtherSide,
+  isSameSide,
+  nameColours,
+  readSide,
+} from "./cameraColours";
 import { getSpots, isCentre } from "./facelets";
 import { getPaint } from "./paint";
 import { useCamera } from "./useCamera";
@@ -43,9 +48,14 @@ const takePicture = (video, canvas) => {
   return context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE);
 };
 
-const looksWrong = (seen, cubeSize, side) =>
-  cubeSize === 3 &&
-  isOtherSide(seen[getSpots(cubeSize, side).find(isCentre)], side);
+// Why this may not be the side that the app asks for, or null.
+const findDoubt = (seen, before, cubeSize, side) => {
+  if (before && isSameSide(seen, before)) return "sameSide";
+  return cubeSize === 3 &&
+    isOtherSide(seen[getSpots(cubeSize, side).find(isCentre)], side)
+    ? "otherSide"
+    : null;
+};
 
 const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   const videoRef = useRef(null);
@@ -55,7 +65,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   // name the ones before it.
   const [sides, setSides] = useState([]);
   const [names, setNames] = useState({});
-  const [isDoubtful, setIsDoubtful] = useState(false);
+  const [doubt, setDoubt] = useState(null);
 
   const side = order[sides.length];
   const spots = side ? getSpots(cubeSize, side) : [];
@@ -69,7 +79,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
       const seen = readSide(picture, cubeSize, side);
       setNames(nameColours(Object.assign({}, ...sides, seen), cubeSize));
       // The user has turned the cube to the right side.
-      if (!looksWrong(seen, cubeSize, side)) setIsDoubtful(false);
+      if (!findDoubt(seen, sides.at(-1), cubeSize, side)) setDoubt(null);
     }, LOOK_EVERY);
     return () => clearInterval(intervalId);
   }, [camera, cubeSize, side, sides]);
@@ -78,11 +88,12 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
     const picture = takePicture(videoRef.current, canvasRef.current);
     if (!picture) return;
     const seen = readSide(picture, cubeSize, side);
-    if (!isDoubtful && looksWrong(seen, cubeSize, side)) {
-      setIsDoubtful(true);
+    const found = findDoubt(seen, sides.at(-1), cubeSize, side);
+    if (!doubt && found) {
+      setDoubt(found);
       return;
     }
-    setIsDoubtful(false);
+    setDoubt(null);
     const all = [...sides, seen];
     onSee(nameColours(Object.assign({}, ...all), cubeSize));
     if (all.length === order.length) onDone();
@@ -90,7 +101,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   };
 
   const goBack = () => {
-    setIsDoubtful(false);
+    setDoubt(null);
     setSides(sides.slice(0, -1));
   };
 
@@ -99,7 +110,8 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
 
   const getWords = () => {
     if (!isOn) return own.camera[camera];
-    return isDoubtful ? own.camera.otherSide(own.holdColours[side]) : hold;
+    if (doubt === "sameSide") return `${own.camera.sameSide} ${hold}`;
+    return doubt ? own.camera.otherSide(own.holdColours[side]) : hold;
   };
 
   return (
@@ -112,7 +124,11 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           <CloseIcon />
         </IconButton>
       </header>
-      <StyledLessonText as="p" data-doubtful={isDoubtful} aria-live="polite">
+      <StyledLessonText
+        as="p"
+        data-doubtful={Boolean(doubt)}
+        aria-live="polite"
+      >
         <LessonText>{getWords()}</LessonText>
       </StyledLessonText>
       <StyledView>
@@ -152,7 +168,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           disabled={!isOn}
           onClick={take}
         >
-          {isDoubtful ? own.camera.takeAnyway : own.camera.take}
+          {doubt ? own.camera.takeAnyway : own.camera.take}
         </Button>
       </StyledRow>
     </StyledCamera>

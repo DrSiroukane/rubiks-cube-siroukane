@@ -609,6 +609,7 @@ export const own = {
     takeAnyway: "Prendre quand même",
     doneTitle: "Les six faces sont là",
     done: "À la lumière d'une lampe, le rouge, l'orange et le jaune se ressemblent, alors regarde bien.",
+    sameSide: "C'est encore la face d'avant.",
     otherSide: (colour) =>
       `On ne voit pas ${colour} au centre. Est-ce la bonne face ?`,
   },

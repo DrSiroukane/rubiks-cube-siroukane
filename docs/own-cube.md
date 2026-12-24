@@ -20,6 +20,8 @@ A 3×3 is held with its centres in fixed places. A 2×2 has no centres, so any s
 
 In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2. So their average says how the light changed them. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
 
+If the picture is still the same as for the side before, or if its centre has another colour, the app asks first before it takes it.
+
 ### Holding every side the right way up
 
 A side can have all the right colours and still not fit, because it was held turned. So the coloured edges are around the picture of the camera too, with words on the one on top, such as "Yellow on top".

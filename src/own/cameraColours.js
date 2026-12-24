@@ -253,6 +253,17 @@ export const isOtherSide = (rgb, face) => {
   return ![name, face].includes("D");
 };
 
+// How much red, green and blue change on average if a hand shakes a little.
+const SHAKING = 20;
+
+// Whether this is still the side from before, as somebody tapped twice or forgot to turn
+// the cube. Both: { [spot]: [red, green, blue] }.
+export const isSameSide = (seen, before) => {
+  const [now, then] = [seen, before].map((side) => Object.values(side).flat());
+  const changes = now.map((value, index) => Math.abs(value - then[index]));
+  return getAverage(changes) < SHAKING;
+};
+
 // The part of each sticker that is looked at, away from its edges.
 const LOOKED_AT = 0.4;
 

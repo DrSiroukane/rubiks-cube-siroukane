@@ -25,6 +25,9 @@ export const StyledCamera = styled.div`
     align-items: center;
     justify-content: space-between;
   }
+  > p {
+    margin: 0;
+  }
   [data-doubtful="true"] {
     border-inline-start: 3px solid var(--bad);
     padding-inline-start: 0.75rem;
@@ -53,6 +56,10 @@ export const StyledView = styled.div`
   overflow: hidden;
   border-radius: 1rem;
   background: #000000;
+
+  @media (max-height: 700px) and (orientation: portrait) {
+    width: min(100%, 47vh);
+  }
 
   video {
     width: 100%;

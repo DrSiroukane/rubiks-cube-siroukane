@@ -598,6 +598,7 @@ export const own = {
     takeAnyway: "Take it anyway",
     doneTitle: "All six sides are in",
     done: "In the light of a lamp, red, orange and yellow look alike, so look closely.",
+    sameSide: "This is still the side from before.",
     otherSide: (colour) =>
       `The centre does not look ${colour}. Is this the right side?`,
   },
