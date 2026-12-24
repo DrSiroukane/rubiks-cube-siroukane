@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3";
-import { isOtherSide, nameColours, readSide } from "./cameraColours";
+import { isOtherSide, nameColours, readSide, wasShown } from "./cameraColours";
 import { getFace, getSpots, isCentre, readStickers } from "./facelets";
 
 // A real cube in white light.
@@ -142,6 +142,26 @@ describe("isOtherSide", () => {
     // In warm light nobody can be sure about these.
     expect(isOtherSide(PAINT.L, "R")).toBe(false);
     expect(isOtherSide(PAINT.U, "D")).toBe(false);
+  });
+});
+
+describe("wasShown", () => {
+  it("knows a side again, also turned and in another light", () => {
+    const stickers = readStickers(makeCube(SCRAMBLE), 2);
+    const seen = look(stickers, LIGHTS.day);
+    const pick = (face, colours = seen) =>
+      Object.fromEntries(
+        getSpots(2, face).map((spot) => [spot, colours[spot]])
+      );
+    const sides = [..."FRB"].map((face) => pick(face));
+    expect(wasShown(pick("L"), sides)).toBe(false);
+    expect(wasShown(pick("U"), sides)).toBe(false);
+
+    const [a, b, c, d] = Object.values(pick("R"));
+    const darker = [c, a, d, b].map((rgb) =>
+      rgb.map((value) => toScreen(0.5 * toLinear(value)))
+    );
+    expect(wasShown({ ...darker }, sides)).toBe(true);
   });
 });
 

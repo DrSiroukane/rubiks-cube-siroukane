@@ -514,6 +514,18 @@ export const own = {
       `The app has turned the sides with these centres: ${list}.`,
     mini: (list) => `The app has turned these sides: ${list}.`,
   },
+  moved: {
+    title: "The app has put the sides in order",
+    text: "Some of them were in another place. The first one is still the front.",
+  },
+  swap: {
+    button: "Swap sides",
+    title: "Swap two sides",
+    first: "Tap the first of the two sides in the pictures.",
+    second: "Now tap the side that it changes places with.",
+    done: "The two sides have changed places. If one of them is turned now, tap it and choose “Turn this side”.",
+    cancel: "Cancel",
+  },
   noColour: "no colour yet",
   sticker: (number, colour) => `Sticker ${number}: ${colour}`,
   chooseColour: "Colours",
@@ -619,6 +631,10 @@ export const own = {
     doneTitle: "All six sides are in",
     done: "In the light of a lamp, red, orange and yellow look alike, so look closely.",
     sameSide: "This is still the side from before.",
+    shownSide:
+      "It looks as if you have already shown this side. Show one that is still missing.",
+    anyOrder:
+      "Not sure which side is next? Show any side that is still missing, and the app finds its place.",
     otherSide: (colour) =>
       `The centre does not look ${colour}. Is this the right side?`,
   },

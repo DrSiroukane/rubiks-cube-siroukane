@@ -2639,6 +2639,63 @@ describe("main menu", () => {
       expect(getSaved().stickers[4]).toEqual(readMixed());
     }, 30_000);
 
+    it("puts the sides of a 4x4 in order, and swaps two by hand", async () => {
+      cubeSize = 4;
+      mix = "z r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D";
+      await openScreen("My own cube");
+      click("4x4");
+      click("Camera");
+      await waitFor(() =>
+        expect(screen.getByText("Take this side")).toBeEnabled()
+      );
+      // The app asks for F R B L U D.
+      for (const face of "FLUDRB") {
+        // One that was there before.
+        if (face === "D") {
+          side = "L";
+          click("Take this side");
+          expect(screen.getByRole("dialog")).toHaveTextContent(
+            "you have already shown this side"
+          );
+        }
+        side = face;
+        await waitFor(() =>
+          expect(screen.getByText("Take this side")).toBeInTheDocument()
+        );
+        click("Take this side");
+      }
+      expect(
+        screen.getByText("The app has put the sides in order")
+      ).toBeInTheDocument();
+      const getSaved = () =>
+        JSON.parse(window.localStorage.getItem("rubiks-cube-own")).stickers[4];
+      expect(getSaved()).toEqual(readMixed());
+
+      const tap = (name) =>
+        fireEvent.click(
+          [...document.querySelectorAll("figure g[role=button]")].find(
+            (one) => one.getAttribute("aria-label") === name
+          )
+        );
+      click("Swap sides");
+      tap("Left");
+      expect(document.querySelectorAll("[data-chosen=true]")).toHaveLength(1);
+      expect(document.body).toHaveTextContent("it changes places with");
+      tap("Back");
+      expect(document.body).toHaveTextContent("have changed places");
+      const pick = (stickers, face) =>
+        getSpots(4, face).map((spot) => stickers[spot]);
+      expect(pick(getSaved(), "L")).toEqual(pick(readMixed(), "B"));
+      expect(pick(getSaved(), "B")).toEqual(pick(readMixed(), "L"));
+
+      // The app notices that this cannot be right.
+      click("Solve it");
+      expect(
+        screen.getByText("The app has put the sides in order")
+      ).toBeInTheDocument();
+      expect(getSaved()).toEqual(readMixed());
+    });
+
     it("says what to do without permission", async () => {
       vi.spyOn(console, "warn").mockImplementation(() => {});
       navigator.mediaDevices.getUserMedia.mockRejectedValue(

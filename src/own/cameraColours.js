@@ -11,6 +11,7 @@ import {
   getSpots,
   isCentre,
 } from "./facelets.js";
+import { turnInAllWays } from "./straighten.js";
 
 // In white light, from 0 to 255.
 const USUAL = {
@@ -288,6 +289,24 @@ export const isSameSide = (seen, before) => {
   const [now, then] = [seen, before].map((side) => Object.values(side).flat());
   const changes = now.map((value, index) => Math.abs(value - then[index]));
   return getAverage(changes) < SHAKING;
+};
+
+// How far apart the colours of the same side are at most, seen twice.
+const SAME_COLOURS = 0.15;
+
+// Whether one of the sides so far looks the same, however it is held now. Two sides of a
+// mixed cube are hardly ever the same.
+export const wasShown = (seen, sides) => {
+  const [now, ...before] = [seen, ...sides].map((side) =>
+    Object.values(side).map(toPoint)
+  );
+  return before.some((points) =>
+    turnInAllWays(points).some(
+      (turned) =>
+        getAverage(turned.map((point, i) => getDistance(point, now[i]))) <
+        SAME_COLOURS
+    )
+  );
 };
 
 // The part of each sticker that is looked at, away from its edges.

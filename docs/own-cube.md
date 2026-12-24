@@ -30,6 +30,14 @@ A side can have all the right colours and still not fit, because it was held tur
 
 People still hold it in another way, for example when the cube lies on a table. After the last side, `straighten` tries all 4,096 ways to turn the six sides. It keeps the one where the fewest pieces are impossible, and the screen says which sides were turned. For a well mixed cube there is nearly always only one way, even if the camera got one or two colours wrong, or about four on a 4×4. A cube with only a few turns can fit in several ways, so the user still compares the cube. **Solve it** tries the same for colours that were typed in.
 
+### Sides in another order
+
+A 2×2 and a 4×4 have no fixed centres, so nothing on a side says where it belongs, and it is easy to forget which side comes next. So any side can be shown that is still missing. If the sides do not fit in the order in which the app asked for them, `putTogether` tries the other places too. It adds one side after the other and stops as soon as three sides meet in a corner that does not exist, so it needs only a moment for all 122,880 ways. The first side always stays in front.
+
+This finds the right order of nearly every 4×4, also with about three wrong colours. A 2×2 has fewer pieces, and about 6 of 100 also fit in another order. So the user compares the cube, and **Swap sides** changes the places of two sides by hand.
+
+If a side looks like one that was shown before, however it is held, the app says so.
+
 ### Comparing the whole cube
 
 Then two pictures show the cube from two corners, one with yellow on top and one with white on top. Together they have all six sides. The user holds the real cube in the same way and compares. Flat sides cannot show that one of them is turned, but here it does not fit to its neighbours. A tap on a side opens it to correct it, and **Compare** comes back to the pictures.
@@ -84,6 +92,7 @@ At every check, the browser saves how far the cube is. After a phone call, the s
 | `src/own/CornerPictures.jsx` | The cube from two corners, to compare it                    |
 | `src/own/cornerSides.js`     | Which stickers are where in those pictures                  |
 | `src/own/straighten.js`      | Turns the sides that were held in another way               |
+| `src/own/arrange.js`         | Moves the sides that were shown in another order            |
 | `src/own/useCamera.js`       | Turns the camera on and off                                 |
 | `src/own/cameraColours.js`   | Names the colours that the camera sees                      |
 | `src/own/checks.js`          | Where to stop and compare                                   |

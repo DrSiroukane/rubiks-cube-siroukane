@@ -24,6 +24,7 @@ import {
   isSameSide,
   nameColours,
   readSide,
+  wasShown,
 } from "./cameraColours";
 import { getSpots, isCentre } from "./facelets";
 import { getPaint } from "./paint";
@@ -61,12 +62,11 @@ const takePicture = (video, canvas, zoom) => {
 };
 
 // Why this may not be the side that the app asks for, or null.
-const findDoubt = (seen, before, cubeSize, side) => {
-  if (before && isSameSide(seen, before)) return "sameSide";
-  return cubeSize === 3 &&
-    isOtherSide(seen[getSpots(cubeSize, side).find(isCentre)], side)
-    ? "otherSide"
-    : null;
+const findDoubt = (seen, sides, cubeSize, side) => {
+  if (sides.length > 0 && isSameSide(seen, sides.at(-1))) return "sameSide";
+  if (cubeSize !== 3) return wasShown(seen, sides) ? "shownSide" : null;
+  const centre = getSpots(cubeSize, side).find(isCentre);
+  return isOtherSide(seen[centre], side) ? "otherSide" : null;
 };
 
 const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
@@ -94,7 +94,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
       const seen = readSide(picture, cubeSize, side);
       setNames(nameColours(Object.assign({}, ...sides, seen), cubeSize));
       // The user has turned the cube to the right side.
-      if (!findDoubt(seen, sides.at(-1), cubeSize, side)) setDoubt(null);
+      if (!findDoubt(seen, sides, cubeSize, side)) setDoubt(null);
     }, LOOK_EVERY);
     return () => clearInterval(intervalId);
   }, [camera, cubeSize, side, sides, zoom]);
@@ -103,7 +103,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
     const picture = takePicture(videoRef.current, canvasRef.current, zoom);
     if (!picture) return;
     const seen = readSide(picture, cubeSize, side);
-    const found = findDoubt(seen, sides.at(-1), cubeSize, side);
+    const found = findDoubt(seen, sides, cubeSize, side);
     if (!doubt && found) {
       setDoubt(found);
       return;
@@ -126,6 +126,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   const getWords = () => {
     if (!isOn) return own.camera[camera];
     if (doubt === "sameSide") return `${own.camera.sameSide} ${hold}`;
+    if (doubt === "shownSide") return own.camera.shownSide;
     return doubt ? own.camera.otherSide(own.holdColours[side]) : hold;
   };
 
@@ -198,7 +199,8 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
         )}
       </StyledView>
       <Typography variant="body2" color="text.secondary">
-        {cubeSize === 3 && own.camera.edges}{" "}
+        {cubeSize === 3 && own.camera.edges}
+        {cubeSize !== 3 && sides.length > 0 && own.camera.anyOrder}{" "}
         {sides.length === 0 && `${own.camera.fit} ${own.camera.private}`}
         <span>{own.camera.shiny}</span>
       </Typography>

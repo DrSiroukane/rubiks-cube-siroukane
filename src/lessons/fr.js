@@ -527,6 +527,18 @@ export const own = {
       `L'application a tourné les faces avec ces centres : ${list}.`,
     mini: (list) => `L'application a tourné ces faces : ${list}.`,
   },
+  moved: {
+    title: "L'application a remis les faces dans l'ordre",
+    text: "Certaines étaient à une autre place. La première est toujours devant.",
+  },
+  swap: {
+    button: "Échanger",
+    title: "Échanger deux faces",
+    first: "Touche la première des deux faces sur les images.",
+    second: "Touche maintenant la face qui prend sa place.",
+    done: "Les deux faces ont changé de place. Si l'une d'elles est mal tournée, touche-la et choisis « Tourner cette face ».",
+    cancel: "Annuler",
+  },
   noColour: "pas encore de couleur",
   sticker: (number, colour) => `Autocollant ${number} : ${colour}`,
   chooseColour: "Couleurs",
@@ -633,6 +645,10 @@ export const own = {
     doneTitle: "Les six faces sont là",
     done: "À la lumière d'une lampe, le rouge, l'orange et le jaune se ressemblent, alors regarde bien.",
     sameSide: "C'est encore la face d'avant.",
+    shownSide:
+      "On dirait que tu as déjà montré cette face. Montre une face qui manque encore.",
+    anyOrder:
+      "Tu ne sais plus quelle face vient ensuite ? Montre n'importe quelle face qui manque, et l'application trouve sa place.",
     otherSide: (colour) =>
       `On ne voit pas ${colour} au centre. Est-ce la bonne face ?`,
   },

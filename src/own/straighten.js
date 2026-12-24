@@ -5,7 +5,7 @@ import { FACES, countWrongPieces, findProblem, getSpots } from "./facelets.js";
 
 const TURNS = [0, 1, 2, 3];
 
-const splitSides = (stickers) => {
+export const splitSides = (stickers) => {
   const size = stickers.length / FACES.length;
   return FACES.map((_, index) =>
     stickers.slice(index * size, (index + 1) * size)
@@ -22,6 +22,9 @@ const turnSide = (side, count = 1) => {
   return turnSide(turned, count - 1);
 };
 
+export const turnInAllWays = (side) =>
+  TURNS.map((turn) => turnSide(side, turn));
+
 // The same colours with one side turned clockwise.
 export const turnFace = (stickers, face) =>
   splitSides(stickers).flatMap((side, index) =>
@@ -35,12 +38,12 @@ const WAYS = FACES.reduce(
 
 // People often hold several sides in the same wrong way. This only matters if more
 // than one way is possible.
-const countHolds = (way) =>
+export const countHolds = (way) =>
   way.every((turn) => turn === 0) ? 0 : new Set(way).size;
 
 // A colour that the camera got wrong spoils one or two pieces, and a side that is held
 // in another way many more. A 4x4 has more pieces.
-const getMaxWrong = (cubeSize) => (cubeSize > 3 ? 10 : 4);
+export const getMaxWrong = (cubeSize) => (cubeSize > 3 ? 10 : 4);
 
 // Turns every side as the app asks for it, and returns { stickers, sides }, with the
 // sides that were held in another way. Returns null if all of them are right already, or
@@ -51,9 +54,7 @@ export const straighten = (stickers, cubeSize) => {
   );
   if (!isFull) return null;
 
-  const turned = splitSides(stickers).map((side) =>
-    TURNS.map((turn) => turnSide(side, turn))
-  );
+  const turned = splitSides(stickers).map(turnInAllWays);
   const isRight = (way) => findProblem(way.all, cubeSize) === null;
 
   const ways = WAYS.map((way) => {

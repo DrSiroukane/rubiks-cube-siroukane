@@ -12,6 +12,7 @@ import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
+import { putTogether, swapFaces } from "./arrange";
 import CornerPictures from "./CornerPictures";
 import HoldFrame from "./HoldFrame";
 import { ColourButtons, SideEditor } from "./SideEditor";
@@ -43,7 +44,7 @@ import {
   subscribeToOwnCube,
 } from "./ownCube";
 import { getPaint } from "./paint";
-import { straighten, turnFace } from "./straighten";
+import { turnFace } from "./straighten";
 import { hasCamera } from "./useCamera";
 
 // Around the cube first, as that needs no thinking about what is up.
@@ -126,6 +127,10 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   const [isFromCamera, setIsFromCamera] = useState(false);
   // The sides that the app has just turned, as they were held in another way.
   const [turnedSides, setTurnedSides] = useState([]);
+  // Or put in another place, as they were shown in another order.
+  const [isMoved, setIsMoved] = useState(false);
+  // While the user swaps two sides: { from }, the first one or null. Then "done".
+  const [swap, setSwap] = useState(null);
 
   const spots = getSpots(cubeSize, side);
   const spot = chosenSpot ?? spots.find((one) => !stickers[one]) ?? null;
@@ -141,6 +146,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     setIsChecking(false);
     setIsFromCamera(false);
     setTurnedSides([]);
+    setIsMoved(false);
+    setSwap(null);
   };
 
   const compare = () => {
@@ -153,11 +160,31 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     setStickers(straight.stickers);
     compare();
     setTurnedSides(ORDER.filter((face) => straight.sides.includes(face)));
+    setIsMoved(Boolean(straight.isMoved));
   };
+
+  const startSwap = () => {
+    compare();
+    setSwap({ from: null });
+  };
+
+  const chooseForSwap = (face) => {
+    if (!swap.from) {
+      setSwap({ from: face });
+    } else if (swap.from === face) {
+      setSwap({ from: null });
+    } else {
+      setStickers(swapFaces(stickers, swap.from, face));
+      setSwap("done");
+    }
+  };
+
+  const isSwapping = swap !== null && swap !== "done";
+  const select = isSwapping ? chooseForSwap : goTo;
 
   const finishCamera = () => {
     setIsCameraOpen(false);
-    const straight = straighten(getOwnCube().stickers[cubeSize], cubeSize);
+    const straight = putTogether(getOwnCube().stickers[cubeSize], cubeSize);
     if (straight) {
       showStraight(straight);
     } else {
@@ -199,7 +226,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const solve = async () => {
     const found = findProblem(stickers, cubeSize);
-    const straight = found && straighten(stickers, cubeSize);
+    const straight = found && putTogether(stickers, cubeSize);
     if (straight && !findProblem(straight.stickers, cubeSize)) {
       showStraight(straight);
       return;
@@ -223,6 +250,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const getTitle = () => {
     if (toldProblem) return own.problems.title;
+    if (swap) return own.swap.title;
+    if (isMoved) return own.moved.title;
     if (turnedSides.length > 0) return own.turned.title;
     if (isFromCamera) return own.camera.doneTitle;
     if (isChecking) return own.compare.title;
@@ -231,6 +260,9 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const getWords = () => {
     if (toldProblem) return describeProblem(toldProblem);
+    if (swap === "done") return own.swap.done;
+    if (swap) return swap.from ? own.swap.second : own.swap.first;
+    if (isMoved) return `${own.moved.text} ${own.compare.text}`;
     if (turnedSides.length > 0) {
       const names = cubeSize === 3 ? own.holdColours : own.sides;
       const list = turnedSides.map((face) => names[face]).join(own.comma);
@@ -269,9 +301,9 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
       <Net
         stickers={stickers}
         cubeSize={cubeSize}
-        side={isChecking ? null : side}
+        side={isChecking ? swap?.from : side}
         wrongSpots={wrongSpots}
-        onSelect={goTo}
+        onSelect={select}
       />
       <StyledHowTo data-wrong={Boolean(toldProblem)} aria-live="polite">
         <Typography variant="subtitle1" component="h2">
@@ -285,7 +317,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
         <CornerPictures
           stickers={stickers}
           cubeSize={cubeSize}
-          onSelect={goTo}
+          chosen={swap?.from}
+          onSelect={select}
         />
       ) : (
         <>
@@ -322,6 +355,12 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
           <Button onClick={clear}>{own.clear}</Button>
           {isFull && !isChecking && (
             <Button onClick={compare}>{own.compare.button}</Button>
+          )}
+          {/* The centres of a 3x3 say where each side belongs. */}
+          {isFull && isChecking && cubeSize !== 3 && (
+            <Button onClick={isSwapping ? compare : startSwap}>
+              {isSwapping ? own.swap.cancel : own.swap.button}
+            </Button>
           )}
           {isFull ? (
             <Button variant="contained" disabled={isSolving} onClick={solve}>

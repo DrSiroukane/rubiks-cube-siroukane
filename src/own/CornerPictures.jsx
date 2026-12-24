@@ -59,8 +59,9 @@ const Side = ({ spots, place, stickers, cubeSize }) => {
   );
 };
 
-// The whole cube, to compare it with the real one. onSelect: opens a side to correct it.
-const CornerPictures = ({ stickers, cubeSize, onSelect }) => (
+// The whole cube, to compare it with the real one. onSelect: opens a side to correct it,
+// or picks it to swap it with another one. chosen: the first of those two.
+const CornerPictures = ({ stickers, cubeSize, chosen, onSelect }) => (
   <StyledCorners dir="ltr">
     {getCorners(cubeSize).map((sides) => {
       const [{ face: top }] = sides;
@@ -76,6 +77,7 @@ const CornerPictures = ({ stickers, cubeSize, onSelect }) => (
                 role="button"
                 tabIndex={0}
                 aria-label={own.sides[face]}
+                data-chosen={face === chosen}
                 onClick={() => onSelect(face)}
                 onKeyDown={({ key }) => key === "Enter" && onSelect(face)}
               >

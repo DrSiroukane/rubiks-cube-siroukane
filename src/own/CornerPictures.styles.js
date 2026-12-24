@@ -37,6 +37,11 @@ export const StyledCorners = styled.div`
   g[role="button"] {
     cursor: pointer;
   }
+  /* Between its stickers. */
+  g[data-chosen="true"] > polygon {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
   g[role="button"]:focus-visible {
     outline: 3px solid var(--accent);
   }

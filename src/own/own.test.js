@@ -29,6 +29,7 @@ import {
   saveSetup,
   setSticker,
 } from "./ownCube.js";
+import { putTogether, swapFaces } from "./arrange.js";
 import { straighten, turnFace } from "./straighten.js";
 import { addWayBack, findSlips, matchSlips } from "./slips.js";
 
@@ -445,6 +446,32 @@ describe("sides that were held in another way", () => {
     const known = swap(right, [2, other]);
     const seen = turnFace(turnFace(turnFace(known, "B"), "L"), "L");
     expect(straighten(seen, 4)).toEqual({ stickers: known, sides: ["L", "B"] });
+  });
+
+  it("are put in order if they were shown in another one", () => {
+    const right = readBigCube(
+      "x r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D"
+    );
+    const mixedUp = swapFaces(swapFaces(right, "R", "U"), "L", "R");
+    const seen = turnFace(turnFace(mixedUp, "B"), "L");
+    const moved = { stickers: right, sides: [], isMoved: true };
+    expect(putTogether(seen, 4)).toEqual(moved);
+
+    // Also with two wrong colours, which stay where they are.
+    const other = right.findIndex((colour) => colour !== right[2]);
+    const known = swap(right, [2, other]);
+    expect(putTogether(swapFaces(known, "D", "B"), 4)).toEqual({
+      ...moved,
+      stickers: known,
+    });
+
+    // Nothing to move.
+    expect(putTogether(right, 4)).toBeNull();
+    expect(putTogether(turnFace(right, "U"), 4)).toEqual({
+      stickers: right,
+      sides: ["U"],
+    });
+    expect(putTogether(makeEmpty(4), 4)).toBeNull();
   });
 
   it("are left alone while something is missing", () => {

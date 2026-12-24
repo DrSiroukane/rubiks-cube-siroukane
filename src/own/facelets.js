@@ -208,13 +208,21 @@ const findPieces = (stickers, cubeSize) => [
   ),
 ];
 
+const countWrong = (pieces) =>
+  pieces.length - new Set(pieces.flatMap(({ piece }) => piece ?? [])).size;
+
+// The same for the corners alone, without those that have no colours yet.
+export const countWrongCorners = (stickers, cubeSize) =>
+  countWrong(
+    readPlaces(stickers, PLACES[cubeSize].corners)
+      .filter(({ spots }) => spots.every((spot) => stickers[spot]))
+      .map((place) => identify(CORNER_HOMES, place))
+  );
+
 // How many places have a piece that does not exist or that is somewhere else too.
 export const countWrongPieces = (stickers, cubeSize) =>
   findPieces(stickers, cubeSize)
-    .map((pieces) => {
-      const known = pieces.flatMap(({ piece }) => piece ?? []);
-      return pieces.length - new Set(known).size;
-    })
+    .map(countWrong)
     .reduce((sum, count) => sum + count, 0);
 
 // What is wrong first, or null: { id, spots, colour, count, needed }. The spots are the
