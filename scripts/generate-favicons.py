@@ -77,8 +77,17 @@ def layout_fill(size):
     return inset, cell, gap
 
 
-def render(size, *, fill=False):
-    inset, cell, gap = layout_fill(size) if fill else layout(size)
+def layout_maskable(size):
+    """Phones cut this icon into their own shape, such as a circle."""
+    gap = max(1, round(GAP * size / 48))
+    cell = round(CELL * size / 44)
+    inset = (size - (3 * cell + 2 * gap)) // 2
+    return inset, cell, gap
+
+
+def render(size, *, fill=False, place=None):
+    place = place or (layout_fill if fill else layout)
+    inset, cell, gap = place(size)
     pixels = [[BG for _ in range(size)] for _ in range(size)]
 
     for row in range(3):
@@ -132,6 +141,12 @@ def main():
     write_svg(sticker_rects(32, fill=True), OUT / "favicon.svg")
     (OUT / "apple-touch-icon.png").write_bytes(png_bytes(render(180, fill=True)))
     write_ico(OUT / "favicon.ico", [16, 32])
+    # For the installed app, in manifest.webmanifest
+    for size in (192, 512):
+        (OUT / f"icon-{size}.png").write_bytes(png_bytes(render(size)))
+    (OUT / "icon-maskable-512.png").write_bytes(
+        png_bytes(render(512, place=layout_maskable))
+    )
     print("Generated favicon assets in", OUT)
 
 

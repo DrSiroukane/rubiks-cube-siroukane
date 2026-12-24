@@ -202,6 +202,19 @@ export const app = {
   offline: {
     title: "Works without internet",
     text: "Everything is now on this device. So you can open this site on a bus or on a plane, at the same address as always. Add it to your bookmarks to find it quickly.",
+    inOwnWindow:
+      "Everything is now on this device. So the app also opens on a bus or on a plane.",
+  },
+  // Putting the site on the home screen.
+  install: {
+    title: "Install the app",
+    why: "Then it has its own icon and its own window, with more room for the cube. It is free and very small.",
+    button: "Install",
+    // For an iPhone or iPad, with the words of its menu.
+    byHand:
+      "In the browser, tap Share: the square with an arrow that goes up. Then choose “Add to Home Screen”. Open the new icon once while you have internet.",
+    takeProgress:
+      "The new app starts empty. To take your progress with you, tap “Save my progress” here and “Bring it back” there.",
   },
   // The progress in a file.
   backup: {

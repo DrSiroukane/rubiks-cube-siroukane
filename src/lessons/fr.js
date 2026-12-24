@@ -200,6 +200,19 @@ export const app = {
   offline: {
     title: "Fonctionne sans internet",
     text: "Tout est maintenant sur cet appareil. Tu peux donc ouvrir ce site dans un bus ou dans un avion, à la même adresse que d'habitude. Ajoute-le à tes favoris pour le retrouver vite.",
+    inOwnWindow:
+      "Tout est maintenant sur cet appareil. L'application s'ouvre donc aussi dans un bus ou dans un avion.",
+  },
+  // Mettre le site sur l'écran d'accueil.
+  install: {
+    title: "Installer l'application",
+    why: "Elle a alors sa propre icône et sa propre fenêtre, avec plus de place pour le cube. C'est gratuit et très léger.",
+    button: "Installer",
+    // Pour un iPhone ou un iPad, avec les mots de son menu.
+    byHand:
+      "Dans le navigateur, touche Partager : le carré avec une flèche qui monte. Puis choisis « Sur l'écran d'accueil ». Ouvre une fois la nouvelle icône pendant que tu as internet.",
+    takeProgress:
+      "La nouvelle application commence vide. Pour emporter ta progression, touche « Enregistrer ma progression » ici et « La récupérer » là-bas.",
   },
   // La progression dans un fichier.
   backup: {

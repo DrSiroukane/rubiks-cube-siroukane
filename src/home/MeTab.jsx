@@ -23,6 +23,7 @@ import {
 } from "../trainer/trainerResults";
 import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
 import BackupCard from "./BackupCard";
+import InstallCard from "./InstallCard";
 import OfflineCard from "./OfflineCard";
 import { StyledLicense } from "./Home.styles";
 import {
@@ -99,6 +100,7 @@ const MeTab = () => {
       </Card>
       <BackupCard isEmpty={isEmpty} />
       <OfflineCard />
+      <InstallCard hasProgress={!isEmpty} />
       <Card>
         <CardContent>
           <Typography variant="h6" component="h2">

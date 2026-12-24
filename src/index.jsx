@@ -8,7 +8,10 @@ import "./appearance.css";
 import App from "./App";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
+import { listenForInstall } from "./home/install";
 import { keepForOffline } from "./offline/offline";
+
+listenForInstall();
 
 const root = createRoot(document.getElementById("react-container"));
 root.render(
