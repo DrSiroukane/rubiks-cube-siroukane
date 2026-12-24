@@ -13,18 +13,12 @@ import { useThreeAppActions } from "./context";
 import { own, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
+import { METHODS, chooseSolveMethod } from "./solveMethods";
 import { usePlayer } from "./usePlayer";
 import { useFrontLabel } from "./useFrontLabel";
 import { useWakeLock } from "./useWakeLock";
 import RealCubeCheck from "./own/RealCubeCheck";
 import { useRealCube } from "./own/useRealCube";
-
-const METHODS = {
-  2: ["beginner", "fast", "computer"],
-  3: ["beginner", "fast", "full", "computer"],
-  4: ["beginner", "fast"],
-  5: ["beginner", "fast"],
-};
 
 const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (
   <TextField
@@ -130,6 +124,7 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
                 disabled={isSolving}
                 onChange={(method) => {
                   realCube.keepConfirmed();
+                  chooseSolveMethod(cubeSize, method);
                   threeAppActions.setSolveMethod(method);
                 }}
               />

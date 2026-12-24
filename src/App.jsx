@@ -7,6 +7,7 @@ import { useNavigation } from "./navigation";
 import OwnCubeScreen from "./own/OwnCubeScreen";
 import { getOwnCube } from "./own/ownCube";
 import TimerScreen from "./timer/TimerScreen";
+import UnsavedNotice from "./UnsavedNotice";
 import { useQueryParams } from "./useQueryParams";
 import { getWatchingSpeed } from "./watching";
 
@@ -48,7 +49,7 @@ const getScreenOptions = (
         playerEnabled: Boolean(hasPlayer),
       };
 
-const App = () => {
+const Screens = () => {
   const { tab, screen, selectTab, openScreen, closeScreen } = useNavigation(
     TABS,
     SCREENS
@@ -98,5 +99,12 @@ const App = () => {
     />
   );
 };
+
+const App = () => (
+  <>
+    <Screens />
+    <UnsavedNotice />
+  </>
+);
 
 export default App;

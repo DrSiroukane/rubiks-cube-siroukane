@@ -11,6 +11,7 @@ import TopBar from "./TopBar";
 import { getAppearance, subscribeToAppearance } from "./appearance";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
+import { getSolveMethod } from "./solveMethods";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
 import { TurnModeButton } from "./TurnMode";
@@ -61,6 +62,13 @@ const CubeScreen = ({
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(ownSetup);
+  const hasSidePanel = showLessons || showTrainer || showReview;
+  // Only the free cubes have a choice.
+  const [initialMethod] = useState(
+    options.playerEnabled && !hasSidePanel
+      ? getSolveMethod(options.cubeSize)
+      : undefined
+  );
   const [threeAppActions, setThreeAppActions] = useState(null);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -72,10 +80,8 @@ const CubeScreen = ({
       try {
         await actions.init(containerRef.current);
         if (!isCurrent) return;
-        if (initialSetup !== undefined) {
-          actions.showSetup(initialSetup);
-          actions.solve();
-        }
+        if (initialMethod) actions.setSolveMethod(initialMethod);
+        if (initialSetup !== undefined) actions.showSetup(initialSetup);
         setThreeAppActions(actions);
       } catch (error) {
         console.error("Failed to initialise the cube:", error);
@@ -89,7 +95,13 @@ const CubeScreen = ({
       isCurrent = false;
       actions.dispose();
     };
-  }, [initialOptions, initialSetup]);
+  }, [initialOptions, initialSetup, initialMethod]);
+
+  // Only now, as on a slow device the solution could be ready before the controls are
+  // there to hear about it. Their effects run before this one.
+  useEffect(() => {
+    if (initialSetup !== undefined) threeAppActions?.solve();
+  }, [threeAppActions, initialSetup]);
 
   const { hasSigns } = useSyncExternalStore(
     subscribeToAppearance,
@@ -109,7 +121,6 @@ const CubeScreen = ({
   }
 
   const { title } = app.screens[screenId];
-  const hasSidePanel = showLessons || showTrainer || showReview;
 
   return (
     <StyledScreen data-layout={getLayout(options.playerEnabled, hasSidePanel)}>

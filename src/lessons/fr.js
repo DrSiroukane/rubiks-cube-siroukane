@@ -55,12 +55,12 @@ export const ui = {
   turnModes: {
     faces: "Seulement les faces, le milieu est bloqué",
     layers: "Toutes les couches, le milieu aussi",
-    wide: "Deux couches ensemble : R fait Rw",
+    wide: "Deux couches ensemble : R fait r, qui s'écrit aussi Rw",
   },
   bigTurnModes: {
     layers:
       "Toutes les couches. Celle qui est à côté d'une face entraîne cette face",
-    wide: "Deux couches ensemble : R fait Rw",
+    wide: "Deux couches ensemble : R fait r, qui s'écrit aussi Rw",
   },
   lockedHints: {
     faces: "Le milieu est bloqué. Touche le cadenas pour l'ouvrir.",
@@ -221,6 +221,9 @@ export const app = {
     save: "Enregistrer ma progression",
     saved:
       "Le fichier est dans tes téléchargements. Tu peux aussi te l'envoyer.",
+    unsaved:
+      "Ta progression est là tant que l'application est ouverte, mais cet appareil ne peut pas l'enregistrer pour l'instant. Sa mémoire est peut-être pleine. Pour la garder, enregistre-la dans un fichier ou libère un peu de place.",
+    understood: "Compris",
     bringBack: "La récupérer",
     isBack:
       "Ta progression est de retour ! Elle s'ajoute à ce qui était déjà là, et rien n'est perdu.",

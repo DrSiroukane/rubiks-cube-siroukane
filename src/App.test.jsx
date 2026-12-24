@@ -20,6 +20,7 @@ import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import { STEPS, solveFrom } from "./lessons/lessons";
+import { markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
@@ -2629,6 +2630,71 @@ describe("main menu", () => {
         expect(screen.queryByText("Take this side")).not.toBeInTheDocument()
       );
     });
+  });
+
+  it("remembers the method for each size of cube", async () => {
+    const getMethod = () => screen.getByLabelText("Method").value;
+    await openScreen("4x4 cube");
+    expect(getMethod()).toBe("beginner");
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "fast" },
+    });
+    cleanup();
+    await openScreen("3x3 cube");
+    expect(getMethod()).toBe("beginner");
+    cleanup();
+    await openScreen("4x4 cube");
+    expect(getMethod()).toBe("fast");
+  });
+
+  it("goes on with a real 4x4 in the same way after a break", async () => {
+    const { makeCube: make } = getBigMoves(4);
+    const setup = "r U2 F' l D b2 R' u F2 L'";
+    window.localStorage.setItem(
+      "rubiks-cube-own",
+      JSON.stringify({
+        cubeSize: 4,
+        stickers: { 4: readStickers(make(setup), 4) },
+      })
+    );
+    window.localStorage.setItem(
+      "rubiks-cube-methods",
+      JSON.stringify({ 4: "fast" })
+    );
+    await openScreen("My own cube");
+    fireEvent.click(screen.getByText("Solve it"));
+    fireEvent.click(
+      await screen.findByText("Yes, go on", {}, { timeout: 15_000 })
+    );
+    expect(screen.getByLabelText("Method")).toHaveValue("fast");
+  });
+
+  it("keeps the progress if the browser cannot save it", async () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("Full", "QuotaExceededError");
+      });
+    openApp();
+    expect(screen.queryByText(/cannot save it right now/)).toBeNull();
+    act(() => markStepDone("meet/faces"));
+    expect(screen.getByText(/cannot save it right now/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Got it"));
+    await waitFor(() =>
+      expect(screen.queryByText(/cannot save it right now/)).toBeNull()
+    );
+    // It is still there, and so is the way to keep it.
+    openTab("Me");
+    expect(screen.getByText(/cannot save it right now/)).toBeInTheDocument();
+    expect(screen.getByText("Save my progress")).toBeEnabled();
+
+    // The user makes some space and comes back.
+    setItem.mockRestore();
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    expect(screen.queryByText(/cannot save it right now/)).toBeNull();
+    expect(window.localStorage.getItem("rubiks-cube-lessons")).toContain(
+      "meet/faces"
+    );
   });
 
   it("finds out what went wrong with the real cube", async () => {

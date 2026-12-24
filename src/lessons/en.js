@@ -54,12 +54,12 @@ export const ui = {
   turnModes: {
     faces: "Faces only, the middle is locked",
     layers: "Any layer, also the middle",
-    wide: "Two layers together, so R does Rw",
+    wide: "Two layers together: R does r, which is also written Rw",
   },
   // A 4x4 and a 5x5 have more layers.
   bigTurnModes: {
     layers: "Any layer. One that is next to a face takes that face along",
-    wide: "Two layers together, so R does Rw",
+    wide: "Two layers together: R does r, which is also written Rw",
   },
   lockedHints: {
     faces: "The middle is locked. Tap the lock to open it.",
@@ -222,6 +222,9 @@ export const app = {
     why: "Your progress is only in this browser. A new phone or a cleared browser does not have it. So save it in a file from time to time, and keep that file.",
     save: "Save my progress",
     saved: "The file is with your downloads. You can also send it to yourself.",
+    unsaved:
+      "Your progress is safe while the app is open, but this device cannot save it right now. Maybe its storage is full. To keep it for later, save it in a file or make some space.",
+    understood: "Got it",
     bringBack: "Bring it back",
     isBack:
       "Your progress is back! It was added to what was already here, and nothing was lost.",

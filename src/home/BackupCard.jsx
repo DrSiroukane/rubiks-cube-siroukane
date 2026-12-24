@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import {
   Alert,
   Button,
@@ -7,6 +7,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { hasUnsaved, subscribeToUnsaved } from "../lessons/savedState";
 import { app } from "../lessons/words";
 import { downloadBackup, readBackup } from "./backup";
 
@@ -14,6 +15,7 @@ import { downloadBackup, readBackup } from "./backup";
 const BackupCard = ({ isEmpty }) => {
   const inputRef = useRef(null);
   const [message, setMessage] = useState(null);
+  const isUnsaved = useSyncExternalStore(subscribeToUnsaved, hasUnsaved);
   const words = app.backup;
 
   const save = () => {
@@ -50,6 +52,7 @@ const BackupCard = ({ isEmpty }) => {
           {words.why}
         </Typography>
         <Stack spacing={1}>
+          {isUnsaved && <Alert severity="info">{words.unsaved}</Alert>}
           <Button
             variant="contained"
             sx={{ minHeight: 48 }}
