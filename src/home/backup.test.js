@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getProgress,
   markSolvedAlone,
@@ -24,7 +24,15 @@ import { getPracticeDays, markPracticeDay } from "./practiceDays";
 
 const [ONE, TWO] = TRAINER_CASES.map(({ id }) => id);
 
-beforeEach(() => window.localStorage.clear());
+// Otherwise a fast computer can save two solves in the same millisecond.
+let now;
+beforeEach(() => {
+  window.localStorage.clear();
+  now = 1000;
+  vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
+});
+
+afterEach(() => vi.restoreAllMocks());
 
 const onDay = (day) => markPracticeDay(new Date(2026, 11, day));
 
