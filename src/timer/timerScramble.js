@@ -1,3 +1,4 @@
+import { readBigStickers } from "../logic/bigFaces";
 import { getBigMoves } from "../logic/bigMoves";
 import {
   exportSolverFacelets,
@@ -70,30 +71,12 @@ export const makeTimerScramble = async (cubeSize) => MAKERS[cubeSize]();
 
 const FACES = "URFDLB";
 
-// Where a sticker of a big cube is on its face, when the cube is folded open.
-const getSpot = ([x, y, z], face) =>
-  ({
-    U: [x, z],
-    R: [-z, -y],
-    F: [x, -y],
-    D: [x, -z],
-    L: [z, -y],
-    B: [-x, -y],
-  })[face];
-
 const readBigFaces = (cubeSize, scramble) => {
-  const { makeCube, readColours, places } = getBigMoves(cubeSize);
-  const colours = readColours(makeCube(scramble));
-  return [...FACES].map((face) =>
-    places
-      .map((place, index) => ({ ...place, colour: colours[index] }))
-      .filter((place) => place.face === face)
-      .map(({ position, colour }) => ({
-        spot: getSpot(position, face),
-        colour,
-      }))
-      .sort((a, b) => a.spot[1] - b.spot[1] || a.spot[0] - b.spot[0])
-      .map(({ colour }) => colour)
+  const cube = getBigMoves(cubeSize).makeCube(scramble);
+  const stickers = readBigStickers(cube, cubeSize);
+  const size = cubeSize * cubeSize;
+  return [...FACES].map((_, face) =>
+    stickers.slice(face * size, (face + 1) * size)
   );
 };
 

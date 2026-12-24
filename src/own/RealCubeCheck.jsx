@@ -14,15 +14,17 @@ import { ColourButtons, SideEditor } from "./SideEditor";
 import { looksBroken } from "./checks";
 import { getSpots, readStickers } from "./facelets";
 
-const CENTRE = 4;
+const CENTRES = { 2: [], 3: [4], 4: [5, 6, 9, 10] };
 
-// Only the centres of a 3x3 say how it is held.
+// The centres say how to hold it, as soon as a 4x4 has them. A 2x2 has none.
 const describeHold = (cube, cubeSize) => {
-  if (cubeSize === 2) return own.check.holdMini;
-  const stickers = readStickers(cube);
-  const [front, top] = [..."FU"].map(
-    (face) => stickers[getSpots(3, face)[CENTRE]]
-  );
+  const stickers = readStickers(cube, cubeSize);
+  const [front, top] = [..."FU"].map((face) => {
+    const spots = getSpots(cubeSize, face);
+    const colours = CENTRES[cubeSize].map((place) => stickers[spots[place]]);
+    return new Set(colours).size === 1 ? colours[0] : null;
+  });
+  if (!front || !top) return own.check.holdMini;
   return own.check.hold(own.holdColours[front], own.holdColours[top]);
 };
 
@@ -63,13 +65,16 @@ const RealCubeCheck = ({
           texts: [describeSlip(talk.slip), check.found],
         };
       case "lost":
-        return { title: check.lostTitle, texts: [check.lost] };
+        return {
+          title: check.lostTitle,
+          texts: [cubeSize === 3 ? check.lost : check.lostWithoutCentres],
+        };
       default:
         if (isAtEnd) return { title: check.endTitle, texts: [check.look] };
         return {
           title: check.title,
           texts: [
-            isAtStart && cubeSize === 2 ? check.holdMiniAtStart : hold,
+            isAtStart && cubeSize !== 3 ? check.holdMiniAtStart : hold,
             isBroken(playerState) ? check.broken : check.look,
           ],
         };
@@ -119,7 +124,7 @@ const RealCubeCheck = ({
               <Button onClick={realCube.askForSide}>{check.tryAgain}</Button>
             )}
             <Button variant="contained" onClick={onChangeColours}>
-              {check.typeAll}
+              {cubeSize === 3 ? check.typeAll : own.changeColours}
             </Button>
           </>
         );

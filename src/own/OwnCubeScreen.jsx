@@ -206,7 +206,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     }
     setProblem(found);
     if (found) {
-      if (found.spots.length > 0) goTo(getFace(found.spots[0]));
+      if (found.spots.length > 0) goTo(getFace(found.spots[0], cubeSize));
       setIsProblemTold(true);
       return;
     }
@@ -232,14 +232,14 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   const getWords = () => {
     if (toldProblem) return describeProblem(toldProblem);
     if (turnedSides.length > 0) {
-      const names = cubeSize === 2 ? own.sides : own.holdColours;
+      const names = cubeSize === 3 ? own.holdColours : own.sides;
       const list = turnedSides.map((face) => names[face]).join(own.comma);
-      const turned = own.turned[cubeSize === 2 ? "mini" : "normal"](list);
+      const turned = own.turned[cubeSize === 3 ? "normal" : "mini"](list);
       return `${turned} ${own.compare.text}`;
     }
     if (isFromCamera) return `${own.compare.text} ${own.camera.done}`;
     if (isChecking) return own.compare.text;
-    return own.howToHold[cubeSize === 2 ? "mini" : "normal"][side];
+    return own.howToHold[cubeSize === 3 ? "normal" : "mini"][side];
   };
 
   return (

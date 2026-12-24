@@ -23,7 +23,7 @@ import { getPaint } from "./paint";
 import { useCamera } from "./useCamera";
 
 // Enough for the colours, and quick on any phone.
-const PICTURE_SIZE = 96;
+const getPictureSize = (cubeSize) => (cubeSize > 3 ? 128 : 96);
 
 const LOOK_EVERY = 250;
 
@@ -33,6 +33,7 @@ const takePicture = (video, canvas) => {
   if (!videoWidth || !videoHeight) return null;
   const whole = Math.min(videoWidth, videoHeight);
   const size = FRAME * whole;
+  const { width } = canvas;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.drawImage(
     video,
@@ -42,10 +43,10 @@ const takePicture = (video, canvas) => {
     size,
     0,
     0,
-    PICTURE_SIZE,
-    PICTURE_SIZE
+    width,
+    width
   );
-  return context.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE);
+  return context.getImageData(0, 0, width, width);
 };
 
 // Why this may not be the side that the app asks for, or null.
@@ -106,7 +107,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   };
 
   const isOn = camera === "on";
-  const hold = own.howToHold[cubeSize === 2 ? "mini" : "normal"][side];
+  const hold = own.howToHold[cubeSize === 3 ? "normal" : "mini"][side];
 
   const getWords = () => {
     if (!isOn) return own.camera[camera];
@@ -135,8 +136,8 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
         <video ref={videoRef} muted playsInline hidden={!isOn} />
         <canvas
           ref={canvasRef}
-          width={PICTURE_SIZE}
-          height={PICTURE_SIZE}
+          width={getPictureSize(cubeSize)}
+          height={getPictureSize(cubeSize)}
           hidden
         />
         {isOn && (

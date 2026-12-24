@@ -13,6 +13,7 @@ import { Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
+import { getBigMoves } from "./logic/bigMoves";
 import { makeCube } from "./logic/moves3x3";
 import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
@@ -2444,13 +2445,20 @@ describe("main menu", () => {
       R: [250, 115, 20],
       L: [190, 25, 35],
     };
-    let side = "F";
+    let side;
     // Sides that the user holds upside down.
-    let upsideDown = "";
-    let mix = "R U F'";
+    let upsideDown;
+    let mix;
+    let cubeSize;
     let stopTrack;
 
+    const readMixed = () => {
+      const { makeCube: make } = cubeSize === 4 ? getBigMoves(4) : { makeCube };
+      return readStickers(make(mix), cubeSize);
+    };
+
     beforeEach(() => {
+      [side, upsideDown, mix, cubeSize] = ["F", "", "R U F'", 3];
       stopTrack = vi.fn();
       const stream = { getTracks: () => [{ stop: stopTrack }] };
       vi.stubGlobal("navigator", {
@@ -2471,18 +2479,20 @@ describe("main menu", () => {
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
         function (...args) {
           // The others are drawn on by the cube.
-          if (this.width !== 96) return getContext?.apply(this, args) ?? null;
+          if (![96, 128].includes(this.width))
+            return getContext?.apply(this, args) ?? null;
           return {
             drawImage: () => {},
             getImageData: (_x, _y, width) => {
-              const stickers = readStickers(makeCube(mix));
-              const spots = getSpots(3, side);
+              const stickers = readMixed();
+              const spots = getSpots(cubeSize, side);
               if (upsideDown.includes(side)) spots.reverse();
               const data = new Uint8ClampedArray(4 * width * width);
               for (let i = 0; i < width * width; i++) {
-                const row = Math.floor((3 * Math.floor(i / width)) / width);
-                const column = Math.floor((3 * (i % width)) / width);
-                const letter = stickers[spots[3 * row + column]];
+                const [row, column] = [Math.floor(i / width), i % width].map(
+                  (value) => Math.floor((cubeSize * value) / width)
+                );
+                const letter = stickers[spots[cubeSize * row + column]];
                 data.set([...PAINT[letter], 255], 4 * i);
               }
               return { data, width };
@@ -2563,6 +2573,45 @@ describe("main menu", () => {
       expect(document.body).toHaveTextContent("these centres: green.");
       expect(getSaved()).toEqual(readStickers(makeCube(mix)));
     });
+
+    it("solves a 4x4, which can be held in any way", async () => {
+      cubeSize = 4;
+      mix = "z r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D";
+      upsideDown = "BD";
+      await openScreen("My own cube", "?animationSpeed=10");
+      click("4x4");
+      click("Camera");
+      await waitFor(() =>
+        expect(screen.getByText("Take this side")).toBeEnabled()
+      );
+      for (const face of "FRBLUD") {
+        side = face;
+        click("Take this side");
+      }
+      expect(document.body).toHaveTextContent("these sides: Back, Bottom.");
+      const getSaved = () =>
+        JSON.parse(window.localStorage.getItem("rubiks-cube-own"));
+      expect(getSaved().stickers[4]).toEqual(readMixed());
+
+      click("Solve it");
+      const slow = { timeout: 15_000 };
+      await screen.findByText("Does yours look like this?", {}, slow);
+      expect(document.body).toHaveTextContent("the side that you chose");
+      const { makeCube: make } = getBigMoves(4);
+      expect(readStickers(make(getSaved().setups[4]), 4)).toEqual(readMixed());
+      click("Yes, go on");
+      fireEvent.click(screen.getByLabelText("Play"));
+      await screen.findByText("Does yours look like this?", {}, slow);
+      // One side would not be enough to find out what happened.
+      click("It looks different");
+      click("Still different");
+      expect(document.body).toHaveTextContent(
+        "Show all the sides to the camera"
+      );
+      expect(screen.getByText("Change colours")).toBeInTheDocument();
+      // What was right the last time is still there.
+      expect(getSaved().stickers[4]).toEqual(readMixed());
+    }, 30_000);
 
     it("says what to do without permission", async () => {
       vi.spyOn(console, "warn").mockImplementation(() => {});

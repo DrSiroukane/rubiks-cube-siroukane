@@ -163,6 +163,9 @@ export const StyledSide = styled.div`
   &[data-size="2"] button {
     width: clamp(3.75rem, 10vh, 6rem);
   }
+  &[data-size="4"] button {
+    width: clamp(2.25rem, 6vh, 3.5rem);
+  }
   button:disabled {
     cursor: default;
   }
@@ -183,6 +186,9 @@ export const StyledSide = styled.div`
     button,
     &[data-size="2"] button {
       width: clamp(2rem, 10vh, 4rem);
+    }
+    &[data-size="4"] button {
+      width: clamp(1.75rem, 8vh, 3rem);
     }
   }
 `;

@@ -287,6 +287,7 @@ export const app = {
     },
     own2: { title: "Mon propre cube" },
     own3: { title: "Mon propre cube" },
+    own4: { title: "Mon propre cube" },
     cube3: {
       title: "Cube 3x3",
       details:
@@ -588,6 +589,8 @@ export const own = {
     notMine: "Non",
     lostTitle: "Alors on repart de ton cube",
     lost: "Ce n'est pas un seul mouvement faux. Ce n'est pas grave : entre encore toutes les couleurs, et l'application trouve le chemin à partir de là.",
+    lostWithoutCentres:
+      "Ce n'est pas grave. Montre encore toutes les faces à la caméra, ou entre leurs couleurs, et l'application trouve le chemin à partir de là.",
     tryAgain: "Réessayer",
     typeAll: "Entrer les couleurs",
   },

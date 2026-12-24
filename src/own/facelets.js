@@ -1,10 +1,11 @@
+import { readBigStickers } from "../logic/bigFaces.js";
 import { exportFacelets } from "../logic/notation.js";
 import { parseAlgorithm } from "../logic/moves3x3.js";
 
 // The colours of a real cube, as somebody typed them in. There are 54 stickers, face
 // after face (U R F D L B) and row after row, like the solver reads them. Each colour
 // has the letter of the face where it is on the cube of the app: yellow is U, green F.
-// A 2x2 is the corners of a 3x3, and its other stickers stay empty.
+// A 2x2 is the corners of a 3x3, and its other stickers stay empty. A 4x4 has 96.
 
 export const FACES = [..."URFDLB"];
 export const COLOURS = [..."UDFBRL"];
@@ -41,15 +42,52 @@ const EDGES = [
   [50, 39],
   [48, 14],
 ];
-const BACK_LEFT_CORNER = CORNERS[6];
 
-export const getFace = (index) => FACES[Math.floor(index / FACE_SIZE)];
+const getFaceSize = (cubeSize) =>
+  cubeSize > 3 ? cubeSize * cubeSize : FACE_SIZE;
+
+export const getFace = (index, cubeSize = 3) =>
+  FACES[Math.floor(index / getFaceSize(cubeSize))];
 
 // The stickers of a face that can be coloured.
 export const getSpots = (cubeSize, face) => {
-  const start = FACES.indexOf(face) * FACE_SIZE;
-  const all = Array.from({ length: FACE_SIZE }, (_, index) => index);
+  const size = getFaceSize(cubeSize);
+  const start = FACES.indexOf(face) * size;
+  const all = Array.from({ length: size }, (_, index) => index);
   return (cubeSize === 2 ? CORNER_SPOTS : all).map((index) => start + index);
+};
+
+// The same corners on a 4x4.
+const BIG_CORNERS = CORNERS.map((corner) =>
+  corner.map((spot) => {
+    const place = CORNER_SPOTS.indexOf(spot % FACE_SIZE);
+    return getSpots(4, getFace(spot))[[0, 3, 12, 15][place]];
+  })
+);
+
+// The two pieces of each edge of a 4x4, one beside each of its corners. They have the
+// same colours, but not the same way round: clockwise around its own corner, each piece
+// has them in another order.
+const HALF_EDGES = BIG_CORNERS.flatMap((corner) =>
+  corner.map((first, index) => {
+    const spots = [first, corner[(index + 1) % 3]];
+    const faces = spots.map((spot) => getFace(spot, 4));
+    const other = BIG_CORNERS.find(
+      (one) =>
+        one !== corner &&
+        faces.every((face) => one.some((spot) => getFace(spot, 4) === face))
+    );
+    return spots.map((spot, i) => {
+      const end = other.find((one) => getFace(one, 4) === faces[i]);
+      return (2 * spot + end) / 3;
+    });
+  })
+);
+
+const PLACES = {
+  2: { corners: CORNERS, edges: [] },
+  3: { corners: CORNERS, edges: EDGES },
+  4: { corners: BIG_CORNERS, edges: HALF_EDGES },
 };
 
 // Where the middle of each edge of a side is. "next" is on its right.
@@ -67,9 +105,9 @@ export const getNeighbours = (face) =>
 
 export const isCentre = (index) => index % FACE_SIZE === CENTRE;
 
-// Nothing is known but the centres, which a 2x2 does not have.
+// Nothing is known but the centres. Those of a 2x2 and a 4x4 are not fixed.
 export const makeEmpty = (cubeSize) =>
-  Array.from({ length: 54 }, (_, index) =>
+  Array.from({ length: FACES.length * getFaceSize(cubeSize) }, (_, index) =>
     cubeSize === 3 && isCentre(index) ? getFace(index) : null
   );
 
@@ -81,6 +119,7 @@ export const getNumOfColour = (cubeSize) => cubeSize * cubeSize;
 // The stickers of a cube of the app, in the order of this file. exportFacelets reads
 // the top from front to back.
 export const readStickers = (cube, cubeSize = 3) => {
+  if (cubeSize > 3) return readBigStickers(cube, cubeSize);
   const facelets = exportFacelets(cube);
   const [front, middle, back] = [0, 3, 6].map((start) =>
     facelets.slice(start, start + 3)
@@ -99,10 +138,11 @@ const readPlaces = (stickers, places) =>
     colours: spots.map((spot) => stickers[spot]).join(""),
   }));
 
-const getHomes = (places) => places.map((spots) => spots.map(getFace).join(""));
+const getHomes = (places, cubeSize) =>
+  places.map((spots) => spots.map((spot) => getFace(spot, cubeSize)).join(""));
 
-const CORNER_HOMES = getHomes(CORNERS);
-const EDGE_HOMES = getHomes(EDGES);
+const CORNER_HOMES = getHomes(CORNERS, 3);
+const EDGE_HOMES = { 3: getHomes(EDGES, 3), 4: getHomes(HALF_EDGES, 4) };
 
 const turnLetters = (letters, count) =>
   letters.slice(count) + letters.slice(0, count);
@@ -134,11 +174,12 @@ const isOdd = (order) =>
 
 const sumTwists = (pieces) => pieces.reduce((sum, { twist }) => sum + twist, 0);
 
-// Without centres, one corner says how the cube is held.
-const findCentres = (stickers) =>
+// Without fixed centres, one corner says how the cube is held: the one at the back, on
+// the left and at the bottom.
+const findCentres = (stickers, cubeSize = 2) =>
   Object.fromEntries(
-    BACK_LEFT_CORNER.flatMap((spot) => {
-      const [face, colour] = [getFace(spot), stickers[spot]];
+    PLACES[cubeSize].corners[6].flatMap((spot) => {
+      const [face, colour] = [getFace(spot, cubeSize), stickers[spot]];
       return [
         [face, colour],
         [OPPOSITES[face], OPPOSITES[colour]],
@@ -146,20 +187,25 @@ const findCentres = (stickers) =>
     })
   );
 
-// Names the colours of a 2x2 as if it was held like the cube of the app.
-const holdNormally = (stickers) => {
-  const centres = findCentres(stickers);
+// Names the colours as if the cube was held like the one of the app.
+const holdNormally = (stickers, cubeSize = 2) => {
+  const centres = findCentres(stickers, cubeSize);
   const faces = Object.fromEntries(
     Object.entries(centres).map(([face, colour]) => [colour, face])
   );
   return stickers.map((colour) => (colour ? faces[colour] : null));
 };
 
+const findCorners = (stickers, cubeSize) =>
+  readPlaces(stickers, PLACES[cubeSize].corners).map((place) =>
+    identify(CORNER_HOMES, place)
+  );
+
 const findPieces = (stickers, cubeSize) => [
-  readPlaces(stickers, CORNERS).map((place) => identify(CORNER_HOMES, place)),
-  cubeSize === 2
-    ? []
-    : readPlaces(stickers, EDGES).map((place) => identify(EDGE_HOMES, place)),
+  findCorners(stickers, cubeSize),
+  readPlaces(stickers, PLACES[cubeSize].edges).map((place) =>
+    identify(EDGE_HOMES[cubeSize], place)
+  ),
 ];
 
 // How many places have a piece that does not exist or that is somewhere else too.
@@ -208,13 +254,12 @@ export const findProblem = (stickers, cubeSize) => {
   // From here on every piece is there. So the colours are probably right, and the cube
   // was put together in a way that no turn can reach.
   const held =
-    cubeSize === 2
-      ? readPlaces(holdNormally(stickers), CORNERS).map((place) =>
-          identify(CORNER_HOMES, place)
-        )
-      : corners;
+    cubeSize === 3
+      ? corners
+      : findCorners(holdNormally(stickers, cubeSize), cubeSize);
   if (sumTwists(held) % 3 !== 0) return { id: "twistedCorner", spots: [] };
-  if (cubeSize === 2) return null;
+  // Everything else is possible on a 2x2 and a 4x4.
+  if (cubeSize !== 3) return null;
   if (sumTwists(edges) % 2 !== 0) return { id: "flippedEdge", spots: [] };
   const [isCornersOdd, isEdgesOdd] = pieces.map((list) =>
     isOdd(list.map(({ piece }) => piece))
@@ -228,9 +273,7 @@ export const findProblem = (stickers, cubeSize) => {
 export const completeFacelets = (stickers, cubeSize) => {
   if (cubeSize === 3) return stickers.join("");
   const held = holdNormally(stickers);
-  const corners = readPlaces(held, CORNERS).map((place) =>
-    identify(CORNER_HOMES, place)
-  );
+  const corners = findCorners(held, 2);
   const full = held.map((colour, index) => colour ?? getFace(index));
   if (isOdd(corners.map(({ piece }) => piece))) {
     const [[, first], [, second]] = EDGES;

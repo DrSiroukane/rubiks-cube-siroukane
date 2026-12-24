@@ -7,6 +7,8 @@ import {
 import { solveLikeBeginner } from "../lessons/beginnerSolver.js";
 import { solveFast } from "../lessons/fastSolver.js";
 import { solveMini } from "../lessons/miniSolver.js";
+import { solveBig } from "../lessons/bigSolver.js";
+import { getBigMoves } from "../logic/bigMoves.js";
 import { findChecks } from "./checks.js";
 import {
   COLOURS,
@@ -24,6 +26,7 @@ import {
   clearStickers,
   findSetup,
   getOwnCube,
+  saveSetup,
   setSticker,
 } from "./ownCube.js";
 import { straighten, turnFace } from "./straighten.js";
@@ -40,6 +43,16 @@ const makeScramble = () =>
 // What somebody sees who looks at each side of this cube.
 const readCube = (algorithm, cubeSize = 3) =>
   readStickers(makeCube(algorithm), cubeSize);
+
+const big = getBigMoves(4);
+
+const makeBigScramble = () =>
+  Array.from(
+    { length: 40 },
+    () => pickRandom([..."UDLRFBudlrfb"]) + pickRandom(["", "2", "'"])
+  ).join(" ");
+
+const readBigCube = (algorithm) => readStickers(big.makeCube(algorithm), 4);
 
 const swap = (stickers, ...pairs) =>
   pairs.reduce((current, [a, b]) => {
@@ -87,6 +100,42 @@ describe("the colours of a real cube", () => {
     expect(id).toBe("noSuchPiece");
     // The other one is an edge that exists.
     expect(spots).toEqual([5, 10]);
+  });
+
+  it("fit for every 4x4 that turns can reach, however it is held", () => {
+    for (let i = 0; i < 60; i++) {
+      const held = `${pickRandom(ROTATIONS)} ${makeBigScramble()}`;
+      expect(findProblem(readBigCube(held), 4)).toBeNull();
+    }
+  });
+
+  it("are looked at on a 4x4 too", () => {
+    expect(findProblem(makeEmpty(4), 4)).toMatchObject({
+      id: "empty",
+      count: 96,
+    });
+    const solved = readBigCube("");
+    const [top, front] = [..."UF"].map((face) => getSpots(4, face));
+    // Next to each other at the front edge, and both pieces turned round.
+    const [a, b, c, d] = [top[13], front[1], top[14], front[2]];
+    expect(findProblem(swap(solved, [a, b], [c, d]), 4)).toBeNull();
+    // One piece alone would look like the one beside it.
+    const twice = findProblem(swap(solved, [a, b]), 4);
+    expect(twice.id).toBe("twice");
+    expect(twice.spots).toEqual(expect.arrayContaining([a, b, c, d]));
+    // Yellow and white.
+    const bottom = getSpots(4, "D");
+    const wrong = findProblem(swap(solved, [b, bottom[5]]), 4);
+    expect(wrong).toEqual({ id: "noSuchPiece", spots: expect.anything() });
+    expect([...wrong.spots].sort()).toEqual([a, b].sort());
+    // A corner that somebody has twisted by hand.
+    const corner = [top[15], getSpots(4, "R")[0], front[3]];
+    const twisted = swap(
+      solved,
+      [corner[0], corner[1]],
+      [corner[1], corner[2]]
+    );
+    expect(findProblem(twisted, 4).id).toBe("twistedCorner");
   });
 
   it("notices a piece that is there twice", () => {
@@ -151,6 +200,19 @@ describe("the solution of a real cube", () => {
     }
   }, 30_000);
 
+  it("is for exactly this 4x4, however it is held", async () => {
+    for (const hold of ["", "x", "x' y", "z", "x2 y'", "z' y2"]) {
+      const stickers = readBigCube(`${hold} ${makeBigScramble()}`);
+      const setup = await findSetup(stickers, 4);
+      expect(readBigCube(setup)).toEqual(stickers);
+      const parts = solveBig(big.makeCube(setup));
+      const moves = parts.map((part) => part.moves).join(" ");
+      expect(big.isSolvedHoweverHeld(big.makeCube(`${setup} ${moves}`))).toBe(
+        true
+      );
+    }
+  }, 30_000);
+
   it("starts from any moment of it, however it is held", () => {
     const stickers = readStickersHeldNormally(makeCube("R U y F x' D"));
     expect([stickers[4], stickers[22]]).toEqual(["U", "F"]);
@@ -160,6 +222,7 @@ describe("the solution of a real cube", () => {
   it("needs no moves for a solved one", async () => {
     expect(await findSetup(readCube(""), 3)).toBe("");
     expect(await findSetup(readCube("y", 2), 2)).toBe("y");
+    expect(await findSetup(readBigCube("x' y"), 4)).toBe("x' y");
   });
 });
 
@@ -298,12 +361,22 @@ describe("a slip on the way", () => {
 describe("what the browser remembers of it", () => {
   beforeEach(() => window.localStorage.clear());
 
-  it("keeps the colours of both sizes", () => {
+  it("keeps the colours of all sizes", () => {
     setSticker(0, "L");
     chooseOwnSize(2);
     setSticker(0, "F");
     expect(getOwnCube().stickers[3][0]).toBe("L");
     expect(getOwnCube().stickers[2][0]).toBe("F");
+    chooseOwnSize(4);
+    setSticker(95, "B");
+    saveSetup("r U2 3l");
+    window.localStorage.setItem(
+      "rubiks-cube-own",
+      JSON.stringify(getOwnCube())
+    );
+    expect(getOwnCube().stickers[4][95]).toBe("B");
+    expect(getOwnCube().setups[4]).toBe("r U2 3l");
+    chooseOwnSize(2);
     clearStickers();
     expect(getOwnCube().stickers[2]).toEqual(makeEmpty(2));
     expect(getOwnCube().stickers[3][0]).toBe("L");
@@ -315,14 +388,15 @@ describe("what the browser remembers of it", () => {
       JSON.stringify({
         cubeSize: 7,
         stickers: { 3: ["pink", "U", null, "U", "L"] },
-        setups: { 3: "nonsense" },
+        setups: { 3: "nonsense", 4: "R nonsense" },
       })
     );
     const { cubeSize, stickers, setups } = getOwnCube();
     expect(cubeSize).toBe(3);
     // The centre stays what it is.
     expect(stickers[3].slice(0, 5)).toEqual([null, "U", null, "U", "U"]);
-    expect(setups).toEqual({ 2: "", 3: "" });
+    expect(setups).toEqual({ 2: "", 3: "", 4: "" });
+    expect(stickers[4]).toEqual(makeEmpty(4));
     expect(COLOURS).toHaveLength(6);
   });
 });
@@ -362,6 +436,15 @@ describe("sides that were held in another way", () => {
     right[2] = right[2] === "D" ? "L" : "D";
     const seen = turnFace(turnFace(right, "B"), "L");
     expect(straighten(seen, 3)).toEqual({ stickers: right, sides: ["L", "B"] });
+  });
+
+  it("are found on a 4x4, although two colours are wrong", () => {
+    const mix = "x r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D";
+    const right = readBigCube(mix);
+    const other = right.findIndex((colour) => colour !== right[2]);
+    const known = swap(right, [2, other]);
+    const seen = turnFace(turnFace(turnFace(known, "B"), "L"), "L");
+    expect(straighten(seen, 4)).toEqual({ stickers: known, sides: ["L", "B"] });
   });
 
   it("are left alone while something is missing", () => {

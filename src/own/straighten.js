@@ -3,26 +3,30 @@
 // sides, nearly always only one gives pieces that exist.
 import { FACES, countWrongPieces, findProblem, getSpots } from "./facelets.js";
 
-// Where each sticker of a side comes from if the side is turned clockwise.
-const QUARTER = [6, 3, 0, 7, 4, 1, 8, 5, 2];
 const TURNS = [0, 1, 2, 3];
 
-// The same colours with one side turned clockwise.
-export const turnFace = (stickers, face) => {
-  const start = FACES.indexOf(face) * QUARTER.length;
-  return stickers.map((colour, index) => {
-    const place = index - start;
-    return place in QUARTER ? stickers[start + QUARTER[place]] : colour;
-  });
+const splitSides = (stickers) => {
+  const size = stickers.length / FACES.length;
+  return FACES.map((_, index) =>
+    stickers.slice(index * size, (index + 1) * size)
+  );
 };
 
-const turnSide = (side, count) =>
-  count === 0
-    ? side
-    : turnSide(
-        QUARTER.map((index) => side[index]),
-        count - 1
-      );
+const turnSide = (side, count = 1) => {
+  if (count === 0) return side;
+  const size = Math.sqrt(side.length);
+  const turned = side.map((_, index) => {
+    const row = Math.floor(index / size);
+    return side[size * (size - 1 - (index % size)) + row];
+  });
+  return turnSide(turned, count - 1);
+};
+
+// The same colours with one side turned clockwise.
+export const turnFace = (stickers, face) =>
+  splitSides(stickers).flatMap((side, index) =>
+    FACES[index] === face ? turnSide(side) : side
+  );
 
 const WAYS = FACES.reduce(
   (ways) => ways.flatMap((way) => TURNS.map((turn) => [...way, turn])),
@@ -35,8 +39,8 @@ const countHolds = (way) =>
   way.every((turn) => turn === 0) ? 0 : new Set(way).size;
 
 // A colour that the camera got wrong spoils one or two pieces, and a side that is held
-// in another way many more.
-const MAX_WRONG = 4;
+// in another way many more. A 4x4 has more pieces.
+const getMaxWrong = (cubeSize) => (cubeSize > 3 ? 10 : 4);
 
 // Turns every side as the app asks for it, and returns { stickers, sides }, with the
 // sides that were held in another way. Returns null if all of them are right already, or
@@ -47,10 +51,9 @@ export const straighten = (stickers, cubeSize) => {
   );
   if (!isFull) return null;
 
-  const sides = FACES.map((_, index) =>
-    stickers.slice(index * QUARTER.length, (index + 1) * QUARTER.length)
+  const turned = splitSides(stickers).map((side) =>
+    TURNS.map((turn) => turnSide(side, turn))
   );
-  const turned = sides.map((side) => TURNS.map((turn) => turnSide(side, turn)));
   const isRight = (way) => findProblem(way.all, cubeSize) === null;
 
   const ways = WAYS.map((way) => {
@@ -65,7 +68,7 @@ export const straighten = (stickers, cubeSize) => {
   if (isRight(asAsked)) return null;
 
   const fewest = Math.min(...ways.map(({ numWrong }) => numWrong));
-  if (fewest > MAX_WRONG) return null;
+  if (fewest > getMaxWrong(cubeSize)) return null;
   const best = ways
     .filter(({ numWrong }) => numWrong === fewest)
     .sort((one, other) => one.numHolds - other.numHolds);

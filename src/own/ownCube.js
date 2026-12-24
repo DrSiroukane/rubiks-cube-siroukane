@@ -1,12 +1,16 @@
 // The colours of the user's own cube, which the browser remembers. So a mistake can be
 // corrected later, and the solution is still there after a phone call.
 import { createSavedState } from "../lessons/savedState.js";
+import { solveYau } from "../lessons/yauSolver.js";
+import { toColours } from "../logic/bigFaces.js";
+import { getBigMoves } from "../logic/bigMoves.js";
 import { exportFacelets } from "../logic/notation.js";
 import { formatMove, invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { solveFacelets } from "../logic/solver.js";
 import {
   COLOURS,
   FACES,
+  ROTATIONS,
   completeFacelets,
   findRotation,
   makeEmpty,
@@ -14,12 +18,15 @@ import {
   readStickersHeldNormally,
 } from "./facelets.js";
 
-export const OWN_SIZES = [3, 2];
+export const OWN_SIZES = [3, 2, 4];
+
+const forEachSize = (getOne) =>
+  Object.fromEntries(OWN_SIZES.map((size) => [size, getOne(size)]));
 
 const EMPTY = {
   cubeSize: OWN_SIZES[0],
-  stickers: { 2: makeEmpty(2), 3: makeEmpty(3) },
-  setups: { 2: "", 3: "" },
+  stickers: forEachSize(makeEmpty),
+  setups: forEachSize(() => ""),
 };
 
 const parseStickers = (saved, cubeSize) =>
@@ -29,9 +36,11 @@ const parseStickers = (saved, cubeSize) =>
       : centre
   );
 
-const parseSetup = (setup) => {
+const parseSetup = (saved, cubeSize) => {
+  const setup = saved?.[cubeSize];
   try {
-    makeCube(setup);
+    if (cubeSize > 3) getBigMoves(cubeSize).parseAlgorithm(setup);
+    else makeCube(setup);
     return setup;
   } catch {
     return "";
@@ -43,8 +52,8 @@ const { get, save, subscribe, clean } = createSavedState(
   EMPTY,
   ({ cubeSize, stickers, setups }) => ({
     cubeSize: OWN_SIZES.includes(cubeSize) ? cubeSize : EMPTY.cubeSize,
-    stickers: { 2: parseStickers(stickers, 2), 3: parseStickers(stickers, 3) },
-    setups: { 2: parseSetup(setups?.[2]), 3: parseSetup(setups?.[3]) },
+    stickers: forEachSize((size) => parseStickers(stickers, size)),
+    setups: forEachSize((size) => parseSetup(setups, size)),
   })
 );
 
@@ -85,8 +94,24 @@ const readCentres = (rotation) => {
   );
 };
 
+// The solution can end with the cube held in another way.
+const findBigSetup = (stickers, cubeSize) => {
+  const big = getBigMoves(cubeSize);
+  const colours = toColours(stickers, cubeSize);
+  const solution = solveYau(null, undefined, colours)
+    .map(({ moves }) => moves)
+    .join(" ");
+  const end = big.turnColours(colours, solution);
+  const solved = big.readColours(big.makeCube(""));
+  const rotation = ROTATIONS.find(
+    (one) => big.turnColours(solved, one) === end
+  );
+  return `${rotation} ${big.invertAlgorithm(solution)}`.trim();
+};
+
 // The moves that mix a solved cube like this one: the way back from its solution.
 export const findSetup = async (stickers, cubeSize) => {
+  if (cubeSize > 3) return findBigSetup(stickers, cubeSize);
   const facelets = completeFacelets(stickers, cubeSize);
   const isSolved = facelets === FACES.map((face) => face.repeat(9)).join("");
   const solution = isSolved ? [] : await solveFacelets(facelets);
@@ -101,12 +126,7 @@ export const addSavedOwnCube = (value) => {
   const isEmpty = (size) =>
     current.stickers[size].join() === makeEmpty(size).join();
   const pick = (key) =>
-    Object.fromEntries(
-      OWN_SIZES.map((size) => [
-        size,
-        (isEmpty(size) ? saved : current)[key][size],
-      ])
-    );
+    forEachSize((size) => (isEmpty(size) ? saved : current)[key][size]);
   save({ ...current, stickers: pick("stickers"), setups: pick("setups") });
 };
 
@@ -115,9 +135,11 @@ export const saveSetup = (setup) => saveOf("setups", setup);
 // How far the user is with the real cube, to go on from there after a pause.
 export const saveCube = (cube, setup) => {
   saveSetup(setup);
-  if (getOwnCube().cubeSize === 2) {
-    saveOf("stickers", readStickers(cube, 2));
-  } else {
-    saveOf("stickers", readStickersHeldNormally(cube));
-  }
+  const { cubeSize } = getOwnCube();
+  saveOf(
+    "stickers",
+    cubeSize === 3
+      ? readStickersHeldNormally(cube)
+      : readStickers(cube, cubeSize)
+  );
 };

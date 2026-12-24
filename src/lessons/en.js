@@ -279,6 +279,7 @@ export const app = {
     },
     own2: { title: "My own cube" },
     own3: { title: "My own cube" },
+    own4: { title: "My own cube" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
@@ -577,6 +578,8 @@ export const own = {
     notMine: "No",
     lostTitle: "Then we start from your cube",
     lost: "It is not a single wrong move. That does not matter: type in all the colours again, and the app finds the way from there.",
+    lostWithoutCentres:
+      "That does not matter. Show all the sides to the camera again, or type them in, and the app finds the way from there.",
     tryAgain: "Try again",
     typeAll: "Type in the colours",
   },

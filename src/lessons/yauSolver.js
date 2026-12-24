@@ -263,9 +263,14 @@ const MAX_PARTS = 40;
 
 const isOdd = (number) => number % 2 === 1;
 
-export const solveYau = (cube, lastStage = "yauRest") => {
+// start: the colours, if there is no cube.
+export const solveYau = (
+  cube,
+  lastStage = "yauRest",
+  start = big.readColours(cube)
+) => {
   const parts = [];
-  let colours = big.readColours(cube);
+  let colours = start;
 
   const add = (part) => {
     parts.push(part);

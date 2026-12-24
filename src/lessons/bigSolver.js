@@ -138,9 +138,14 @@ const CENTRE_AND_EDGE_STAGES = [
 // No cube needs nearly this many parts for one stage.
 const MAX_PARTS = 40;
 
-export const solveBig = (cube, lastStage = "bigRest") => {
+// start: the colours, if there is no cube.
+export const solveBig = (
+  cube,
+  lastStage = "bigRest",
+  start = big.readColours(cube)
+) => {
   const parts = [];
-  let colours = big.readColours(cube);
+  let colours = start;
 
   const add = (part) => {
     parts.push(part);
