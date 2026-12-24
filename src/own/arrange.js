@@ -1,6 +1,7 @@
 // A 2x2 and a 4x4 have no fixed centres, so nothing on a side says where it belongs.
 // If people show the sides in another order, the app puts them together like a puzzle:
 // where three sides meet, there has to be a corner that exists.
+import { getCorners } from "./cornerSides.js";
 import {
   FACES,
   countWrongCorners,
@@ -101,10 +102,20 @@ export const putTogether = (stickers, cubeSize) => {
     : straight;
 };
 
-// The same colours with two sides in each other's places.
-export const swapFaces = (stickers, one, other) => {
-  const sides = splitSides(stickers);
-  const [from, to] = [one, other].map((face) => FACES.indexOf(face));
-  [sides[from], sides[to]] = [sides[to], sides[from]];
-  return sides.flat();
+// Puts two sides in each other's places. Both look the same as before in the pictures, but
+// if turning them makes the whole cube right, that is done too.
+export const swapSides = (stickers, one, other, cubeSize) => {
+  const sides = getCorners(cubeSize).flat();
+  const [first, second] = [one, other].map(
+    (face) => sides.find((side) => side.face === face).spots
+  );
+  const swapped = [...stickers];
+  first.forEach((spot, index) => {
+    swapped[spot] = stickers[second[index]];
+    swapped[second[index]] = stickers[spot];
+  });
+  const straight = straighten(swapped, cubeSize);
+  return straight && !findProblem(straight.stickers, cubeSize)
+    ? straight.stickers
+    : swapped;
 };

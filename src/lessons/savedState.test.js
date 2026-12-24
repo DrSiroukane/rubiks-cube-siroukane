@@ -92,7 +92,7 @@ describe("the method to solve a cube", () => {
   it("must be one that this size has", () => {
     window.localStorage.setItem(
       "rubiks-cube-methods",
-      JSON.stringify({ 2: "computer", 4: "computer", 5: 7 })
+      JSON.stringify({ 2: "computer", 4: 7, 5: "computer" })
     );
     expect([2, 3, 4, 5].map(getSolveMethod)).toEqual([
       "computer",

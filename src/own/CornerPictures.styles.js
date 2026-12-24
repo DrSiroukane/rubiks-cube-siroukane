@@ -42,8 +42,45 @@ export const StyledCorners = styled.div`
     fill: var(--accent);
     stroke: var(--accent);
   }
-  g[role="button"]:focus-visible {
-    outline: 3px solid var(--accent);
+  /* An outline would be as thick as the whole picture, which is only 1.8 wide. Browsers
+     also draw one of their own after a tap. */
+  g[role="button"] {
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  g[role="button"]:focus-visible > polygon {
+    stroke: var(--accent);
+    stroke-width: 0.05;
+  }
+  g[data-number] {
+    pointer-events: none;
+  }
+  circle {
+    fill: #16181c;
+    stroke: #fff;
+    stroke-width: 0.025;
+  }
+  text {
+    fill: #fff;
+    font-size: 0.24px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+  /* Two sides that have just changed places. */
+  g[data-moved="true"] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: side-arrives 0.7s ease-out;
+  }
+  @keyframes side-arrives {
+    from {
+      transform: scale(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    g[data-moved="true"] {
+      animation: none;
+    }
   }
 
   ${LOW} {

@@ -9,6 +9,7 @@ import { solveBig } from "./lessons/bigSolver";
 import { solveHuge } from "./lessons/hugeSolver";
 import { solveHugeYau } from "./lessons/hugeYauSolver";
 import { solveYau } from "./lessons/yauSolver";
+import { solveBigShortest } from "./lessons/bigShortest";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
 import { findTouchedPoint, listenToSwipes } from "./swipe";
@@ -1004,6 +1005,10 @@ const threeApp = ({
   const findPlayerSolution = async () => {
     globals.solutionParts = [];
     if (globals.solveMethod === "computer") {
+      if (globals.cubeSize === 4) {
+        const colours = cubeMoves.readColours(globals.cube);
+        return cubeMoves.parseAlgorithm(await solveBigShortest(colours));
+      }
       return isMini
         ? cubeMoves.parseAlgorithm(solveMiniShortest(globals.cube))
         : solveCube(globals.cube);

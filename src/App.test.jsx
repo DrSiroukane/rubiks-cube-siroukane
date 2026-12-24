@@ -745,6 +745,26 @@ describe("move player", () => {
     expect(getMoves().length).toBeGreaterThan(0);
   });
 
+  it("solves a 4x4 like a computer", async () => {
+    await openScreen("4x4 cube", "?animationSpeed=100");
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "computer" },
+    });
+    for (const turn of ["r", "F", "U", "r", "B"]) {
+      fireEvent.click(screen.getByLabelText(`Turn ${turn}`));
+    }
+    await wait(800);
+    fireEvent.click(screen.getByText("Solve"));
+    await waitFor(() => expect(getMoves().length).toBeGreaterThan(0), {
+      timeout: 15_000,
+    });
+    expect(getMoves().length).toBeLessThan(60);
+    fireEvent.click(getMoves().at(-1));
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(500);
+    expect(screen.getByText(/^Solved in \d+ moves$/)).toBeInTheDocument();
+  }, 30_000);
+
   it("also shows it for a 5x5", async () => {
     await openScreen("5x5 cube", "?animationSpeed=100");
     expect(
@@ -2680,8 +2700,14 @@ describe("main menu", () => {
       click("Swap sides");
       tap("Left");
       expect(document.querySelectorAll("[data-chosen=true]")).toHaveLength(1);
-      expect(document.body).toHaveTextContent("it changes places with");
+      expect(document.body).toHaveTextContent("changes places with side 1");
+      const getNumber = (name) =>
+        document.querySelector(`figure g[aria-label="${name}"] [data-number]`)
+          ?.textContent;
+      expect(getNumber("Left")).toBe("1");
       tap("Back");
+      // The numbers go with the sides.
+      expect([getNumber("Left"), getNumber("Back")]).toEqual(["2", "1"]);
       expect(document.body).toHaveTextContent("have changed places");
       const pick = (stickers, face) =>
         getSpots(4, face).map((spot) => stickers[spot]);

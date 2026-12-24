@@ -521,9 +521,10 @@ export const own = {
   swap: {
     button: "Swap sides",
     title: "Swap two sides",
-    first: "Tap the first of the two sides in the pictures.",
-    second: "Now tap the side that it changes places with.",
-    done: "The two sides have changed places. If one of them is turned now, tap it and choose “Turn this side”.",
+    first:
+      "Tap the first of the two sides in the pictures. It gets the number 1.",
+    second: "Now tap the side that changes places with side 1.",
+    done: "Sides 1 and 2 have changed places. If one of them is turned now, tap it and choose “Turn this side”.",
     cancel: "Cancel",
   },
   noColour: "no colour yet",

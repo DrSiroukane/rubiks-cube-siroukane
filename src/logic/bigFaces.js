@@ -40,10 +40,11 @@ const getOrder = (cubeSize) => {
   return orders.get(cubeSize);
 };
 
-export const readBigStickers = (cube, cubeSize) => {
-  const colours = getBigMoves(cubeSize).readColours(cube);
-  return getOrder(cubeSize).map((index) => colours[index]);
-};
+export const toStickers = (colours, cubeSize) =>
+  getOrder(cubeSize).map((index) => colours[index]);
+
+export const readBigStickers = (cube, cubeSize) =>
+  toStickers(getBigMoves(cubeSize).readColours(cube), cubeSize);
 
 // The other way round: the text of colours that the solvers of the big cubes use.
 export const toColours = (stickers, cubeSize) => {

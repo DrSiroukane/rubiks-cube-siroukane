@@ -47,14 +47,22 @@ The implementation is provided by [rubik-solver](https://www.npmjs.com/package/r
 
 For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the mixed cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
 
+For a 4×4, `src/lessons/bigShortest.js` finds about 57 turns in about half a second on a computer. First it makes the 4×4 into a 3×3 in about 35 turns, and Kociemba's algorithm does the rest:
+
+1. The centres of two opposite colours come to the left and the right.
+2. The other centres come to the right pair of opposite sides. From here on, no edge can end up flipped.
+3. The centres are finished and all the edges are paired. The two inner layers only make half turns now, so nothing from before gets lost. There are too many positions to know them all. So after each move, the solver goes on with the 1,000 best ones, until one is at most five moves away from the end. It also knows the short algorithms that people use for the last edges. It only accepts an end that a 3×3 can have, so no two edges stay swapped.
+
+The tables for this (`bigTables.js`) are made when somebody asks for such a solution for the first time. The solutions only turn faces and the two layers on the right, on top and in front, so that nobody has to hold the cube in another way.
+
 ## Scrambles
 
 | Cube size | Scramble                                                | Solution                                                                                                            |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
 | **2×2**   | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
-| **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person)                                                                  |
-| **5×5**   | Random slice moves                                      | The same                                                                                                            |
+| **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person), or the [computer solver](#the-computer-solver)                  |
+| **5×5**   | Random slice moves                                      | The way of the lessons                                                                                              |
 
 For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
 

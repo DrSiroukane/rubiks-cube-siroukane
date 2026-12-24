@@ -12,7 +12,7 @@ import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
-import { putTogether, swapFaces } from "./arrange";
+import { putTogether, swapSides } from "./arrange";
 import CornerPictures from "./CornerPictures";
 import HoldFrame from "./HoldFrame";
 import { ColourButtons, SideEditor } from "./SideEditor";
@@ -63,7 +63,8 @@ const NET = {
 const isSideFull = (stickers, cubeSize, face) =>
   getSpots(cubeSize, face).every((spot) => stickers[spot]);
 
-const Net = ({ stickers, cubeSize, side, wrongSpots, onSelect }) => (
+// sides: those with a frame.
+const Net = ({ stickers, cubeSize, sides, wrongSpots, onSelect }) => (
   <StyledNet dir="ltr">
     <svg viewBox="-0.2 -0.2 12.4 9.4" role="group" aria-label={own.allSides}>
       {ORDER.map((face) => {
@@ -74,7 +75,7 @@ const Net = ({ stickers, cubeSize, side, wrongSpots, onSelect }) => (
             key={face}
             role="button"
             aria-label={own.sides[face]}
-            data-current={face === side}
+            data-current={sides.includes(face)}
             onClick={() => onSelect(face)}
           >
             {getSpots(cubeSize, face).map((spot, index) => (
@@ -129,7 +130,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   const [turnedSides, setTurnedSides] = useState([]);
   // Or put in another place, as they were shown in another order.
   const [isMoved, setIsMoved] = useState(false);
-  // While the user swaps two sides: { from }, the first one or null. Then "done".
+  // While the user swaps two sides: { numbers }, with the first one if there is one.
+  // After that { numbers, isDone }, with both of them in their new places.
   const [swap, setSwap] = useState(null);
 
   const spots = getSpots(cubeSize, side);
@@ -165,21 +167,23 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const startSwap = () => {
     compare();
-    setSwap({ from: null });
+    setSwap({ numbers: {} });
   };
 
   const chooseForSwap = (face) => {
-    if (!swap.from) {
-      setSwap({ from: face });
-    } else if (swap.from === face) {
-      setSwap({ from: null });
+    const [first] = Object.keys(swap.numbers);
+    if (!first) {
+      setSwap({ numbers: { [face]: 1 } });
+    } else if (first === face) {
+      setSwap({ numbers: {} });
     } else {
-      setStickers(swapFaces(stickers, swap.from, face));
-      setSwap("done");
+      setStickers(swapSides(stickers, first, face, cubeSize));
+      setSwap({ numbers: { [face]: 1, [first]: 2 }, isDone: true });
     }
   };
 
-  const isSwapping = swap !== null && swap !== "done";
+  const isSwapping = swap !== null && !swap.isDone;
+  const swapNumbers = swap?.numbers ?? {};
   const select = isSwapping ? chooseForSwap : goTo;
 
   const finishCamera = () => {
@@ -260,8 +264,11 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const getWords = () => {
     if (toldProblem) return describeProblem(toldProblem);
-    if (swap === "done") return own.swap.done;
-    if (swap) return swap.from ? own.swap.second : own.swap.first;
+    if (swap?.isDone) return own.swap.done;
+    if (swap) {
+      const hasFirst = Object.keys(swapNumbers).length > 0;
+      return hasFirst ? own.swap.second : own.swap.first;
+    }
     if (isMoved) return `${own.moved.text} ${own.compare.text}`;
     if (turnedSides.length > 0) {
       const names = cubeSize === 3 ? own.holdColours : own.sides;
@@ -301,7 +308,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
       <Net
         stickers={stickers}
         cubeSize={cubeSize}
-        side={isChecking ? swap?.from : side}
+        sides={isChecking ? Object.keys(swapNumbers) : [side]}
         wrongSpots={wrongSpots}
         onSelect={select}
       />
@@ -317,7 +324,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
         <CornerPictures
           stickers={stickers}
           cubeSize={cubeSize}
-          chosen={swap?.from}
+          numbers={swapNumbers}
+          hasSwapped={swap?.isDone}
           onSelect={select}
         />
       ) : (

@@ -34,7 +34,7 @@ People still hold it in another way, for example when the cube lies on a table. 
 
 A 2×2 and a 4×4 have no fixed centres, so nothing on a side says where it belongs, and it is easy to forget which side comes next. So any side can be shown that is still missing. If the sides do not fit in the order in which the app asked for them, `putTogether` tries the other places too. It adds one side after the other and stops as soon as three sides meet in a corner that does not exist, so it needs only a moment for all 122,880 ways. The first side always stays in front.
 
-This finds the right order of nearly every 4×4, also with about three wrong colours. A 2×2 has fewer pieces, and about 6 of 100 also fit in another order. So the user compares the cube, and **Swap sides** changes the places of two sides by hand.
+This finds the right order of nearly every 4×4, also with about three wrong colours. A 2×2 has fewer pieces, and about 6 of 100 also fit in another order. So the user compares the cube, and **Swap sides** changes the places of two sides by hand. The two sides get the numbers 1 and 2, which move with them. Both look the same as before in the pictures, but if turning them makes the whole cube right, the app does that too.
 
 If a side looks like one that was shown before, however it is held, the app says so.
 
@@ -66,7 +66,7 @@ The last check only fails for a mistake in the colours, or for a cube that someb
 
 The [computer solver](solving.md#the-computer-solver) finds a solution first. Its moves backwards mix a solved cube in the same way, and the [step player](step-player.md) starts from there. So every method of the app works on this cube, and the beginner method with its reasons comes first.
 
-For a 4×4, the faster method of the lessons finds the way back, because the computer solver only knows the 3×3. That takes a tenth of a second and has about 200 moves, which nobody has to make.
+For a 4×4, the faster method of the lessons finds the way back, because it needs no tables. That takes a tenth of a second and has about 200 moves, which nobody has to make.
 
 For a 2×2, the corner at the back, on the left and at the bottom tells which colours the missing centres would have. The solver also needs edges, so it gets solved ones, with two of them swapped if the corners need that.
 

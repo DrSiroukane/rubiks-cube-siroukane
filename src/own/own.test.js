@@ -29,7 +29,7 @@ import {
   saveSetup,
   setSticker,
 } from "./ownCube.js";
-import { putTogether, swapFaces } from "./arrange.js";
+import { putTogether, swapSides } from "./arrange.js";
 import { straighten, turnFace } from "./straighten.js";
 import { addWayBack, findSlips, matchSlips } from "./slips.js";
 
@@ -452,7 +452,7 @@ describe("sides that were held in another way", () => {
     const right = readBigCube(
       "x r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D"
     );
-    const mixedUp = swapFaces(swapFaces(right, "R", "U"), "L", "R");
+    const mixedUp = swapSides(swapSides(right, "R", "U", 4), "L", "R", 4);
     const seen = turnFace(turnFace(mixedUp, "B"), "L");
     const moved = { stickers: right, sides: [], isMoved: true };
     expect(putTogether(seen, 4)).toEqual(moved);
@@ -460,7 +460,7 @@ describe("sides that were held in another way", () => {
     // Also with two wrong colours, which stay where they are.
     const other = right.findIndex((colour) => colour !== right[2]);
     const known = swap(right, [2, other]);
-    expect(putTogether(swapFaces(known, "D", "B"), 4)).toEqual({
+    expect(putTogether(swapSides(known, "D", "B", 4), 4)).toEqual({
       ...moved,
       stickers: known,
     });
@@ -472,6 +472,25 @@ describe("sides that were held in another way", () => {
       sides: ["U"],
     });
     expect(putTogether(makeEmpty(4), 4)).toBeNull();
+  });
+
+  it("change places, and look the same as before in the pictures", () => {
+    const right = readBigCube(
+      "r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r'"
+    );
+    const look = (stickers, face) =>
+      getCorners(4)
+        .flat()
+        .find((side) => side.face === face)
+        .spots.map((spot) => stickers[spot]);
+    const swapped = swapSides(right, "F", "L", 4);
+    expect(look(swapped, "F")).toEqual(look(right, "L"));
+    expect(look(swapped, "L")).toEqual(look(right, "F"));
+    for (const face of "URDB") {
+      expect(look(swapped, face)).toEqual(look(right, face));
+    }
+    // If that makes the cube right, sides that were held in another way are turned too.
+    expect(swapSides(turnFace(swapped, "F"), "L", "F", 4)).toEqual(right);
   });
 
   it("are left alone while something is missing", () => {

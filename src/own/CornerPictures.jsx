@@ -25,8 +25,9 @@ const makeFinder =
       (value, axis) => value + across * row[axis] + down * column[axis]
     );
 
-const Side = ({ spots, place, stickers, cubeSize }) => {
+const Side = ({ spots, place, stickers, cubeSize, number }) => {
   const find = makeFinder(PLACES[place]);
+  const [middleX, middleY] = find(0.5, 0.5);
   const draw = (...points) =>
     points.map(([across, down]) => find(across, down).join()).join(" ");
   return (
@@ -55,13 +56,27 @@ const Side = ({ spots, place, stickers, cubeSize }) => {
           </g>
         );
       })}
+      {number && (
+        <g data-number>
+          <circle cx={middleX} cy={middleY} r={0.17} />
+          <text x={middleX} y={middleY} dy="0.36em">
+            {number}
+          </text>
+        </g>
+      )}
     </>
   );
 };
 
 // The whole cube, to compare it with the real one. onSelect: opens a side to correct it,
-// or picks it to swap it with another one. chosen: the first of those two.
-const CornerPictures = ({ stickers, cubeSize, chosen, onSelect }) => (
+// or picks it to swap it with another one. numbers: { [side]: 1 or 2 }, for those two.
+const CornerPictures = ({
+  stickers,
+  cubeSize,
+  numbers = {},
+  hasSwapped,
+  onSelect,
+}) => (
   <StyledCorners dir="ltr">
     {getCorners(cubeSize).map((sides) => {
       const [{ face: top }] = sides;
@@ -77,7 +92,8 @@ const CornerPictures = ({ stickers, cubeSize, chosen, onSelect }) => (
                 role="button"
                 tabIndex={0}
                 aria-label={own.sides[face]}
-                data-chosen={face === chosen}
+                data-chosen={face in numbers}
+                data-moved={hasSwapped && face in numbers}
                 onClick={() => onSelect(face)}
                 onKeyDown={({ key }) => key === "Enter" && onSelect(face)}
               >
@@ -86,6 +102,7 @@ const CornerPictures = ({ stickers, cubeSize, chosen, onSelect }) => (
                   place={place}
                   stickers={stickers}
                   cubeSize={cubeSize}
+                  number={numbers[face]}
                 />
               </g>
             ))}

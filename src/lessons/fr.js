@@ -534,9 +534,10 @@ export const own = {
   swap: {
     button: "Échanger",
     title: "Échanger deux faces",
-    first: "Touche la première des deux faces sur les images.",
-    second: "Touche maintenant la face qui prend sa place.",
-    done: "Les deux faces ont changé de place. Si l'une d'elles est mal tournée, touche-la et choisis « Tourner cette face ».",
+    first:
+      "Touche la première des deux faces sur les images. Elle reçoit le numéro 1.",
+    second: "Touche maintenant la face qui change de place avec la face 1.",
+    done: "Les faces 1 et 2 ont changé de place. Si l'une d'elles est mal tournée, touche-la et choisis « Tourner cette face ».",
     cancel: "Annuler",
   },
   noColour: "pas encore de couleur",

@@ -5,7 +5,7 @@ import { createSavedState } from "./lessons/savedState.js";
 export const METHODS = {
   2: ["beginner", "fast", "computer"],
   3: ["beginner", "fast", "full", "computer"],
-  4: ["beginner", "fast"],
+  4: ["beginner", "fast", "computer"],
   5: ["beginner", "fast"],
 };
 
