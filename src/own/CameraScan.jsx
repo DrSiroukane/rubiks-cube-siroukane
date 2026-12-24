@@ -157,6 +157,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
       <Typography variant="body2" color="text.secondary">
         {cubeSize === 3 && own.camera.edges}{" "}
         {sides.length === 0 && `${own.camera.fit} ${own.camera.private}`}
+        <span>{own.camera.shiny}</span>
       </Typography>
       <StyledRow data-spread="true">
         <Button disabled={sides.length === 0} onClick={goBack}>

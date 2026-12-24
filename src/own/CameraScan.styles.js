@@ -28,6 +28,17 @@ export const StyledCamera = styled.div`
   > p {
     margin: 0;
   }
+  > p > span {
+    display: block;
+    margin-top: 0.375rem;
+  }
+  /* The buttons stay on the screen, even with large text on a small phone. */
+  > :last-child {
+    position: sticky;
+    bottom: 0;
+    padding-block: 0.25rem;
+    background: var(--screen);
+  }
   [data-doubtful="true"] {
     border-inline-start: 3px solid var(--bad);
     padding-inline-start: 0.75rem;
@@ -58,7 +69,7 @@ export const StyledView = styled.div`
   background: #000000;
 
   @media (max-height: 700px) and (orientation: portrait) {
-    width: min(100%, 47vh);
+    width: min(100%, 44vh);
   }
 
   video {

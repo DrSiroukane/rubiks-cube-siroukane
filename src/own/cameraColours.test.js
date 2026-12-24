@@ -76,6 +76,22 @@ describe("nameColours", () => {
     );
   });
 
+  it("knows yellow and white in the shadow of the phone", () => {
+    // As a phone saw them on a real 2x2. The yellow was taken for orange.
+    const spots = getSpots(2, "F");
+    const seen = [
+      [133, 109, 105],
+      [204, 29, 55],
+      [130, 99, 24],
+      [7, 193, 115],
+    ];
+    const names = nameColours(
+      Object.fromEntries(spots.map((spot, index) => [spot, seen[index]])),
+      2
+    );
+    expect(spots.map((spot) => names[spot])).toEqual(["D", "L", "U", "F"]);
+  });
+
   it("knows the centres, even with a logo on them", () => {
     const stickers = readStickers(makeCube(SCRAMBLE), 3);
     const seen = look(stickers, LIGHTS.day);
@@ -114,5 +130,36 @@ describe("readSide", () => {
     expect(getSpots(3, "R").map((spot) => seen[spot][0])).toEqual([
       10, 30, 50, 70, 90, 110, 130, 150, 170,
     ]);
+  });
+
+  // Light shines on the left part of every sticker, or on none.
+  const readFront = (stickers, isShiny) => {
+    const front = getSpots(3, "F");
+    const seen = look(stickers, LIGHTS.day);
+    const width = 96;
+    const data = new Uint8ClampedArray(4 * width * width);
+    for (let y = 0; y < width; y++) {
+      for (let x = 0; x < width; x++) {
+        const spot = front[3 * Math.floor(y / 32) + Math.floor(x / 32)];
+        const light = isShiny && x % 32 < 20 ? 0.9 : 0;
+        const rgb = seen[spot].map((value) =>
+          toScreen(toLinear(value) + light)
+        );
+        data.set([...rgb, 255], 4 * (y * width + x));
+      }
+    }
+    return readSide({ data, width }, 3, "F");
+  };
+
+  it("reads beside a reflection, and leaves white as it is", () => {
+    const stickers = readStickers(makeCube(SCRAMBLE), 3);
+    const front = getSpots(3, "F");
+    expect(front.map((spot) => stickers[spot])).toContain("D");
+    const names = nameColours(readFront(stickers, true), 3);
+    expect(front.map((spot) => names[spot])).toEqual(
+      front.map((spot) => stickers[spot])
+    );
+    const without = nameColours(readFront(stickers, false), 3);
+    expect(names).toEqual(without);
   });
 });

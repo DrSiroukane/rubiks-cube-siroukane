@@ -28,12 +28,15 @@ const toLinear = (value) => {
 };
 
 // Very dark values say little, so they must not count too much.
-const DARK = 0.02;
+const DARK = 0.04;
+const DARKEST = 0.004;
 
+// Dark is compared with the brightest of the three, so that yellow in the shadow of the
+// phone stays yellow.
 const toPoint = (rgb) => {
-  const [red, green, blue] = rgb.map((value) =>
-    Math.log(toLinear(value) + DARK)
-  );
+  const light = rgb.map(toLinear);
+  const dark = DARK * Math.max(...light, DARKEST);
+  const [red, green, blue] = light.map((value) => Math.log(value + dark));
   return [red - green, blue - green];
 };
 
@@ -270,34 +273,80 @@ const LOOKED_AT = 0.4;
 // Shiny spots and dark lines are left out.
 const LEFT_OUT = 0.25;
 
-const readSticker = ({ data, width }, left, top, size) => {
+// With a reflection on it, a sticker looks white there. More of it is looked at then, and
+// only what is darker counts, without the very darkest, which may be the edge.
+const LOOKED_AT_FOR_LIGHT = 0.5;
+const LOOKED_AT_BESIDE_LIGHT = 0.6;
+const BESIDE_LIGHT = [0.05, 0.2];
+const IN_LIGHT = [0.85, 1];
+
+// The middle of a sticker, from dark to bright. lookedAt: how much of its width.
+const getPixels = ({ data, width }, left, top, size, lookedAt) => {
+  const margin = ((1 - lookedAt) / 2) * size;
   const pixels = [];
-  for (let y = Math.round(top); y < Math.round(top + size); y++) {
-    for (let x = Math.round(left); x < Math.round(left + size); x++) {
+  for (
+    let y = Math.round(top + margin);
+    y < Math.round(top + size - margin);
+    y++
+  ) {
+    for (
+      let x = Math.round(left + margin);
+      x < Math.round(left + size - margin);
+      x++
+    ) {
       const start = 4 * (y * width + x);
       pixels.push([data[start], data[start + 1], data[start + 2]]);
     }
   }
-  const getLight = ([red, green, blue]) => red + green + blue;
-  pixels.sort((one, other) => getLight(one) - getLight(other));
-  const numOut = Math.floor(LEFT_OUT * pixels.length);
-  const kept = pixels.slice(numOut, pixels.length - numOut);
+  return pixels.sort((one, other) => getSum(one) - getSum(other));
+};
+
+const getColour = (pixels, [from, to]) => {
+  const kept = pixels.slice(
+    Math.floor(from * pixels.length),
+    Math.ceil(to * pixels.length)
+  );
   return [0, 1, 2].map((part) => getAverage(kept.map((pixel) => pixel[part])));
+};
+
+// How bright a reflection is at least, and what a camera shows as fully bright.
+const BRIGHT = 200;
+const FULL = 245;
+
+// Whether light shines on a part of the sticker. It adds to red, green and blue, and that
+// makes the colour paler. The edge or the next sticker do not look like that.
+const hasReflection = (pixels) => {
+  const dark = getColour(pixels, BESIDE_LIGHT);
+  const bright = getColour(pixels, IN_LIGHT);
+  const added = bright.map((value, part) =>
+    value > FULL ? 1 : toLinear(value) - toLinear(dark[part])
+  );
+  return (
+    Math.max(...bright) > BRIGHT &&
+    getDistance(toPoint(dark), toPoint(bright)) > 0.09 &&
+    Math.min(...added) > 0.1 * Math.max(...added)
+  );
+};
+
+const readSticker = (image, left, top, size) => {
+  const look = (lookedAt) => getPixels(image, left, top, size, lookedAt);
+  return hasReflection(look(LOOKED_AT_FOR_LIGHT))
+    ? getColour(look(LOOKED_AT_BESIDE_LIGHT), BESIDE_LIGHT)
+    : getColour(look(LOOKED_AT), [LEFT_OUT, 1 - LEFT_OUT]);
 };
 
 // image: a square picture (ImageData) that one side of the cube fills. Returns
 // { [spot]: [red, green, blue] }.
 export const readSide = (image, cubeSize, face) => {
   const size = image.width / cubeSize;
-  const margin = ((1 - LOOKED_AT) / 2) * size;
   return Object.fromEntries(
     getSpots(cubeSize, face).map((spot, index) => [
       spot,
       readSticker(
         image,
-        (index % cubeSize) * size + margin,
-        Math.floor(index / cubeSize) * size + margin,
-        LOOKED_AT * size
+        (index % cubeSize) * size,
+        Math.floor(index / cubeSize) * size,
+        size
       ),
     ])
   );

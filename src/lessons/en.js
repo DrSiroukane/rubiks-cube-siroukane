@@ -589,10 +589,12 @@ export const own = {
       "The app is not allowed to use the camera. Allow it in the settings of your browser, or type in the colours.",
     failed:
       "The camera did not start. Close it and try again, or type in the colours.",
-    fit: "Let the side fill the square. The dots show which colours the app sees, and get better with every side.",
+    fit: "Let the side fill the square. The dots show which colours the app sees.",
     edges:
       "The colours around the square are the centres next to this side. Turn your cube until they are in the same places.",
     private: "The pictures stay on your device.",
+    shiny:
+      "Does a dot show the wrong colour? Light may shine on that sticker, so tilt the cube a little. You can also correct it at the end.",
     previous: "Previous side",
     take: "Take this side",
     takeAnyway: "Take it anyway",

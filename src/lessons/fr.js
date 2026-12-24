@@ -600,10 +600,12 @@ export const own = {
       "L'application n'a pas le droit d'utiliser la caméra. Autorise-la dans les réglages de ton navigateur, ou saisis les couleurs.",
     failed:
       "La caméra n'a pas démarré. Ferme-la et réessaie, ou saisis les couleurs.",
-    fit: "La face doit remplir le carré. Les points montrent les couleurs que l'application voit, et sont plus justes à chaque face.",
+    fit: "La face doit remplir le carré. Les points montrent les couleurs que l'application voit.",
     edges:
       "Les couleurs autour du carré sont les centres à côté de cette face. Tourne ton cube pour les avoir aux mêmes endroits.",
     private: "Les images restent sur ton appareil.",
+    shiny:
+      "Un point montre la mauvaise couleur ? C'est peut-être un reflet, alors incline un peu le cube. Tu peux aussi corriger à la fin.",
     previous: "Face précédente",
     take: "Prendre cette face",
     takeAnyway: "Prendre quand même",

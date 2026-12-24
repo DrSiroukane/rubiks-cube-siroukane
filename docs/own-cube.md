@@ -18,7 +18,7 @@ A 3×3 is held with its centres in fixed places. A 2×2 has no centres, so any s
 
 **Camera** fills in the same sides in the same order. The user holds a side in the square on the screen, and dots show which colours the app sees. The pictures stay on the device: `CameraScan.jsx` only keeps the average colour of each sticker, and only until the camera is closed.
 
-In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2. So their average says how the light changed them. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
+In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2. So their average says how the light changed them. A shadow, for example of the phone, does not matter, because only red, green and blue of the same sticker are compared with each other. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
 
 If the picture is still the same as for the side before, or if its centre has another colour, the app asks first before it takes it.
 
@@ -34,7 +34,9 @@ Then two pictures show the cube from two corners, one with yellow on top and one
 
 ### Colours that are still wrong
 
-It can still be wrong, for example with a shiny spot on a sticker. So the user compares the cube afterwards, and corrects it as if it was typed in. Without a camera, or without the permission for it, typing works as before.
+A sticker looks white where light shines on it. So `readSide` looks for a part that is brighter and paler than the rest of the same sticker, and then only reads the part beside it. If the light covers the whole sticker, no colour is left to read. That is why the screen tells the user to tilt the cube a little if a dot shows the wrong colour.
+
+It can still be wrong. So the user compares the cube afterwards, and corrects it as if it was typed in. Without a camera, or without the permission for it, typing works as before.
 
 ## When something does not fit
 
