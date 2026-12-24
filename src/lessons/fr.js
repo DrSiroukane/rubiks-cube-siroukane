@@ -470,8 +470,8 @@ export const own = {
       R: "Tourne tout le cube vers la gauche. Le centre orange est face à toi, et le jaune reste en haut.",
       B: "Tourne-le encore vers la gauche. Le centre bleu est face à toi, et le jaune reste en haut.",
       L: "Tourne-le encore vers la gauche. Le centre rouge est face à toi, et le jaune reste en haut.",
-      U: "Maintenant, le centre jaune est face à toi, avec le côté bleu en haut.",
-      D: "Maintenant, le centre blanc est face à toi, avec le côté vert en haut.",
+      U: "Reviens au centre vert, puis bascule le haut vers toi. Le centre jaune est face à toi, et le bleu est en haut.",
+      D: "Reviens au centre vert, puis bascule le bas vers toi. Le centre blanc est face à toi, et le vert est en haut.",
     },
     mini: {
       F: "Choisis n'importe quelle face comme avant. Retiens-la, et retiens ce qui est en haut.",
@@ -490,6 +490,25 @@ export const own = {
     R: "Orange",
     L: "Rouge",
   },
+  onTop: {
+    D: "Blanc en haut",
+    U: "Jaune en haut",
+    B: "Bleu en haut",
+    F: "Vert en haut",
+  },
+  turnSide: "Tourner cette face",
+  comma: ", ",
+  compare: {
+    title: "Est-ce bien ton cube ?",
+    text: "Tiens ton cube comme sur chaque image. Quelque chose est différent ? Touche cette face pour la corriger.",
+    button: "Comparer",
+  },
+  turned: {
+    title: "Des faces étaient tenues autrement",
+    normal: (list) =>
+      `L'application a tourné les faces avec ces centres : ${list}.`,
+    mini: (list) => `L'application a tourné ces faces : ${list}.`,
+  },
   noColour: "pas encore de couleur",
   sticker: (number, colour) => `Autocollant ${number} : ${colour}`,
   chooseColour: "Couleurs",
@@ -505,9 +524,9 @@ export const own = {
     tooMany: (colour, count, needed) =>
       `${colour} : cette couleur est là ${count} fois, mais il en faut ${needed}. Compare encore chaque face avec ton cube.`,
     noSuchPiece:
-      "Les autocollants marqués ont des couleurs qui ne sont jamais ensemble sur une pièce. Compare-les encore avec ton cube.",
+      "Les autocollants marqués ont des couleurs qui ne sont jamais ensemble sur une pièce. Compare-les encore avec ton cube. Si une face entière est tournée, touche « Tourner cette face ».",
     twice:
-      "Deux des pièces marquées ont les mêmes couleurs, mais chaque pièce n'existe qu'une fois. Compare-les encore avec ton cube.",
+      "Deux des pièces marquées ont les mêmes couleurs, mais chaque pièce n'existe qu'une fois. Compare-les encore avec ton cube. Si une face entière est tournée, touche « Tourner cette face ».",
     twistedCorner:
       "Toutes les pièces sont là, mais un coin est tordu, et aucun mouvement ne peut faire ça. Compare encore les coins avec ton cube. S'ils sont justes, quelqu'un a tordu un coin à la main. Tords n'importe quel coin, et corrige ses couleurs ici. Si ça ne va toujours pas, tords-le encore une fois.",
     flippedEdge:
@@ -582,12 +601,14 @@ export const own = {
     failed:
       "La caméra n'a pas démarré. Ferme-la et réessaie, ou saisis les couleurs.",
     fit: "La face doit remplir le carré. Les points montrent les couleurs que l'application voit, et sont plus justes à chaque face.",
+    edges:
+      "Les couleurs autour du carré sont les centres à côté de cette face. Tourne ton cube pour les avoir aux mêmes endroits.",
     private: "Les images restent sur ton appareil.",
     previous: "Face précédente",
     take: "Prendre cette face",
     takeAnyway: "Prendre quand même",
     doneTitle: "Les six faces sont là",
-    done: "Compare chaque face avec ton cube avant de le résoudre. À la lumière d'une lampe, le rouge, l'orange et le jaune se ressemblent. Il y en a un de faux ? Touche-le, puis la bonne couleur.",
+    done: "À la lumière d'une lampe, le rouge, l'orange et le jaune se ressemblent, alors regarde bien.",
     otherSide: (colour) =>
       `On ne voit pas ${colour} au centre. Est-ce la bonne face ?`,
   },

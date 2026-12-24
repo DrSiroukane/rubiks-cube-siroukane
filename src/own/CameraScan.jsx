@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Close as CloseIcon } from "@mui/icons-material";
 import { Button, Dialog, IconButton, Typography } from "@mui/material";
+import { StyledLessonText } from "../LessonPanel.styles";
+import LessonText from "../LessonText";
 import { StyledRow } from "../Screen.styles";
 import { own } from "../lessons/words";
 import {
@@ -9,6 +11,7 @@ import {
   StyledCells,
   StyledView,
 } from "./CameraScan.styles";
+import HoldFrame from "./HoldFrame";
 import { isOtherSide, nameColours, readSide } from "./cameraColours";
 import { getSpots, isCentre } from "./facelets";
 import { getPaint } from "./paint";
@@ -109,9 +112,9 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           <CloseIcon />
         </IconButton>
       </header>
-      <Typography data-doubtful={isDoubtful} aria-live="polite">
-        {getWords()}
-      </Typography>
+      <StyledLessonText as="p" data-doubtful={isDoubtful} aria-live="polite">
+        <LessonText>{getWords()}</LessonText>
+      </StyledLessonText>
       <StyledView>
         <video ref={videoRef} muted playsInline hidden={!isOn} />
         <canvas
@@ -121,21 +124,23 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           hidden
         />
         {isOn && (
-          <StyledCells
-            dir="ltr"
-            aria-hidden="true"
-            style={{ gridTemplateColumns: `repeat(${cubeSize}, 1fr)` }}
-          >
-            {spots.map((spot) => (
-              <span key={spot}>
-                {names[spot] && <i style={getPaint(names[spot])} />}
-              </span>
-            ))}
-          </StyledCells>
+          <HoldFrame side={cubeSize === 3 ? side : null}>
+            <StyledCells
+              aria-hidden="true"
+              style={{ gridTemplateColumns: `repeat(${cubeSize}, 1fr)` }}
+            >
+              {spots.map((spot) => (
+                <span key={spot}>
+                  {names[spot] && <i style={getPaint(names[spot])} />}
+                </span>
+              ))}
+            </StyledCells>
+          </HoldFrame>
         )}
       </StyledView>
       <Typography variant="body2" color="text.secondary">
-        {own.camera.fit} {own.camera.private}
+        {cubeSize === 3 && own.camera.edges}{" "}
+        {sides.length === 0 && `${own.camera.fit} ${own.camera.private}`}
       </Typography>
       <StyledRow data-spread="true">
         <Button disabled={sides.length === 0} onClick={goBack}>

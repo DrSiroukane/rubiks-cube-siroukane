@@ -16,6 +16,7 @@ export const SideEditor = ({
   onChoose,
 }) => (
   <StyledSide
+    dir="ltr"
     role="group"
     aria-label={own.sides[side]}
     data-size={cubeSize}

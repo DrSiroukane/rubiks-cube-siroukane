@@ -126,10 +126,29 @@ const STICKER = `
   }
 `;
 
-export const StyledSide = styled.div`
+// The side in the middle, and a button beside it.
+export const StyledSideRow = styled.div`
   grid-area: side;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.25rem;
+
+  > button {
+    grid-column: 3;
+    justify-self: center;
+    min-width: 0;
+    flex-direction: column;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  > div {
+    grid-area: 1 / 2;
+  }
+`;
+
+export const StyledSide = styled.div`
   justify-self: center;
-  direction: ltr;
   display: grid;
   gap: 0.25rem;
   padding: 0.375rem;
@@ -163,7 +182,7 @@ export const StyledSide = styled.div`
 
     button,
     &[data-size="2"] button {
-      width: clamp(2rem, 11.5vh, 4rem);
+      width: clamp(2rem, 10vh, 4rem);
     }
   }
 `;

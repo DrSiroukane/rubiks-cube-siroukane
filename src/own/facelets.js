@@ -52,6 +52,19 @@ export const getSpots = (cubeSize, face) => {
   return (cubeSize === 2 ? CORNER_SPOTS : all).map((index) => start + index);
 };
 
+// Where the middle of each edge of a side is. "next" is on its right.
+const AROUND = { top: 1, before: 3, next: 5, bottom: 7 };
+
+// The colours of the centres around a side, when it is held as the app asks for it.
+export const getNeighbours = (face) =>
+  Object.fromEntries(
+    Object.entries(AROUND).map(([place, index]) => {
+      const spot = FACES.indexOf(face) * FACE_SIZE + index;
+      const edge = EDGES.find((spots) => spots.includes(spot));
+      return [place, getFace(edge.find((other) => other !== spot))];
+    })
+  );
+
 export const isCentre = (index) => index % FACE_SIZE === CENTRE;
 
 // Nothing is known but the centres, which a 2x2 does not have.
@@ -142,6 +155,22 @@ const holdNormally = (stickers) => {
   return stickers.map((colour) => (colour ? faces[colour] : null));
 };
 
+const findPieces = (stickers, cubeSize) => [
+  readPlaces(stickers, CORNERS).map((place) => identify(CORNER_HOMES, place)),
+  cubeSize === 2
+    ? []
+    : readPlaces(stickers, EDGES).map((place) => identify(EDGE_HOMES, place)),
+];
+
+// How many places have a piece that does not exist or that is somewhere else too.
+export const countWrongPieces = (stickers, cubeSize) =>
+  findPieces(stickers, cubeSize)
+    .map((pieces) => {
+      const known = pieces.flatMap(({ piece }) => piece ?? []);
+      return pieces.length - new Set(known).size;
+    })
+    .reduce((sum, count) => sum + count, 0);
+
 // What is wrong first, or null: { id, spots, colour, count, needed }. The spots are the
 // stickers to look at again.
 export const findProblem = (stickers, cubeSize) => {
@@ -163,14 +192,8 @@ export const findProblem = (stickers, cubeSize) => {
     };
   }
 
-  const corners = readPlaces(stickers, CORNERS).map((place) =>
-    identify(CORNER_HOMES, place)
-  );
-  const edges =
-    cubeSize === 2
-      ? []
-      : readPlaces(stickers, EDGES).map((place) => identify(EDGE_HOMES, place));
-  const pieces = [corners, edges];
+  const pieces = findPieces(stickers, cubeSize);
+  const [corners, edges] = pieces;
 
   const unknown = pieces.flat().filter(({ piece }) => piece === null);
   if (unknown.length > 0) {

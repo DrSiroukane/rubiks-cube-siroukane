@@ -117,6 +117,7 @@ vi.mock("@mui/icons-material", async () => ({
   PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
   Replay: (await import("@mui/icons-material/Replay")).default,
   School: (await import("@mui/icons-material/School")).default,
+  RotateRight: (await import("@mui/icons-material/RotateRight")).default,
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
@@ -2444,6 +2445,9 @@ describe("main menu", () => {
       L: [190, 25, 35],
     };
     let side = "F";
+    // Sides that the user holds upside down.
+    let upsideDown = "";
+    let mix = "R U F'";
     let stopTrack;
 
     beforeEach(() => {
@@ -2463,7 +2467,6 @@ describe("main menu", () => {
         "videoHeight",
         "get"
       ).mockReturnValue(480);
-      const stickers = readStickers(makeCube("R U F'"));
       const { getContext } = HTMLCanvasElement.prototype;
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
         function (...args) {
@@ -2472,7 +2475,9 @@ describe("main menu", () => {
           return {
             drawImage: () => {},
             getImageData: (_x, _y, width) => {
+              const stickers = readStickers(makeCube(mix));
               const spots = getSpots(3, side);
+              if (upsideDown.includes(side)) spots.reverse();
               const data = new Uint8ClampedArray(4 * width * width);
               for (let i = 0; i < width * width; i++) {
                 const row = Math.floor((3 * Math.floor(i / width)) / width);
@@ -2500,9 +2505,9 @@ describe("main menu", () => {
       // The wrong side.
       side = "B";
       click("Take this side");
-      expect(
-        screen.getByText(/^The centre does not look green/)
-      ).toBeInTheDocument();
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        "The centre does not look green"
+      );
       for (const face of "FRBLUD") {
         side = face;
         fireEvent.click(screen.getByText(/^Take (this side|it anyway)$/));
@@ -2511,6 +2516,40 @@ describe("main menu", () => {
       const saved = JSON.parse(window.localStorage.getItem("rubiks-cube-own"));
       expect(saved.stickers[3]).toEqual(readStickers(makeCube("R U F'")));
       await waitFor(() => expect(stopTrack).toHaveBeenCalled());
+    });
+
+    it("turns the sides that were held in another way", async () => {
+      mix = "R U2 F' L D B2 R' U F2 L'";
+      upsideDown = "RD";
+      await openScreen("My own cube");
+      click("Camera");
+      await waitFor(() =>
+        expect(screen.getByText("Take this side")).toBeEnabled()
+      );
+      for (const face of "FRBLUD") {
+        side = face;
+        const top = { U: "Blue", D: "Green" }[face] ?? "Yellow";
+        const camera = within(screen.getByRole("dialog"));
+        expect(camera.getByText(`${top} on top`)).toBeInTheDocument();
+        click("Take this side");
+      }
+      expect(
+        screen.getByText("Some sides were held another way")
+      ).toBeInTheDocument();
+      expect(document.body).toHaveTextContent("these centres: orange, white.");
+      const getSaved = () =>
+        JSON.parse(window.localStorage.getItem("rubiks-cube-own")).stickers[3];
+      expect(getSaved()).toEqual(readStickers(makeCube(mix)));
+
+      // The whole cube is there to compare. A tap on a side opens it.
+      const [corner] = document.querySelectorAll("figure svg");
+      fireEvent.click(within(corner).getByLabelText("Front"));
+      // The same by hand, and the app finds it again before it solves the cube.
+      click("Turn this side");
+      expect(getSaved()).not.toEqual(readStickers(makeCube(mix)));
+      click("Solve it");
+      expect(document.body).toHaveTextContent("these centres: green.");
+      expect(getSaved()).toEqual(readStickers(makeCube(mix)));
     });
 
     it("says what to do without permission", async () => {

@@ -4,6 +4,9 @@ import { LOW } from "../Screen.styles";
 // How much of the picture the cube has to fill.
 export const FRAME = 0.76;
 
+const INSIDE = 100 * FRAME;
+const EDGE = (100 - INSIDE) / 2;
+
 export const StyledCamera = styled.div`
   box-sizing: border-box;
   width: 100%;
@@ -56,12 +59,26 @@ export const StyledView = styled.div`
     height: 100%;
     object-fit: cover;
   }
+  /* The colours around the side are where the picture is dark. */
+  > div {
+    position: absolute;
+    inset: 0;
+    gap: 0;
+    grid-template: ${EDGE}% ${INSIDE}% ${EDGE}% / ${EDGE}% ${INSIDE}% ${EDGE}%;
+  }
+  [data-at] {
+    margin: 0.375rem;
+  }
+  [data-at="top"] {
+    margin-inline: auto;
+    align-self: center;
+    padding-inline: 1rem;
+    font-size: 1rem;
+  }
 `;
 
 // Where the stickers have to be. The dots are what the app sees.
 export const StyledCells = styled.div`
-  position: absolute;
-  inset: ${(100 * (1 - FRAME)) / 2}%;
   display: grid;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 45%);
 

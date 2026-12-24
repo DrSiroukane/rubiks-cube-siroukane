@@ -12,11 +12,13 @@ import {
   COLOURS,
   ROTATIONS,
   findProblem,
+  getNeighbours,
   getSpots,
   makeEmpty,
   readStickers,
   readStickersHeldNormally,
 } from "./facelets.js";
+import { getCorners } from "./cornerSides.js";
 import {
   chooseOwnSize,
   clearStickers,
@@ -24,6 +26,7 @@ import {
   getOwnCube,
   setSticker,
 } from "./ownCube.js";
+import { straighten, turnFace } from "./straighten.js";
 import { addWayBack, findSlips, matchSlips } from "./slips.js";
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
@@ -321,5 +324,68 @@ describe("what the browser remembers of it", () => {
     expect(stickers[3].slice(0, 5)).toEqual([null, "U", null, "U", "U"]);
     expect(setups).toEqual({ 2: "", 3: "" });
     expect(COLOURS).toHaveLength(6);
+  });
+});
+
+describe("sides that were held in another way", () => {
+  const join = (sides) => [..."URFDLB"].flatMap((face) => [...sides[face]]);
+
+  it("are turned until all the pieces exist", () => {
+    // A real cube, as somebody showed it to the camera. Only the top was held right.
+    const seen = join({
+      U: "BBRRURRDD",
+      R: "LLLRRURRU",
+      F: "ULBFFFFFF",
+      D: "FLLFDDUUB",
+      L: "UULLLBRUD",
+      B: "DDFBBDBBD",
+    });
+    expect(findProblem(seen, 3).id).toBe("noSuchPiece");
+    const { stickers, sides } = straighten(seen, 3);
+    expect(findProblem(stickers, 3)).toBeNull();
+    expect(sides).toEqual([..."RFDLB"]);
+    expect(straighten(stickers, 3)).toBeNull();
+
+    // Photos of the same cube from two corners, each side row after row.
+    const corners = getCorners(3).map((shown) =>
+      shown.map(({ spots }) => spots.map((spot) => stickers[spot]).join(""))
+    );
+    expect(corners).toEqual([
+      ["BBRRURRDD", "BFFLFFUFF", "LUULRRLRR"],
+      ["UFFUDLBDL", "RLUULUDBL", "BBDBBDDDF"],
+    ]);
+  });
+
+  it("are found although a colour is wrong", () => {
+    const mix = "R U2 F' L D B2 R' U F2 L'";
+    const right = readStickers(makeCube(mix));
+    right[2] = right[2] === "D" ? "L" : "D";
+    const seen = turnFace(turnFace(right, "B"), "L");
+    expect(straighten(seen, 3)).toEqual({ stickers: right, sides: ["L", "B"] });
+  });
+
+  it("are left alone while something is missing", () => {
+    expect(straighten(makeEmpty(3), 3)).toBeNull();
+    expect(straighten(makeEmpty(2), 2)).toBeNull();
+  });
+
+  it("turn clockwise, like the moves", () => {
+    // A turn of the front also takes the sides around it along.
+    const front = (stickers) => getSpots(3, "F").map((spot) => stickers[spot]);
+    expect(front(turnFace(readStickers(makeCube("R U")), "F"))).toEqual(
+      front(readStickers(makeCube("R U F")))
+    );
+  });
+
+  it("have the same centres around them as the cube of the app", () => {
+    expect(getNeighbours("F")).toEqual({
+      top: "U",
+      before: "L",
+      next: "R",
+      bottom: "D",
+    });
+    expect(getNeighbours("U")).toMatchObject({ top: "B", next: "R" });
+    expect(getNeighbours("D")).toMatchObject({ top: "F", next: "R" });
+    expect(getNeighbours("B")).toMatchObject({ top: "U", next: "L" });
   });
 });

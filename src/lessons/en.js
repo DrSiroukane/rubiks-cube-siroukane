@@ -459,8 +459,8 @@ export const own = {
       R: "Turn the whole cube to the left. The orange centre faces you, and yellow stays on top.",
       B: "Turn it to the left again. The blue centre faces you, and yellow stays on top.",
       L: "Turn it to the left again. The red centre faces you, and yellow stays on top.",
-      U: "Now the yellow centre faces you, with the blue side on top.",
-      D: "Now the white centre faces you, with the green side on top.",
+      U: "Go back to the green centre, then tip the top towards you. The yellow centre faces you, and blue is on top.",
+      D: "Go back to the green centre, then tip the bottom towards you. The white centre faces you, and green is on top.",
     },
     mini: {
       F: "Choose any side as the front. Remember it, and remember what is on top.",
@@ -479,6 +479,26 @@ export const own = {
     R: "Orange",
     L: "Red",
   },
+  // On the coloured edge above a side.
+  onTop: {
+    D: "White on top",
+    U: "Yellow on top",
+    B: "Blue on top",
+    F: "Green on top",
+  },
+  turnSide: "Turn this side",
+  comma: ", ",
+  compare: {
+    title: "Is this your cube?",
+    text: "Hold your cube like each picture. Is something different? Tap that side to correct it.",
+    button: "Compare",
+  },
+  turned: {
+    title: "Some sides were held another way",
+    normal: (list) =>
+      `The app has turned the sides with these centres: ${list}.`,
+    mini: (list) => `The app has turned these sides: ${list}.`,
+  },
   noColour: "no colour yet",
   sticker: (number, colour) => `Sticker ${number}: ${colour}`,
   chooseColour: "Colours",
@@ -494,9 +514,9 @@ export const own = {
     tooMany: (colour, count, needed) =>
       `${colour} is there ${count} times, but it must be ${needed} times. Compare each side with your cube again.`,
     noSuchPiece:
-      "The marked stickers have colours that are never together on one piece. Compare them with your cube again.",
+      'The marked stickers have colours that are never together on one piece. Compare them with your cube again. If a whole side is turned, tap "Turn this side".',
     twice:
-      "Two of the marked pieces have the same colours, but there is only one of each piece. Compare them with your cube again.",
+      'Two of the marked pieces have the same colours, but there is only one of each piece. Compare them with your cube again. If a whole side is turned, tap "Turn this side".',
     twistedCorner:
       "All the pieces are there, but one corner is twisted, and no turn can do that. Compare the corners with your cube again. If they are right, somebody has twisted a corner by hand. Twist any corner, and correct its colours here. If it still does not fit, twist it once more.",
     flippedEdge:
@@ -570,12 +590,14 @@ export const own = {
     failed:
       "The camera did not start. Close it and try again, or type in the colours.",
     fit: "Let the side fill the square. The dots show which colours the app sees, and get better with every side.",
+    edges:
+      "The colours around the square are the centres next to this side. Turn your cube until they are in the same places.",
     private: "The pictures stay on your device.",
     previous: "Previous side",
     take: "Take this side",
     takeAnyway: "Take it anyway",
     doneTitle: "All six sides are in",
-    done: "Compare every side with your cube before you solve it. In the light of a lamp, red, orange and yellow look alike. Is one wrong? Tap it, and then the right colour.",
+    done: "In the light of a lamp, red, orange and yellow look alike, so look closely.",
     otherSide: (colour) =>
       `The centre does not look ${colour}. Is this the right side?`,
   },

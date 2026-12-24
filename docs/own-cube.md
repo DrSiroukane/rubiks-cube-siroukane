@@ -8,6 +8,8 @@ On the **Solve** tab, **My own cube** takes the colours of a real cube and then 
 
 The app asks for one side after the other: first around the cube, then the top and the bottom. For each side it says how to hold the cube. A tap on a colour fills the marked sticker and goes on to the next one. A tap on a sticker marks it, so that a mistake can be corrected. The number on each colour is how many of its stickers are left.
 
+Around the big side, four coloured edges show which centres are next to it, so that the real cube can be held in the same way. **Turn this side** turns all its colours at once, for a side that was typed in while the cube was held in another way.
+
 The small picture above shows all sides folded open. A tap on one of them goes there. The browser remembers the colours of both sizes.
 
 A 3×3 is held with its centres in fixed places. A 2×2 has no centres, so any side can be the front.
@@ -18,7 +20,19 @@ A 3×3 is held with its centres in fixed places. A 2×2 has no centres, so any s
 
 In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2. So their average says how the light changed them. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
 
-It can still be wrong, for example with a shiny spot on a sticker. So the user compares the sides afterwards, and corrects them as if they were typed in. Without a camera, or without the permission for it, typing works as before.
+### Holding every side the right way up
+
+A side can have all the right colours and still not fit, because it was held turned. So the coloured edges are around the picture of the camera too, with words on the one on top, such as "Yellow on top".
+
+People still hold it in another way, for example when the cube lies on a table. After the last side, `straighten` tries all 4,096 ways to turn the six sides. It keeps the one where the fewest pieces are impossible, and the screen says which sides were turned. For a well mixed cube there is nearly always only one way, even if the camera got one or two colours wrong. A cube with only a few turns can fit in several ways, so the user still compares the cube. **Solve it** tries the same for colours that were typed in.
+
+### Comparing the whole cube
+
+Then two pictures show the cube from two corners, one with yellow on top and one with white on top. Together they have all six sides. The user holds the real cube in the same way and compares. Flat sides cannot show that one of them is turned, but here it does not fit to its neighbours. A tap on a side opens it to correct it, and **Compare** comes back to the pictures.
+
+### Colours that are still wrong
+
+It can still be wrong, for example with a shiny spot on a sticker. So the user compares the cube afterwards, and corrects it as if it was typed in. Without a camera, or without the permission for it, typing works as before.
 
 ## When something does not fit
 
@@ -50,15 +64,19 @@ At every check, the browser saves how far the cube is. After a phone call, the s
 
 ## Files
 
-| File                        | What it does                                                |
-| --------------------------- | ----------------------------------------------------------- |
-| `src/own/facelets.js`       | The stickers, the checks, and the 2×2 as a 3×3              |
-| `src/own/ownCube.js`        | What the browser remembers, and the moves that mix the cube |
-| `src/own/OwnCubeScreen.jsx` | The screen for the colours                                  |
-| `src/own/CameraScan.jsx`    | The camera, side after side                                 |
-| `src/own/useCamera.js`      | Turns the camera on and off                                 |
-| `src/own/cameraColours.js`  | Names the colours that the camera sees                      |
-| `src/own/checks.js`         | Where to stop and compare                                   |
-| `src/own/slips.js`          | Finds the mistake, and the way back                         |
-| `src/own/useRealCube.js`    | What is asked, and what the answers do                      |
-| `src/own/RealCubeCheck.jsx` | The questions                                               |
+| File                         | What it does                                                |
+| ---------------------------- | ----------------------------------------------------------- |
+| `src/own/facelets.js`        | The stickers, the checks, and the 2×2 as a 3×3              |
+| `src/own/ownCube.js`         | What the browser remembers, and the moves that mix the cube |
+| `src/own/OwnCubeScreen.jsx`  | The screen for the colours                                  |
+| `src/own/CameraScan.jsx`     | The camera, side after side                                 |
+| `src/own/HoldFrame.jsx`      | The coloured edges that show how to hold a side             |
+| `src/own/CornerPictures.jsx` | The cube from two corners, to compare it                    |
+| `src/own/cornerSides.js`     | Which stickers are where in those pictures                  |
+| `src/own/straighten.js`      | Turns the sides that were held in another way               |
+| `src/own/useCamera.js`       | Turns the camera on and off                                 |
+| `src/own/cameraColours.js`   | Names the colours that the camera sees                      |
+| `src/own/checks.js`          | Where to stop and compare                                   |
+| `src/own/slips.js`           | Finds the mistake, and the way back                         |
+| `src/own/useRealCube.js`     | What is asked, and what the answers do                      |
+| `src/own/RealCubeCheck.jsx`  | The questions                                               |

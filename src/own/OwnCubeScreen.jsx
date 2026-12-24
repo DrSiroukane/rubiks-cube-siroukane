@@ -1,5 +1,8 @@
 import { Fragment, useState, useSyncExternalStore } from "react";
-import { PhotoCamera as CameraIcon } from "@mui/icons-material";
+import {
+  PhotoCamera as CameraIcon,
+  RotateRight as TurnIcon,
+} from "@mui/icons-material";
 import { Button, Typography } from "@mui/material";
 import CubeSizePicker from "../CubeSizePicker";
 import { StyledLessonText } from "../LessonPanel.styles";
@@ -9,6 +12,8 @@ import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
+import CornerPictures from "./CornerPictures";
+import HoldFrame from "./HoldFrame";
 import { ColourButtons, SideEditor } from "./SideEditor";
 import {
   StyledCameraButton,
@@ -16,6 +21,7 @@ import {
   StyledNet,
   StyledOwnButtons,
   StyledOwnCube,
+  StyledSideRow,
   StyledSize,
 } from "./OwnCubeScreen.styles";
 import {
@@ -37,6 +43,7 @@ import {
   subscribeToOwnCube,
 } from "./ownCube";
 import { getPaint } from "./paint";
+import { straighten, turnFace } from "./straighten";
 import { hasCamera } from "./useCamera";
 
 // Around the cube first, as that needs no thinking about what is up.
@@ -114,8 +121,11 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   const [isProblemTold, setIsProblemTold] = useState(false);
   const [isSolving, setIsSolving] = useState(false);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
-  // The camera can be wrong, so ask for a look at the sides.
+  // Shows the whole cube, to compare it with the real one.
+  const [isChecking, setIsChecking] = useState(false);
   const [isFromCamera, setIsFromCamera] = useState(false);
+  // The sides that the app has just turned, as they were held in another way.
+  const [turnedSides, setTurnedSides] = useState([]);
 
   const spots = getSpots(cubeSize, side);
   const spot = chosenSpot ?? spots.find((one) => !stickers[one]) ?? null;
@@ -128,13 +138,38 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     setSide(face);
     setChosenSpot(null);
     setIsProblemTold(false);
+    setIsChecking(false);
     setIsFromCamera(false);
+    setTurnedSides([]);
+  };
+
+  const compare = () => {
+    goTo(ORDER[0]);
+    setProblem(null);
+    setIsChecking(true);
+  };
+
+  const showStraight = (straight) => {
+    setStickers(straight.stickers);
+    compare();
+    setTurnedSides(ORDER.filter((face) => straight.sides.includes(face)));
   };
 
   const finishCamera = () => {
     setIsCameraOpen(false);
-    goTo(ORDER[0]);
-    setIsFromCamera(true);
+    const straight = straighten(getOwnCube().stickers[cubeSize], cubeSize);
+    if (straight) {
+      showStraight(straight);
+    } else {
+      compare();
+      setIsFromCamera(true);
+    }
+  };
+
+  const turn = () => {
+    setStickers(turnFace(stickers, side));
+    setChosenSpot(null);
+    setProblem(null);
   };
 
   // The first side after this one with something missing, or simply the next one.
@@ -164,6 +199,11 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const solve = async () => {
     const found = findProblem(stickers, cubeSize);
+    const straight = found && straighten(stickers, cubeSize);
+    if (straight && !findProblem(straight.stickers, cubeSize)) {
+      showStraight(straight);
+      return;
+    }
     setProblem(found);
     if (found) {
       if (found.spots.length > 0) goTo(getFace(found.spots[0]));
@@ -183,13 +223,22 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
 
   const getTitle = () => {
     if (toldProblem) return own.problems.title;
+    if (turnedSides.length > 0) return own.turned.title;
     if (isFromCamera) return own.camera.doneTitle;
+    if (isChecking) return own.compare.title;
     return own.sideTitle(sideIndex + 1, own.sides[side]);
   };
 
   const getWords = () => {
     if (toldProblem) return describeProblem(toldProblem);
-    if (isFromCamera) return own.camera.done;
+    if (turnedSides.length > 0) {
+      const names = cubeSize === 2 ? own.sides : own.holdColours;
+      const list = turnedSides.map((face) => names[face]).join(own.comma);
+      const turned = own.turned[cubeSize === 2 ? "mini" : "normal"](list);
+      return `${turned} ${own.compare.text}`;
+    }
+    if (isFromCamera) return `${own.compare.text} ${own.camera.done}`;
+    if (isChecking) return own.compare.text;
     return own.howToHold[cubeSize === 2 ? "mini" : "normal"][side];
   };
 
@@ -220,7 +269,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
       <Net
         stickers={stickers}
         cubeSize={cubeSize}
-        side={side}
+        side={isChecking ? null : side}
         wrongSpots={wrongSpots}
         onSelect={goTo}
       />
@@ -232,25 +281,48 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
           <LessonText>{getWords()}</LessonText>
         </StyledLessonText>
       </StyledHowTo>
-      <SideEditor
-        stickers={stickers}
-        cubeSize={cubeSize}
-        side={side}
-        spots={spots}
-        spot={spot}
-        wrongSpots={wrongSpots}
-        onChoose={setChosenSpot}
-      />
-      <ColourButtons
-        getNumLeft={(colour) =>
-          getNumOfColour(cubeSize) - countColour(stickers, colour)
-        }
-        onPaint={paint}
-      />
+      {isChecking ? (
+        <CornerPictures
+          stickers={stickers}
+          cubeSize={cubeSize}
+          onSelect={goTo}
+        />
+      ) : (
+        <>
+          <StyledSideRow>
+            <HoldFrame side={cubeSize === 3 ? side : null}>
+              <SideEditor
+                stickers={stickers}
+                cubeSize={cubeSize}
+                side={side}
+                spots={spots}
+                spot={spot}
+                wrongSpots={wrongSpots}
+                onChoose={setChosenSpot}
+              />
+            </HoldFrame>
+            <Button
+              disabled={!isSideFull(stickers, cubeSize, side)}
+              onClick={turn}
+            >
+              <TurnIcon />
+              {own.turnSide}
+            </Button>
+          </StyledSideRow>
+          <ColourButtons
+            getNumLeft={(colour) =>
+              getNumOfColour(cubeSize) - countColour(stickers, colour)
+            }
+            onPaint={paint}
+          />
+        </>
+      )}
       <StyledOwnButtons>
         <StyledRow data-spread="true">
           <Button onClick={clear}>{own.clear}</Button>
-          {isFull && <Button onClick={goOn}>{own.nextSide}</Button>}
+          {isFull && !isChecking && (
+            <Button onClick={compare}>{own.compare.button}</Button>
+          )}
           {isFull ? (
             <Button variant="contained" disabled={isSolving} onClick={solve}>
               {isSolving ? own.solving : own.solve}
