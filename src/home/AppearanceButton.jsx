@@ -25,6 +25,12 @@ import { getPaint } from "../own/paint";
 import { SignOfButton } from "../signs/Sign";
 import { SIGNS } from "../signs/shapes";
 import { playTurnSound } from "../turnSound";
+import {
+  chooseArrows,
+  chooseDimColours,
+  getWatching,
+  subscribeToWatching,
+} from "../watching";
 import { StyledSettings, StyledSignSample } from "./Home.styles";
 
 const Choice = ({ title, options, names, value, onChange }) => (
@@ -60,6 +66,10 @@ const AppearanceButton = () => {
   const { theme, textSize, hasSigns, hasSound } = useSyncExternalStore(
     subscribeToAppearance,
     getAppearance
+  );
+  const { hasArrows, hasDimColours } = useSyncExternalStore(
+    subscribeToWatching,
+    getWatching
   );
   const words = app.settings;
 
@@ -145,6 +155,23 @@ const AppearanceButton = () => {
               playTurnSound();
             }}
           />
+          <Choice
+            title={words.light}
+            options={["arrows", "pieces"]}
+            names={words.lights}
+            value={hasArrows ? "arrows" : "pieces"}
+            onChange={(option) => chooseArrows(option === "arrows")}
+          />
+          <Choice
+            title={words.others}
+            options={["grey", "dim"]}
+            names={words.othersLooks}
+            value={hasDimColours ? "dim" : "grey"}
+            onChange={(option) => chooseDimColours(option === "dim")}
+          />
+          <Typography variant="body2" color="text.secondary">
+            {words.othersWhileSolving}
+          </Typography>
         </StyledSettings>
       </Drawer>
     </>

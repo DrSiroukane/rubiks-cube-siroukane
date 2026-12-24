@@ -71,6 +71,11 @@ export const ui = {
     label: "Montrer les pièces et le prochain mouvement",
     on: "Les pièces de chaque étape s'éclairent, et des flèches montrent le prochain mouvement.",
     off: "Plus de lumière ni de flèches.",
+    // For those who do not want the arrows.
+    onlyPieces: {
+      label: "Montrer les pièces",
+      on: "Les pièces de chaque étape s'éclairent.",
+    },
   },
   hint: {
     label: "Indice : quelles pièces ?",
@@ -251,6 +256,15 @@ export const app = {
     sound: "Un petit clic à chaque mouvement",
     signs: "Signes sur les autocollants",
     offOn: { off: "Non", on: "Oui" },
+    light: "Quand l'application tourne le cube, montrer",
+    lights: { arrows: "Pièces et flèches", pieces: "Pièces seulement" },
+    others: "Autocollants qui ne comptent pas encore",
+    othersLooks: {
+      grey: "Gris dans les leçons",
+      dim: "Toujours en couleurs sombres",
+    },
+    othersWhileSolving:
+      "Quand tu résous un cube entier, ils sont toujours en couleurs sombres, pour qu'il ressemble à un vrai.",
   },
   backToMenu: "Retour au menu",
   tabs: {
@@ -1070,7 +1084,7 @@ export const lessons = {
         title: "Le but",
         text: [
           "Tu regardes maintenant par en dessous, car le blanc est en bas. On commence par les quatre arêtes blanches. Elles forment une croix blanche autour du centre blanc.",
-          "Regarde aussi les côtés : chaque arête doit correspondre au centre à côté d'elle. Les pièces grises ne comptent pas encore.",
+          "Regarde aussi les côtés : chaque arête doit correspondre au centre à côté d'elle. Les pièces sombres ne comptent pas encore.",
         ],
       },
       daisy: {

@@ -6,7 +6,7 @@ import {
 import { IconButton } from "@mui/material";
 import CubeMessage from "./CubeMessage";
 import { ui } from "./lessons/words";
-import { hasFocus, subscribeToWatching, toggleFocus } from "./watching";
+import { getWatching, subscribeToWatching, toggleFocus } from "./watching";
 
 // Shows what matters now.
 const LightButton = ({ isOn, disabled, label, message, onClick }) => {
@@ -43,14 +43,19 @@ const LightButton = ({ isOn, disabled, label, message, onClick }) => {
   );
 };
 
-// While the app makes the moves: the pieces and the arrows. The browser remembers this.
+// While the app makes the moves: the pieces and the arrows, or only the pieces if the
+// user chose that in the settings. The browser remembers this.
 export const FocusButton = () => {
-  const isOn = useSyncExternalStore(subscribeToWatching, hasFocus);
+  const { hasFocus, hasArrows } = useSyncExternalStore(
+    subscribeToWatching,
+    getWatching
+  );
+  const { label, on } = hasArrows ? ui.focus : ui.focus.onlyPieces;
   return (
     <LightButton
-      isOn={isOn}
-      label={ui.focus.label}
-      message={isOn ? ui.focus.on : ui.focus.off}
+      isOn={hasFocus}
+      label={label}
+      message={hasFocus ? on : ui.focus.off}
       onClick={toggleFocus}
     />
   );

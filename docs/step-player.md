@@ -51,9 +51,14 @@ Each turn ends with a soft click, like a real cube. `src/turnSound.js` makes it,
 
 ## Pieces that light up, and arrows
 
-While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and all the other pieces that matter keep a softer colour from the beginning to the end, as they show where the pieces belong. Everything else gets grey. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
+While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and all the other pieces that matter keep a softer colour from the beginning to the end, as they show where the pieces belong. Everything else gets grey in the lessons and in the trainer. On a whole cube that gets solved it gets dim colours instead, as a real cube has nothing grey to compare with. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
 
 The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
+
+The settings have two choices for this, which `src/watching.js` remembers:
+
+- **Only the pieces** leaves out the arrows while the app turns the cube. They stay where there are no pieces to light up, such as in the solution of the computer. In an exercise, the second tap on the light bulb still shows one.
+- **Always dim colours** uses the dim colours also in the lessons and in the trainer. Only Level 0 keeps its grey, as its texts are about it.
 
 In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. In the middle of an algorithm, or after a wrong turn, it stays with the same stage and leads back. The last corners can be twisted at any place on top, and it follows the way that you do it. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. When they have solved an exercise once, its next cubes start without the light. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 

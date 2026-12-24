@@ -1471,6 +1471,26 @@ describe("lessons", () => {
     expect(getGreyPieces()).toHaveLength(8);
   });
 
+  it("can make the others dim instead of grey", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-watching",
+      JSON.stringify({ hasDimColours: true })
+    );
+    await openLesson("pairs");
+    expect(getGreyPieces()).toEqual([]);
+    click("Next");
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(2);
+    expect(getGreyPieces()).toEqual([]);
+
+    // This one is about the centres, and says that all the others are grey.
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "meet" },
+    });
+    for (let i = 0; i < 8 && getGreyPieces().length === 0; i++) click("Next");
+    expect(getGreyPieces()).toHaveLength(8 + 12);
+  });
+
   it("shows the same colours before, during and after a move", async () => {
     await openLesson("corners");
     // It says between which centres the corner belongs.
@@ -2770,6 +2790,39 @@ describe("main menu", () => {
       "2. Corner and edge pairs F2L 0 of 9 steps"
     );
   });
+
+  it("can show the pieces without the arrows", async () => {
+    await openScreen("3x3 cube", "?scrambleMoves=30&animationSpeed=300");
+    await goBack();
+    fireEvent.click(screen.getByLabelText("Settings"));
+    fireEvent.click(screen.getByRole("button", { name: "Only the pieces" }));
+    fireEvent.click(screen.getByLabelText("Close"));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
+
+    fireEvent.click(screen.getByText("3x3 cube"));
+    await wait(100);
+    fireEvent.click(screen.getByText("Scramble"));
+    await screen.findByText("1. White cross", {}, { timeout: 15_000 });
+    expect(getLitPieces().length).toBeGreaterThan(0);
+    expect(findArrows()).toEqual([]);
+    // On a whole cube nothing is grey, as on a real one.
+    expect(getGreyPieces()).toEqual([]);
+    fireEvent.click(screen.getByLabelText("Show the pieces"));
+    expect(getLitPieces()).toEqual([]);
+    fireEvent.click(screen.getByLabelText("Show the pieces"));
+    expect(
+      screen.getByText("The pieces of each step light up.")
+    ).toBeInTheDocument();
+
+    // This one has no pieces to show, so it would show nothing at all.
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "computer" },
+    });
+    await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
+    expect(findArrows()).not.toEqual([]);
+  }, 40_000);
 
   it("changes the colours and the size of the text", async () => {
     window.history.replaceState(null, "", "/");

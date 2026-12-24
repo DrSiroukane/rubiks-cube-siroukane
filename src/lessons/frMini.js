@@ -327,7 +327,7 @@ export const miniLessons = {
       goal: {
         title: "Le but",
         text: [
-          "Maintenant, les quatre autocollants jaunes passent en haut. Ici, seul le jaune compte, donc les côtés restent gris.",
+          "Maintenant, les quatre autocollants jaunes passent en haut. Ici, seul le jaune compte, donc les côtés restent sombres.",
           "Il y a sept cas. Deux sont les mêmes que sur le 3x3, et les autres sont faits de mouvements que tu connais.",
         ],
       },

@@ -72,6 +72,28 @@ const FOCUS_COLOR = new THREE.Color(0xff40ff);
 const FADED = 0.6;
 const FADED_BODY = 0.3;
 
+// How much is left of the colours that do not matter, if they are dim instead of grey.
+// With less, blue and green would look black, and white would look grey.
+const DIM_PARTS = { U: 0.1, D: 0.1, L: 0.07, R: 0.07, F: 0.06, B: 0.14 };
+const DIM_COLORS = new Map(
+  Object.entries(DIM_PARTS).map(([letter, part]) => [
+    COLOR_TABLE[letter],
+    COLOR_TABLE[letter].clone().multiplyScalar(part),
+  ])
+);
+
+const isDim = (color) => [...DIM_COLORS.values()].includes(color);
+
+// The dim colour of "U" is under "dimU".
+const addDimColors = (table) => ({
+  ...table,
+  ...Object.fromEntries(
+    Object.entries(table)
+      .filter(([, color]) => DIM_COLORS.has(color))
+      .map(([letter, color]) => [`dim${letter}`, DIM_COLORS.get(color)])
+  ),
+});
+
 // The rims of the pieces of a question.
 const MARK_COLORS = {
   asked: FOCUS_COLOR,
@@ -222,6 +244,8 @@ const threeApp = ({
     isStickerShown: () => true,
     focus: null,
     marks: {},
+    // Whether the stickers that do not matter are dim instead of grey.
+    hasDimColours: false,
     areArrowsEnabled: false,
     hintedMove: null,
     // True for a clock on the face that turns, or { move, hasPath } for one that stays.
@@ -374,7 +398,9 @@ const threeApp = ({
       );
     });
 
-  const colorTable = playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE;
+  const colorTable = addDimColors(
+    playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE
+  );
 
   const lookupColorForFaceNormal = (piece, normalX, normalY, normalZ) => {
     if (U.closeTo(normalY, 1)) return colorTable[piece.faces.up];
@@ -394,9 +420,12 @@ const threeApp = ({
     const { ids, shownIds } = globals.focus;
     if (ids.includes(piece.id)) return isBody ? FOCUS_COLOR : color;
     if (isBody) return color.clone().multiplyScalar(FADED_BODY);
-    return color === colorTable.hidden || !shownIds.includes(piece.id)
-      ? GREY
-      : color.clone().multiplyScalar(FADED);
+    if (isDim(color)) return color;
+    if (color === colorTable.hidden) return GREY;
+    if (shownIds.includes(piece.id)) {
+      return color.clone().multiplyScalar(FADED);
+    }
+    return globals.hasDimColours ? DIM_COLORS.get(color) : GREY;
   };
 
   // The other cube has the same colours on other faces.
@@ -405,10 +434,13 @@ const threeApp = ({
       (letter) => PLAYER_COLOR_TABLE[letter] === colorTable[sticker]
     );
 
-  // Not on the grey stickers, as those do not matter.
+  // Not on the grey or dim stickers, as those do not matter.
   const updateSigns = (uiPiece, piece) => {
-    const isGrey = (sticker) =>
-      !globals.marks[piece.id] && addFocus(piece, colorTable[sticker]) === GREY;
+    const isGrey = (sticker) => {
+      if (globals.marks[piece.id]) return false;
+      const color = addFocus(piece, colorTable[sticker]);
+      return color === GREY || isDim(color);
+    };
     stickerSigns.update(
       uiPiece,
       Object.fromEntries(
@@ -768,7 +800,7 @@ const threeApp = ({
     player.load(moves.length);
   };
 
-  // Greys out the stickers that do not matter.
+  // Greys out the stickers that do not matter, or makes them dim.
   const paintPieces = () => {
     const { isStickerShown } = globals;
     L.getSolvedCube(getLogicSize())
@@ -780,7 +812,9 @@ const threeApp = ({
             face,
             sticker === "-" || isStickerShown(piece, sticker)
               ? sticker
-              : "hidden",
+              : globals.hasDimColours
+                ? `dim${sticker}`
+                : "hidden",
           ])
         );
         uiPiece.geometry.dispose();
@@ -795,6 +829,13 @@ const threeApp = ({
     if (JSON.stringify(focus) === JSON.stringify(globals.focus)) return;
     globals.focus = focus;
     paintPieces();
+  };
+
+  const setDimColours = (value) => {
+    if (value === globals.hasDimColours) return;
+    globals.hasDimColours = value;
+    // There may be nothing to paint yet.
+    if (globals.pieceGeometry) paintPieces();
   };
 
   // Gives some pieces a coloured rim, and leaves the others as they are: { id: "right" }.
@@ -1519,6 +1560,7 @@ const threeApp = ({
     getPlayerState,
     showCase,
     setFocus,
+    setDimColours,
     setMarks,
     setClock,
     addTapListener,

@@ -70,6 +70,11 @@ export const ui = {
     label: "Show the pieces and the next turn",
     on: "The pieces of each step light up, and arrows show the next turn.",
     off: "No lights and no arrows.",
+    // For those who do not want the arrows.
+    onlyPieces: {
+      label: "Show the pieces",
+      on: "The pieces of each step light up.",
+    },
   },
   hint: {
     label: "Hint: which pieces?",
@@ -252,6 +257,12 @@ export const app = {
     sound: "A soft click with each turn",
     signs: "Signs on the stickers",
     offOn: { off: "Off", on: "On" },
+    light: "While the app turns the cube, show",
+    lights: { arrows: "Pieces and arrows", pieces: "Only the pieces" },
+    others: "Stickers that do not matter yet",
+    othersLooks: { grey: "Grey in the lessons", dim: "Always dim colours" },
+    othersWhileSolving:
+      "When you solve a whole cube, they always have dim colours, so that it looks like a real one.",
   },
   backToMenu: "Back to the menu",
   tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
@@ -1059,7 +1070,7 @@ export const lessons = {
         title: "The goal",
         text: [
           "You are looking from below now, because white is at the bottom. We start with the four white edges. They make a white cross around the white centre.",
-          "Look at the sides too: each edge must match the centre next to it. The grey pieces do not matter yet.",
+          "Look at the sides too: each edge must match the centre next to it. The dark pieces do not matter yet.",
         ],
       },
       daisy: {

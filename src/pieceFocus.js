@@ -1,7 +1,7 @@
 // Which pieces light up on the cube: those of the part that is being watched, or
-// those that a hint is about. The others that matter keep a soft colour. Arrows show the
-// next turn while watching, and for a hint if the user asks for it. The cube is seen
-// from the side where most happens.
+// those that a hint is about. The others that matter keep a soft colour, and the rest is
+// grey or dim. Arrows show the next turn while watching, and for a hint if the user asks
+// for it. The cube is seen from the side where most happens.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useThreeAppActions } from "./context";
 import {
@@ -17,7 +17,7 @@ import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { getStage, getStagesOf } from "./lessons/stages";
 import { findBestSide, findTurnedSide } from "./lessons/viewSide";
 import { GO_BACK, SLIP } from "./own/checks";
-import { hasFocus, subscribeToWatching } from "./watching";
+import { getWatching, subscribeToWatching } from "./watching";
 
 const makeMoves = (cubeSize, cube, algorithm) =>
   getMovesOfSize(cubeSize)
@@ -134,6 +134,15 @@ const findWatchedFocus = (cubeSize, playerState, step) => {
   return step ? findFocusOfStep(cubeSize, playerState, step) : null;
 };
 
+// Without them there are only arrows, so those stay even if the user does not want them.
+const hasPiecesToShow = (playerState, step) =>
+  step
+    ? canFocus(step)
+    : playerState.solutionParts.length > 0 && !isWayBack(playerState);
+
+// The first lessons are about the pieces themselves, and say which ones are grey.
+const isAboutPieces = (step) => step?.lesson.level === 0;
+
 // The side to look from when the user makes the moves, or null to leave it.
 const findSideOfUser = (playerState, startSide) => {
   const { hasSolution, notations, position, direction } = playerState;
@@ -147,6 +156,7 @@ const findSideOfUser = (playerState, startSide) => {
 // hint: when the user turns the cube.
 // startSide: where to look from before the first move of the user.
 // isPlain: nothing stands out, as the user compares all the colours.
+// isSolving: a whole cube, which looks like a real one, so nothing on it is grey.
 // isTimed: the cube is only seen from another side if the user wants that.
 export const usePieceFocus = ({
   cubeSize,
@@ -156,10 +166,15 @@ export const usePieceFocus = ({
   hint,
   startSide = "right",
   isPlain = false,
+  isSolving = false,
   isTimed = false,
 }) => {
   const threeAppActions = useThreeAppActions();
-  const isOn = useSyncExternalStore(subscribeToWatching, hasFocus) && !isPlain;
+  const { hasFocus, hasArrows, hasDimColours } = useSyncExternalStore(
+    subscribeToWatching,
+    getWatching
+  );
+  const isOn = hasFocus && !isPlain;
   const { shownCase } = playerState;
   // Until the new cube is shown, the player is still about the previous one.
   const watched =
@@ -174,9 +189,17 @@ export const usePieceFocus = ({
       : null);
   const side = isPlain ? startSide : usualSide;
 
+  const areArrowsOn =
+    isOn && (hasArrows || !hasPiecesToShow(playerState, step));
   useEffect(
-    () => threeAppActions.setArrowsEnabled(isOn),
-    [threeAppActions, isOn]
+    () => threeAppActions.setArrowsEnabled(areArrowsOn),
+    [threeAppActions, areArrowsOn]
+  );
+
+  const isDim = isSolving || (hasDimColours && !isAboutPieces(step));
+  useEffect(
+    () => threeAppActions.setDimColours(isDim),
+    [threeAppActions, isDim]
   );
 
   useEffect(() => {

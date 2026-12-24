@@ -323,7 +323,7 @@ export const miniLessons = {
       goal: {
         title: "The goal",
         text: [
-          "Now all four yellow stickers go to the top. Only yellow matters here, so the sides stay grey.",
+          "Now all four yellow stickers go to the top. Only yellow matters here, so the sides stay dark.",
           "There are seven cases. Two of them are the same as on the 3x3, and the others are made from moves that you know.",
         ],
       },

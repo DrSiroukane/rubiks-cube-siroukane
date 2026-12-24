@@ -50,7 +50,12 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
   const isSolving = settings.scrambleEnabled;
   const { cubeSize } = settings;
   const realCube = useRealCube({ isOn: isOwnCube, cubeSize, playerState });
-  usePieceFocus({ cubeSize, playerState, isPlain: realCube.isAsking });
+  usePieceFocus({
+    cubeSize,
+    playerState,
+    isPlain: realCube.isAsking,
+    isSolving: true,
+  });
   useWakeLock(isOwnCube);
   useFrontLabel(isOwnCube || settings.solveMethod === "beginner");
 
