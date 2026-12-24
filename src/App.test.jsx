@@ -2533,6 +2533,11 @@ describe("main menu", () => {
       await waitFor(() =>
         expect(screen.getByText("Take this side")).toBeEnabled()
       );
+      // This is not a phone, so nobody has to hold it close to the cube.
+      const video = document.querySelector("video");
+      expect(video.style.transform).toBe("scale(1)");
+      click("2x");
+      expect(video.style.transform).toBe("scale(2)");
       // The wrong side.
       side = "B";
       click("Take this side");

@@ -92,6 +92,35 @@ describe("nameColours", () => {
     expect(spots.map((spot) => names[spot])).toEqual(["D", "L", "U", "F"]);
   });
 
+  it("knows the light green and the light blue of a newer cube", () => {
+    // As a phone saw them on a real 4x4. The green was taken for yellow, and some of
+    // the blue for white.
+    const spots = getSpots(4, "L");
+    const seen = [
+      [84, 170, 23],
+      [180, 51, 62],
+      [59, 151, 188],
+      [62, 149, 188],
+      [212, 105, 8],
+      [193, 203, 25],
+      [208, 226, 95],
+      [185, 209, 46],
+      [126, 50, 4],
+      [157, 157, 134],
+      [55, 144, 183],
+      [220, 112, 40],
+      [113, 41, 4],
+      [108, 32, 36],
+      [170, 185, 172],
+      [81, 164, 33],
+    ];
+    const names = nameColours(
+      Object.fromEntries(spots.map((spot, index) => [spot, seen[index]])),
+      4
+    );
+    expect(spots.map((spot) => names[spot]).join("")).toBe("FLBBRUUURDBRRLDF");
+  });
+
   it("knows the centres, even with a logo on them", () => {
     const stickers = readStickers(makeCube(SCRAMBLE), 3);
     const seen = look(stickers, LIGHTS.day);
@@ -107,6 +136,9 @@ describe("isOtherSide", () => {
     expect(isOtherSide(PAINT.B, "F")).toBe(true);
     expect(isOtherSide(PAINT.L, "B")).toBe(true);
     expect(isOtherSide(PAINT.F, "F")).toBe(false);
+    // The light green of a newer cube is close to yellow.
+    expect(isOtherSide([84, 170, 23], "F")).toBe(false);
+    expect(isOtherSide([84, 170, 23], "B")).toBe(true);
     // In warm light nobody can be sure about these.
     expect(isOtherSide(PAINT.L, "R")).toBe(false);
     expect(isOtherSide(PAINT.U, "D")).toBe(false);

@@ -22,6 +22,9 @@ const USUAL = {
   L: [190, 25, 35],
 };
 
+// Many newer cubes have a much lighter green, close to yellow, and a paler blue.
+const LIGHTER = { F: [108, 196, 32], B: [54, 158, 212] };
+
 const toLinear = (value) => {
   const part = value / 255;
   return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
@@ -43,9 +46,17 @@ const toPoint = (rgb) => {
 const getBrightness = (rgb) =>
   Math.log(rgb.map(toLinear).reduce((sum, value) => sum + value, 0) / 3 + DARK);
 
-const USUAL_POINTS = Object.fromEntries(
-  COLOURS.map((colour) => [colour, toPoint(USUAL[colour])])
-);
+const toPoints = (paint) =>
+  Object.fromEntries(COLOURS.map((colour) => [colour, toPoint(paint[colour])]));
+
+const USUAL_POINTS = toPoints(USUAL);
+
+// A cube can also have only one of the two.
+const LIGHTER_KINDS = [
+  { ...USUAL, ...LIGHTER },
+  { ...USUAL, F: LIGHTER.F },
+  { ...USUAL, B: LIGHTER.B },
+].map(toPoints);
 
 const getMiddle = (numbers) => {
   const sorted = [...numbers].sort((one, other) => one - other);
@@ -100,9 +111,9 @@ const findNearest = (point, known, getExtra = () => 0) => {
 const isWhole = (spots, cubeSize) =>
   spots.length === COLOURS.length * getNumOfColour(cubeSize);
 
-const moveBy = (light) =>
+const moveBy = (light, kind = USUAL_POINTS) =>
   Object.fromEntries(
-    COLOURS.map((colour) => [colour, add(USUAL_POINTS[colour], light)])
+    COLOURS.map((colour) => [colour, add(kind[colour], light)])
   );
 
 // From a cloudy sky to a very warm lamp: more red means less blue.
@@ -110,6 +121,10 @@ const LIGHTS = Array.from({ length: 18 }, (_, index) => {
   const warmth = (index - 4) / 15;
   return [warmth, warmth > 0 ? -1.8 * warmth : -0.6 * warmth];
 });
+
+// A few stickers of any cube fit a little better to one kind or another by chance. So
+// the lighter ones have to fit clearly better.
+const LIGHTER_COSTS = 0.6;
 
 // The centres are sure, so they count more.
 const CENTRE_COUNTS = 3;
@@ -122,7 +137,7 @@ const findKnown = (points, getExtras, cubeSize) => {
     const usual = combine(Object.values(USUAL_POINTS), getAverage);
     return moveBy(subtract(all, usual));
   }
-  // Until then, the light in which everything fits best.
+  // Until then, the light and the kind of cube with which everything fits best.
   const centres = findCentres(spots, cubeSize);
   const getCost = (known) =>
     getSum(
@@ -134,8 +149,13 @@ const findKnown = (points, getExtras, cubeSize) => {
           : Math.min(...COLOURS.map(cost));
       })
     );
-  return LIGHTS.map(moveBy)
-    .map((known) => ({ known, cost: getCost(known) }))
+  const tryKind = (kind, extra) =>
+    LIGHTS.map((light) => moveBy(light, kind)).map((known) => ({
+      known,
+      cost: getCost(known) + extra,
+    }));
+  return tryKind(USUAL_POINTS, 0)
+    .concat(LIGHTER_KINDS.flatMap((kind) => tryKind(kind, LIGHTER_COSTS)))
     .reduce((best, one) => (one.cost < best.cost ? one : best)).known;
 };
 
@@ -248,7 +268,10 @@ const WARM = "URL";
 // Whether another side was held in front of the camera. Only for a 3x3, and only if
 // there is no doubt.
 export const isOtherSide = (rgb, face) => {
-  const name = findNearest(toPoint(rgb), USUAL_POINTS);
+  const point = toPoint(rgb);
+  const [lighter] = LIGHTER_KINDS;
+  if (findNearest(point, lighter) === face) return false;
+  const name = findNearest(point, USUAL_POINTS);
   if (name === face || (WARM.includes(name) && WARM.includes(face))) {
     return false;
   }

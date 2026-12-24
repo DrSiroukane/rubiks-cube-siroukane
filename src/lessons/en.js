@@ -606,7 +606,8 @@ export const own = {
       "The app is not allowed to use the camera. Allow it in the settings of your browser, or type in the colours.",
     failed:
       "The camera did not start. Close it and try again, or type in the colours.",
-    fit: "Let the side fill the square. The dots show which colours the app sees.",
+    fit: "Let the side fill the square, and keep the phone away enough that its shadow does not fall on the cube. The dots show which colours the app sees.",
+    zoom: "Zoom",
     edges:
       "The colours around the square are the centres next to this side. Turn your cube until they are in the same places.",
     private: "The pictures stay on your device.",

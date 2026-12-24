@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Close as CloseIcon } from "@mui/icons-material";
-import { Button, Dialog, IconButton, Typography } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  IconButton,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
 import { StyledLessonText } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
 import { StyledRow } from "../Screen.styles";
@@ -27,12 +34,16 @@ const getPictureSize = (cubeSize) => (cubeSize > 3 ? 128 : 96);
 
 const LOOK_EVERY = 250;
 
+// Held close to the cube, a phone puts it in its own shadow. With the zoom it can be
+// twice as far away.
+const ZOOMS = [1, 2];
+
 // What is in the frame on the screen, as a small square picture.
-const takePicture = (video, canvas) => {
+const takePicture = (video, canvas, zoom) => {
   const { videoWidth, videoHeight } = video;
   if (!videoWidth || !videoHeight) return null;
   const whole = Math.min(videoWidth, videoHeight);
-  const size = FRAME * whole;
+  const size = (FRAME * whole) / zoom;
   const { width } = canvas;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.drawImage(
@@ -61,7 +72,10 @@ const findDoubt = (seen, before, cubeSize, side) => {
 const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
-  const camera = useCamera(videoRef);
+  const { state: camera, isBack } = useCamera(videoRef);
+  // Nobody holds a computer above a cube.
+  const [chosenZoom, setChosenZoom] = useState(null);
+  const zoom = chosenZoom ?? (isBack ? 2 : 1);
   // The colours of the sides so far, as the camera saw them. Each new side also helps to
   // name the ones before it.
   const [sides, setSides] = useState([]);
@@ -75,7 +89,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   useEffect(() => {
     if (camera !== "on" || !side) return;
     const intervalId = setInterval(() => {
-      const picture = takePicture(videoRef.current, canvasRef.current);
+      const picture = takePicture(videoRef.current, canvasRef.current, zoom);
       if (!picture) return;
       const seen = readSide(picture, cubeSize, side);
       setNames(nameColours(Object.assign({}, ...sides, seen), cubeSize));
@@ -83,10 +97,10 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
       if (!findDoubt(seen, sides.at(-1), cubeSize, side)) setDoubt(null);
     }, LOOK_EVERY);
     return () => clearInterval(intervalId);
-  }, [camera, cubeSize, side, sides]);
+  }, [camera, cubeSize, side, sides, zoom]);
 
   const take = () => {
-    const picture = takePicture(videoRef.current, canvasRef.current);
+    const picture = takePicture(videoRef.current, canvasRef.current, zoom);
     if (!picture) return;
     const seen = readSide(picture, cubeSize, side);
     const found = findDoubt(seen, sides.at(-1), cubeSize, side);
@@ -121,9 +135,31 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
         <Typography variant="h6" component="h2">
           {own.sideTitle(sides.length + 1, own.sides[side])}
         </Typography>
-        <IconButton aria-label={own.camera.close} onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
+        <div>
+          {isOn && (
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              color="primary"
+              value={zoom}
+              aria-label={own.camera.zoom}
+              onChange={(_event, value) => value && setChosenZoom(value)}
+            >
+              {ZOOMS.map((value) => (
+                <ToggleButton
+                  key={value}
+                  value={value}
+                  sx={{ minWidth: 44, minHeight: 40, textTransform: "none" }}
+                >
+                  {`${value}x`}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+          )}
+          <IconButton aria-label={own.camera.close} onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        </div>
       </header>
       <StyledLessonText
         as="p"
@@ -133,7 +169,13 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
         <LessonText>{getWords()}</LessonText>
       </StyledLessonText>
       <StyledView>
-        <video ref={videoRef} muted playsInline hidden={!isOn} />
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          hidden={!isOn}
+          style={{ transform: `scale(${zoom})` }}
+        />
         <canvas
           ref={canvasRef}
           width={getPictureSize(cubeSize)}

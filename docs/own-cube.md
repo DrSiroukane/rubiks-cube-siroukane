@@ -18,9 +18,11 @@ A 3×3 is held with its centres in fixed places. A 2×2 has no centres, and thos
 
 **Camera** fills in the same sides in the same order. The user holds a side in the square on the screen, and dots show which colours the app sees. The pictures stay on the device: `CameraScan.jsx` only keeps the average colour of each sticker, and only until the camera is closed.
 
-In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2 and sixteen on a 4×4. So their average says how the light changed them. A shadow, for example of the phone, does not matter, because only red, green and blue of the same sticker are compared with each other. Then every colour is given to as many stickers as there must be. On a 3×3, the centres are known too, because the app asks for one side after the other.
+In the light of a lamp, red, orange and yellow look alike, and white looks yellow. So `cameraColours.js` does not compare a sticker with fixed colours. Light changes all the colours in the same way, and a cube has nine stickers of each colour, or four on a 2×2 and sixteen on a 4×4. So their average says how the light changed them. A shadow, for example of the phone, does not matter, because only red, green and blue of the same sticker are compared with each other. Then every colour is given to as many stickers as there must be. Many newer cubes have a light green, close to yellow, and a pale blue, so until all the sides are there the app also tries these and keeps what fits best. On a 3×3, the centres are known too, because the app asks for one side after the other.
 
 If the picture is still the same as for the side before, or if its centre has another colour, the app asks first before it takes it.
+
+A phone that is held close to the cube puts it in its own shadow, and cannot see it sharply. So the camera on the back of a phone starts with a zoom of 2x, and the phone can be twice as far away. The buttons at the top change that. The zoom only takes a smaller part of the picture, so it works with every camera, and the app asks for a large picture.
 
 ### Holding every side the right way up
 

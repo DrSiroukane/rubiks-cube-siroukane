@@ -24,6 +24,13 @@ export const StyledCamera = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
+  }
+  header > div {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
   > p {
     margin: 0;

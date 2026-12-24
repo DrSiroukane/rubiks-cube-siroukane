@@ -620,7 +620,8 @@ export const own = {
       "L'application n'a pas le droit d'utiliser la caméra. Autorise-la dans les réglages de ton navigateur, ou saisis les couleurs.",
     failed:
       "La caméra n'a pas démarré. Ferme-la et réessaie, ou saisis les couleurs.",
-    fit: "La face doit remplir le carré. Les points montrent les couleurs que l'application voit.",
+    fit: "La face doit remplir le carré, avec le téléphone assez loin pour que son ombre ne tombe pas sur le cube. Les points montrent les couleurs que l'application voit.",
+    zoom: "Agrandissement",
     edges:
       "Les couleurs autour du carré sont les centres à côté de cette face. Tourne ton cube pour les avoir aux mêmes endroits.",
     private: "Les images restent sur ton appareil.",
