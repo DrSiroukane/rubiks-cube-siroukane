@@ -27,6 +27,8 @@ export const makeQuestionCase = (step, id) => {
       : { setup: pickRandom(setups) };
     const places = viewPlaces(makeCube(setup));
     const asked = canAsk && pickRandom(places.filter(canAsk));
+    // By chance, a mixed cube can have nothing to ask about.
+    if (canAsk && !asked) continue;
     const question = {
       id,
       asked,
@@ -37,7 +39,7 @@ export const makeQuestionCase = (step, id) => {
       hasClock,
     };
     const numAnswers = findAnswers(question, places).length;
-    if ((!canAsk || asked) && numAnswers > 0 && numAnswers <= maxAnswers) {
+    if (numAnswers > 0 && numAnswers <= maxAnswers) {
       return {
         setup,
         solution: "",

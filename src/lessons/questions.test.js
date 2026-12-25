@@ -63,6 +63,23 @@ describe("questions", () => {
     30_000
   );
 
+  it("take another cube if there is nothing to ask about", () => {
+    const step = getStep("blindFollow");
+    // Nothing is out of place on a solved cube.
+    QUESTIONS.test = {
+      ...QUESTIONS.belongs,
+      mixedStage: undefined,
+      setups: ["", "R U"],
+    };
+    try {
+      for (const { setup } of makeCases(step, "test")) {
+        expect(setup).toBe("R U");
+      }
+    } finally {
+      delete QUESTIONS.test;
+    }
+  });
+
   it("about a letter take any sticker of that face", () => {
     const [{ question, places }] = makeCases(getStep("moves"), "sideLetter");
     const corner = places.find(({ place }) => place.length === 3);
