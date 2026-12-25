@@ -32,6 +32,7 @@ import {
   YELLOW_CROSS,
   YELLOW_EDGE,
   YELLOW_FACE,
+  M2_REPAIR,
   ODD_REPAIR,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
@@ -40,8 +41,11 @@ import {
   getLetterGroups,
   getLetterMoves,
   solveBlind,
+  getMovesOfLetters,
   solveBlindEdges,
+  solveBlindM2,
   solveBlindWhole,
+  solveBlindWholeM2,
 } from "./blindSolver.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
@@ -111,7 +115,8 @@ import {
 // showPauses tells the user how long they stopped between two moves.
 //
 // letterKind: whether the letters of a lesson are those of the "corners" or of the "edges"
-// of a 3x3, or "both". The lessons about a 2x2 do not have it.
+// of a 3x3, or "both". With "m2" and "bothM2", the edges begin at another place. The
+// lessons about a 2x2 do not have it.
 // letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
@@ -247,11 +252,11 @@ export const PUZZLE_LEVELS = {
   4: [7, 9],
   5: [8, 11],
   blind2: [13, 14],
-  blind3: [15, 16, 17],
+  blind3: [15, 16, 17, 18],
 };
 
 // Nobody has to do these, so a cube is finished without them.
-const EXTRA_LEVELS = [10, 12];
+const EXTRA_LEVELS = [10, 12, 18];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
@@ -989,9 +994,6 @@ const HUGE_YAU_LESSONS = [
   },
 ];
 
-const joinLetters = (letters, kind) =>
-  letters.map((letter) => getLetterMoves(letter, kind)).join(" ");
-
 const BLIND_LESSONS = [
   {
     id: "blindMeet",
@@ -1051,7 +1053,7 @@ const BLIND_LESSONS = [
       {
         id: "chain",
         letters: "all",
-        setup: invertAlgorithm(joinLetters(["M", "I", "T"])),
+        setup: invertAlgorithm(getMovesOfLetters(["M", "I", "T"])),
       },
       { id: "guided", task: "write", count: 3, isGuided: true },
       { id: "colours", task: "write", count: 4 },
@@ -1107,7 +1109,7 @@ const BLIND_LESSONS = [
       {
         id: "early",
         letters: "all",
-        setup: invertAlgorithm(joinLetters(["C", "O", "C"])),
+        setup: invertAlgorithm(getMovesOfLetters(["C", "O", "C"])),
       },
       {
         id: "again",
@@ -1117,7 +1119,7 @@ const BLIND_LESSONS = [
       {
         id: "twisted",
         letters: "all",
-        setup: invertAlgorithm(joinLetters(["C", "J"])),
+        setup: invertAlgorithm(getMovesOfLetters(["C", "J"])),
       },
       { id: "write", task: "write", minLoops: 2 },
     ],
@@ -1188,7 +1190,7 @@ const BLIND_EDGE_LESSONS = [
       {
         id: "chain",
         letters: "all",
-        setup: invertAlgorithm(joinLetters(["J", "C", "O"], "edges")),
+        setup: invertAlgorithm(getMovesOfLetters(["J", "C", "O"], "edges")),
       },
       { id: "quiz", questions: ["edgeBelongs", "edgeBelongs", "edgeBelongs"] },
       { id: "guided", task: "write", count: 3, isGuided: true },
@@ -1196,7 +1198,7 @@ const BLIND_EDGE_LESSONS = [
       {
         id: "flipped",
         letters: "all",
-        setup: invertAlgorithm(joinLetters(["C", "I"], "edges")),
+        setup: invertAlgorithm(getMovesOfLetters(["C", "I"], "edges")),
       },
       { id: "write", task: "write", minLoops: 2 },
     ],
@@ -1388,6 +1390,151 @@ const BLIND_WHOLE_LESSONS = [
   letterKind: "both",
   solve: solveBlindWhole,
 }));
+
+// With M2, every exercise has an even number of letters for the edges. So one letter
+// comes together with A, which is only one move.
+const makeM2Pairs = (letters) =>
+  letters.map((letter) => getMovesOfLetters([letter, "A"], "m2"));
+
+const makeM2Groups = (letter, numBefore) =>
+  getLetterGroups(letter, "m2", numBefore);
+
+// These need three turns at most, and always in the same way.
+const SIDE_LETTERS = [..."JTVLRXMOPEGF"];
+const MIDDLE_LETTERS = [..."CIWS"];
+
+const BLIND_M2_LESSONS = [
+  ...[
+    {
+      id: "blindFastMeet",
+      steps: [
+        { id: "why", tour: "around" },
+        {
+          id: "move",
+          shown: ALL_STICKERS,
+          letters: "UA",
+          focus: ["DF", "UB"],
+          moves: ["M2"],
+          end: "M2",
+        },
+        { id: "guided", task: "write", count: 4, isGuided: true },
+        { id: "write", task: "write" },
+      ],
+    },
+    {
+      id: "blindFastSides",
+      steps: [
+        {
+          id: "right",
+          letters: "UAJ",
+          moves: [...makeM2Groups("J"), "M2"],
+        },
+        { id: "left", letters: "UAL", moves: [...makeM2Groups("L"), "M2"] },
+        { id: "back", letters: "UAM", moves: [...makeM2Groups("M"), "M2"] },
+        {
+          id: "easy",
+          goal: "blindEdges",
+          letters: "all",
+          cases: makeM2Pairs(SIDE_LETTERS),
+        },
+        { id: "front", letters: "UAB", moves: [...makeM2Groups("B"), "M2"] },
+        { id: "below", letters: "UAH", moves: [...makeM2Groups("H"), "M2"] },
+        {
+          id: "practice",
+          goal: "blindEdges",
+          letters: "all",
+          cases: makeM2Pairs([...SIDE_LETTERS, ..."BDHN", ..."BDHN"]),
+        },
+      ],
+    },
+    {
+      id: "blindFastMiddle",
+      steps: [
+        { id: "two", letters: "UAC", moves: [...makeM2Groups("C"), "M2"] },
+        { id: "long", letters: "UAI", moves: [...makeM2Groups("I"), "M2"] },
+        {
+          id: "trade",
+          letters: "UAC",
+          moves: ["M2", ...makeM2Groups("C", 1)],
+        },
+        {
+          id: "flipped",
+          letters: "UAQ",
+          moves: [...makeM2Groups("Q"), ...makeM2Groups("J", 1)],
+        },
+        {
+          id: "practice",
+          goal: "blindEdges",
+          letters: "all",
+          cases: [
+            ...makeM2Pairs(MIDDLE_LETTERS),
+            ...MIDDLE_LETTERS.map((letter) =>
+              getMovesOfLetters(["A", letter], "m2")
+            ),
+            getMovesOfLetters(["Q", "J"], "m2"),
+          ],
+        },
+      ],
+    },
+    {
+      id: "blindFastSolve",
+      steps: [
+        { id: "short", task: "blind", count: 6 },
+        { id: "full", task: "blind" },
+        {
+          id: "turns",
+          goal: "blindEdges",
+          mixedStage: "blindEdges",
+          count: 4,
+          hasCover: true,
+        },
+        { id: "real", tour: "around" },
+      ],
+    },
+  ].map((lesson) => ({
+    ...lesson,
+    letterKind: "m2",
+    solve: solveBlindM2,
+    steps: lesson.steps.map((step) => ({ shown: CENTRES_AND_EDGES, ...step })),
+  })),
+  {
+    id: "blindFastWhole",
+    letterKind: "bothM2",
+    solve: solveBlindWholeM2,
+    steps: [
+      {
+        id: "watch",
+        moves: [
+          getLetterMoves("J", "m2"),
+          M2_REPAIR,
+          getLetterMoves("M", "corners"),
+        ],
+      },
+      { id: "memory", goal: "blindOdd", isMemory: true, cases: [M2_REPAIR] },
+      {
+        id: "practice",
+        goal: "blindOdd",
+        mixedStage: "blindOdd",
+        count: { edges: 1, corners: 1 },
+        hasSwap: true,
+      },
+      { id: "full", task: "blind" },
+      {
+        id: "turns",
+        goal: "blindOdd",
+        mixedStage: "blindOdd",
+        count: [
+          { edges: 2, corners: 2 },
+          { edges: 3, corners: 1 },
+        ],
+        hasCover: true,
+        hasSwap: true,
+      },
+      { id: "real", tour: "around", setup: "R U' F2 L D' B R2 U F' L2" },
+      { id: "next" },
+    ],
+  },
+].map((lesson) => ({ ...lesson, level: 18 }));
 
 export const LESSONS = [
   {
@@ -2053,6 +2200,7 @@ export const LESSONS = [
   ...BLIND_EDGE_LESSONS,
   ...BLIND_SURPRISES,
   ...BLIND_WHOLE_LESSONS,
+  ...BLIND_M2_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -2084,6 +2232,7 @@ const LESSONS_WITH_MIDDLE = [
   "blindOdd",
   "blindPlan",
   "blindWhole",
+  // And those about M2, which are found by their letters.
   ...Object.keys(TOP_PACKS).slice(
     Object.values(TOP_PACKS).findIndex((pack) =>
       Object.values(pack).flat().join().includes("M")
@@ -2093,7 +2242,9 @@ const LESSONS_WITH_MIDDLE = [
 
 // Everywhere else, turning a middle layer can only be a mistake.
 export const needsMiddle = (lesson) =>
-  getCubeSize(lesson) > 3 || LESSONS_WITH_MIDDLE.includes(lesson.id);
+  getCubeSize(lesson) > 3 ||
+  LESSONS_WITH_MIDDLE.includes(lesson.id) ||
+  /m2$/i.test(lesson.letterKind);
 
 // The turns that each stage of a big cube needs, by level. All of them would not
 // fit on a phone.

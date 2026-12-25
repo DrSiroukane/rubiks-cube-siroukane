@@ -1,7 +1,7 @@
 import { Button } from "@mui/material";
 import { StyledRow } from "../Screen.styles";
 import { useThreeAppActions } from "../context";
-import { ODD_REPAIR } from "../lessons/algorithms";
+import { M2_REPAIR, ODD_REPAIR } from "../lessons/algorithms";
 import { BLIND_WAYS } from "../lessons/blindSolver";
 import { StyledSmallRows } from "./Blind.styles";
 import { getBlindWords } from "./blindWords";
@@ -11,14 +11,19 @@ import { getBlindWords } from "./blindWords";
 const SwapButtons = ({ letterKind = "corners", disabled }) => {
   const threeAppActions = useThreeAppActions();
   const words = getBlindWords(letterKind);
-  const buttons =
-    letterKind === "both"
-      ? [
-          { text: words.swapEdges, moves: BLIND_WAYS.edges.swap },
-          { text: words.repair, moves: ODD_REPAIR },
-          { text: words.swapCorners, moves: BLIND_WAYS.corners.swap },
-        ]
-      : [{ text: words.swap, moves: BLIND_WAYS[letterKind].swap }];
+  const swapCorners = {
+    text: words.swapCorners,
+    moves: BLIND_WAYS.corners.swap,
+  };
+  const buttons = {
+    both: [
+      { text: words.swapEdges, moves: BLIND_WAYS.edges.swap },
+      { text: words.repair, moves: ODD_REPAIR },
+      swapCorners,
+    ],
+    // M2 is only one key.
+    bothM2: [{ text: words.repair, moves: M2_REPAIR }, swapCorners],
+  }[letterKind] ?? [{ text: words.swap, moves: BLIND_WAYS[letterKind].swap }];
   return (
     <StyledSmallRows>
       <StyledRow>

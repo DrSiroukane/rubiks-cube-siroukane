@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import { StyledLessonText } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
-import { LETTER_SETS } from "../lessons/blindLetters";
+import { LETTER_SETS, hasEdges, isWhole } from "../lessons/blindLetters";
 import { getBlindWords } from "./blindWords";
 import { StyledMap } from "./Blind.styles";
 
@@ -47,8 +47,13 @@ const PLACES = {
   ],
 };
 
+const findPlaces = (letterKind) => {
+  if (isWhole(letterKind)) return PLACES.both;
+  return hasEdges(letterKind) ? PLACES.edges : PLACES[letterKind];
+};
+
 const Net = ({ letterKind, title }) => {
-  const rows = PLACES[letterKind];
+  const rows = findPlaces(letterKind);
   const size = rows.length;
   const step = size + SPACE;
   return (

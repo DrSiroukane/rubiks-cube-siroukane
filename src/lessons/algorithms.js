@@ -112,6 +112,10 @@ export const BIG_YELLOW_FACE = {
 // behind: two corners on the right, and two edges on top. An R perm of Level 3.
 export const ODD_REPAIR = `U' ${LAST_PIECES.rLeft} U2`;
 
+// The same for M2, where the middle layer is still turned over then. It leaves the two
+// edges on top exchanged.
+export const M2_REPAIR = "D' L2 D M2 D' L2 D";
+
 // 4x4: r and u turn two layers.
 export const TURN_EDGE_OVER = "R U R' F R' F' R";
 export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;

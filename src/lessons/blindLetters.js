@@ -135,6 +135,21 @@ const makeLetters = ({ sides, pieces, start }) => {
   };
 };
 
+const EDGES = {
+  sides: {
+    U: ["UB", "UR", "UF", "UL"],
+    L: ["UL", "FL", "DL", "BL"],
+    F: ["UF", "FR", "DF", "FL"],
+    R: ["UR", "BR", "DR", "FR"],
+    B: ["UB", "BL", "DB", "BR"],
+    D: ["DF", "DR", "DB", "DL"],
+  },
+  pieces: [
+    ...["AQ", "BM", "CI", "DE", "FL", "GX"],
+    ...["HR", "JP", "KU", "NT", "OV", "SW"],
+  ],
+};
+
 export const LETTER_SETS = {
   corners: makeLetters({
     sides: {
@@ -148,22 +163,22 @@ export const LETTER_SETS = {
     pieces: ["AER", "BQN", "CMJ", "DIF", "GLU", "HXS", "KPV", "OTW"],
     start: "A",
   }),
-  edges: makeLetters({
-    sides: {
-      U: ["UB", "UR", "UF", "UL"],
-      L: ["UL", "FL", "DL", "BL"],
-      F: ["UF", "FR", "DF", "FL"],
-      R: ["UR", "BR", "DR", "FR"],
-      B: ["UB", "BL", "DB", "BR"],
-      D: ["DF", "DR", "DB", "DL"],
-    },
-    pieces: [
-      ...["AQ", "BM", "CI", "DE", "FL", "GX"],
-      ...["HR", "JP", "KU", "NT", "OV", "SW"],
-    ],
-    start: "B",
-  }),
+  edges: makeLetters({ ...EDGES, start: "B" }),
+  // The faster way for the edges, by Stefan Pochmann too. It only starts elsewhere.
+  m2: makeLetters({ ...EDGES, start: "U" }),
 };
+
+// The lessons about a whole cube have letters for the edges and for the corners.
+const EDGES_OF_WHOLE = { both: "edges", bothM2: "m2" };
+
+export const isWhole = (letterKind) => letterKind in EDGES_OF_WHOLE;
+
+// Whose letters are written first: those of the edges, for a whole cube.
+export const getFirstKind = (letterKind = "corners") =>
+  EDGES_OF_WHOLE[letterKind] ?? letterKind;
+
+export const hasEdges = (letterKind) =>
+  LETTER_SETS[getFirstKind(letterKind)]?.numStickers === 2;
 
 const LETTERS_BY_STICKER = Object.fromEntries(
   Object.values(LETTER_SETS).flatMap(({ LETTERS }) =>

@@ -4,7 +4,7 @@ import { StyledLessonText, StyledNote } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
 import { StyledRow } from "../Screen.styles";
 import { useThreeAppActions } from "../context";
-import { LETTER_SETS } from "../lessons/blindLetters";
+import { LETTER_SETS, getFirstKind } from "../lessons/blindLetters";
 import { isOdd } from "../lessons/blindSolver";
 import { ui } from "../lessons/words";
 import {
@@ -21,18 +21,23 @@ const NO_LETTERS = { edges: [], corners: [] };
 // Both lists of a whole 3x3 from memory, in the order in which they are solved: first the
 // edges, and then the corners. Until then the cube stays covered.
 // It is made anew for each cube, like LetterTask, and has the same props.
-const WholeTask = ({ cube, onDone, onTryAnother, onWatch }) => {
+const WholeTask = ({ step, cube, onDone, onTryAnother, onWatch }) => {
   const threeAppActions = useThreeAppActions();
   const words = getBlindWords("both");
   // "look", then "edges" and "corners" while they are written, and "checked".
   const [stage, setStage] = useState("look");
   const [letters, setLetters] = useState(NO_LETTERS);
 
+  // Which letters those two lists have.
+  const letterKinds = {
+    edges: getFirstKind(step.lesson.letterKind),
+    corners: "corners",
+  };
   const results = Object.fromEntries(
-    Object.entries(LETTER_SETS).map(([kind, { checkLetters, readLetters }]) => [
-      kind,
-      checkLetters(readLetters(cube), letters[kind]),
-    ])
+    Object.entries(letterKinds).map(([kind, letterKind]) => {
+      const { checkLetters, readLetters } = LETTER_SETS[letterKind];
+      return [kind, checkLetters(readLetters(cube), letters[kind])];
+    })
   );
   const wrongKind = ["edges", "corners"].find((kind) => !results[kind].isDone);
   const isChecked = stage === "checked";
@@ -66,7 +71,7 @@ const WholeTask = ({ cube, onDone, onTryAnother, onWatch }) => {
     }
     return getMessage({
       words: getBlindWords(wrongKind),
-      letterSet: LETTER_SETS[wrongKind],
+      letterSet: LETTER_SETS[letterKinds[wrongKind]],
       task: "blind",
       stage,
       letters: letters[wrongKind],
@@ -114,7 +119,7 @@ const WholeTask = ({ cube, onDone, onTryAnother, onWatch }) => {
       </StyledSmallRows>
       {isWriting && (
         <LetterKeys
-          letterKind={stage}
+          letterKind={letterKinds[stage]}
           onWrite={(letter) => change([...letters[stage], letter])}
         />
       )}

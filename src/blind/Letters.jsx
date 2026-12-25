@@ -1,6 +1,6 @@
 import { IconButton } from "@mui/material";
 import { StyledMove } from "../MovePlayer.styles";
-import { ALL_LETTERS, LETTER_SETS } from "../lessons/blindLetters";
+import { ALL_LETTERS, LETTER_SETS, hasEdges } from "../lessons/blindLetters";
 import { ui } from "../lessons/words";
 import { StyledLetterKeys, StyledWritten } from "./Blind.styles";
 
@@ -40,7 +40,7 @@ export const LetterKeys = ({ letterKind, onWrite }) => (
     role="group"
     dir="ltr"
     aria-label={ui.blind.keys}
-    data-columns={letterKind === "edges" ? 8 : 7}
+    data-columns={hasEdges(letterKind) ? 8 : 7}
     data-instead-of-words
   >
     {ALL_LETTERS.filter(

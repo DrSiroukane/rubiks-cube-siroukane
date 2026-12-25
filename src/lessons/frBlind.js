@@ -106,10 +106,18 @@ export const blindExplanations = {
     `Lettres des arêtes : ${count}. C'est un nombre impair, donc la réparation vient maintenant, avant les coins.`,
   holdForLetters: () =>
     "Retourne d'abord tout le cube, avec le jaune en haut et le vert devant. Les lettres ne vont que si tu le tiens comme ça.",
+  middleLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} est la deuxième lettre d'un mot, donc la couche du milieu est retournée. Fais les mouvements de {${moved}}.`
+      : `{${letter}} est dans la couche du milieu, elle a donc ses propres mouvements.`,
+  turnedMiddle: () =>
+    "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
+  lostTurn: () =>
+    "Un de tes tours n'est pas revenu en arrière, il faut donc un échange de plus. Ces mouvements remettent les dernières arêtes.",
   blindLetter: ({ kind, letter, moves, move, isFirst }) =>
     [
       isFirst
-        ? `${kind === "edges" ? "L'arête de départ est chez elle" : "Le coin de départ est chez lui"}, donc cette lettre commence une nouvelle boucle.`
+        ? `${kind === "corners" ? "Le coin de départ est chez lui" : "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
         : "",
       moves
         ? `{${letter}} : \`${moves}\` amène cette place au point d'échange. Puis vient l'échange, et \`${move}\` revient en arrière.`
@@ -874,7 +882,283 @@ export const blindLessons = {
         text: [
           "Tu as résolu un vrai 3x3 sans regarder ? Bravo ! Très peu de gens savent le faire.",
           "Deviens maintenant plus rapide avec ce que tu connais. Un cube par jour aide plus qu'une nouvelle méthode. Si deux lettres donnent toujours le même mot pour toi, tu les retiens beaucoup plus vite.",
-          "Tu es curieux ? Avec M2, les arêtes demandent moins de mouvements, et avec 3-style, tu résous deux pièces à la fois. Ce sont les mots à chercher. Tu n'en as pas besoin, mais beaucoup de cubeurs les adorent.",
+          "Tu es curieux ? Le niveau suivant, « les arêtes plus vite », enseigne M2, où les arêtes demandent moins de mouvements. Ensuite vient 3-style, qui résout deux pièces à la fois. Tu n'en as pas besoin, mais beaucoup de cubeurs les adorent.",
+        ],
+      },
+    },
+  },
+  blindFastMeet: {
+    title: "Un mouvement au lieu de 14",
+    steps: {
+      why: {
+        title: "Pourquoi une autre façon ?",
+        text: [
+          "Ton échange des arêtes a 14 mouvements, et un cube en a besoin environ 12 fois. Il y a une façon plus rapide, que les cubeurs appellent M2. Son échange n'est qu'un seul mouvement.",
+          "Tu n'en as pas besoin pour résoudre un cube sans regarder. C'est pour plus tard, quand tes résolutions marchent et que tu les veux plus courtes.",
+          "Presque tout reste pareil : les lettres, les histoires, et aller, échanger, revenir. Rien ne change pour les coins. Seuls le départ et le point d'échange des arêtes sont nouveaux.",
+        ],
+      },
+      move: {
+        title: "Le nouvel échange",
+        text: [
+          "`M2` est un demi-tour de la couche du milieu, celle entre la gauche et la droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le nouveau départ, et {A} est le nouveau point d'échange.",
+          "Deux autres arêtes et quatre centres partent avec. Ce n'est pas grave : le `M2` suivant les ramène tous.",
+        ],
+        notes: [
+          "`M2` : les arêtes en {U} et en {A} ont changé de place. Et regarde les centres : ils sont retournés.",
+        ],
+      },
+      guided: {
+        title: "Le départ est U",
+        text: [
+          "Chaque autocollant garde sa lettre. Mais maintenant, tu commences à l'arête blanche et verte, en bas devant. Elle a {U} et {K}, donc ces deux lettres ne sont pas sur les touches. {U} est sur le dessous, alors fais glisser le cube pour la voir.",
+          "Lis la lettre sur l'arête qui s'allume, et écris-la. Puis va à la place qui a cette lettre, comme avant.",
+        ],
+      },
+      write: {
+        title: "Entraînement : suis les arêtes",
+        text: [
+          "Maintenant, seules les couleurs t'aident. Commence en {U}. Si tu reviens trop tôt à l'arête de départ, continue avec une lettre d'une arête fausse.",
+        ],
+      },
+    },
+  },
+  blindFastSides: {
+    title: "Aller, M2, revenir",
+    steps: {
+      right: {
+        title: "Trois lettres à droite",
+        text: [
+          "Voici {J}, devant à droite. Amène-lui le point d'échange : `U` le tourne vers le côté droit, `R` y met l'arête, et `U'` le ramène.",
+          "{J}, {T} et {V} marchent toutes comme ça. Entre `U` et `U'` vient `R`, `R'` ou `R2`.",
+        ],
+        notes: [
+          "`U R U'` : le point d'échange va sur le côté droit, reçoit la place {J}, et revient.",
+          "`M2` est l'échange.",
+          "`U R' U'` remet tout en place.",
+          "La dernière lettre est ici {A}. Elle est déjà au point d'échange, il lui faut donc seulement `M2`.",
+        ],
+      },
+      left: {
+        title: "La même chose à gauche",
+        text: [
+          "À gauche, tout est comme dans un miroir. `U'` tourne le point d'échange vers le côté gauche, et `U` le ramène. Voici {L}, qui demande `L'` entre les deux.",
+          "{R} demande `L`, et {X} demande `L2`.",
+        ],
+        notes: [
+          "`U' L' U` : le point d'échange va sur le côté gauche, reçoit la place {L}, et revient.",
+          "`M2` est l'échange.",
+          "`U' L U` remet tout en place.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      back: {
+        title: "Avec l'arrière au lieu du haut",
+        text: [
+          "Pour les autres autocollants à droite et à gauche, tu tournes l'arrière au lieu du haut. Voici {M} : `B'` fait descendre le point d'échange sur le côté droit, `R` y met l'arête, et `B` le ramène.",
+          "À droite, {M}, {O} et {P} demandent `R`, `R'` et `R2`. À gauche, commence par `B` : {E}, {G} et {F} demandent `L'`, `L` et `L2`.",
+        ],
+        notes: [
+          "`B' R B` : l'aller, avec l'arrière.",
+          "`M2` est l'échange.",
+          "`B' R' B` remet tout en place.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      easy: {
+        title: "Entraînement : douze lettres",
+        text: [
+          "Lis la lettre de l'autocollant qui est à la place {U}. Elle est sur le dessous, alors fais glisser le cube pour la voir. Puis vas-y, fais `M2`, et reviens. La deuxième lettre est toujours {A} ici, alors termine par un `M2` de plus.",
+          "Demande-toi d'abord : est-ce à droite ou à gauche ? Et ensuite : avec le haut ou avec l'arrière ?",
+        ],
+      },
+      front: {
+        title: "Deux en haut",
+        text: [
+          "Voici {B}, en haut à droite. `U'` tout seul l'amènerait en {A}. Mais il bougerait aussi l'arête en haut devant, qui doit rester dans la couche du milieu.",
+          "`F'` écarte donc d'abord cette arête, et `F` la remet : `F' U' F`. Pour {D}, à gauche, c'est `F U F'`.",
+        ],
+        notes: [
+          "`F'` fait de la place, `U'` amène {B} au point d'échange, et `F` remet le devant.",
+          "`M2` est l'échange.",
+          "`F' U F` remet tout en place.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      below: {
+        title: "Deux à l'arrière",
+        text: [
+          "Voici {H}, derrière à gauche. `B'` tout seul l'amènerait en {A}. Mais il bougerait aussi l'arête en bas derrière, qui doit rester dans la couche du milieu.",
+          "`D` écarte donc d'abord cette arête, et `D'` la remet : `D B' D'`. Pour {N}, à droite, c'est `D' B D`.",
+        ],
+        notes: [
+          "`D` fait de la place, `B'` amène {H} au point d'échange, et `D'` remet le bas.",
+          "`M2` est l'échange.",
+          "`D B D'` remet tout en place.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : seize lettres",
+        text: [
+          "Maintenant, ça peut aussi être {B}, {D}, {H} ou {N}. Pour ces quatre-là, il faut d'abord faire de la place.",
+        ],
+      },
+    },
+  },
+  blindFastMiddle: {
+    title: "La couche du milieu",
+    steps: {
+      two: {
+        title: "C et W",
+        text: [
+          "Deux autres arêtes sont dans la couche du milieu : en haut devant, et en bas derrière. `M2` les bouge aussi. Leurs quatre lettres ont donc leurs propres mouvements.",
+          "Deux d'entre elles sont courtes. {C}, c'est `U2 M'`, fait deux fois. {W}, c'est `M U2`, fait deux fois.",
+        ],
+        notes: [
+          "`U2 M'` pour la première fois.",
+          "Encore `U2 M'`, et {C} est résolue. La couche du milieu est maintenant retournée, comme après chaque lettre.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      long: {
+        title: "I et S",
+        text: [
+          "{I} et {S} sont les autres autocollants des deux mêmes arêtes. Ce sont les lettres les plus longues. Mais tu en connais une partie : `U R2 U'` vient deux fois, comme pour {V}.",
+          "{S}, c'est {I} à l'envers : `M2 D`, `U R2 U'`, `M'`, `U R2 U'`, `M D'`. Apprends d'abord {I}.",
+        ],
+        notes: [
+          "`D M'` : le début.",
+          "`U R2 U'` : comme pour {V}.",
+          "`M` : la couche du milieu tourne une fois.",
+          "Encore `U R2 U'`.",
+          "`D' M2` : la fin, et {I} est résolue.",
+          "Encore {A} : seulement `M2`.",
+        ],
+      },
+      trade: {
+        title: "La deuxième lettre d'un mot",
+        text: [
+          "Après une lettre, la couche du milieu est retournée. Chacune de ces deux arêtes est donc à la place de l'autre. Si {C} vient maintenant, fais les mouvements de {W}, et si {W} vient, fais les mouvements de {C}. {I} et {S} s'échangent de la même façon.",
+          "Tes mots rendent ça facile. Comme première lettre d'un mot, {C} a ses propres mouvements. Comme deuxième lettre, elle a ceux de {W}. Toutes les lettres en dehors de la couche du milieu ne changent jamais.",
+          "Ici, le mot est {A} et {C}.",
+        ],
+        notes: [
+          "{A} est la première lettre : `M2`.",
+          "{C} est la deuxième lettre. Ce sont donc les mouvements de {W} : `M U2`.",
+          "Encore `M U2`, et les deux arêtes sont résolues.",
+        ],
+      },
+      flipped: {
+        title: "La dernière : Q",
+        text: [
+          "{Q} est l'autre autocollant du point d'échange. L'arête doit partir et revenir retournée. Ça demande cinq tours à l'aller et cinq au retour.",
+          "Ici, les lettres sont {Q} et {J}. C'était la dernière lettre : maintenant, tu les connais toutes.",
+        ],
+        notes: [
+          "`U B' R U' B` : l'arête quitte le point d'échange, et revient retournée.",
+          "`M2` est l'échange.",
+          "`B' U R' B U'` remet tout en place.",
+          "Maintenant {J}, que tu connais : `U R U'`.",
+          "`M2` est l'échange.",
+          "`U R' U'`, et les deux arêtes sont résolues.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : la couche du milieu",
+        text: [
+          "Suis d'abord les deux lettres, avant de tourner quoi que ce soit. La deuxième est {C}, {W}, {I} ou {S} ? Alors prends les mouvements de l'autre.",
+        ],
+      },
+    },
+  },
+  blindFastSolve: {
+    title: "Toutes les arêtes avec M2",
+    steps: {
+      short: {
+        title: "Un court : six lettres",
+        text: [
+          "Suis les lettres à partir de {U}, retiens-les, et couvre le cube. Puis écris-les de mémoire.",
+          "Ensuite, regarde comment le cube se résout. C'est beaucoup plus court qu'avant.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, les arêtes sont mélangées n'importe comment. Une seule chose reste facile : le nombre de lettres est toujours pair. La leçon suivante montre quoi faire avec un nombre impair.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les quatre lettres, couvre le cube, et fais toi-même les mouvements de chaque lettre. Touche deux fois la touche `M` pour `M2`.",
+          "Pense en mots. À la deuxième lettre d'un mot, demande-toi : est-elle dans la couche du milieu ? Alors prends les mouvements de l'autre.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "Mélange ton cube, et tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les arêtes à partir de {U}, et compte les lettres. Pour l'instant, choisis un mélange avec un nombre pair.",
+          "Pour `M2`, pousse deux fois la couche du milieu avec un doigt, par derrière. C'est difficile ? Tourne ensemble les deux couches de droite d'un demi-tour, puis seulement le côté droit d'un demi-tour.",
+          "Puis ferme les yeux, et résous lettre par lettre. À la fin, chaque arête va avec les centres.",
+          "Ça n'a pas marché ? Refais la même chose les yeux ouverts. Le plus souvent, c'est une lettre de la couche du milieu qui demandait les mouvements de l'autre.",
+        ],
+      },
+    },
+  },
+  blindFastWhole: {
+    title: "Un 3x3 entier avec M2",
+    steps: {
+      watch: {
+        title: "Une réparation plus courte",
+        text: [
+          "Après un nombre impair de lettres pour les arêtes, la couche du milieu est encore retournée. La réparation de M2 la remet : `D' L2 D`, puis `M2`, puis encore `D' L2 D`. Ça ne fait que 7 mouvements.",
+          "Elle vient au même moment qu'avant : après la dernière arête, et avant le premier coin. Les coins restent comme tu les connais.",
+        ],
+        notes: [
+          "{J} : la dernière arête va à sa place. Mais la couche du milieu est retournée.",
+          "La réparation : la couche du milieu est de nouveau bonne, et maintenant deux arêtes du haut sont échangées.",
+          "{M} : le coin va à sa place, et son échange remet les deux arêtes. Résolu !",
+        ],
+      },
+      memory: {
+        title: "De mémoire : la réparation",
+        text: [
+          "La couche du milieu de ce cube est retournée. Fais la réparation sans lire les mouvements. Tu bloques ? L'ampoule montre le suivant.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : arête, réparation, coin",
+        text: [
+          "Une seule lettre pour les arêtes, et une pour les coins. Lis la première sur l'autocollant à la place d'arête {U}, sur le dessous, et la deuxième sur l'autocollant à la place de coin {A}.",
+          "D'abord l'arête avec `M2`, puis la réparation, et puis le coin. Les boutons font les longs algorithmes pour toi.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, le cube est mélangé n'importe comment, et le nombre de lettres peut aussi être impair. Suis les coins à partir de {A}, puis les arêtes à partir de {U}.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes avec `M2`, fais la réparation si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "Mélange ton cube, et tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les coins à partir de {A}, puis les arêtes à partir de {U}, et compte les lettres des arêtes.",
+          "Ferme les yeux : les arêtes, la réparation si leur nombre est impair, les coins.",
+          "Ça n'a pas marché ? Regarde les centres. Si le jaune n'est plus en haut, il manquait un `M2` ou la réparation. S'ils sont bons, un de tes tours n'est pas revenu en arrière.",
+        ],
+      },
+      next: {
+        title: "Et après ?",
+        text: [
+          "Tu connais maintenant la façon que beaucoup de cubeurs utilisent pendant des années. Sers-t'en jusqu'à ne plus devoir penser aux mouvements.",
+          "Tu es encore curieux ? L'étape suivante s'appelle 3-style : un seul algorithme court résout deux pièces à la fois. C'est le mot à chercher.",
         ],
       },
     },

@@ -19,6 +19,7 @@ const LEVEL_NAMES = {
   15: "Old Pochmann",
   16: "Old Pochmann",
   17: "3BLD",
+  18: "M2",
 };
 
 // Only where it says more than the name of the level.

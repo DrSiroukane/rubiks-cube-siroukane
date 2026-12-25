@@ -111,10 +111,19 @@ export const blindExplanations = {
     `Letters for the edges: ${count}. That is an odd number, so the repair comes now, before the corners.`,
   holdForLetters: () =>
     "Turn the whole cube back first, with yellow on top and green in front. The letters only fit when you hold it like that.",
+  // With M2, for the edges that are in the middle layer.
+  middleLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} is the second letter of a word, so the middle layer is turned over. Make the moves of {${moved}}.`
+      : `{${letter}} is in the middle layer, so it has moves of its own.`,
+  turnedMiddle: () =>
+    "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
+  lostTurn: () =>
+    "One of your turns did not go back, so one more exchange is needed. These moves put the last edges right.",
   blindLetter: ({ kind, letter, moves, move, isFirst }) =>
     [
       isFirst
-        ? `The start ${kind === "edges" ? "edge" : "corner"} is at home, so this letter begins a new loop.`
+        ? `The start ${kind === "corners" ? "corner" : "edge"} is at home, so this letter begins a new loop.`
         : "",
       moves
         ? `{${letter}}: \`${moves}\` brings that place to the swap spot. Then comes the swap, and \`${move}\` goes back.`
@@ -875,7 +884,283 @@ export const blindLessons = {
         text: [
           "Have you solved a real 3x3 without looking? Well done! Very few people can do that.",
           "Now get quicker with what you know. One cube every day helps more than a new method. If two letters always make the same word for you, you remember them much faster.",
-          "Are you curious? With M2 the edges need fewer moves, and with 3-style you solve two pieces at once. Those are the words to search for. You do not need them, but many cubers love them.",
+          "Are you curious? The next level, Faster edges, teaches M2, where the edges need fewer moves. After that comes 3-style, which solves two pieces at once. You do not need them, but many cubers love them.",
+        ],
+      },
+    },
+  },
+  blindFastMeet: {
+    title: "One move instead of 14",
+    steps: {
+      why: {
+        title: "Why another way?",
+        text: [
+          "Your swap for the edges has 14 moves, and a cube needs it about 12 times. There is a faster way, which cubers call M2. Its swap is only one move.",
+          "You do not need it to solve a cube without looking. It is for later, when your solves work and you want them to be shorter.",
+          "Most things stay the same: the letters, the stories, and there, swap, back. Nothing changes for the corners. Only the start and the swap spot of the edges are new.",
+        ],
+      },
+      move: {
+        title: "The new swap",
+        text: [
+          "`M2` is half a turn of the middle layer, the one between left and right. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the new start, and {A} is the new swap spot.",
+          "Two other edges and four centres go along. Never mind: the next `M2` brings all of them back.",
+        ],
+        notes: [
+          "`M2`: the edges at {U} and {A} have changed places. And look at the centres: they are turned over.",
+        ],
+      },
+      guided: {
+        title: "The start is U",
+        text: [
+          "Every sticker keeps its letter. But now you begin at the white and green edge, below in front. It has {U} and {K}, so these two are not on the keys. {U} is on the bottom, so drag the cube to see it.",
+          "Read the letter on the edge that lights up, and write it. Then go to the place with that letter, as before.",
+        ],
+      },
+      write: {
+        title: "Practise: follow the edges",
+        text: [
+          "Now only the colours help you. Begin at {U}. If you come back to the start edge too early, go on with a letter of any wrong edge.",
+        ],
+      },
+    },
+  },
+  blindFastSides: {
+    title: "There, M2, back",
+    steps: {
+      right: {
+        title: "Three letters on the right",
+        text: [
+          "This is {J}, in front on the right. Take the swap spot to it: `U` turns it to the right side, `R` puts the edge into it, and `U'` turns it back.",
+          "{J}, {T} and {V} are all like this. Between `U` and `U'` comes `R`, `R'` or `R2`.",
+        ],
+        notes: [
+          "`U R U'`: the swap spot goes to the right side, gets the place of {J}, and comes back.",
+          "`M2` is the swap.",
+          "`U R' U'` takes everything back.",
+          "The last letter here is {A}. It is already at the swap spot, so it only needs `M2`.",
+        ],
+      },
+      left: {
+        title: "The same on the left",
+        text: [
+          "On the left, everything is mirrored. `U'` turns the swap spot to the left side, and `U` turns it back. This is {L}, which needs `L'` in between.",
+          "{R} needs `L`, and {X} needs `L2`.",
+        ],
+        notes: [
+          "`U' L' U`: the swap spot goes to the left side, gets the place of {L}, and comes back.",
+          "`M2` is the swap.",
+          "`U' L U` takes everything back.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      back: {
+        title: "With the back instead of the top",
+        text: [
+          "For the other stickers on the right and on the left, you turn the back instead of the top. This is {M}: `B'` turns the swap spot down to the right side, `R` puts the edge into it, and `B` turns it back.",
+          "On the right, {M}, {O} and {P} need `R`, `R'` and `R2`. On the left, begin with `B`: {E}, {G} and {F} need `L'`, `L` and `L2`.",
+        ],
+        notes: [
+          "`B' R B`: there, with the back.",
+          "`M2` is the swap.",
+          "`B' R' B` takes everything back.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      easy: {
+        title: "Practise: twelve letters",
+        text: [
+          "Read the letter on the sticker in the place of {U}. It is on the bottom, so drag the cube to see it. Then go there, make `M2`, and go back. The second letter is always {A} here, so end with one more `M2`.",
+          "First ask yourself: is it on the right or on the left? And then: with the top or with the back?",
+        ],
+      },
+      front: {
+        title: "Two on top",
+        text: [
+          "This is {B}, on top on the right. `U'` alone would bring it to {A}. But it would also move the edge on top in front, which has to stay in the middle layer.",
+          "So `F'` first takes that edge out of the way, and `F` puts it back: `F' U' F`. For {D}, on the left, it is `F U F'`.",
+        ],
+        notes: [
+          "`F'` makes room, `U'` brings {B} to the swap spot, and `F` puts the front back.",
+          "`M2` is the swap.",
+          "`F' U F` takes everything back.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      below: {
+        title: "Two at the back",
+        text: [
+          "This is {H}, at the back on the left. `B'` alone would bring it to {A}. But it would also move the edge below at the back, which has to stay in the middle layer.",
+          "So `D` first takes that edge out of the way, and `D'` puts it back: `D B' D'`. For {N}, on the right, it is `D' B D`.",
+        ],
+        notes: [
+          "`D` makes room, `B'` brings {H} to the swap spot, and `D'` puts the bottom back.",
+          "`M2` is the swap.",
+          "`D B D'` takes everything back.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      practice: {
+        title: "Practise: sixteen letters",
+        text: [
+          "Now it can also be {B}, {D}, {H} or {N}. For these four, something has to make room first.",
+        ],
+      },
+    },
+  },
+  blindFastMiddle: {
+    title: "The middle layer",
+    steps: {
+      two: {
+        title: "C and W",
+        text: [
+          "Two more edges are in the middle layer: on top in front, and below at the back. `M2` moves them too. So their four letters have moves of their own.",
+          "Two of them are short. {C} is `U2 M'`, made twice. {W} is `M U2`, made twice.",
+        ],
+        notes: [
+          "`U2 M'` for the first time.",
+          "`U2 M'` again, and {C} is solved. The middle layer is turned over now, as after every letter.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      long: {
+        title: "I and S",
+        text: [
+          "{I} and {S} are the other stickers of the same two edges. They are the longest letters. But you know a part of them: `U R2 U'` comes twice, as with {V}.",
+          "{S} is {I} backwards: `M2 D`, `U R2 U'`, `M'`, `U R2 U'`, `M D'`. Learn {I} first.",
+        ],
+        notes: [
+          "`D M'`: the beginning.",
+          "`U R2 U'`: as with {V}.",
+          "`M`: the middle layer turns once.",
+          "`U R2 U'` again.",
+          "`D' M2`: the end, and {I} is solved.",
+          "{A} again: only `M2`.",
+        ],
+      },
+      trade: {
+        title: "The second letter of a word",
+        text: [
+          "After one letter, the middle layer is turned over. So these two edges are each in the place of the other one. If {C} comes now, make the moves of {W}, and if {W} comes, make the moves of {C}. {I} and {S} trade in the same way.",
+          "Your words make that easy. As the first letter of a word, {C} has its own moves. As the second letter, it has those of {W}. All the letters outside the middle layer never change.",
+          "Here the word is {A} and {C}.",
+        ],
+        notes: [
+          "{A} is the first letter: `M2`.",
+          "{C} is the second letter. So these are the moves of {W}: `M U2`.",
+          "`M U2` again, and both edges are solved.",
+        ],
+      },
+      flipped: {
+        title: "The last one: Q",
+        text: [
+          "{Q} is the other sticker of the swap spot. It has to leave and come back turned round. That takes five turns there and five back.",
+          "Here the letters are {Q} and {J}. That was the last letter: now you know all of them.",
+        ],
+        notes: [
+          "`U B' R U' B`: the edge leaves the swap spot, and comes back turned round.",
+          "`M2` is the swap.",
+          "`B' U R' B U'` takes everything back.",
+          "Now {J}, which you know: `U R U'`.",
+          "`M2` is the swap.",
+          "`U R' U'`, and both edges are solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: the middle layer",
+        text: [
+          "Follow both letters first, before you turn anything. Is the second one {C}, {W}, {I} or {S}? Then trade.",
+        ],
+      },
+    },
+  },
+  blindFastSolve: {
+    title: "All edges with M2",
+    steps: {
+      short: {
+        title: "A short one: six letters",
+        text: [
+          "Follow the letters from {U}, remember them, and cover the cube. Then write them from memory.",
+          "After that, watch how the cube gets solved. It is much shorter than before.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now the edges are mixed in any way. Only one thing is still made easy for you: the number of letters is always even. What to do with an odd number comes in the next lesson.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the four letters, cover the cube, and make the moves for each letter yourself. Tap the key `M` twice for `M2`.",
+          "Think in words. With the second letter of a word, ask yourself: is it in the middle layer? Then trade.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Mix your cube, and hold it with yellow on top and green in front until the end. Follow the edges from {U}, and count the letters. For now, choose a mix with an even number.",
+          "For `M2`, push the middle layer twice with a finger from behind. Is that hard? Turn the two right layers together by half a turn, and then only the right side by half a turn.",
+          "Then close your eyes, and solve letter by letter. At the end, every edge fits the centres.",
+          "Did it go wrong? Try the same with your eyes open. Mostly it was a letter of the middle layer that had to trade.",
+        ],
+      },
+    },
+  },
+  blindFastWhole: {
+    title: "A whole 3x3 with M2",
+    steps: {
+      watch: {
+        title: "A shorter repair",
+        text: [
+          "After an odd number of letters for the edges, the middle layer is still turned over. The repair of M2 puts it right: `D' L2 D`, then `M2`, then `D' L2 D` again. That is only 7 moves.",
+          "It comes at the same moment as before: after the last edge, and before the first corner. The corners stay as you know them.",
+        ],
+        notes: [
+          "{J}: the last edge goes to its place. But the middle layer is turned over.",
+          "The repair: the middle layer is right again, and now two edges on top are exchanged.",
+          "{M}: the corner goes to its place, and its swap puts the two edges back. Solved!",
+        ],
+      },
+      memory: {
+        title: "From memory: the repair",
+        text: [
+          "The middle layer of this cube is turned over. Make the repair without reading the moves. Stuck? The light bulb shows the next one.",
+        ],
+      },
+      practice: {
+        title: "Practise: edge, repair, corner",
+        text: [
+          "Only one letter for the edges, and one for the corners. Read the first on the sticker in the edge place {U}, on the bottom, and the second on the sticker in the corner place {A}.",
+          "First the edge with `M2`, then the repair, and then the corner. The buttons make the long algorithms for you.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now the cube is mixed in any way, and the number of letters can be odd too. Follow the corners from {A}, and then the edges from {U}.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the four letters, and cover the cube. Then solve the edges with `M2`, make the repair if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Mix your cube, and hold it with yellow on top and green in front until the end. Follow the corners from {A}, then the edges from {U}, and count the letters of the edges.",
+          "Close your eyes: the edges, the repair if their number is odd, the corners.",
+          "Did it go wrong? Look at the centres. If yellow is not on top any more, an `M2` or the repair was missing. If they are right, one of your turns did not go back.",
+        ],
+      },
+      next: {
+        title: "What comes next",
+        text: [
+          "Now you know the way that many cubers use for years. Use it until you no longer have to think about the moves.",
+          "Are you still curious? The next step is called 3-style: one short algorithm solves two pieces at once. That is the word to search for.",
         ],
       },
     },

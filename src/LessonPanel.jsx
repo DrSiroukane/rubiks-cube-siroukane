@@ -57,7 +57,7 @@ import {
   findLookPositions,
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
-import { ALL_LETTERS } from "./lessons/blindLetters";
+import { ALL_LETTERS, hasEdges, isWhole } from "./lessons/blindLetters";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
@@ -460,7 +460,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
   // A new one for each cube, also if it is mixed in the same way.
   const taskKey = `${hintKey} ${JSON.stringify(currentCase.letters)}`;
   const TaskOfStep =
-    step.task === "blind" && letterKind === "both" ? WholeTask : LetterTask;
+    step.task === "blind" && isWhole(letterKind) ? WholeTask : LetterTask;
 
   return (
     <>
@@ -629,9 +629,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
                     cubeSize={cubeSize}
                     hasFastLayers={lesson.level >= 2}
                     layers={
-                      ["edges", "both"].includes(letterKind)
-                        ? BLIND_EDGE_LAYERS
-                        : undefined
+                      hasEdges(letterKind) ? BLIND_EDGE_LAYERS : undefined
                     }
                   />
                 ))}

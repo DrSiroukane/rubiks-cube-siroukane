@@ -1,8 +1,7 @@
-import { LETTER_SETS } from "../lessons/blindLetters";
+import { LETTER_SETS, getFirstKind } from "../lessons/blindLetters";
 
 // Letters without a cube can be for any piece. Those of the edges are most of them.
-export const getTaskKind = ({ letterKind = "corners" }) =>
-  letterKind === "both" ? "edges" : letterKind;
+export const getTaskKind = ({ letterKind }) => getFirstKind(letterKind);
 
 // How much of what the learner wrote is right. Along a cube, any way that solves it is.
 // Without a cube, the letters must be the same.

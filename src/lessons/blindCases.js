@@ -1,8 +1,13 @@
 // Cubes for the exercises with letters.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
-import { ODD_REPAIR } from "./algorithms.js";
-import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
-import { BLIND_WAYS, getLetterMoves, isOdd } from "./blindSolver.js";
+import { M2_REPAIR, ODD_REPAIR } from "./algorithms.js";
+import {
+  ALL_LETTERS,
+  LETTER_SETS,
+  getFirstKind,
+  isWhole,
+} from "./blindLetters.js";
+import { BLIND_WAYS, getMovesOfLetters, isOdd } from "./blindSolver.js";
 import { getStage } from "./stages.js";
 
 const findUsedLetters = (kind, unused = "") =>
@@ -18,19 +23,20 @@ export const USED_LETTERS = {
   mini: findUsedLetters("corners", STILL_CORNER),
   corners: findUsedLetters("corners"),
   edges: findUsedLetters("edges"),
+  m2: findUsedLetters("m2"),
 };
 
 const MIXED_LENGTH = 20;
 // With more, there is too much to remember.
-const MAX_LETTERS = { corners: 8, edges: 12 };
+const MAX_LETTERS = { corners: 8, edges: 12, m2: 12 };
+
+const REPAIRS = { edges: ODD_REPAIR, m2: M2_REPAIR };
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
-const isEdges = (used) => used === USED_LETTERS.edges;
-
 // Every piece only once, so that following them never ends too early.
-const pickLetters = (used, count) => {
-  const { getPieceLetters } = LETTER_SETS[isEdges(used) ? "edges" : "corners"];
+const pickLetters = (kind, count, used = USED_LETTERS[kind]) => {
+  const { getPieceLetters } = LETTER_SETS[kind];
   const letters = [];
   while (letters.length < count) {
     const taken = letters.map(getPieceLetters).join("");
@@ -65,22 +71,19 @@ const mix = (stage) =>
     pickRandom(getStage(stage).mixers)
   ).join(" ");
 
-const getMovesOf = (kind, letters) =>
-  letters.map((letter) => getLetterMoves(letter, kind)).join(" ");
-
 const isGoodLength = (kind, { length }) =>
   length > 0 && length <= MAX_LETTERS[kind];
 
 // Both kinds of pieces, and so also both kinds of letters: { edges, corners }.
-const makeWholeCase = (count) => {
+const makeWholeCase = (edgeKind, count) => {
   if (count) {
     const counts = pickRandom([count].flat());
-    const edges = pickLetters(USED_LETTERS.edges, counts.edges);
-    const corners = pickLetters(USED_LETTERS.corners, counts.corners);
+    const edges = pickLetters(edgeKind, counts.edges);
+    const corners = pickLetters("corners", counts.corners);
     const moves = [
-      getMovesOf("edges", edges),
-      ...(isOdd(edges) ? [ODD_REPAIR] : []),
-      getMovesOf("corners", corners),
+      getMovesOfLetters(edges, edgeKind),
+      ...(isOdd(edges) ? [REPAIRS[edgeKind]] : []),
+      getMovesOfLetters(corners, "corners"),
     ];
     const setup = invertAlgorithm(moves.join(" "));
     return { setup, solution: "", letters: { edges, corners } };
@@ -88,11 +91,11 @@ const makeWholeCase = (count) => {
   for (;;) {
     const setup = mix("blindOdd");
     const cube = makeCube(setup);
-    const [edges, corners] = ["edges", "corners"].map((kind) => {
+    const [edges, corners] = [edgeKind, "corners"].map((kind) => {
       const { readLetters, findLetters } = LETTER_SETS[kind];
       return findLetters(readLetters(cube));
     });
-    if (isGoodLength("edges", edges) && isGoodLength("corners", corners)) {
+    if (isGoodLength(edgeKind, edges) && isGoodLength("corners", corners)) {
       return { setup, solution: "", letters: { edges, corners } };
     }
   }
@@ -103,15 +106,15 @@ const makeWholeCase = (count) => {
 // one or more of { edges, corners }.
 export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   const { letterKind = "mini" } = lesson;
-  const used = USED_LETTERS[letterKind] ?? USED_LETTERS.edges;
+  const kind = letterKind === "mini" ? "corners" : getFirstKind(letterKind);
+  const used = USED_LETTERS[letterKind] ?? USED_LETTERS[kind];
   if (task === "remember") {
     return { setup: "", solution: "", letters: pickAnyLetters(used, count) };
   }
-  if (letterKind === "both") return makeWholeCase(count);
-  const kind = isEdges(used) ? "edges" : "corners";
+  if (isWhole(letterKind)) return makeWholeCase(kind, count);
   if (count) {
-    const letters = pickLetters(used, count);
-    const setup = invertAlgorithm(getMovesOf(kind, letters));
+    const letters = pickLetters(kind, count, used);
+    const setup = invertAlgorithm(getMovesOfLetters(letters, kind));
     return { setup, solution: "", letters };
   }
   const { readLetters, findLetters } = LETTER_SETS[kind];
@@ -121,8 +124,10 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
     const setup = mix(stage);
     const state = readLetters(makeCube(setup));
     const letters = findLetters(state);
+    // With M2, an odd number leaves the middle layer turned over.
     if (
       isGoodLength(kind, letters) &&
+      !(kind === "m2" && isOdd(letters)) &&
       countLoops(kind, state, letters) >= minLoops
     ) {
       return { setup, solution: "", letters };

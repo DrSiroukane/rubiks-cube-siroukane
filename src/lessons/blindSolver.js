@@ -1,7 +1,12 @@
 // Solves the corners or the edges like somebody with a blindfold: one letter after the
 // other, always with the same algorithm (by Stefan Pochmann).
 import { makeCube } from "../logic/moves3x3.js";
-import { CORNER_SWAP, ODD_REPAIR, SWAP_RIGHT_CORNERS } from "./algorithms.js";
+import {
+  CORNER_SWAP,
+  M2_REPAIR,
+  ODD_REPAIR,
+  SWAP_RIGHT_CORNERS,
+} from "./algorithms.js";
 import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
 import { HOLDS, findTurns, join } from "./solverTools.js";
 import { viewStickers } from "./stages.js";
@@ -67,6 +72,42 @@ export const BLIND_WAYS = {
       X: "L2",
     },
   },
+  // Half a turn of the middle layer swaps the start below in front with the place on top
+  // at the back. It takes two other edges and four centres along, and the next letter
+  // brings them back. So the turns never leave anything else of that layer out of place.
+  m2: {
+    stage: "blindEdges",
+    swap: "M2",
+    turns: {
+      A: "",
+      B: "F' U' F",
+      D: "F U F'",
+      E: "B L' B'",
+      F: "B L2 B'",
+      G: "B L B'",
+      H: "D B' D'",
+      J: "U R U'",
+      L: "U' L' U",
+      M: "B' R B",
+      N: "D' B D",
+      O: "B' R' B",
+      P: "B' R2 B",
+      Q: "U B' R U' B",
+      R: "U' L U",
+      T: "U R' U'",
+      V: "U R2 U'",
+      X: "U' L2 U",
+    },
+    // The two edges that M2 takes along have moves of their own.
+    ownMoves: {
+      C: ["U2 M'", "U2 M'"],
+      I: ["D M'", "U R2 U'", "M", "U R2 U'", "D' M2"],
+      S: ["M2 D", "U R2 U'", "M'", "U R2 U'", "M D'"],
+      W: ["M U2", "M U2"],
+    },
+    // After an odd number of letters, each of them is where the other one belongs.
+    partners: { C: "W", W: "C", I: "S", S: "I" },
+  },
 };
 
 const undo = (turns) =>
@@ -79,14 +120,25 @@ const undo = (turns) =>
     )
     .join(" ");
 
+// The letter whose moves are needed. numBefore: how many letters came before this one.
+const findMoved = (letter, kind, numBefore) =>
+  (numBefore % 2 === 1 && BLIND_WAYS[kind].partners?.[letter]) || letter;
+
 // The turns before the swap, the swap, and the turns back.
-export const getLetterGroups = (letter, kind = "corners") => {
-  const { turns, swap } = BLIND_WAYS[kind];
-  return [turns[letter], swap, undo(turns[letter])].filter(Boolean);
+export const getLetterGroups = (letter, kind = "corners", numBefore = 0) => {
+  const { turns, swap, ownMoves } = BLIND_WAYS[kind];
+  const moved = findMoved(letter, kind, numBefore);
+  return (
+    ownMoves?.[moved] ??
+    [turns[moved], swap, undo(turns[moved])].filter(Boolean)
+  );
 };
 
-export const getLetterMoves = (letter, kind) =>
-  getLetterGroups(letter, kind).join(" ");
+export const getLetterMoves = (letter, kind, numBefore) =>
+  getLetterGroups(letter, kind, numBefore).join(" ");
+
+export const getMovesOfLetters = (letters, kind) =>
+  letters.map((letter, index) => getLetterMoves(letter, kind, index)).join(" ");
 
 const ALL_HOLDS = ["", "x", "x'", "x2", "z", "z'"].flatMap((first) =>
   HOLDS.map((hold) => join(first, hold))
@@ -101,26 +153,50 @@ const findHold = (view) =>
 
 const getMoves = (parts) => join(...parts.map(({ moves }) => moves));
 
+const isTurnedOver = (view) => view.U?.U === "D" && view.F.F === "B";
+
+// What the letters would say if the middle layer was not turned over.
+const readTurnedBack = (state, { partners }) => ({
+  ...state,
+  ...Object.fromEntries(
+    Object.entries(partners).map(([letter, other]) => [letter, state[other]])
+  ),
+});
+
+const describeLetter = (letter, kind, numBefore) => {
+  const { turns, ownMoves } = BLIND_WAYS[kind];
+  const moved = findMoved(letter, kind, numBefore);
+  if (ownMoves?.[moved]) {
+    return { id: "middleLetter", moved: moved === letter ? null : moved };
+  }
+  return { id: "blindLetter", moves: turns[letter], move: undo(turns[letter]) };
+};
+
 // letters: what the learner wrote. Without them, it finds them itself.
 const solveKind = (kind, view, letters) => {
-  const { stage, turns } = BLIND_WAYS[kind];
+  const way = BLIND_WAYS[kind];
+  const { stage } = way;
+  const numBefore = way.partners && isTurnedOver(view) ? 1 : 0;
   const { readLettersInView, findLetters, isOfStart, isNewLoop, swapWith } =
     LETTER_SETS[kind];
   let state = readLettersInView(view);
+  if (numBefore) state = readTurnedBack(state, way);
   return (letters ?? findLetters(state))
     .filter((letter) => !isOfStart(letter))
-    .map((letter) => {
+    .map((letter, index) => {
       const note = {
-        id: "blindLetter",
+        ...describeLetter(letter, kind, numBefore + index),
         kind,
         letter,
-        moves: turns[letter],
-        move: undo(turns[letter]),
         // The start piece is already there, so this one was free to choose.
         isFirst: isNewLoop(state),
       };
       state = swapWith(state, letter);
-      return { stage, note, moves: getLetterMoves(letter, kind) };
+      return {
+        stage,
+        note,
+        moves: getLetterMoves(letter, kind, numBefore + index),
+      };
     });
 };
 
@@ -173,19 +249,61 @@ const solveWhole = (view, letters, startView) => {
   return [...edgeParts, ...solveKind("corners", next, letters?.corners)];
 };
 
-// startCube: what the learner has remembered, if some turns are made already.
-const makeSolver = (solve) => (cube, _lastStage, letters, startCube) => {
-  const view = viewStickers(cube);
-  const hold = findHold(view);
-  const parts = solve(
-    turnStickers(view, hold),
-    letters,
-    startCube && viewStickers(startCube)
-  );
-  if (!hold || parts.length === 0) return parts;
-  const note = { id: "holdForLetters", pieces: ["U", "F"] };
-  return [{ stage: parts[0].stage, note, moves: hold }, ...parts];
+const isMiddleOdd = (view, parts) => isOdd(parts) !== isTurnedOver(view);
+
+const makeM2Repair = (moves = "") => ({
+  stage: "blindOdd",
+  note: { id: moves ? "lostTurn" : "turnedMiddle", pieces: ["UB", "UL"] },
+  moves: join(M2_REPAIR, moves),
+});
+
+// The exercises have an even number. It can only be odd if a turn of a letter did not go
+// back, and then the corners do not matter any more.
+const solveM2 = (view, letters) => {
+  const parts = solveKind("m2", view, letters);
+  if (!isMiddleOdd(view, parts)) return parts;
+  return [...parts, { ...makeM2Repair(CORNER_SWAP), stage: "blindEdges" }];
 };
+
+const solveWholeM2 = (view, letters) => {
+  const parts =
+    !letters && !isTurnedOver(view) && areEdgesRepaired(view)
+      ? []
+      : solveKind("m2", view, letters?.edges);
+  if (isMiddleOdd(view, parts)) parts.push(makeM2Repair());
+  const next = turnStickers(view, getMoves(parts));
+  return [...parts, ...solveKind("corners", next, letters?.corners)];
+};
+
+const pickCorners = (view) =>
+  Object.fromEntries(
+    Object.entries(view).filter(([name]) => name.length === 3)
+  );
+
+// Between two letters of M2, the centres can be turned over. Then the corners tell how
+// the cube is held, as they are still like at the start.
+const findM2Hold = (view, startView) => {
+  const isBetweenLetters = (held) =>
+    (isTurnedOver(held) || (held.U.U === "U" && held.F.F === "F")) &&
+    areSame(pickCorners(held), startView);
+  const hold =
+    startView &&
+    ALL_HOLDS.find((turns) => isBetweenLetters(turnStickers(view, turns)));
+  return hold ?? findHold(view);
+};
+
+// startCube: what the learner has remembered, if some turns are made already.
+const makeSolver =
+  (solve, findTurnsToHold = findHold) =>
+  (cube, _lastStage, letters, startCube) => {
+    const view = viewStickers(cube);
+    const startView = startCube && viewStickers(startCube);
+    const hold = findTurnsToHold(view, startView);
+    const parts = solve(turnStickers(view, hold), letters, startView);
+    if (!hold || parts.length === 0) return parts;
+    const note = { id: "holdForLetters", pieces: ["U", "F"] };
+    return [{ stage: parts[0].stage, note, moves: hold }, ...parts];
+  };
 
 export const solveBlind = makeSolver((view, letters) =>
   solveKind("corners", view, letters)
@@ -195,3 +313,6 @@ export const solveBlindEdges = makeSolver((view, letters) =>
 );
 // Here the letters are { edges, corners }.
 export const solveBlindWhole = makeSolver(solveWhole);
+
+export const solveBlindM2 = makeSolver(solveM2, findM2Hold);
+export const solveBlindWholeM2 = makeSolver(solveWholeM2, findM2Hold);

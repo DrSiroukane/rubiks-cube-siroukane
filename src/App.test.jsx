@@ -2275,7 +2275,7 @@ describe("blindfolded course", () => {
     const normal = getSection("3x3 blindfolded");
     expect(small.getByText("Show all 8 lessons")).toBeInTheDocument();
     expect(small.queryByText(hint)).toBeNull();
-    expect(normal.getByText("Show all 9 lessons")).toBeInTheDocument();
+    expect(normal.getByText("Show all 14 lessons")).toBeInTheDocument();
     expect(normal.getByText(hint)).toBeInTheDocument();
     act(() =>
       LESSONS.filter(({ level }) => PUZZLE_LEVELS.blind2.includes(level))
@@ -2401,6 +2401,23 @@ describe("blindfolded course", () => {
     click("Watch the edges get solved");
     await wait(100);
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+  });
+
+  it("begins the faster way for the edges below in front", async () => {
+    const letters = await openStep("blindFastMeet", 4);
+    click("Write the letters");
+    expect(screen.queryByLabelText("Write U")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Write K")).not.toBeInTheDocument();
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!.* edges/);
+    expect(isTicked("blindFastMeet/write")).toBe(true);
+  });
+
+  it("has buttons for the long algorithms, but M2 is only one key", async () => {
+    await openStep("blindFastWhole", 3);
+    expect(screen.getByText("Repair")).toBeInTheDocument();
+    expect(screen.getByText("Swap corners")).toBeInTheDocument();
+    expect(screen.queryByText("Swap edges")).toBeNull();
   });
 
   it("ends with a 2x2 where the section of the 3x3 begins", async () => {

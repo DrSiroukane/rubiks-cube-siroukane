@@ -185,7 +185,8 @@ describe("the exercises with letters", () => {
       for (let i = 0; i < 20; i++) {
         const { setup, letters } = makeCase(step);
         const cube = makeCube(setup);
-        for (const [kind, set] of Object.entries(LETTER_SETS)) {
+        for (const kind of ["edges", "corners"]) {
+          const set = LETTER_SETS[kind];
           const state = set.readLetters(cube);
           expect(set.checkLetters(state, letters[kind]).isDone).toBe(true);
           if (step.count) expect(set.findLetters(state)).toEqual(letters[kind]);

@@ -36,11 +36,12 @@ The 2×2 blindfolded has two levels:
 - **Letters** — every sticker has a letter, from A to X, like cubers use everywhere (Speffz). They stay the same in all languages. The learner finds out where a sticker belongs, and follows the letters through a mixed cube until they are back at the start.
 - **A 2×2** — one algorithm swaps two corners and leaves the others alone (the Old Pochmann method). Each letter needs a turn or two, the swap, and the same turns back. Then come loops that end too early, a simple way to remember letters (two of them make a word, and the words a story), and the first solves with a covered cube.
 
-The 3×3 blindfolded has three:
+The 3×3 blindfolded has three, and one more for who wants to be faster:
 
 - **The edges** — the edges of a 3×3 in the same way. Their swap is an algorithm of Level 2 (the T perm), which also swaps two corners. So the corners are grey here, as every second letter puts them back. Most letters need one or two turns, and each of the others becomes one of those after a first turn.
 - **The surprises** — the corners of a 3×3, where also the corner below at the back left can be wrong. Then an odd number of letters: each swap takes two other pieces along, and after an odd number that is left over. One algorithm repairs it (an R perm of Level 3), after the edges and before the corners.
-- **The whole 3×3** — the corners go into the head first and the edges second, and they are solved the other way round. The learner writes both lists with the cube covered, then turns the covered cube, and then tries a real one. The last step names what to search for next (M2 and 3-style).
+- **The whole 3×3** — the corners go into the head first and the edges second, and they are solved the other way round. The learner writes both lists with the cube covered, then turns the covered cube, and then tries a real one. The last step says what can come next (M2 and 3-style).
+- **Faster edges** — an optional level about M2, which does not count for the percentage. The swap is half a turn of the middle layer, with another start (U) and another swap spot (A). Three rules cover sixteen letters, and one letter is the swap spot itself. The four letters in the middle layer have moves of their own, and trade them when they are the second letter of a word. The repair after an odd number has seven moves.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -65,6 +66,8 @@ The mixes of a 2×2 only turn the right, the top and the front side. So the whit
 A step with `letters` shows those letters on the stickers. A step with `task` asks for letters: `write` along the cube, `blind` from memory with the cube covered, and `remember` without a cube. `count` is how many letters it takes, `minLoops` how many loops there are at least, and `isGuided` lights up the corner to look at. In a step with `hasCover`, the learner makes the turns while the cube is covered, and `hasSwap` gives a button for the whole swap. For a whole 3×3, `count` is `{ edges, corners }` or a list of those. In the texts, `{A}` is the sign of a letter, and a move stays between backticks.
 
 `solveBlindWhole` solves the edges, makes the repair if they had an odd number of letters, and solves the corners. When the edges are done, nothing on the cube says that their number was odd. So it also gets the cube of the start, and "Show me" does not forget the repair.
+
+With M2, `letterKind` is `m2` or `bothM2`. The letters are the same, and only the start of `LETTER_SETS.m2` is another one. After an odd number of letters, the middle layer is turned over, so `getLetterMoves` also needs to know how many letters came before. The exercises for the edges alone always have an even number. When the learner asks for help between two letters, the solver finds out from the corners how the cube is held, as the centres can be turned over then.
 
 ## Keeping the progress safe
 

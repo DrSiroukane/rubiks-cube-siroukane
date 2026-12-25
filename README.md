@@ -81,6 +81,7 @@ Then with a 3×3, which needs the letters and the corners of the 2×2:
 | **1** | The edges     | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters |
 | **2** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                    |
 | **3** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                         |
+| **+** | Faster edges  | Optional: the M2 method, where the swap for the edges is one move instead of 14            |
 
 ## Run it yourself
 
