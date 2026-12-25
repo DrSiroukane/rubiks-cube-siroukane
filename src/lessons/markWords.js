@@ -1,5 +1,6 @@
 // Finds the words of a text that need attention: the names of the colours, and the
-// words that a beginner has to learn. What is between backticks are moves.
+// words that a beginner has to learn. What is between backticks are moves, and what is
+// between braces is the letter of a sticker.
 
 // Each list has every form of a word. In Arabic other words are joined to it.
 const WORDS = {
@@ -96,6 +97,16 @@ const markPart = (part, { pattern, isColour }, seen) => {
   return [...parts, { text: part.slice(end) }].filter(({ text }) => text);
 };
 
+// Every second part was between braces.
+const markLetters = (text, marks, seen) =>
+  text
+    .split(/[{}]/)
+    .flatMap((part, index) =>
+      index % 2 === 1
+        ? [{ text: part, isLetter: true }]
+        : markPart(part, marks, seen)
+    );
+
 // Gives the parts of a text. A key word is only marked if it is not in "seen", and
 // not at all without that.
 export const markWords = (text, marks, seen) =>
@@ -104,7 +115,7 @@ export const markWords = (text, marks, seen) =>
     .flatMap((part, index) =>
       index % 2 === 1
         ? [{ text: part, isMoves: true }]
-        : markPart(part, marks, seen)
+        : markLetters(part, marks, seen)
     );
 
 // The same for all the paragraphs of a step, so that each key word is only marked

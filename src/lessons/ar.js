@@ -2,6 +2,12 @@
 // are. Moves go between backticks, and what is written from left to right without
 // them goes into keepLeftToRight.
 import { bigLessons, makeBigExplanations } from "./arBig.js";
+import {
+  blindExplanations,
+  blindLessons,
+  blindUi,
+  makeBlindQuestions,
+} from "./arBlind.js";
 import { hugeLessons, makeHugeExplanations } from "./arHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./arHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./arMini.js";
@@ -34,6 +40,8 @@ export const ui = {
     "إضافي: الزوايا دفعة واحدة",
     "5x5: حلّ أسرع",
     "إضافي: الزوج الأخير يفعل أكثر",
+    "دون نظر: الأحرف",
+    "دون نظر: مكعب 2x2",
   ],
   language: "اللغة",
   step: (number, total) => `الخطوة ${number} من ${total}`,
@@ -130,6 +138,7 @@ export const ui = {
   pause: "إيقاف",
   moves: "الحركات",
   times: (number, total) => `المرة ${number} من ${total}`,
+  blind: blindUi,
   algorithms: {
     rightHand: "اليد اليمنى",
     leftHand: "اليد اليسرى",
@@ -141,6 +150,7 @@ export const ui = {
     sune: "Sune",
     antisune: "Antisune",
     niklas: "Niklas",
+    cornerSwap: "التبديل",
   },
   goToMove: (number, notation) =>
     `اذهب إلى الحركة ${number}: ${keepLeftToRight(notation)}`,
@@ -350,6 +360,8 @@ export const app = {
   start: "ابدأ",
   continue: "تابع",
   puzzle: (size) => `مكعب ${size}x${size}`,
+  blindfolded: "دون نظر",
+  blindfoldedFor: "لمن يعرف كيف يحلّ مكعبًا",
   lessonsDone: (count, total) => `الدروس المكتملة: ${count} من ${total}`,
   stepsDone: (count, total) => `الخطوات: ${count} من ${total}`,
   exercisesDone: (count, total) => `التمارين المحلولة: ${count} من ${total}`,
@@ -362,6 +374,7 @@ export const app = {
     learn2: { title: "تعلّم" },
     learn4: { title: "تعلّم" },
     learn5: { title: "تعلّم" },
+    learnblind: { title: "تعلّم" },
     trainer: { title: "مدرّب الخوارزميات" },
     review: { title: "المراجعة اليومية" },
     own: {
@@ -797,7 +810,10 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
-export const questions = makeQuestions(nameColours);
+export const questions = {
+  ...makeQuestions(nameColours),
+  ...makeBlindQuestions(nameColours),
+};
 
 export const explanations = {
   slip: () => "هذه هي الحركات التي نفّذتها.",
@@ -965,6 +981,7 @@ export const explanations = {
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
   ...makeHugeYauExplanations(nameColours),
+  ...blindExplanations,
 };
 
 export const lessons = {
@@ -2624,4 +2641,5 @@ export const lessons = {
   ...yauLessons,
   ...hugeLessons,
   ...hugeYauLessons,
+  ...blindLessons,
 };

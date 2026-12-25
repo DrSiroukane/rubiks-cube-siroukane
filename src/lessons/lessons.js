@@ -2,6 +2,7 @@ import * as moves3x3 from "../logic/moves3x3.js";
 import {
   ADD_CORNER_PIECE,
   CORNER_CYCLE,
+  CORNER_SWAP,
   CORNER_TWIST,
   DAISY,
   FLIP_EDGE,
@@ -33,6 +34,8 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
+import { USED_LETTERS, makeBlindCase } from "./blindCases.js";
+import { getLetterGroups, getLetterMoves, solveBlind } from "./blindSolver.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
 import { solveYau } from "./yauSolver.js";
@@ -80,6 +83,9 @@ import {
 // - mixedStage: a stage to practise from a random cube with the earlier ones done.
 //   isMemory hides their moves, and shows places that fill in instead.
 // - questions: ids of what to ask about the cube, which are in questions.js.
+// - task: what to do with the letters of a blindfolded solve. "write" follows them on
+//   the cube, "blind" does the same but the cube is covered before they are written, and
+//   "remember" only has letters. count is how many of them there are.
 // - none of these: a cube to look at, made by "setup".
 //
 // isDemo plays the moves over and over until the user takes over.
@@ -94,6 +100,9 @@ import {
 // that is only the first one.
 //
 // showPauses tells the user how long they stopped between two moves.
+//
+// letters: which letters are on their stickers, or "all" of them. hasCover: the learner
+// covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
 // shown lists the stickers that keep their colour. Practice ends at the goal.
 
@@ -225,6 +234,7 @@ export const PUZZLE_LEVELS = {
   3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
+  blind: [13, 14],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -232,15 +242,21 @@ const EXTRA_LEVELS = [10, 12];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
-// In the order in which the lessons follow each other.
-export const LEVELS = [3, 2, 4, 5].flatMap((size) => PUZZLE_LEVELS[size]);
+// In the order in which the lessons follow each other. Most are the size of a cube.
+export const PUZZLES = [3, 2, 4, 5, "blind"];
 
-export const getCubeSize = ({ level }) =>
-  Number(
-    Object.keys(PUZZLE_LEVELS).find((size) =>
-      PUZZLE_LEVELS[size].includes(level)
-    )
-  );
+export const LEVELS = PUZZLES.flatMap((puzzle) => PUZZLE_LEVELS[puzzle]);
+
+export const getPuzzle = ({ level }) =>
+  PUZZLES.find((puzzle) => PUZZLE_LEVELS[puzzle].includes(level));
+
+// Blindfolded, the first lessons are only about corners.
+const BLIND_SIZE = 2;
+
+export const getSizeOfPuzzle = (puzzle) =>
+  puzzle === "blind" ? BLIND_SIZE : puzzle;
+
+export const getCubeSize = (lesson) => getSizeOfPuzzle(getPuzzle(lesson));
 
 // Turned over, to mix up the bottom.
 const BELOW_DIAGONAL = `x2 ${SWAP_DIAGONAL_CORNERS} x2`;
@@ -956,6 +972,164 @@ const HUGE_YAU_LESSONS = [
   },
 ];
 
+const joinLetters = (letters) => letters.map(getLetterMoves).join(" ");
+
+const BLIND_LESSONS = [
+  {
+    id: "blindMeet",
+    level: 13,
+    steps: [
+      { id: "idea", tour: "around", setup: "R U' F2 R' U F'" },
+      { id: "watch", letters: "all", moves: ["C", "O"].map(getLetterMoves) },
+      { id: "plan" },
+    ],
+  },
+  {
+    id: "blindNames",
+    level: 13,
+    steps: [
+      {
+        id: "hold",
+        shown: ["DBL"],
+        view: BELOW,
+        tour: "around",
+        setup: "R U' F2 R' U F'",
+      },
+      { id: "top", letters: "ABCD" },
+      { id: "sides", letters: "EFGHIJKLMNOP", tour: "aside" },
+      { id: "others", letters: "QRSTUVWX", view: BELOW, tour: "around" },
+      { id: "corner", letters: "AERCMJ", tour: "aside" },
+      {
+        id: "quiz",
+        questions: [
+          "letterOnTop",
+          "letterInFront",
+          "letterRight",
+          "letterLeft",
+          "letterBack",
+          "letterBelow",
+        ],
+      },
+    ],
+  },
+  {
+    id: "blindFollow",
+    level: 13,
+    solve: solveBlind,
+    steps: [
+      {
+        // It starts solved, like the next one of these.
+        id: "home",
+        letters: "all",
+        isDemo: true,
+        end: "R U'",
+        moves: ["R", "U'"],
+      },
+      { id: "quiz", questions: ["belongs", "belongs", "belongs"] },
+      {
+        id: "chain",
+        letters: "all",
+        setup: invertAlgorithm(joinLetters(["M", "I", "T"])),
+      },
+      { id: "guided", task: "write", count: 3, isGuided: true },
+      { id: "colours", task: "write", count: 4 },
+    ],
+  },
+  {
+    id: "blindSwap",
+    level: 14,
+    solve: solveBlind,
+    steps: [
+      { id: "goal", letters: "AP", setup: invertAlgorithm(CORNER_SWAP) },
+      {
+        id: "moves",
+        letters: "AP",
+        moves: ["R U' R' U'", "R U R' F'", REPEATED, "R' F R"],
+      },
+      {
+        id: "memory",
+        goal: "blindCorners",
+        isMemory: true,
+        cases: [CORNER_SWAP],
+      },
+    ],
+  },
+  {
+    id: "blindCorners",
+    level: 14,
+    solve: solveBlind,
+    steps: [
+      { id: "one", letters: "AMP", moves: getLetterGroups("M") },
+      { id: "two", letters: "ADP", moves: getLetterGroups("D") },
+      {
+        id: "rule",
+        letters: "AP",
+        isDemo: true,
+        end: "R F D",
+        moves: ["R", "F", "D"],
+      },
+      {
+        id: "practice",
+        goal: "blindCorners",
+        letters: "all",
+        hasSwap: true,
+        cases: USED_LETTERS.map(getLetterMoves),
+      },
+    ],
+  },
+  {
+    id: "blindLoops",
+    level: 14,
+    solve: solveBlind,
+    steps: [
+      {
+        id: "early",
+        letters: "all",
+        setup: invertAlgorithm(joinLetters(["C", "O", "C"])),
+      },
+      {
+        id: "again",
+        letters: "all",
+        moves: ["C", "O", "C"].map(getLetterMoves),
+      },
+      {
+        id: "twisted",
+        letters: "all",
+        setup: invertAlgorithm(joinLetters(["C", "J"])),
+      },
+      { id: "write", task: "write", minLoops: 2 },
+    ],
+  },
+  {
+    id: "blindMemory",
+    level: 14,
+    solve: solveBlind,
+    steps: [
+      { id: "words" },
+      { id: "four", task: "remember", count: 4 },
+      { id: "eight", task: "remember", count: 8 },
+    ],
+  },
+  {
+    id: "blindSolve",
+    level: 14,
+    solve: solveBlind,
+    steps: [
+      { id: "short", task: "blind", count: 4 },
+      { id: "full", task: "blind" },
+      {
+        id: "turns",
+        goal: "blindCorners",
+        mixedStage: "blindCorners",
+        count: 4,
+        hasCover: true,
+        hasSwap: true,
+      },
+      { id: "real", shown: ["DBL"], view: BELOW, setup: "R U' F2 R' U F'" },
+    ],
+  },
+];
+
 export const LESSONS = [
   {
     id: "meet",
@@ -1616,6 +1790,7 @@ export const LESSONS = [
   ...YAU_LESSONS,
   ...HUGE_LESSONS,
   ...HUGE_YAU_LESSONS,
+  ...BLIND_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -1629,8 +1804,8 @@ export const STEPS = LESSONS.flatMap((lesson) =>
   }))
 );
 
-export const getPuzzleSteps = (cubeSize) =>
-  STEPS.filter(({ lesson }) => getCubeSize(lesson) === cubeSize);
+export const getPuzzleSteps = (puzzle) =>
+  STEPS.filter(({ lesson }) => getPuzzle(lesson) === puzzle);
 
 const LESSONS_WITH_MIDDLE = [
   "lastEdges",
@@ -1711,7 +1886,7 @@ export const getNextStep = (lesson, doneSteps) => {
 // Where to go on after a lesson: with itself if it is not done, or else with the next
 // one of the same cube. Before the last one comes what was left out.
 export const findNextLesson = (lastLesson, doneSteps) => {
-  const levels = PUZZLE_LEVELS[getCubeSize(lastLesson)];
+  const levels = PUZZLE_LEVELS[getPuzzle(lastLesson)];
   const lessons = LESSONS.filter(({ level }) => levels.includes(level));
   const index = lessons.indexOf(lastLesson);
   return [...lessons.slice(index), ...lessons.slice(0, index)].find(
@@ -1723,7 +1898,8 @@ export const isPractice = ({ cases, mixedStage }) =>
   Boolean(cases || mixedStage);
 
 // Reading or watching these is not enough for a tick.
-export const isExercise = (step) => isPractice(step) || Boolean(step.questions);
+export const isExercise = (step) =>
+  isPractice(step) || Boolean(step.questions || step.task);
 
 export const isGoalReached = (goal, cube) =>
   goal === SOLVED
@@ -1782,6 +1958,7 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
 // The cube to start a step with, and the moves that finish it if there are any.
 export const makeCase = (step, previousCase) => {
   const { moves, cases, mixedStage, setup = "", end = "", lesson } = step;
+  if (step.task || (mixedStage && step.count)) return makeBlindCase(step);
   const { invertAlgorithm, makeCube, turnColours } = getMoves(lesson);
   if (cases) {
     const others = cases.filter(

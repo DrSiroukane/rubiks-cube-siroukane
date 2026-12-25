@@ -3,6 +3,12 @@
 // the extra levels in enCorners.js and enWinter.js, those of the 2x2 in enMini.js, those of the 4x4
 // in enBig.js and enYau.js, and those of the 5x5 in enHuge.js and enHugeYau.js.
 import { bigLessons, makeBigExplanations } from "./enBig.js";
+import {
+  blindExplanations,
+  blindLessons,
+  blindUi,
+  makeBlindQuestions,
+} from "./enBlind.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";
@@ -32,6 +38,8 @@ export const ui = {
     "Extra: Corners in one go",
     "5x5: Solve faster",
     "Extra: The last pair does more",
+    "Blindfolded: Letters",
+    "Blindfolded: A 2x2",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
@@ -133,6 +141,7 @@ export const ui = {
   // Which time a part of the moves is made.
   times: (number, total) => `Time ${number} of ${total}`,
   // Names that are easy to remember. The last ones are what cubers call them.
+  blind: blindUi,
   algorithms: {
     rightHand: "The right hand",
     leftHand: "The left hand",
@@ -144,6 +153,7 @@ export const ui = {
     sune: "Sune",
     antisune: "Antisune",
     niklas: "Niklas",
+    cornerSwap: "The swap",
   },
   goToMove: (number, notation) => `Go to move ${number}: ${notation}`,
   scramble: "Scramble",
@@ -357,6 +367,8 @@ export const app = {
   start: "Start",
   continue: "Continue",
   puzzle: (size) => `${size}x${size} cube`,
+  blindfolded: "Blindfolded",
+  blindfoldedFor: "If you can already solve a cube",
   lessonsDone: (count, total) => `${count} of ${total} lessons done`,
   stepsDone: (count, total) => `${count} of ${total} steps`,
   exercisesDone: (count, total) => `${count} of ${total} exercises solved`,
@@ -370,6 +382,7 @@ export const app = {
     learn2: { title: "Learn" },
     learn4: { title: "Learn" },
     learn5: { title: "Learn" },
+    learnblind: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     own: {
@@ -820,7 +833,10 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
-export const questions = makeQuestions(nameColours);
+export const questions = {
+  ...makeQuestions(nameColours),
+  ...makeBlindQuestions(nameColours),
+};
 
 export const explanations = {
   slip: () => "These are the moves that you made.",
@@ -991,6 +1007,7 @@ export const explanations = {
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
   ...makeHugeYauExplanations(nameColours),
+  ...blindExplanations,
 };
 
 export const lessons = {
@@ -2681,4 +2698,5 @@ export const lessons = {
   ...yauLessons,
   ...hugeLessons,
   ...hugeYauLessons,
+  ...blindLessons,
 };

@@ -54,6 +54,7 @@ const CubeScreen = ({
   options,
   showSettings,
   showLessons,
+  puzzle,
   showTrainer,
   showReview,
   ownSetup,
@@ -128,7 +129,9 @@ const CubeScreen = ({
       {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
           {options.playerEnabled && <SideButton />}
-          {showLessons && <LessonPanel onBack={backToMainMenu} />}
+          {showLessons && (
+            <LessonPanel puzzle={puzzle} onBack={backToMainMenu} />
+          )}
           {showTrainer && <TrainerPanel onBack={backToMainMenu} />}
           {showReview && <TrainerPanel isReview onBack={backToMainMenu} />}
           {!hasSidePanel && (

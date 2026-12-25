@@ -29,6 +29,11 @@ The 5×5 has two as well:
 - **Your first solve** — the same plan. The centres get two moves for single pieces, which only differ in one layer. Nine edges are joined with one short move, and the last three with the algorithms of the 4×4.
 - **Solve faster** — the Yau method again. New are a move for single centre pieces that leaves the white edges alone, joins from the left, what to do when two parts are swapped at the end, and the last edges of Level 2 without the middle layer.
 
+**Blindfolded** is a course of its own, with its own progress. It is for people who can already solve a cube. So far it has two levels, both with a 2×2:
+
+- **Letters** — every sticker has a letter, from A to X, like cubers use everywhere (Speffz). They stay the same in all languages. The learner finds out where a sticker belongs, and follows the letters through a mixed cube until they are back at the start.
+- **A 2×2** — one algorithm swaps two corners and leaves the others alone (the Old Pochmann method). Each letter needs a turn or two, the swap, and the same turns back. Then come loops that end too early, a simple way to remember letters (two of them make a word, and the words a story), and the first solves with a covered cube.
+
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
 The cube shows what the words are about. While you read, the camera moves around it, and it looks from below if the step is about white. Short moves play over and over with a note for each part, until you touch the buttons of the player. The names of the colours have their own colour, and the words that a beginner has to learn are bold where a step uses them first. A blue glow under the text means that there is more to read. For people who ask their device for less motion, nothing moves by itself.
@@ -40,6 +45,14 @@ Each lesson that teaches an algorithm with a name asks for it once **from memory
 Who solves a whole cube without the light and without **Show me** gets a trophy next to the tick, in the lesson and on the road of the Learn tab. The light at the start of the first solve does not matter if it is off before the first turn.
 
 Your progress is saved in the browser. A step with moves gets a tick when you have watched all of them. Going straight to the last one does not count. A step that only has words gets it when you open it, and an exercise when you have solved it yourself. You can always go on without a tick. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
+
+## How the blindfolded course works
+
+`src/lessons/blindLetters.js` knows which letter belongs to which sticker, and follows them. The start corner is the one with A, E and R, and the swap spot is P. There are many right orders of letters, because a learner chooses where a new loop begins. So `checkLetters` does what the letters say, and looks at how many corners come right. It accepts every way that solves the cube, and it can name the first wrong letter.
+
+The mixes only turn the right, the top and the front side. So the white, blue and red corner stays where it is, which is also how a learner holds a real 2×2.
+
+A step with `letters` shows those letters on the stickers. A step with `task` asks for letters: `write` along the cube, `blind` from memory with the cube covered, and `remember` without a cube. `count` is how many letters it takes, `minLoops` how many loops there are at least, and `isGuided` lights up the corner to look at. In a step with `hasCover`, the learner makes the turns while the cube is covered, and `hasSwap` gives a button for the whole swap. In the texts, `{A}` is the sign of a letter, and a move stays between backticks.
 
 ## Keeping the progress safe
 
@@ -86,6 +99,13 @@ An exercise, moves that were watched to the end, a case of the trainer or a solv
 | `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`            |
 | `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`                   |
 | `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`            |
+| `src/lessons/enBlind.js`        | The words of the blindfolded course, which belong to `en.js`    |
+| `src/lessons/blindLetters.js`   | The letters of the stickers, and how to follow them             |
+| `src/lessons/blindSolver.js`    | Solves a 2×2 letter by letter                                   |
+| `src/lessons/blindCases.js`     | Makes the cubes for the exercises with letters                  |
+| `src/blind/LetterTask.jsx`      | The exercises where the learner writes letters                  |
+| `src/blind/LetterMap.jsx`       | The button "Letters", which shows all of them                   |
+| `src/blind/stickerLetters.js`   | Puts the letters on the stickers of the 3D cube                 |
 | `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube          |
 | `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                            |
 | `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                                  |
@@ -144,7 +164,7 @@ The app is in English, French and Arabic. Everything outside of `src/lessons` ge
 
 To add a language:
 
-1. Copy `en.js` and the nine files that belong to it, and translate the values. Moves stay the same, between backticks. `ar.js` and its files, for example, are the Arabic ones.
+1. Copy `en.js` and the ten files that belong to it, and translate the values. Moves stay the same, between backticks. `ar.js` and its files, for example, are the Arabic ones.
 2. Add the names of the colours and the words to learn to `markWords.js`, with all their forms.
 3. Add it to `LANGUAGES` in `words.js`. A language that is written from right to left needs `isRightToLeft`, which turns the whole layout around. Moves, times and the cube stay as they are, because they have their own `dir="ltr"`.
 4. Run `npm test`. `words.test.js` checks that no text is missing or still in English, and that every text has the same moves and numbers as the English one.

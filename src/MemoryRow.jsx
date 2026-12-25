@@ -11,6 +11,8 @@ const MemoryRow = ({ solution, playerState, isDone, isInTitle }) => {
   const { id, times, parts } = getMemoryTask(solution);
   const { numRight, isWrong } = recall(solution, notations.slice(0, position));
 
+  const numPlaces = parts.at(-1).start + parts.at(-1).notations.length;
+
   const renderPlace = (notation, index) => {
     const isFilled = index < numRight;
     const isNext = index === numRight && !isDone;
@@ -42,10 +44,8 @@ const MemoryRow = ({ solution, playerState, isDone, isInTitle }) => {
       <div
         dir="ltr"
         role="img"
-        aria-label={ui.memory.places(
-          numRight,
-          parts.at(-1).start + parts.at(-1).notations.length
-        )}
+        data-is-long={numPlaces > 11}
+        aria-label={ui.memory.places(numRight, numPlaces)}
       >
         {parts.map(({ start, notations: moves, colour }) => {
           const places = moves.map((move, i) => renderPlace(move, start + i));

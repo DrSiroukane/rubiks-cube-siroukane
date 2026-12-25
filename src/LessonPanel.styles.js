@@ -9,6 +9,21 @@ export const StyledPartOfText = styled.span`
   }
 `;
 
+// The letter of a sticker looks like the one on the cube, and not like a move.
+export const StyledLetter = styled.b`
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.55em;
+  height: 1.55em;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #16202c;
+  color: #ffffff;
+  font-size: 0.9em;
+  line-height: 1;
+`;
+
 export const StyledLessonText = styled.div`
   line-height: 1.5;
 

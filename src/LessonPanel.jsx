@@ -6,6 +6,8 @@ import {
   StyledNote,
   StyledStages,
 } from "./LessonPanel.styles";
+import LetterMap from "./blind/LetterMap";
+import LetterTask from "./blind/LetterTask";
 import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
@@ -51,6 +53,9 @@ import {
   findLookPositions,
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
+import { CORNER_SWAP } from "./lessons/algorithms";
+import { ALL_LETTERS } from "./lessons/blindLetters";
+import { solveBlind } from "./lessons/blindSolver";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
@@ -96,6 +101,17 @@ const STAGES_BY_LEVEL = {
 };
 
 const LEVEL_WITH_HINTS = 1;
+
+const BLIND_LEVELS = PUZZLE_LEVELS.blind;
+
+// { A: "A", ... } for the letters of a step, which are a text or "all".
+const getLettersOfStep = ({ letters = "" }) =>
+  Object.fromEntries(
+    (letters === "all" ? ALL_LETTERS : [...letters]).map((letter) => [
+      letter,
+      letter,
+    ])
+  );
 
 // What the panel is about. Beginners start an exercise with the light on, to get used
 // to what they have to look at. When they have solved it once, they try without it.
@@ -211,7 +227,7 @@ const StageList = ({ cube, stages }) => {
 };
 
 // Where beginners still have to get used to how the cube is held.
-const FRONT_LEVELS = [0, 1, 5];
+const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
 
 // The buttons of the furthest stage that this cube got to, up to the goal. The
 // centres come apart in the middle of many algorithms, and then the buttons must
@@ -230,7 +246,8 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
   return <TurnButtons {...props} layers={layers} />;
 };
 
-const LessonPanel = ({ onBack }) => {
+// puzzle: a size of cube, or another kind of lessons.
+const LessonPanel = ({ puzzle, onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const keys = usePracticeKeys();
@@ -238,7 +255,7 @@ const LessonPanel = ({ onBack }) => {
     subscribeToProgress,
     getProgress
   );
-  const steps = getPuzzleSteps(settings.cubeSize);
+  const steps = getPuzzleSteps(puzzle);
   const [view, setView] = useState(() => {
     const { lastStep } = getProgress();
     const lastIndex = steps.findIndex(({ key }) => key === lastStep);
@@ -253,14 +270,20 @@ const LessonPanel = ({ onBack }) => {
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
   useFrontLabel(FRONT_LEVELS.includes(lesson.level) && !step.hasClock);
   const names = useMemo(
-    () => findNames(getPuzzleSteps(settings.cubeSize).slice(0, stepIndex)),
-    [settings.cubeSize, stepIndex]
+    () => findNames(getPuzzleSteps(puzzle).slice(0, stepIndex)),
+    [puzzle, stepIndex]
   );
   const { question } = currentCase;
-  const isStill = !isYourTurn && !hasMovesToWatch && !question;
+  const isTask = Boolean(step.task) && !isShowingMoves;
+  const isStill = !isYourTurn && !hasMovesToWatch && !question && !isTask;
   const tour = isStill ? (step.tour ?? "sway") : undefined;
+  // With a cover, it only counts what the learner did after that.
+  const [coveredView, setCoveredView] = useState(null);
+  const isBeforeCover =
+    isYourTurn && Boolean(step.hasCover) && coveredView !== view;
   const isDone =
     isYourTurn &&
+    !isBeforeCover &&
     // Until the new cube is shown, the player is still about the previous one.
     playerState.shownCase === view &&
     playerState.total > 0 &&
@@ -280,11 +303,20 @@ const LessonPanel = ({ onBack }) => {
         ? findLookPositionsOfPractice(step)
         : findLookPositions(step, currentCase),
       // Only look around while watching, so that a swipe cannot spoil the moves.
-      canSwipe: isYourTurn,
+      canSwipe: isYourTurn && !step.hasCover,
       canTap: Boolean(question),
       clock: getClockOfStep(step, question),
+      letters: getLettersOfStep(step),
     });
   }, [threeAppActions, view, currentCase, isYourTurn, step, tour, question]);
+
+  const isCovered = isYourTurn && coveredView === view && !isDone;
+  useEffect(() => {
+    if (step.hasCover) threeAppActions.setCovered(isCovered);
+  }, [threeAppActions, view, step, isCovered]);
+
+  const [taskDoneView, setTaskDoneView] = useState(null);
+  const isTaskDone = isTask && taskDoneView === view;
 
   // After the cube is shown, as this lights up its pieces.
   const answer = useQuestion({ view, question });
@@ -297,10 +329,11 @@ const LessonPanel = ({ onBack }) => {
   // An exercise must be solved, and moves must be watched. Words can only be read.
   useEffect(() => {
     saveLastStep(step.key);
-    if (isDone || isQuizDone || isWatched || isOnlyRead) markStepDone(step.key);
+    const isSolved = isDone || isQuizDone || isTaskDone;
+    if (isSolved || isWatched || isOnlyRead) markStepDone(step.key);
     // Reading alone is not practice yet.
-    if (isDone || isQuizDone || isWatched) markPracticeDay();
-  }, [step, isDone, isQuizDone, isWatched, isOnlyRead]);
+    if (isSolved || isWatched) markPracticeDay();
+  }, [step, isDone, isQuizDone, isTaskDone, isWatched, isOnlyRead]);
 
   // Only for the cube that it was asked for.
   const hintKey = `${step.key} ${currentCase.setup}`;
@@ -363,6 +396,20 @@ const LessonPanel = ({ onBack }) => {
 
   const tryMyself = () => setView({ ...view, isShowingMoves: false });
 
+  // How the letters that the learner wrote solve the cube.
+  const watchLetters = (letters) => {
+    const parts = solveBlind(playerState.cube, undefined, letters);
+    const solution = parts.map(({ moves }) => moves).join(" ");
+    setView({
+      ...view,
+      currentCase: { ...currentCase, solution, parts },
+      isShowingMoves: true,
+    });
+  };
+
+  const makeSwap = () =>
+    CORNER_SWAP.split(" ").forEach((move) => threeAppActions.turn(move));
+
   // A random cube has no moves of its own, so solve it from where the user is.
   const showMoves = () =>
     setView({
@@ -396,24 +443,31 @@ const LessonPanel = ({ onBack }) => {
 
   const [readKey, setReadKey] = useState(null);
 
+  // A new one for each cube, also if it is mixed in the same way.
+  const taskKey = `${hintKey} ${currentCase.letters?.join("")}`;
+
   return (
     <>
       <TopBar
         onBack={onBack}
         actions={
-          isYourTurn
-            ? canFocus(step) && (
-                <HintButton
-                  key={hintKey}
-                  isOn={isHintOn && !isDone}
-                  disabled={isDone}
-                  onlyMoves={step.isMemory}
-                  nextMove={hint?.nextMove}
-                  onChange={(isOn) => setChosenHint({ key: hintKey, isOn })}
-                  onShowMove={showNextMove}
-                />
-              )
-            : hasMovesToWatch && <FocusButton />
+          <>
+            {BLIND_LEVELS.includes(lesson.level) && <LetterMap />}
+            {isYourTurn
+              ? canFocus(step) &&
+                !step.hasCover && (
+                  <HintButton
+                    key={hintKey}
+                    isOn={isHintOn && !isDone}
+                    disabled={isDone}
+                    onlyMoves={step.isMemory}
+                    nextMove={hint?.nextMove}
+                    onChange={(isOn) => setChosenHint({ key: hintKey, isOn })}
+                    onShowMove={showNextMove}
+                  />
+                )
+              : hasMovesToWatch && <FocusButton />}
+          </>
         }
       >
         <StyledStepInBar
@@ -421,7 +475,7 @@ const LessonPanel = ({ onBack }) => {
           data-short-step={`${step.number}/${lesson.steps.length}`}
         >
           <LessonPicker
-            levels={PUZZLE_LEVELS[settings.cubeSize]}
+            levels={PUZZLE_LEVELS[puzzle]}
             lessonId={lesson.id}
             doneSteps={doneSteps}
             onSelect={goToLesson}
@@ -489,13 +543,34 @@ const LessonPanel = ({ onBack }) => {
               onStartAgain={() => goToStep(stepIndex)}
             />
           )}
+          {isTask && playerState.shownCase === view && (
+            <LetterTask
+              key={taskKey}
+              step={step}
+              currentCase={currentCase}
+              cube={playerState.cube}
+              onDone={() => setTaskDoneView(view)}
+              onTryAnother={tryAnother}
+              onWatch={watchLetters}
+            />
+          )}
+          {isBeforeCover && (
+            <>
+              <StyledNote data-note>
+                <StyledLessonText>{ui.blind.lookAndTurn}</StyledLessonText>
+              </StyledNote>
+              <Button variant="outlined" onClick={() => setCoveredView(view)}>
+                {ui.blind.cover}
+              </Button>
+            </>
+          )}
           {playerState.solutionParts.length > 0 && (
             <SolutionGuide playerState={playerState} />
           )}
           {isYourTurn && step.showPauses && (
             <PauseMeter view={view} goal={step.goal} />
           )}
-          {(isYourTurn || hasMovesToWatch) && (
+          {((isYourTurn && !isBeforeCover) || hasMovesToWatch) && (
             <>
               {isYourTurn && step.isMemory && (
                 <MemoryRow
@@ -537,6 +612,16 @@ const LessonPanel = ({ onBack }) => {
                     hasFastLayers={lesson.level >= 2}
                   />
                 ))}
+              {isYourTurn && step.hasSwap && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  disabled={isDone}
+                  onClick={makeSwap}
+                >
+                  {ui.blind.swap}
+                </Button>
+              )}
             </>
           )}
           <StyledButtonRows>
@@ -583,6 +668,9 @@ const LessonPanel = ({ onBack }) => {
                   praise={isAlone ? ui.alone.praise : ui.wellDone}
                   task={getTask()}
                 />
+              )}
+              {isTask && (
+                <PracticeStatus isDone={isTaskDone} task={getTask()} />
               )}
               {question && (
                 <PracticeStatus

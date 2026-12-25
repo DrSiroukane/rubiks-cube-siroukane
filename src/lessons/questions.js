@@ -14,8 +14,11 @@
 // - shown: the stickers that keep their colour, if not all of them. The asked piece
 //   is always shown.
 // - maxAnswers: a cube with more right pieces than this would be too easy.
+// - stickers: the letters of a blindfolded solve that it can be about.
+// - pickSticker: the same, but finds one on the piece that the question is about.
 // - words: the words to use, if they are not under the id of the question.
 import { DAISY } from "./algorithms.js";
+import { LETTERS, findLetter, getLettersOfSide } from "./blindLetters.js";
 import { getHour, getSideOfHour } from "./clock.js";
 import {
   CENTRES,
@@ -66,6 +69,15 @@ const makeClockQuestion = (moves, hasClock = true) => ({
     const side = getSideOfHour(letter, getHour(move));
     return place === sortLetters(letter + side);
   },
+});
+
+const isAtSticker = ({ place, face }, { sticker }) =>
+  LETTERS[sticker].place === place && LETTERS[sticker].face === face;
+
+const makeStickerQuestion = (side) => ({
+  words: "stickerLetter",
+  stickers: getLettersOfSide(side),
+  isAnswer: isAtSticker,
 });
 
 const FLIPPED_PETAL = `${DAISY} R' F'`;
@@ -163,6 +175,26 @@ export const QUESTIONS = {
     mixedStage: "twistCorners",
     isAnswer: ({ place }) => place === sortLetters("UFR"),
   },
+
+  letterOnTop: makeStickerQuestion("U"),
+  letterInFront: makeStickerQuestion("F"),
+  letterRight: makeStickerQuestion("R"),
+  letterLeft: makeStickerQuestion("L"),
+  letterBack: makeStickerQuestion("B"),
+  letterBelow: makeStickerQuestion("D"),
+  belongs: {
+    mixedStage: "blindCorners",
+    // One in front or on the right, which can be seen best.
+    canAsk: (piece) =>
+      isCorner(piece) && !isInPlace(piece) && /[FR]/.test(piece.place),
+    pickSticker: ({ name, faces }) => {
+      const letter = [..."FR"]
+        .map((side) => Object.keys(faces).find((key) => faces[key] === side))
+        .find(Boolean);
+      return findLetter(name, letter);
+    },
+    isAnswer: isAtSticker,
+  },
 };
 
 // Where each piece of a cube is, and what is on it.
@@ -177,12 +209,17 @@ export const viewPlaces = (cube) =>
     };
   });
 
-export const isAnswer = ({ id, letter, move, asked }, tapped) =>
-  QUESTIONS[id].isAnswer(tapped, { ...asked, letter, move });
+export const isAnswer = ({ id, letter, move, sticker, asked }, tapped) =>
+  QUESTIONS[id].isAnswer(tapped, { ...asked, letter, move, sticker });
 
 // All the pieces that would be right. Any sticker of the right face would do, so for
-// that the centre stands for the whole face.
+// that the centre stands for the whole face. If only one sticker is right, it is the
+// piece that has it.
 export const findAnswers = (question, places) =>
-  places.filter((piece) =>
-    question.letter ? piece.name === question.letter : isAnswer(question, piece)
-  );
+  places.filter((piece) => {
+    if (question.sticker)
+      return piece.place === LETTERS[question.sticker].place;
+    return question.letter
+      ? piece.name === question.letter
+      : isAnswer(question, piece);
+  });

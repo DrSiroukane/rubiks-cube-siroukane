@@ -466,6 +466,17 @@ export const FAST_MINI_STAGES = [
   },
 ];
 
+// Blindfolded, there is only one stage. The turns that mix it keep the corner below at
+// the back left.
+export const BLIND_STAGES = [
+  {
+    id: "blindCorners",
+    shown: ALL_CORNERS,
+    isReached: amongCorners(areSolved(ALL_CORNERS)),
+    mixers: ["R", "R'", "R2", "U", "U'", "U2", "F", "F'", "F2"],
+  },
+];
+
 const NAMES_OF_EDGES = [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES];
 
 // Turning a face never takes the centres or the edges of a big cube apart.
@@ -673,6 +684,7 @@ const ALL_STAGES = [
   WINTER_STAGES[2],
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
+  ...BLIND_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -692,6 +704,7 @@ export const getStagesOf = (ids) =>
     WINTER_STAGES,
     MINI_STAGES,
     FAST_MINI_STAGES,
+    BLIND_STAGES,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

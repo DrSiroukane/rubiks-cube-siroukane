@@ -13,8 +13,9 @@ import { app, ui } from "../lessons/words";
 import {
   LESSONS,
   LEVELS,
+  PUZZLES,
   countDoneSteps,
-  getCubeSize,
+  getPuzzle,
   isExtra,
 } from "../lessons/lessons";
 import {
@@ -32,9 +33,8 @@ import OfflineCard from "./OfflineCard";
 import ShowAllButton from "./ShowAllButton";
 import { StyledLicense } from "./Home.styles";
 import { hasProgress, subscribeToAll } from "./backup";
+import { getPuzzleName } from "./puzzleName";
 import { clearPracticeDays } from "./practiceDays";
-
-const SIZES = [3, 2, 4, 5];
 
 const PartProgress = ({ title, lessons, doneSteps }) => {
   const numSteps = lessons.flatMap(({ steps }) => steps).length;
@@ -84,13 +84,13 @@ const MeTab = () => {
                   doneSteps={doneSteps}
                 />
               ))
-            : SIZES.map((size) => (
+            : PUZZLES.map((puzzle) => (
                 <PartProgress
-                  key={size}
-                  title={app.puzzle(size)}
+                  key={puzzle}
+                  title={getPuzzleName(puzzle)}
                   // The same as on the Learn tab.
                   lessons={LESSONS.filter(
-                    (lesson) => getCubeSize(lesson) === size && !isExtra(lesson)
+                    (lesson) => getPuzzle(lesson) === puzzle && !isExtra(lesson)
                   )}
                   doneSteps={doneSteps}
                 />

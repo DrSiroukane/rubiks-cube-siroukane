@@ -196,6 +196,17 @@ export const StyledPanel = styled.section`
   gap: 0.5rem;
   /* The row that stays at the bottom does not cover what has the focus. */
   scroll-padding-bottom: 4rem;
+  /* The words were read before, and now their room is needed. */
+  ${NARROW} {
+    &:has([data-instead-of-words]) > :first-child {
+      display: none;
+    }
+  }
+  ${LOW} {
+    &:has([data-instead-of-words]) > :first-child {
+      display: none;
+    }
+  }
   /* A glow above that row as long as there is more behind it, like for the words. */
   background:
     linear-gradient(var(--screen), var(--screen)) bottom / 100% 5.5rem no-repeat

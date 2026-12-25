@@ -17,7 +17,7 @@ const SolveTab = ({ onOpenScreen }) =>
     <Card key={id}>
       <CardActionArea onClick={() => onOpenScreen(id)}>
         <StyledPuzzleHeader>
-          <PuzzleIcon size={size} />
+          <PuzzleIcon puzzle={size} />
           <div>
             <Typography variant="h6" component="h2">
               {app.screens[id].title}

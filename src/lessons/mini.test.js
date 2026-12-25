@@ -5,7 +5,7 @@ import { explanations } from "./en.js";
 import {
   LESSONS,
   STEPS,
-  getCubeSize,
+  getPuzzle,
   getPuzzleSteps,
   makeCase,
   solveFrom,
@@ -120,12 +120,10 @@ describe("2x2 stages", () => {
 
   it("have their own part of the steps", () => {
     const steps = getPuzzleSteps(2);
-    const others = [3, 4, 5].flatMap(getPuzzleSteps);
+    const others = [3, 4, 5, "blind"].flatMap(getPuzzleSteps);
     expect(steps.length + others.length).toBe(STEPS.length);
     expect(new Set(steps.map(({ lesson }) => lesson.id)).size).toBe(9);
-    expect(LESSONS.filter((lesson) => getCubeSize(lesson) === 2)).toHaveLength(
-      9
-    );
+    expect(LESSONS.filter((lesson) => getPuzzle(lesson) === 2)).toHaveLength(9);
   });
 });
 

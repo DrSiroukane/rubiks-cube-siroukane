@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { StyledPartOfText } from "./LessonPanel.styles";
+import { StyledLetter, StyledPartOfText } from "./LessonPanel.styles";
 import { splitAlgorithm } from "./lessons/algorithmParts";
 import { markParagraphs, markWords } from "./lessons/markWords";
 import { marks } from "./lessons/words";
@@ -27,7 +27,7 @@ const Moves = ({ children }) => {
 };
 
 const MarkedWords = ({ parts }) =>
-  parts.map(({ text, isMoves, colour, isKeyWord }, index) => {
+  parts.map(({ text, isMoves, isLetter, colour, isKeyWord }, index) => {
     if (isMoves) {
       return (
         <code key={index} dir="ltr">
@@ -35,6 +35,7 @@ const MarkedWords = ({ parts }) =>
         </code>
       );
     }
+    if (isLetter) return <StyledLetter key={index}>{text}</StyledLetter>;
     if (colour) {
       return (
         <b key={index} data-colour={colour}>

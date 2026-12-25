@@ -233,6 +233,9 @@ export const StyledMemory = styled.div`
       min-width: 0;
     }
   }
+  > [data-is-long="true"] {
+    flex-wrap: wrap;
+  }
   /* They get narrower if there are many. */
   [data-place] {
     flex: 0 1 2.25rem;

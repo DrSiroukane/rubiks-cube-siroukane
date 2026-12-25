@@ -14,14 +14,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { installFakeDrive } from "./drive/fakeDrive";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
+import { LETTER_TURNS } from "./lessons/blindSolver";
 import { getBigMoves } from "./logic/bigMoves";
-import { makeCube } from "./logic/moves3x3";
+import { invertAlgorithm, makeCube } from "./logic/moves3x3";
 import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import { STEPS, solveFrom } from "./lessons/lessons";
-import { markStepDone } from "./lessons/progress";
+import { getProgress, markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
@@ -323,6 +324,17 @@ const waitForMenu = () =>
 const goBack = async () => {
   fireEvent.click(screen.getByLabelText("Back to the menu"));
   await waitForMenu();
+};
+
+// Turns the cube with the keyboard.
+const typeMoves = (notations) => {
+  for (const notation of notations.split(" ")) {
+    const [layer, suffix] = notation;
+    const key = suffix === "'" ? layer : layer.toLowerCase();
+    for (let i = 0; i < (suffix === "2" ? 2 : 1); i++) {
+      fireEvent.keyDown(document, { key, shiftKey: suffix === "'" });
+    }
+  }
 };
 
 const openPanel = () => fireEvent.click(screen.getByTestId("SettingsIcon"));
@@ -2187,6 +2199,132 @@ describe("lessons", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
+});
+
+describe("blindfolded course", () => {
+  const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
+
+  // The message in the note, with the letters in it.
+  const getMessage = () =>
+    document.querySelector("[data-note] [role=status]").textContent;
+
+  const write = (letters) =>
+    letters.forEach((letter) =>
+      fireEvent.click(screen.getByLabelText(`Write ${letter}`))
+    );
+
+  const openStep = async (lesson, number) => {
+    openApp("?animationSpeed=100");
+    fireEvent.click(screen.getByText("Blindfolded: Letters"));
+    fireEvent.click(screen.getByRole("button", { name: /^How can that work/ }));
+    await wait(100);
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: lesson },
+    });
+    for (let i = 1; i < number; i++) {
+      fireEvent.click(screen.getByText("Next"));
+    }
+    await wait(300);
+    return fake.cases.at(-1).letters;
+  };
+
+  const isTicked = (key) => getProgress().doneSteps.includes(key);
+
+  it("has its own lessons, and a map of the letters", async () => {
+    await openStep("blindNames", 1);
+    expect(countPieces()).toBe(NUM_PIECES[2]);
+    expect(
+      within(screen.getByLabelText("Lesson")).getAllByRole("option")
+    ).toHaveLength(8);
+    click("Letters");
+    expect(
+      screen.getByText("The letters of a solved cube")
+    ).toBeInTheDocument();
+  });
+
+  it("follows the letters along the cube", async () => {
+    const letters = await openStep("blindFollow", 5);
+    click("Write the letters");
+    const wrong = [..."BCDFGHIJKLMNOPQSTUVWX"].find(
+      (letter) => !letters.includes(letter)
+    );
+    write([wrong]);
+    expect(getMessage()).toMatch(/^Not there/);
+    expect(isTicked("blindFollow/colours")).toBe(false);
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!/);
+    expect(isTicked("blindFollow/colours")).toBe(true);
+  });
+
+  it("gives no tick for letters that the app has shown", async () => {
+    const letters = await openStep("blindFollow", 5);
+    click("Write the letters");
+    click("Show the next letter");
+    write(letters.slice(1));
+    expect(getMessage()).toMatch(/^Done, with a little help/);
+    expect(isTicked("blindFollow/colours")).toBe(false);
+  });
+
+  it("covers the cube, and says which letter was wrong", async () => {
+    const letters = await openStep("blindSolve", 1);
+    expect(getGreyPieces()).toHaveLength(0);
+    click("Cover the cube");
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(NUM_PIECES[2]);
+
+    const wrong = [..."BCDFGIJKLMNOPQTUVW"].find(
+      (letter) => !letters.includes(letter)
+    );
+    write([letters[0], wrong]);
+    click("Check my letters");
+    expect(getMessage()).toBe(
+      `Letter 2 is not right. You wrote ${wrong}, but that sticker belongs at ${letters[1]}.`
+    );
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(0);
+
+    click("Look again");
+    click("Cover the cube");
+    write(letters);
+    click("Check my letters");
+    expect(getMessage()).toMatch(/^You did it!/);
+    expect(isTicked("blindSolve/short")).toBe(true);
+    click("Watch the cube get solved");
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+  });
+
+  it("remembers letters without a cube", async () => {
+    const letters = await openStep("blindMemory", 2);
+    click("Hide the letters");
+    write(letters.slice(0, 2));
+    click("Remove the last letter");
+    write(letters.slice(1));
+    click("Check my letters");
+    expect(getMessage()).toBe("You remembered all of them!");
+    expect(isTicked("blindMemory/four")).toBe(true);
+  });
+
+  it("lets the learner turn the covered cube", async () => {
+    const letters = await openStep("blindSolve", 3);
+    expect(screen.queryByText("Make the whole swap")).not.toBeInTheDocument();
+    click("Cover the cube");
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(NUM_PIECES[2]);
+    for (const letter of letters) {
+      const turns = LETTER_TURNS[letter];
+      const back = invertAlgorithm(turns);
+      for (const part of [turns, null, back]) {
+        if (part === null) click("Make the whole swap");
+        else if (part) typeMoves(part);
+      }
+    }
+    await waitFor(() => expect(isTicked("blindSolve/turns")).toBe(true), {
+      timeout: 10_000,
+    });
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(0);
+  }, 20_000);
 });
 
 describe("algorithm trainer", () => {

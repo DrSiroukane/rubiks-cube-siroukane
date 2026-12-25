@@ -14,6 +14,8 @@ const LEVEL_NAMES = {
   10: "COLL",
   11: "Yau",
   12: "Winter Variation",
+  13: "Speffz",
+  14: "Old Pochmann",
 };
 
 // Only where it says more than the name of the level.

@@ -14,6 +14,8 @@ export const makeQuestionCase = (step, id) => {
     canAsk,
     letters,
     moves,
+    stickers,
+    pickSticker,
     hasClock,
     shown = ALL_STICKERS,
     maxAnswers = Infinity,
@@ -29,6 +31,7 @@ export const makeQuestionCase = (step, id) => {
       asked,
       letter: letters && pickRandom(letters),
       move: moves && pickRandom(moves),
+      sticker: stickers ? pickRandom(stickers) : asked && pickSticker?.(asked),
       hasClock,
     };
     const numAnswers = findAnswers(question, places).length;

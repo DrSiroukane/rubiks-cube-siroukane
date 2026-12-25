@@ -12,7 +12,12 @@ import {
   getDrawnPieces,
 } from "./lessons/focus";
 import { findNextMove } from "./lessons/nextMove";
-import { getCubeSize, getMovesOfSize, solveFrom } from "./lessons/lessons";
+import {
+  PUZZLE_LEVELS,
+  getCubeSize,
+  getMovesOfSize,
+  solveFrom,
+} from "./lessons/lessons";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { getStage, getStagesOf } from "./lessons/stages";
 import { findBestSide, findTurnedSide } from "./lessons/viewSide";
@@ -134,8 +139,10 @@ const findWatchedFocus = (cubeSize, playerState, step) => {
   return step ? findFocusOfStep(cubeSize, playerState, step) : null;
 };
 
-// The first lessons are about the pieces themselves, and say which ones are grey.
-const isAboutPieces = (step) => step?.lesson.level === 0;
+// These lessons are about the pieces themselves, and say which ones are grey.
+const LEVELS_ABOUT_PIECES = [0, ...PUZZLE_LEVELS.blind];
+const isAboutPieces = (step) =>
+  LEVELS_ABOUT_PIECES.includes(step?.lesson.level);
 
 // The side to look from when the user makes the moves, or null to leave it.
 const findSideOfUser = (playerState, startSide) => {

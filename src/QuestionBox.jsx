@@ -16,12 +16,12 @@ const getStatus = ({ isRight, tapped }) => {
 // A question about the cube, and what the learner has to know about the answer.
 // numLeft counts this question too.
 const QuestionBox = ({ question, answer, numLeft, onNext, onStartAgain }) => {
-  const { id, asked, letter, move } = question;
+  const { id, asked, letter, move, sticker } = question;
   const { tapped, isRight, isShown, hadHelp, showAnswer } = answer;
   const words = questions[QUESTIONS[id].words ?? id];
   const about = {
     piece: asked?.name,
-    letter: letter ?? move?.[0],
+    letter: letter ?? sticker ?? move?.[0],
     move,
     count: tapped?.name.length,
   };

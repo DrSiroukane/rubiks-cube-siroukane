@@ -20,6 +20,7 @@ import {
   STEPS,
   findNextLesson,
   getCubeSize,
+  getPuzzle,
   isGoalReached,
   isPractice,
   makeCase,
@@ -803,7 +804,7 @@ describe("findNextLesson", () => {
   });
 
   it("stays with the same cube, and comes back for what was left out", () => {
-    const mini = LESSONS.filter((lesson) => getCubeSize(lesson) === 2);
+    const mini = LESSONS.filter((lesson) => getPuzzle(lesson) === 2);
     const ids = mini.map(({ id }) => id);
     expect(findNext(ids.at(-1), ...ids.slice(1))).toBe(ids[0]);
     expect(findNext(ids.at(-1), ...ids)).toBe(undefined);

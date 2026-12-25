@@ -24,6 +24,8 @@ import * as U from "./logic/utils";
 import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
 import { createFrontLabel } from "./frontLabel";
+import { createStickerLetters } from "./blind/stickerLetters";
+import { findLetter } from "./lessons/blindLetters";
 import { hasClock } from "./lessons/clock";
 import { SIGNS } from "./signs/shapes";
 import { createStickerSigns } from "./signs/stickerSigns";
@@ -106,6 +108,10 @@ const GREY = new THREE.Color(0x3a3a3a);
 
 // The turns of the user are never slower than this, however slowly they watch.
 const USER_SPEED = 400;
+
+// Many turns that wait for each other, such as a whole algorithm from one key, go
+// faster than this up to so many times.
+const MAX_HURRY = 4;
 
 // While playing, each move waits a little so that its arrow can be seen first.
 // This is a part of the time of a quarter turn.
@@ -244,6 +250,10 @@ const threeApp = ({
     canTap: false,
     isUserTurning: false,
     isStickerShown: () => true,
+    // What is written on some stickers: { A: "A", ... }.
+    letters: {},
+    // Nothing can be seen, like with a blindfold.
+    isCovered: false,
     focus: null,
     marks: {},
     // Whether the stickers that do not matter are dim instead of grey.
@@ -281,6 +291,7 @@ const threeApp = ({
   const turnClock = createTurnClock();
   const frontLabel = createFrontLabel();
   const stickerSigns = createStickerSigns();
+  const stickerLetters = createStickerLetters();
 
   const setFrontLabel = (text) => frontLabel.setText(text, globals.container);
 
@@ -437,7 +448,10 @@ const threeApp = ({
     );
 
   // Not on the grey or dim stickers, as those do not matter.
+  // The letters are those of the places where the stickers belong. Where there is one,
+  // there is no room for a sign.
   const updateSigns = (uiPiece, piece) => {
+    const texts = getTexts(piece.id);
     const isGrey = (sticker) => {
       if (globals.marks[piece.id]) return false;
       const color = addFocus(piece, colorTable[sticker]);
@@ -447,10 +461,44 @@ const threeApp = ({
       uiPiece,
       Object.fromEntries(
         Object.entries(piece.faces)
-          .filter(([, sticker]) => sticker !== "-" && !isGrey(sticker))
+          .filter(
+            ([face, sticker]) =>
+              sticker !== "-" && !texts[face] && !isGrey(sticker)
+          )
           .map(([face, sticker]) => [face, findSign(sticker)])
       )
     );
+    stickerLetters.add(uiPiece, texts);
+  };
+
+  // What is written on each face of a piece.
+  const getTexts = (pieceId) => {
+    if (globals.isCovered || Object.keys(globals.letters).length === 0) {
+      return {};
+    }
+    const { faces } = L.getSolvedCube(getLogicSize()).find(
+      ({ id }) => id === pieceId
+    );
+    const stickers = Object.entries(faces).filter(([, side]) => side !== "-");
+    if (stickers.length !== 3) return {};
+    const place = stickers.map(([, side]) => side).join("");
+    return Object.fromEntries(
+      stickers
+        .map(([face, side]) => [face, globals.letters[findLetter(place, side)]])
+        .filter(([, text]) => text)
+    );
+  };
+
+  const setLetters = (letters) => {
+    if (JSON.stringify(letters) === JSON.stringify(globals.letters)) return;
+    globals.letters = letters;
+    paintPieces();
+  };
+
+  const setCovered = (value) => {
+    if (value === globals.isCovered) return;
+    globals.isCovered = value;
+    paintPieces();
   };
 
   const setSigns = (value) => {
@@ -530,6 +578,7 @@ const threeApp = ({
     uiPiece.position.y = adjustValue(piece.y);
     uiPiece.position.z = adjustValue(piece.z);
     uiPiece.setRotationFromMatrix(makeRotationMatrix4(piece.accTransform3));
+    stickerLetters.makeUpright(uiPiece);
   };
 
   // While a layer turns, its pieces are in the other group.
@@ -563,10 +612,17 @@ const threeApp = ({
     }
   };
 
-  const getAnimationSpeed = () =>
-    globals.isUserTurning
-      ? Math.min(USER_SPEED, globals.animationSpeed)
-      : globals.animationSpeed;
+  // How many turns of the user still have to be made.
+  const countWaiting = () =>
+    globals.playerHasSolution
+      ? 1
+      : globals.playerMoves.length - player.getState().position;
+
+  const getAnimationSpeed = () => {
+    if (!globals.isUserTurning) return globals.animationSpeed;
+    const hurry = THREE.MathUtils.clamp(countWaiting() / 2, 1, MAX_HURRY);
+    return Math.min(USER_SPEED / hurry, globals.animationSpeed);
+  };
 
   const makeQuaternion = ({ rotationMatrix3 }) =>
     new THREE.Quaternion().setFromRotationMatrix(
@@ -703,6 +759,10 @@ const threeApp = ({
     },
     onChange: () => {
       updateArrows();
+      const { direction, isPlaying } = player.getState();
+      if (direction === 0 && !isPlaying) {
+        globals.puzzleGroup.children.forEach(stickerLetters.makeUpright);
+      }
       eventEmitter.emit(PLAYER_CHANGED_EVENT_NAME, getPlayerState());
     },
   });
@@ -804,7 +864,8 @@ const threeApp = ({
 
   // Greys out the stickers that do not matter, or makes them dim.
   const paintPieces = () => {
-    const { isStickerShown } = globals;
+    const { isCovered } = globals;
+    const isStickerShown = isCovered ? () => false : globals.isStickerShown;
     L.getSolvedCube(getLogicSize())
       .filter(isDrawn)
       .forEach((piece) => {
@@ -814,7 +875,7 @@ const threeApp = ({
             face,
             sticker === "-" || isStickerShown(piece, sticker)
               ? sticker
-              : globals.hasDimColours
+              : globals.hasDimColours && !isCovered
                 ? `dim${sticker}`
                 : "hidden",
           ])
@@ -871,6 +932,7 @@ const threeApp = ({
     canSwipe,
     canTap = false,
     clock = null,
+    letters = {},
   }) => {
     player.cancel();
     showCubeSize(cubeSize);
@@ -885,6 +947,8 @@ const threeApp = ({
     globals.marks = {};
     globals.hintedMove = null;
     globals.clock = clock;
+    globals.letters = letters;
+    globals.isCovered = false;
     paintPieces();
     globals.controls.reset();
     if (FACE_LOOKS[globals.side]) globals.side = "right";
@@ -1450,6 +1514,7 @@ const threeApp = ({
     turnArrows.dispose();
     turnClock.dispose();
     stickerSigns.dispose();
+    stickerLetters.dispose();
 
     // init() may have failed early, e.g. if WebGL is not available.
     if (!globals.renderer) return;
@@ -1571,6 +1636,8 @@ const threeApp = ({
     setDimColours,
     setMarks,
     setClock,
+    setLetters,
+    setCovered,
     addTapListener,
     removeTapListener,
     setArrowsEnabled,

@@ -3,6 +3,7 @@
 // once, with the number of times.
 import {
   CORNER_CYCLE,
+  CORNER_SWAP,
   CORNER_TWIST,
   MIDDLE_LEFT,
   MIDDLE_RIGHT,
@@ -26,6 +27,11 @@ const TRIGGERS = {
 
 // The names are in en.js, under the same ids.
 const NAMED = [
+  {
+    id: "cornerSwap",
+    moves: CORNER_SWAP,
+    parts: ["R U' R' U'", "R U R' F'", REPEATED, "R' F R"],
+  },
   { id: "sandwich", moves: YELLOW_CROSS, parts: ["F", REPEATED, "F'"] },
   { id: "bigSandwich", moves: WIDE_YELLOW_CROSS, parts: ["f", REPEATED, "f'"] },
   { id: "edgeRight", moves: MIDDLE_RIGHT, parts: ["U R U' R'", "U' F' U F"] },

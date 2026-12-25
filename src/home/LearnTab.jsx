@@ -13,6 +13,7 @@ import {
 import { app, lessons as lessonTexts, ui } from "../lessons/words";
 import {
   LESSONS,
+  PUZZLES,
   PUZZLE_LEVELS,
   STEPS,
   countDoneSteps,
@@ -30,10 +31,9 @@ import { StyledCurrentLesson, StyledPuzzleHeader } from "./Home.styles";
 import LessonPath from "./LessonPath";
 import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
+import { getPuzzleName } from "./puzzleName";
 import RealName from "./RealName";
 import ShowAllButton from "./ShowAllButton";
-
-const SIZES = [3, 2, 4, 5];
 
 const ContinueCard = ({ lastStep, onOpenStep }) => {
   const step = STEPS.find(({ key }) => key === lastStep);
@@ -140,7 +140,7 @@ const Level = ({ level, isOpen, ...props }) => {
 
 // Shows only the lesson to go on with, until the user wants to see all of them.
 const PuzzleCard = ({
-  size,
+  puzzle,
   lastLesson,
   nextLesson,
   doneSteps,
@@ -148,7 +148,7 @@ const PuzzleCard = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const lessons = LESSONS.filter(({ level }) =>
-    PUZZLE_LEVELS[size].includes(level)
+    PUZZLE_LEVELS[puzzle].includes(level)
   );
   const needed = lessons.filter((lesson) => !isExtra(lesson));
   const percentage = Math.round(
@@ -168,15 +168,20 @@ const PuzzleCard = ({
   return (
     <Card>
       <StyledPuzzleHeader>
-        <PuzzleIcon size={size} />
+        <PuzzleIcon puzzle={puzzle} />
         <div>
           <Typography variant="h6" component="h2">
-            {app.puzzle(size)}
+            {getPuzzleName(puzzle)}
           </Typography>
+          {puzzle === "blind" && (
+            <Typography variant="body2" color="text.secondary">
+              {app.blindfoldedFor}
+            </Typography>
+          )}
           <LinearProgress
             variant="determinate"
             value={percentage}
-            aria-label={app.puzzle(size)}
+            aria-label={getPuzzleName(puzzle)}
           />
         </div>
         <Typography>{percentage}%</Typography>
@@ -188,7 +193,7 @@ const PuzzleCard = ({
         </StyledCurrentLesson>
       )}
       {isOpen &&
-        PUZZLE_LEVELS[size].map((level) => (
+        PUZZLE_LEVELS[puzzle].map((level) => (
           <Level
             key={level}
             level={level}
@@ -219,10 +224,10 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
       <UsedBefore />
       <ReviewCard onStart={() => onOpenScreen("review")} />
-      {SIZES.map((size) => (
+      {PUZZLES.map((puzzle) => (
         <PuzzleCard
-          key={size}
-          size={size}
+          key={puzzle}
+          puzzle={puzzle}
           lastLesson={lastLesson}
           nextLesson={nextLesson}
           doneSteps={doneSteps}

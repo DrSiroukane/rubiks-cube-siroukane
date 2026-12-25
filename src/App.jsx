@@ -1,7 +1,7 @@
 import CubeScreen from "./CubeScreen";
 import { getCubeOptions } from "./cubeOptions";
 import HomeScreen from "./home/HomeScreen";
-import { getCubeSize } from "./lessons/lessons";
+import { PUZZLES, getPuzzle, getSizeOfPuzzle } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
 import OwnCubeScreen from "./own/OwnCubeScreen";
@@ -12,10 +12,13 @@ import { useQueryParams } from "./useQueryParams";
 import { getWatchingSpeed } from "./watching";
 
 const SCREENS = [
-  { id: "learn3", cubeSize: 3, hasPlayer: true, hasLessons: true },
-  { id: "learn2", cubeSize: 2, hasPlayer: true, hasLessons: true },
-  { id: "learn4", cubeSize: 4, hasPlayer: true, hasLessons: true },
-  { id: "learn5", cubeSize: 5, hasPlayer: true, hasLessons: true },
+  ...PUZZLES.map((puzzle) => ({
+    id: `learn${puzzle}`,
+    puzzle,
+    cubeSize: getSizeOfPuzzle(puzzle),
+    hasPlayer: true,
+    hasLessons: true,
+  })),
   { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
   { id: "review", cubeSize: 3, hasPlayer: true, hasReview: true },
   { id: "timer" },
@@ -60,7 +63,7 @@ const Screens = () => {
   // The lessons always open where the learner stopped.
   const openStep = (step) => {
     saveLastStep(step.key);
-    openScreen(`learn${getCubeSize(step.lesson)}`);
+    openScreen(`learn${getPuzzle(step.lesson)}`);
   };
 
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
@@ -85,6 +88,7 @@ const Screens = () => {
       )}
       showSettings={Boolean(screen.isExample)}
       showLessons={Boolean(screen.hasLessons)}
+      puzzle={screen.puzzle}
       showTrainer={Boolean(screen.hasTrainer)}
       showReview={Boolean(screen.hasReview)}
       ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}

@@ -96,6 +96,12 @@ const getMoves = (text) =>
     .filter((_, index) => index % 2 === 1)
     .sort();
 
+// The letters of the stickers. They come in the same order.
+const getLetters = (text) => text.match(/\{[^}]*\}/g) ?? [];
+
+// Here every language makes its own words of them.
+const WITH_OWN_LETTERS = "lessons.blindMemory.steps.words";
+
 const getNumbers = (text) =>
   (
     text
@@ -133,6 +139,20 @@ describe.each(OTHERS)("the words in %s", (language) => {
     expect(
       wrong.map(([path, text]) => [path, text, translated.get(path)])
     ).toEqual([]);
+  });
+
+  it("have the same letters of stickers", async () => {
+    const { english, texts } = await load();
+    const translated = new Map(texts);
+    for (const [path, text] of english) {
+      const other = translated.get(path);
+      if (!path.startsWith(WITH_OWN_LETTERS)) {
+        expect([path, getLetters(other)]).toEqual([path, getLetters(text)]);
+      }
+      // Titles and buttons are only plain text.
+      if (/title$/.test(path)) expect(other).not.toMatch(/[{}]/);
+      expect(getLetters(other).join("")).toMatch(/^(\{([A-X?]|\d+)\})*$/);
+    }
   });
 
   it("say something else whenever the English ones do", async () => {

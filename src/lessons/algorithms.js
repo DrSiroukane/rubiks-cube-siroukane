@@ -43,6 +43,10 @@ export const SWAP_RIGHT_CORNERS = "R U R' U' R' F R2 U' R' U' R U R' F'";
 export const SWAP_DIAGONAL_CORNERS =
   "F R U' R' U' R U R' F' R U R' U' R' F R F'";
 
+// Blindfolded: the same without its first and its last move. It swaps the corner on top at
+// the back left with the one below in front on the right.
+export const CORNER_SWAP = SWAP_DIAGONAL_CORNERS.slice(2, -3);
+
 export const LAST_EDGES = {
   frontToRight: "M2 U M U2 M' U M2",
   frontToLeft: "M2 U' M U2 M' U' M2",

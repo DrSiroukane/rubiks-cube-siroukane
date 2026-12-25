@@ -1,6 +1,7 @@
 // What the learner answered to the question of a step, and what lights up for it.
 import { useEffect, useState } from "react";
 import { useThreeAppActions } from "./context";
+import { LETTERS, findLetter } from "./lessons/blindLetters";
 import { makeClock } from "./lessons/clock";
 import { findAnswers, isAnswer, viewPlaces } from "./lessons/questions";
 
@@ -12,8 +13,9 @@ const MAX_WRONG = 2;
 // The faces to look at, with those first that can be seen from the front.
 const FACES = [..."UFRLDB"];
 
-const findFaceToShow = ({ letter, move }, answers) =>
+const findFaceToShow = ({ letter, move, sticker }, answers) =>
   letter ??
+  (sticker && LETTERS[sticker].face) ??
   move?.[0] ??
   FACES.find((face) => answers.some(({ place }) => place.includes(face)));
 
@@ -22,6 +24,17 @@ const makeMarks = (question, { tapped, isRight }, answers) => ({
   ...Object.fromEntries(answers.map(({ id }) => [id, "right"])),
   ...(tapped && { [tapped.id]: isRight ? "right" : "wrong" }),
 });
+
+// What is written on the stickers. A question about where one belongs has a mark on it.
+// In the others the cube is solved, so the tapped sticker says itself which one it is.
+const writeOnStickers = ({ sticker, asked }, { tapped, isKnown }) => {
+  if (asked) return { [sticker]: isKnown ? sticker : "?" };
+  const letter = tapped && findLetter(tapped.place, tapped.face);
+  return {
+    ...(letter && { [letter]: letter }),
+    ...(isKnown && { [sticker]: sticker }),
+  };
+};
 
 // view: what the screen is about, which is new for each question.
 export const useQuestion = ({ view, question }) => {
@@ -42,7 +55,7 @@ export const useQuestion = ({ view, question }) => {
         // It stays right, whatever is tapped after that.
         if (before.isRight) return before;
         const numWrong = before.numWrong + (isRight ? 0 : 1);
-        return { ...before, tapped, isRight, numWrong };
+        return { ...before, tapped: { ...tapped, face }, isRight, numWrong };
       });
     };
     threeAppActions.addTapListener(onTap);
@@ -60,6 +73,12 @@ export const useQuestion = ({ view, question }) => {
       const side = findFaceToShow(question, answers);
       threeAppActions.setSide(side, { isAgain: true });
     }
+  }, [threeAppActions, view, question, tapped, isRight, isShown]);
+
+  useEffect(() => {
+    if (!question?.sticker) return;
+    const isKnown = isRight || isShown;
+    threeAppActions.setLetters(writeOnStickers(question, { tapped, isKnown }));
   }, [threeAppActions, view, question, tapped, isRight, isShown]);
 
   // With the answer, it also shows the way that 12 goes.

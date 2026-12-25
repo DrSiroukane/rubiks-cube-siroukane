@@ -2,6 +2,12 @@
 // are. Moves go between backticks. frenchSigns.js takes care of the apostrophes
 // and of the spaces before ":", "?" and "!".
 import { bigLessons, makeBigExplanations } from "./frBig.js";
+import {
+  blindExplanations,
+  blindLessons,
+  blindUi,
+  makeBlindQuestions,
+} from "./frBlind.js";
 import { hugeLessons, makeHugeExplanations } from "./frHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./frHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./frMini.js";
@@ -33,6 +39,8 @@ export const ui = {
     "Bonus : les coins d'un seul coup",
     "5x5 : résoudre plus vite",
     "Bonus : la dernière paire en fait plus",
+    "À l'aveugle : les lettres",
+    "À l'aveugle : un 2x2",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -131,6 +139,7 @@ export const ui = {
   pause: "Pause",
   moves: "Mouvements",
   times: (number, total) => `Fois ${number} sur ${total}`,
+  blind: blindUi,
   algorithms: {
     rightHand: "La main droite",
     leftHand: "La main gauche",
@@ -142,6 +151,7 @@ export const ui = {
     sune: "Sune",
     antisune: "Antisune",
     niklas: "Niklas",
+    cornerSwap: "L'échange",
   },
   goToMove: (number, notation) => `Aller au mouvement ${number} : ${notation}`,
   scramble: "Mélanger",
@@ -368,6 +378,8 @@ export const app = {
   start: "Commencer",
   continue: "Continuer",
   puzzle: (size) => `Cube ${size}x${size}`,
+  blindfolded: "À l'aveugle",
+  blindfoldedFor: "Pour ceux qui savent déjà résoudre un cube",
   lessonsDone: (count, total) =>
     `${count} ${count > 1 ? "leçons terminées" : "leçon terminée"} sur ${total}`,
   stepsDone: (count, total) =>
@@ -385,6 +397,7 @@ export const app = {
     learn2: { title: "Apprendre" },
     learn4: { title: "Apprendre" },
     learn5: { title: "Apprendre" },
+    learnblind: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
     own: {
@@ -837,7 +850,10 @@ const bigExplanations = makeBigExplanations(
   (letter) => colours[letter]
 );
 
-export const questions = makeQuestions(nameColours);
+export const questions = {
+  ...makeQuestions(nameColours),
+  ...makeBlindQuestions(nameColours),
+};
 
 export const explanations = {
   slip: () => "Ce sont les mouvements que tu as faits.",
@@ -1009,6 +1025,7 @@ export const explanations = {
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
   ...makeHugeYauExplanations(nameColours),
+  ...blindExplanations,
 };
 
 export const lessons = {
@@ -2705,4 +2722,5 @@ export const lessons = {
   ...yauLessons,
   ...hugeLessons,
   ...hugeYauLessons,
+  ...blindLessons,
 };
