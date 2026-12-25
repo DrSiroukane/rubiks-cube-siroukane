@@ -73,7 +73,10 @@ export const StyledWrittenRow = styled.div`
 export const StyledLetterKeys = styled(StyledTurnButtons)`
   &&& {
     grid-auto-flow: row;
-    grid-template: none / repeat(7, minmax(0, 3rem));
+    grid-template: none / repeat(
+        ${({ "data-columns": n }) => n},
+        minmax(0, 3rem)
+      );
     justify-content: center;
     margin-bottom: 0;
 

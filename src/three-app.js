@@ -25,7 +25,7 @@ import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
 import { createFrontLabel } from "./frontLabel";
 import { createStickerLetters } from "./blind/stickerLetters";
-import { findLetter } from "./lessons/blindLetters";
+import { LETTER_SETS, findLetter } from "./lessons/blindLetters";
 import { hasClock } from "./lessons/clock";
 import { SIGNS } from "./signs/shapes";
 import { createStickerSigns } from "./signs/stickerSigns";
@@ -252,6 +252,8 @@ const threeApp = ({
     isStickerShown: () => true,
     // What is written on some stickers: { A: "A", ... }.
     letters: {},
+    // On a 3x3, only the corners or the edges have them.
+    letterKind: "corners",
     // Nothing can be seen, like with a blindfold.
     isCovered: false,
     focus: null,
@@ -480,7 +482,9 @@ const threeApp = ({
       ({ id }) => id === pieceId
     );
     const stickers = Object.entries(faces).filter(([, side]) => side !== "-");
-    if (stickers.length !== 3) return {};
+    if (stickers.length !== LETTER_SETS[globals.letterKind].numStickers) {
+      return {};
+    }
     const place = stickers.map(([, side]) => side).join("");
     return Object.fromEntries(
       stickers
@@ -933,6 +937,7 @@ const threeApp = ({
     canTap = false,
     clock = null,
     letters = {},
+    letterKind = "corners",
   }) => {
     player.cancel();
     showCubeSize(cubeSize);
@@ -948,6 +953,7 @@ const threeApp = ({
     globals.hintedMove = null;
     globals.clock = clock;
     globals.letters = letters;
+    globals.letterKind = letterKind;
     globals.isCovered = false;
     paintPieces();
     globals.controls.reset();

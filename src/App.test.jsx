@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { installFakeDrive } from "./drive/fakeDrive";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
-import { LETTER_TURNS } from "./lessons/blindSolver";
+import { BLIND_WAYS } from "./lessons/blindSolver";
 import { getBigMoves } from "./logic/bigMoves";
 import { invertAlgorithm, makeCube } from "./logic/moves3x3";
 import { findChecks } from "./own/checks";
@@ -2235,7 +2235,7 @@ describe("blindfolded course", () => {
     expect(countPieces()).toBe(NUM_PIECES[2]);
     expect(
       within(screen.getByLabelText("Lesson")).getAllByRole("option")
-    ).toHaveLength(8);
+    ).toHaveLength(13);
     click("Letters");
     expect(
       screen.getByText("The letters of a solved cube")
@@ -2312,7 +2312,7 @@ describe("blindfolded course", () => {
     await wait(100);
     expect(getGreyPieces()).toHaveLength(NUM_PIECES[2]);
     for (const letter of letters) {
-      const turns = LETTER_TURNS[letter];
+      const turns = BLIND_WAYS.corners.turns[letter];
       const back = invertAlgorithm(turns);
       for (const part of [turns, null, back]) {
         if (part === null) click("Make the whole swap");
@@ -2325,6 +2325,56 @@ describe("blindfolded course", () => {
     await wait(100);
     expect(getGreyPieces()).toHaveLength(0);
   }, 20_000);
+
+  it("goes on with the edges of a 3x3", async () => {
+    const letters = await openStep("blindEdgeFollow", 4);
+    expect(countPieces()).toBe(NUM_PIECES[3]);
+    // The corners do not matter here.
+    expect(getGreyPieces()).toHaveLength(8);
+    click("Write the letters");
+    expect(screen.queryByLabelText("Write B")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Write A")).toBeInTheDocument();
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!.* edges/);
+    expect(isTicked("blindEdgeFollow/colours")).toBe(true);
+    click("Watch the edges get solved");
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+  });
+
+  it("goes back to a 2x2 for the lessons before", async () => {
+    await openStep("blindEdgeNames", 1);
+    expect(countPieces()).toBe(NUM_PIECES[3]);
+    fireEvent.click(screen.getByText("Back"));
+    await wait(100);
+    expect(countPieces()).toBe(NUM_PIECES[2]);
+  });
+
+  it("lets the learner solve the covered edges, with turns of two layers", async () => {
+    const letters = await openStep("blindEdgeSolve", 4);
+    click("Cover the cube");
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(NUM_PIECES[3]);
+    const press = (moves) =>
+      moves.split(" ").forEach((move) => {
+        const [key] = move.split("2");
+        const button = screen.getByRole("button", { name: `Turn ${key}` });
+        for (let i = 0; i < (move.endsWith("2") ? 2 : 1); i++) {
+          fireEvent.click(button);
+        }
+      });
+    for (const letter of letters) {
+      const turns = BLIND_WAYS.edges.turns[letter];
+      if (turns) press(turns);
+      click("Make the whole swap");
+      if (turns) press(invertAlgorithm(turns));
+    }
+    await waitFor(() => expect(isTicked("blindEdgeSolve/turns")).toBe(true), {
+      timeout: 15_000,
+    });
+    await wait(100);
+    expect(getGreyPieces()).toHaveLength(8);
+  }, 25_000);
 });
 
 describe("algorithm trainer", () => {

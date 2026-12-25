@@ -41,6 +41,7 @@ export const ui = {
     "Bonus : la dernière paire en fait plus",
     "À l'aveugle : les lettres",
     "À l'aveugle : un 2x2",
+    "À l'aveugle : les arêtes",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,

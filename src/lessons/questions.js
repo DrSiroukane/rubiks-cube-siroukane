@@ -16,12 +16,14 @@
 // - maxAnswers: a cube with more right pieces than this would be too easy.
 // - stickers: the letters of a blindfolded solve that it can be about.
 // - pickSticker: the same, but finds one on the piece that the question is about.
+// - letterKind: whether these letters are those of the corners or of the edges.
 // - words: the words to use, if they are not under the id of the question.
 import { DAISY } from "./algorithms.js";
-import { LETTERS, findLetter, getLettersOfSide } from "./blindLetters.js";
+import { LETTER_SETS, findLetter } from "./blindLetters.js";
 import { getHour, getSideOfHour } from "./clock.js";
 import {
   CENTRES,
+  CENTRES_AND_EDGES,
   WHITE_EDGES,
   YELLOW_EDGES,
   getPieceName,
@@ -71,13 +73,35 @@ const makeClockQuestion = (moves, hasClock = true) => ({
   },
 });
 
-const isAtSticker = ({ place, face }, { sticker }) =>
-  LETTERS[sticker].place === place && LETTERS[sticker].face === face;
+const findSticker = ({ letterKind, sticker }) =>
+  LETTER_SETS[letterKind].LETTERS[sticker];
 
-const makeStickerQuestion = (side) => ({
-  words: "stickerLetter",
-  stickers: getLettersOfSide(side),
+const isAtSticker = ({ place, face }, asked) => {
+  const wanted = findSticker(asked);
+  return wanted.place === place && wanted.face === face;
+};
+
+const makeStickerQuestion = (side, letterKind = "corners") => ({
+  words: letterKind === "edges" ? "edgeLetter" : "stickerLetter",
+  letterKind,
+  stickers: LETTER_SETS[letterKind].getLettersOfSide(side),
+  shown: letterKind === "edges" ? CENTRES_AND_EDGES : undefined,
   isAnswer: isAtSticker,
+});
+
+// Where the sticker with the question mark belongs.
+const makePlaceQuestion = (letterKind, isAsked) => ({
+  letterKind,
+  isAnswer: isAtSticker,
+  // One in front or on the right, which can be seen best.
+  canAsk: (piece) =>
+    isAsked(piece) && !isInPlace(piece) && /[FR]/.test(piece.place),
+  pickSticker: ({ name, faces }) => {
+    const letter = [..."FR"]
+      .map((side) => Object.keys(faces).find((key) => faces[key] === side))
+      .find(Boolean);
+    return findLetter(name, letter);
+  },
 });
 
 const FLIPPED_PETAL = `${DAISY} R' F'`;
@@ -183,17 +207,19 @@ export const QUESTIONS = {
   letterBack: makeStickerQuestion("B"),
   letterBelow: makeStickerQuestion("D"),
   belongs: {
+    ...makePlaceQuestion("corners", isCorner),
     mixedStage: "blindCorners",
-    // One in front or on the right, which can be seen best.
-    canAsk: (piece) =>
-      isCorner(piece) && !isInPlace(piece) && /[FR]/.test(piece.place),
-    pickSticker: ({ name, faces }) => {
-      const letter = [..."FR"]
-        .map((side) => Object.keys(faces).find((key) => faces[key] === side))
-        .find(Boolean);
-      return findLetter(name, letter);
-    },
-    isAnswer: isAtSticker,
+  },
+  edgeOnTop: makeStickerQuestion("U", "edges"),
+  edgeInFront: makeStickerQuestion("F", "edges"),
+  edgeRight: makeStickerQuestion("R", "edges"),
+  edgeLeft: makeStickerQuestion("L", "edges"),
+  edgeBack: makeStickerQuestion("B", "edges"),
+  edgeBelow: makeStickerQuestion("D", "edges"),
+  edgeBelongs: {
+    ...makePlaceQuestion("edges", isEdge),
+    mixedStage: "blindEdges",
+    shown: CENTRES_AND_EDGES,
   },
 };
 
@@ -209,16 +235,15 @@ export const viewPlaces = (cube) =>
     };
   });
 
-export const isAnswer = ({ id, letter, move, sticker, asked }, tapped) =>
-  QUESTIONS[id].isAnswer(tapped, { ...asked, letter, move, sticker });
+export const isAnswer = ({ id, asked, ...question }, tapped) =>
+  QUESTIONS[id].isAnswer(tapped, { ...asked, ...question });
 
 // All the pieces that would be right. Any sticker of the right face would do, so for
 // that the centre stands for the whole face. If only one sticker is right, it is the
 // piece that has it.
 export const findAnswers = (question, places) =>
   places.filter((piece) => {
-    if (question.sticker)
-      return piece.place === LETTERS[question.sticker].place;
+    if (question.sticker) return piece.place === findSticker(question).place;
     return question.letter
       ? piece.name === question.letter
       : isAnswer(question, piece);

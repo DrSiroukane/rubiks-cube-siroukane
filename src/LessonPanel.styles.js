@@ -24,6 +24,10 @@ export const StyledLetter = styled.b`
   line-height: 1;
 `;
 
+export const StyledLetterAndSign = styled.span`
+  white-space: nowrap;
+`;
+
 export const StyledLessonText = styled.div`
   line-height: 1.5;
 

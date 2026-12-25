@@ -181,6 +181,8 @@ const SHOWN_CROSS = [...CENTRES, ...WHITE_EDGES];
 const SHOWN_FIRST_LAYER = [...SHOWN_CROSS, ...WHITE_CORNERS];
 const SHOWN_TWO_LAYERS = [...SHOWN_FIRST_LAYER, ...MIDDLE_EDGES];
 const SHOWN_YELLOW_EDGES = [...SHOWN_TWO_LAYERS, ...YELLOW_EDGES];
+const NAMES_OF_EDGES = [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES];
+export const CENTRES_AND_EDGES = [...CENTRES, ...NAMES_OF_EDGES];
 export const ALL_STICKERS = [...SHOWN_YELLOW_EDGES, ...YELLOW_CORNERS];
 
 // From every side of the cube.
@@ -466,8 +468,8 @@ export const FAST_MINI_STAGES = [
   },
 ];
 
-// Blindfolded, there is only one stage. The turns that mix it keep the corner below at
-// the back left.
+// Blindfolded, there is only one stage for each kind of piece. The turns that mix a 2x2
+// keep the corner below at the back left.
 export const BLIND_STAGES = [
   {
     id: "blindCorners",
@@ -477,7 +479,14 @@ export const BLIND_STAGES = [
   },
 ];
 
-const NAMES_OF_EDGES = [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES];
+export const BLIND_EDGE_STAGES = [
+  {
+    id: "blindEdges",
+    shown: CENTRES_AND_EDGES,
+    isReached: areSolved(NAMES_OF_EDGES),
+    mixers: [..."UDLRFB"].flatMap((face) => [face, `${face}'`, `${face}2`]),
+  },
+];
 
 // Turning a face never takes the centres or the edges of a big cube apart.
 const MIXING_FACES = fromEachSide(["R", "U", "F'", "D2"]);
@@ -510,8 +519,6 @@ const makeRestStage = (id, cube) => ({
     countStagesInView(cube.viewAsThree(colours)) === STAGES.length,
   mixers: MIXING_FACES,
 });
-
-const CENTRES_AND_EDGES = [...CENTRES, ...NAMES_OF_EDGES];
 
 export const BIG_STAGES = [
   ...makeCentreStages({ first: "bigFirst", sides: "bigSides" }, big, []),
@@ -685,6 +692,7 @@ const ALL_STAGES = [
   ...MINI_STAGES,
   ...FAST_MINI_STAGES,
   ...BLIND_STAGES,
+  ...BLIND_EDGE_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -705,6 +713,7 @@ export const getStagesOf = (ids) =>
     MINI_STAGES,
     FAST_MINI_STAGES,
     BLIND_STAGES,
+    BLIND_EDGE_STAGES,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

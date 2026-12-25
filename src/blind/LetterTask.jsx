@@ -5,24 +5,16 @@ import LessonText from "../LessonText";
 import { StyledMove } from "../MovePlayer.styles";
 import { StyledRow } from "../Screen.styles";
 import { useThreeAppActions } from "../context";
-import {
-  ALL_LETTERS,
-  LETTERS,
-  START_LETTER,
-  isNewLoop,
-  isOfStartCorner,
-  readLetters,
-} from "../lessons/blindLetters";
+import { ALL_LETTERS, LETTER_SETS } from "../lessons/blindLetters";
 import { viewPlaces } from "../lessons/questions";
 import { ui } from "../lessons/words";
+import { getBlindWords } from "./blindWords";
 import {
   StyledLetterKeys,
   StyledWritten,
   StyledWrittenRow,
 } from "./Blind.styles";
 import { checkAnswer } from "./checkAnswer";
-
-const KEYS = ALL_LETTERS.filter((letter) => !isOfStartCorner(letter));
 
 const inPairs = (items) =>
   items.flatMap((item, index) =>
@@ -53,27 +45,28 @@ const Written = ({ letters, isOpen, markOf }) => {
   );
 };
 
-// Shows the letter that the learner has to read now, and lights up its corner.
-const useGuide = ({ isOn, cube, letter }) => {
+// Shows the letter that the learner has to read now, and lights up its piece.
+const useGuide = ({ isOn, letterSet, cube, letter }) => {
   const threeAppActions = useThreeAppActions();
   useEffect(() => {
     if (!isOn) return;
-    const { place, face } = LETTERS[letter];
+    const { place, face } = letterSet.LETTERS[letter];
     const piece = viewPlaces(cube).find((other) => other.place === place);
     threeAppActions.setMarks({ [piece.id]: "asked" });
-    const sticker = readLetters(cube)[letter];
+    const sticker = letterSet.readLetters(cube)[letter];
     threeAppActions.setLetters({ [sticker]: sticker });
     threeAppActions.setSide(face, { isAgain: true });
     return () => {
       threeAppActions.setMarks({});
       threeAppActions.setLetters({});
     };
-  }, [threeAppActions, isOn, cube, letter]);
+  }, [threeAppActions, isOn, letterSet, cube, letter]);
 };
 
 // What the learner has to do now, or what was wrong.
 const getMessage = ({
   words,
+  letterSet: { START_LETTER, isNewLoop },
   task,
   stage,
   letters,
@@ -109,14 +102,14 @@ const getMessage = ({
   if (isNewLoop(state)) return isWrong ? words.alreadyRight : words.newLoop;
   const place = letters.at(-1) ?? START_LETTER;
   if (isWrong) return isGuided ? words.readAgain : words.notThere(place);
-  return letters.length > 0 ? words.next(place) : words.first;
+  return letters.length > 0 ? words.next(place) : words.first(place);
 };
 
 // Writing letters: along the cube, from memory with the cube covered, or only from memory.
 // It is made anew for each cube. onDone: all the letters are right, without help.
 // onWatch: to see how these letters solve the cube.
 const LetterTask = ({
-  step: { task, isGuided = false },
+  step,
   currentCase,
   cube,
   onDone,
@@ -124,14 +117,17 @@ const LetterTask = ({
   onWatch,
 }) => {
   const threeAppActions = useThreeAppActions();
-  const words = ui.blind;
+  const { task, isGuided = false, lesson } = step;
+  const { letterKind = "corners" } = lesson;
+  const letterSet = LETTER_SETS[letterKind];
+  const words = getBlindWords(letterKind);
   // While writing, there is no room for the words of the step, so they come first.
   const [stage, setStage] = useState("look");
   const [letters, setLetters] = useState([]);
   const [isWrong, setIsWrong] = useState(false);
   const [hadHelp, setHadHelp] = useState(false);
 
-  const check = (written) => checkAnswer(task, currentCase, cube, written);
+  const check = (written) => checkAnswer(step, currentCase, cube, written);
   const result = check(letters);
   const isAlong = task === "write";
   const isFinished = result.isDone && (isAlong || stage === "checked");
@@ -139,8 +135,9 @@ const LetterTask = ({
 
   useGuide({
     isOn: isGuided && isWriting,
+    letterSet,
     cube,
-    letter: letters.at(-1) ?? START_LETTER,
+    letter: letters.at(-1) ?? letterSet.START_LETTER,
   });
 
   const goTo = (next) => {
@@ -187,6 +184,7 @@ const LetterTask = ({
 
   const message = getMessage({
     words,
+    letterSet,
     task,
     stage,
     letters,
@@ -237,18 +235,21 @@ const LetterTask = ({
           role="group"
           dir="ltr"
           aria-label={words.keys}
+          data-columns={letterKind === "edges" ? 8 : 7}
           data-instead-of-words
         >
-          {KEYS.map((letter) => (
-            <StyledMove
-              key={letter}
-              type="button"
-              aria-label={words.key(letter)}
-              onClick={() => write(letter)}
-            >
-              {letter}
-            </StyledMove>
-          ))}
+          {ALL_LETTERS.filter((letter) => !letterSet.isOfStart(letter)).map(
+            (letter) => (
+              <StyledMove
+                key={letter}
+                type="button"
+                aria-label={words.key(letter)}
+                onClick={() => write(letter)}
+              >
+                {letter}
+              </StyledMove>
+            )
+          )}
         </StyledLetterKeys>
       )}
       <StyledRow>

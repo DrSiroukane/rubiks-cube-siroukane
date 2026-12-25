@@ -1,7 +1,7 @@
 // What the learner answered to the question of a step, and what lights up for it.
 import { useEffect, useState } from "react";
 import { useThreeAppActions } from "./context";
-import { LETTERS, findLetter } from "./lessons/blindLetters";
+import { LETTER_SETS, findLetter } from "./lessons/blindLetters";
 import { makeClock } from "./lessons/clock";
 import { findAnswers, isAnswer, viewPlaces } from "./lessons/questions";
 
@@ -13,9 +13,9 @@ const MAX_WRONG = 2;
 // The faces to look at, with those first that can be seen from the front.
 const FACES = [..."UFRLDB"];
 
-const findFaceToShow = ({ letter, move, sticker }, answers) =>
+const findFaceToShow = ({ letter, move, sticker, letterKind }, answers) =>
   letter ??
-  (sticker && LETTERS[sticker].face) ??
+  (sticker && LETTER_SETS[letterKind].LETTERS[sticker].face) ??
   move?.[0] ??
   FACES.find((face) => answers.some(({ place }) => place.includes(face)));
 

@@ -35,7 +35,12 @@ import {
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { USED_LETTERS, makeBlindCase } from "./blindCases.js";
-import { getLetterGroups, getLetterMoves, solveBlind } from "./blindSolver.js";
+import {
+  getLetterGroups,
+  getLetterMoves,
+  solveBlind,
+  solveBlindEdges,
+} from "./blindSolver.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
 import { solveYau } from "./yauSolver.js";
@@ -60,6 +65,7 @@ import { WINTER_PACKS, WINTER_TOP } from "./winterTop.js";
 import {
   ALL_STICKERS,
   CENTRES,
+  CENTRES_AND_EDGES,
   MIDDLE_EDGES,
   STAGES,
   WHITE_CORNERS,
@@ -101,6 +107,7 @@ import {
 //
 // showPauses tells the user how long they stopped between two moves.
 //
+// letterKind: whether the letters of a lesson are those of the corners or of the edges.
 // letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
@@ -234,7 +241,7 @@ export const PUZZLE_LEVELS = {
   3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
-  blind: [13, 14],
+  blind: [13, 14, 15],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -251,12 +258,14 @@ export const getPuzzle = ({ level }) =>
   PUZZLES.find((puzzle) => PUZZLE_LEVELS[puzzle].includes(level));
 
 // Blindfolded, the first lessons are only about corners.
-const BLIND_SIZE = 2;
+const BLIND_SIZES = { 13: 2, 14: 2, 15: 3 };
 
+export const getCubeSize = (lesson) =>
+  BLIND_SIZES[lesson.level] ?? getPuzzle(lesson);
+
+// The one that its first lesson has.
 export const getSizeOfPuzzle = (puzzle) =>
-  puzzle === "blind" ? BLIND_SIZE : puzzle;
-
-export const getCubeSize = (lesson) => getSizeOfPuzzle(getPuzzle(lesson));
+  getCubeSize({ level: PUZZLE_LEVELS[puzzle][0] });
 
 // Turned over, to mix up the bottom.
 const BELOW_DIAGONAL = `x2 ${SWAP_DIAGONAL_CORNERS} x2`;
@@ -972,7 +981,8 @@ const HUGE_YAU_LESSONS = [
   },
 ];
 
-const joinLetters = (letters) => letters.map(getLetterMoves).join(" ");
+const joinLetters = (letters, kind) =>
+  letters.map((letter) => getLetterMoves(letter, kind)).join(" ");
 
 const BLIND_LESSONS = [
   {
@@ -980,7 +990,11 @@ const BLIND_LESSONS = [
     level: 13,
     steps: [
       { id: "idea", tour: "around", setup: "R U' F2 R' U F'" },
-      { id: "watch", letters: "all", moves: ["C", "O"].map(getLetterMoves) },
+      {
+        id: "watch",
+        letters: "all",
+        moves: ["C", "O"].map((letter) => getLetterMoves(letter)),
+      },
       { id: "plan" },
     ],
   },
@@ -1073,7 +1087,7 @@ const BLIND_LESSONS = [
         goal: "blindCorners",
         letters: "all",
         hasSwap: true,
-        cases: USED_LETTERS.map(getLetterMoves),
+        cases: USED_LETTERS.corners.map((letter) => getLetterMoves(letter)),
       },
     ],
   },
@@ -1090,7 +1104,7 @@ const BLIND_LESSONS = [
       {
         id: "again",
         letters: "all",
-        moves: ["C", "O", "C"].map(getLetterMoves),
+        moves: ["C", "O", "C"].map((letter) => getLetterMoves(letter)),
       },
       {
         id: "twisted",
@@ -1129,6 +1143,134 @@ const BLIND_LESSONS = [
     ],
   },
 ];
+
+// One or two turns are enough for these.
+const EASY_EDGES = [..."DLRXFHJNPTUVW"];
+
+const makeEdgeGroups = (letter) => getLetterGroups(letter, "edges");
+
+const makeEdgeCases = (letters) =>
+  letters.map((letter) => getLetterMoves(letter, "edges"));
+
+// The corners stay grey, as the swap also moves two of them.
+const BLIND_EDGE_LESSONS = [
+  {
+    id: "blindEdgeNames",
+    steps: [
+      { id: "hold", tour: "around" },
+      { id: "sides", letters: "all", tour: "around" },
+      { id: "two", letters: "CIBM" },
+      {
+        id: "quiz",
+        questions: [
+          "edgeOnTop",
+          "edgeInFront",
+          "edgeRight",
+          "edgeLeft",
+          "edgeBack",
+          "edgeBelow",
+        ],
+      },
+    ],
+  },
+  {
+    id: "blindEdgeFollow",
+    steps: [
+      {
+        id: "chain",
+        letters: "all",
+        setup: invertAlgorithm(joinLetters(["J", "C", "O"], "edges")),
+      },
+      { id: "quiz", questions: ["edgeBelongs", "edgeBelongs", "edgeBelongs"] },
+      { id: "guided", task: "write", count: 3, isGuided: true },
+      { id: "colours", task: "write", count: 5 },
+      {
+        id: "flipped",
+        letters: "all",
+        setup: invertAlgorithm(joinLetters(["C", "I"], "edges")),
+      },
+      { id: "write", task: "write", minLoops: 2 },
+    ],
+  },
+  {
+    id: "blindEdgeSwap",
+    steps: [
+      {
+        id: "goal",
+        shown: ALL_STICKERS,
+        letters: "BD",
+        setup: invertAlgorithm(SWAP_RIGHT_CORNERS),
+      },
+      {
+        id: "moves",
+        shown: ALL_STICKERS,
+        letters: "BD",
+        moves: ["R U R' U'", "R' F R2", "U' R' U'", "R U R' F'"],
+      },
+      {
+        id: "memory",
+        goal: "blindEdges",
+        isMemory: true,
+        cases: [SWAP_RIGHT_CORNERS],
+      },
+    ],
+  },
+  {
+    id: "blindEdges",
+    steps: [
+      { id: "left", letters: "BDL", moves: makeEdgeGroups("L") },
+      { id: "lower", letters: "BDJ", moves: makeEdgeGroups("J") },
+      { id: "bottom", letters: "BDV", moves: makeEdgeGroups("V") },
+      {
+        id: "easy",
+        goal: "blindEdges",
+        letters: "all",
+        hasSwap: true,
+        cases: makeEdgeCases(EASY_EDGES),
+      },
+      { id: "far", letters: "BDI", moves: makeEdgeGroups("I") },
+      { id: "change", letters: "BDE", moves: makeEdgeGroups("E") },
+      {
+        id: "rule",
+        letters: "BD",
+        focus: [],
+        isDemo: true,
+        end: "L l D d",
+        moves: ["L", "l", "D", "d"],
+      },
+      {
+        id: "practice",
+        goal: "blindEdges",
+        letters: "all",
+        hasSwap: true,
+        cases: makeEdgeCases(USED_LETTERS.edges),
+      },
+    ],
+  },
+  {
+    id: "blindEdgeSolve",
+    steps: [
+      { id: "twelve", task: "remember", count: 12 },
+      { id: "short", task: "blind", count: 6 },
+      { id: "full", task: "blind" },
+      {
+        id: "turns",
+        goal: "blindEdges",
+        mixedStage: "blindEdges",
+        count: 4,
+        hasCover: true,
+        hasSwap: true,
+      },
+      { id: "real", tour: "around" },
+    ],
+  },
+].map((lesson) => ({
+  ...lesson,
+  level: 15,
+  letterKind: "edges",
+  solve: solveBlindEdges,
+  steps: lesson.steps.map((step) => ({ shown: CENTRES_AND_EDGES, ...step })),
+}));
 
 export const LESSONS = [
   {
@@ -1791,6 +1933,7 @@ export const LESSONS = [
   ...HUGE_LESSONS,
   ...HUGE_YAU_LESSONS,
   ...BLIND_LESSONS,
+  ...BLIND_EDGE_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -1816,6 +1959,9 @@ const LESSONS_WITH_MIDDLE = [
   "solveFully",
   "solveWithCorners",
   "winterSolve",
+  // With the two lower or the two left layers together.
+  "blindEdges",
+  "blindEdgeSolve",
   ...Object.keys(TOP_PACKS).slice(
     Object.values(TOP_PACKS).findIndex((pack) =>
       Object.values(pack).flat().join().includes("M")

@@ -20,8 +20,8 @@ export const blindUi = {
   start: "Écrire les lettres",
   hide: "Cacher les lettres",
 
-  first:
-    "Regarde l'autocollant à la place {A}. Où doit-il aller ? Écris cette lettre.",
+  first: (place) =>
+    `Regarde l'autocollant à la place {${place}}. Où doit-il aller ? Écris cette lettre.`,
   next: (place) =>
     `C'est ça. Regarde maintenant l'autocollant à la place {${place}}. Où doit-il aller, lui ?`,
   notThere: (place) =>
@@ -55,13 +55,34 @@ export const blindUi = {
 
   lookAndTurn:
     "Retiens tes lettres. Puis couvre le cube, et tourne-le sans le voir.",
+
+  edges: {
+    mapText:
+      "Chaque côté commence au milieu de son haut et tourne comme une horloge. Le jaune est en haut et le vert est devant.",
+    notThere: (place) =>
+      `Pas là. La couleur de l'autocollant en {${place}} est le côté où il doit aller. L'autre couleur de son arête te dit l'endroit.`,
+    readAgain: "Pas celle-là. Lis la lettre sur l'arête qui s'allume.",
+    newLoop:
+      "L'arête de départ est ici, mais d'autres arêtes sont encore fausses. Écris une lettre de n'importe quelle arête fausse.",
+    alreadyRight:
+      "Cette arête est déjà bonne. Choisis-en une qui est encore fausse.",
+    allRight: "Tout est juste ! Avec ces lettres, les arêtes sont résolues.",
+    solved: "Tu as réussi ! Avec tes lettres, les arêtes sont résolues.",
+    wrongLoop: (number) =>
+      `La lettre ${number} n'est pas juste. L'arête de départ était chez elle à ce moment, il fallait donc une lettre d'une arête fausse.`,
+    tooMany: (number) =>
+      `Les arêtes étaient déjà résolues avant la lettre ${number}. Enlève ce qui vient après.`,
+    watch: "Voir les arêtes se résoudre",
+  },
 };
 
 export const blindExplanations = {
-  blindLetter: ({ letter, moves, move, isFirst }) =>
+  holdForLetters: () =>
+    "Retourne d'abord tout le cube, avec le jaune en haut et le vert devant. Les lettres ne vont que si tu le tiens comme ça.",
+  blindLetter: ({ kind, letter, moves, move, isFirst }) =>
     [
       isFirst
-        ? "Le coin de départ est chez lui, donc cette lettre commence une nouvelle boucle."
+        ? `${kind === "edges" ? "L'arête de départ est chez elle" : "Le coin de départ est chez lui"}, donc cette lettre commence une nouvelle boucle.`
         : "",
       moves
         ? `{${letter}} : \`${moves}\` amène cette place au point d'échange. Puis vient l'échange, et \`${move}\` revient en arrière.`
@@ -85,6 +106,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `C'est ça ! Il va à la place {${letter}}.`,
     wrong:
       "Pas là. La couleur de l'autocollant est le côté où il doit aller. Les deux autres couleurs te disent dans quel angle de ce côté.",
+  },
+  edgeLetter: {
+    ask: ({ letter }) =>
+      `Touche l'autocollant d'arête {${letter}}. Si tu ne le vois pas, fais glisser le cube.`,
+    right: ({ letter }) => `C'est ça ! C'est bien {${letter}}.`,
+    wrong:
+      "Pas celui-là. Tu vois maintenant quelle lettre c'est. Chaque côté commence au milieu de son haut et tourne comme une horloge.",
+  },
+  edgeBelongs: {
+    ask: ({ piece }) =>
+      `L'arête ${nameColours(piece)} s'allume. Regarde son autocollant avec le {?}. Touche la place où cet autocollant doit aller.`,
+    right: ({ letter }) => `C'est ça ! Il va à la place {${letter}}.`,
+    wrong:
+      "Pas là. Trouve le centre de la couleur de l'autocollant : c'est le côté. La place est près du centre de l'autre couleur.",
   },
 });
 
@@ -382,6 +417,245 @@ export const blindLessons = {
           "Suis les lettres et répète tes mots deux fois dans ta tête. Puis ferme les yeux et commence. Va lentement : personne ne compte les secondes.",
           "Ça n'a pas marché ? Ça arrive à tout le monde. Le plus souvent, c'est un tour qui n'est pas revenu en arrière. Refais la même chose les yeux ouverts, lettre par lettre, et tu le trouveras.",
           "Une autre couleur dans ce coin n'est pas un problème non plus. Ce qui compte, c'est de toujours tenir ton cube de la même façon.",
+        ],
+      },
+    },
+  },
+  blindEdgeNames: {
+    title: "Des lettres pour les arêtes",
+    steps: {
+      hold: {
+        title: "Maintenant, un 3x3",
+        text: [
+          "Un 3x3 a des coins, que tu connais du 2x2, et aussi des arêtes. À ce niveau, tu ne résous que les arêtes, c'est pourquoi les coins sont gris.",
+          "Tiens-le avec le centre jaune en haut et le vert devant. Les centres ne bougent jamais, ils te disent donc toujours où va une couleur.",
+        ],
+      },
+      sides: {
+        title: "Les mêmes lettres",
+        text: [
+          "Les arêtes ont aussi les lettres {A} à {X}. Les côtés viennent dans le même ordre : le haut, la gauche, le devant, la droite, le derrière, le bas.",
+          "Seul le début change : commence par l'arête au milieu du haut de chaque côté, et tourne comme une horloge. Sur le dessus, {A} est derrière, {B} à droite, {C} devant et {D} à gauche.",
+        ],
+      },
+      two: {
+        title: "Deux lettres sur chaque arête",
+        text: [
+          "Une arête a deux autocollants, donc deux lettres. L'arête du haut, devant, a {C} et {I}. Celle du haut, à droite, a {B} et {M}.",
+          "Un coin et une arête peuvent avoir la même lettre. Ce n'est pas un problème, car tu les résous les uns après les autres.",
+        ],
+      },
+      quiz: {
+        title: "Tu trouves la lettre ?",
+        text: [
+          "Les lettres sont cachées. Réponds en touchant une arête, et fais glisser le cube pour voir les autres côtés.",
+        ],
+      },
+    },
+  },
+  blindEdgeFollow: {
+    title: "Suivre les arêtes",
+    steps: {
+      chain: {
+        title: "Le départ est B",
+        text: [
+          "Pour les arêtes, tu commences à la place {B}, en haut à droite. L'autocollant qui est là doit aller à la place {J}. C'est ta première lettre.",
+          "Va à cet endroit, devant à droite. L'autocollant qui s'y trouve doit aller en {C}. Et celui qui est en {C} doit aller en {O}, sur le côté droit, en bas.",
+          "En {O}, tu trouves un autocollant de l'arête de départ, qui a {B} et {M}. Tu t'arrêtes donc. Les lettres sont {J}, {C}, {O}.",
+        ],
+      },
+      quiz: {
+        title: "Où est sa place ?",
+        text: [
+          "C'est plus facile qu'avec les coins. La couleur de l'autocollant te dit le côté, et l'autre couleur de l'arête te dit l'endroit.",
+        ],
+      },
+      guided: {
+        title: "Écris-les toi-même",
+        text: [
+          "Une arête s'allume, et un de ses autocollants a sa lettre. Écris-la. Puis la lumière va à la place de cette lettre.",
+          "{B} et {M} ne sont pas sur les touches, car elles sont à l'arête de départ.",
+        ],
+      },
+      colours: {
+        title: "Sans les lettres",
+        text: [
+          "Maintenant, seules les couleurs t'aident. Commence encore à la place {B}.",
+        ],
+      },
+      flipped: {
+        title: "À la bonne place, mais retournée",
+        text: [
+          "Une arête peut être à sa place finale avec ses deux couleurs inversées. L'arête du haut, devant, est comme ça ici, et l'arête de départ aussi.",
+          "Tu connais ça des coins mal tournés : c'est une boucle de deux lettres. Écris une lettre de l'arête retournée, par exemple {C}. L'autocollant qui s'y trouve doit aller en {I}. Les lettres sont donc {C}, {I}.",
+        ],
+      },
+      write: {
+        title: "Entraînement : plus d'une boucle",
+        text: [
+          "Ici, tu reviens trop tôt à l'arête de départ. Écris alors une lettre de n'importe quelle arête fausse, et continue jusqu'à ce qu'elles soient toutes bonnes. Sur un 3x3, ça arrive souvent.",
+        ],
+      },
+    },
+  },
+  blindEdgeSwap: {
+    title: "L'échange des arêtes",
+    steps: {
+      goal: {
+        title: "Deux arêtes changent de place",
+        text: [
+          "Les arêtes ont leur propre échange. Il échange l'autocollant en {B} avec celui en {D}. {B} est donc le départ, et {D}, en haut à gauche, est le point d'échange.",
+          "Il échange aussi les deux coins du haut, à droite. Ce n'est pas grave : la lettre suivante les échange de nouveau. C'est pour ça que les coins sont gris dans les exercices, et que seules les arêtes comptent.",
+        ],
+      },
+      moves: {
+        title: "Les mouvements de l'échange",
+        text: [
+          "Tu les connais peut-être déjà : au niveau 2 du 3x3, cet algorithme échange les deux derniers coins. Les cubeurs l'appellent T perm.",
+          "Apprends-le en quatre parties, et fais-le aussi lentement plusieurs fois sur un vrai cube.",
+        ],
+        notes: [
+          "`R U R' U'` : la main droite, que tu connais.",
+          "`R' F R2` : le devant tourne une fois, entre deux tours du côté droit.",
+          "`U' R' U'` : le côté droit tourne une fois, entre deux tours du haut.",
+          "`R U R' F'` : ça commence comme la main droite et finit avec le devant.",
+        ],
+      },
+      memory: {
+        title: "De mémoire : l'échange",
+        text: [
+          "Tu le feras beaucoup de fois les yeux fermés. Alors fais-le maintenant sans lire les mouvements. Bloqué ? L'ampoule montre le suivant.",
+        ],
+      },
+    },
+  },
+  blindEdges: {
+    title: "Une lettre, une arête",
+    steps: {
+      left: {
+        title: "Sur le côté gauche",
+        text: [
+          "Ça marche comme avec les coins : amène la place de ta lettre au point d'échange, fais l'échange, et reviens.",
+          "Trois lettres n'ont besoin que du côté gauche : {L} demande `L'`, {R} demande `L`, et {X} demande `L2`. Et {D} y est déjà.",
+        ],
+        notes: [
+          "`L'` amène la place {L} au point d'échange.",
+          "L'échange y met la bonne arête.",
+          "`L` revient en arrière, et cette arête est résolue.",
+        ],
+      },
+      lower: {
+        title: "À l'étage du milieu",
+        text: [
+          "Voici {J}, devant à droite. Tourne les deux étages du bas ensemble, jusqu'à ce que l'arête soit sur le côté gauche. C'est `d2`. Puis `L` la fait monter.",
+          "{F}, {H}, {J}, {N}, {P} et {T} marchent toutes comme ça. D'abord `d`, `d'` ou `d2`, puis `L` ou `L'`.",
+        ],
+        notes: [
+          "`d2` et `L` amènent la place {J} au point d'échange.",
+          "L'échange, comme toujours.",
+          "`L'` et `d2` remettent tout en place.",
+        ],
+      },
+      bottom: {
+        title: "Tout en bas",
+        text: [
+          "Voici {V}. Tourne le bas jusqu'à ce que l'arête soit en bas à gauche, à la place {X}. Puis `L2` la fait monter.",
+          "{U} et {W} marchent de la même façon : `D' L2` et `D L2`.",
+        ],
+        notes: [
+          "`D2` et `L2` amènent la place {V} au point d'échange.",
+          "L'échange, comme toujours.",
+          "`L2` et `D2` remettent tout en place.",
+        ],
+      },
+      easy: {
+        title: "Entraînement : une lettre facile",
+        text: [
+          "Lis la lettre de l'autocollant qui est à la place {B}. Amène cette place en {D}, fais l'échange, et reviens.",
+          "Le bouton en dessous fait tout l'échange pour toi. Les touches ont aussi les tours de deux étages, comme `d`.",
+        ],
+      },
+      far: {
+        title: "Entre la gauche et la droite",
+        text: [
+          "Voici {I}. Le côté gauche ne peut pas l'atteindre. Mais `l` tourne ensemble le côté gauche et la couche d'à côté, et amène {I} à la place {U}. Tu connais la suite : `D' L2`.",
+          "{A}, {C}, {I}, {K}, {Q} et {S} marchent comme ça : d'abord `l`, `l'` ou `l2`, jusqu'à ce que l'autocollant soit en bas, puis comme avant.",
+        ],
+        notes: [
+          "`l` amène {I} en bas, et `D' L2` l'amène au point d'échange.",
+          "L'échange, comme toujours.",
+          "`L2 D l'` remet tout en place.",
+        ],
+      },
+      change: {
+        title: "Trois qui demandent un tour de plus",
+        text: [
+          "Voici {E}. Elle est déjà sur l'arête du point d'échange, mais sur son autre autocollant. Un tour la change en une lettre que tu connais : `L'` amène {E} à la place {H}. Fais ensuite comme pour {H}.",
+          "De la même façon, `L'` amène {G} à la place {F}, et `D'` amène {O} à la place {K}.",
+        ],
+        notes: [
+          "`L'` en fait un {H}, et `d L'` est ce que tu fais pour {H}.",
+          "L'échange, comme toujours.",
+          "`L d' L` remet tout en place.",
+        ],
+      },
+      rule: {
+        title: "Seulement la gauche et le bas",
+        text: [
+          "Pour l'aller, utilise seulement `L`, `l`, `D` et `d`. Ils ne bougent jamais l'arête de départ en {B}, ni les deux coins à côté d'elle.",
+          "Tu n'as donc pas de liste à apprendre. Regarde ta lettre, et cherche comment elle arrive en {D}. Si tu oublies de revenir, tout ce qui suit est faux, alors dis-le dans ta tête : aller, échanger, revenir.",
+        ],
+        notes: [
+          "`L` ne bouge pas {B}.",
+          "`l` ne le bouge pas non plus.",
+          "`D` non plus.",
+          "Et `d` non plus.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : n'importe quelle lettre",
+        text: [
+          "Maintenant, ça peut être n'importe quelle lettre. Si elle est difficile, change-la d'abord en une lettre que tu connais.",
+        ],
+      },
+    },
+  },
+  blindEdgeSolve: {
+    title: "Toutes les arêtes sans regarder",
+    steps: {
+      twelve: {
+        title: "Entraînement : douze lettres",
+        text: [
+          "Les arêtes d'un 3x3 demandent environ 12 lettres. Ça paraît beaucoup, mais ce ne sont que six mots, et deux petites histoires de trois mots.",
+          "Regarde les lettres aussi longtemps que tu veux. Puis cache-les, et écris-les de mémoire.",
+        ],
+      },
+      short: {
+        title: "Un court : six lettres",
+        text: [
+          "Suis les lettres, retiens-les, et couvre le cube. Puis écris-les de mémoire, et vois si les arêtes sont résolues.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, les arêtes sont mélangées n'importe comment. Pense à l'arête de départ : si tu y reviens trop tôt, recommence avec une lettre d'une arête fausse.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les quatre lettres, couvre le cube, et fais toi-même les tours de chaque lettre. Quand les arêtes sont résolues, les couleurs reviennent.",
+          "Aller, échanger, revenir. Après chaque lettre, pense seulement à la suivante.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "Mélange ton cube. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les lettres des arêtes, et répète tes mots deux fois dans ta tête.",
+          "Puis ferme les yeux, et résous lettre par lettre. Fais une petite pause après chaque mot, pour ne pas perdre le fil.",
+          "Ouvre les yeux : chaque arête va maintenant avec les centres. Les coins sont encore mélangés, et c'est normal.",
+          "Ça n'a pas marché ? Refais la même chose les yeux ouverts, et regarde les arêtes après chaque lettre : il doit y en avoir une bonne de plus.",
         ],
       },
     },

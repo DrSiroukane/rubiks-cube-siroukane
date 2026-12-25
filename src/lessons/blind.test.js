@@ -1,27 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { invertAlgorithm, isMiniSolved, makeCube } from "../logic/moves3x3.js";
-import { CORNER_SWAP } from "./algorithms.js";
-import {
-  ALL_LETTERS,
-  LETTERS,
-  checkLetters,
-  findLetter,
-  findLetters,
-  findNextLetters,
-  getCornerLetters,
-  getLettersOfSide,
-  isAllRight,
-  isOfStartCorner,
-  readLetters,
-  swapWith,
-} from "./blindLetters.js";
+import { CORNER_SWAP, SWAP_RIGHT_CORNERS } from "./algorithms.js";
+import { ALL_LETTERS, LETTER_SETS, findLetter } from "./blindLetters.js";
 import { STEPS, makeCase } from "./lessons.js";
 import {
-  LETTER_TURNS,
+  BLIND_WAYS,
   getLetterGroups,
   getLetterMoves,
   solveBlind,
+  solveBlindEdges,
 } from "./blindSolver.js";
+import { getStage, isStageReached } from "./stages.js";
+
+const {
+  LETTERS,
+  checkLetters,
+  findLetters,
+  findNextLetters,
+  getPieceLetters: getCornerLetters,
+  getLettersOfSide,
+  isAllRight,
+  isOfStart: isOfStartCorner,
+  readLetters,
+  swapWith,
+} = LETTER_SETS.corners;
+const LETTER_TURNS = BLIND_WAYS.corners.turns;
+const { edges } = LETTER_SETS;
 
 const FACE_MOVES = ["R", "R'", "R2", "U", "U'", "U2", "F", "F'", "F2"];
 const OTHER_MOVES = ["L", "D'", "B2", "y", "x'"];
@@ -59,7 +63,7 @@ describe("the letters of the corners", () => {
       expect(new Set(corner).size).toBe(3);
       for (const other of corner) expect(LETTERS[other].place).toBe(place);
     }
-    expect(findLetter("UF", "U")).toBe(undefined);
+    expect(findLetter("U", "U")).toBe(undefined);
   });
 
   it("are all at home on a solved cube", () => {
@@ -96,9 +100,38 @@ describe("the swap", () => {
 });
 
 describe("the exercises with letters", () => {
-  const tasks = STEPS.filter(({ task, count, lesson }) =>
+  const allTasks = STEPS.filter(({ task, count, lesson }) =>
     Boolean(task || (count && lesson.level > 12))
   );
+  const isOfEdges = ({ lesson }) => lesson.letterKind === "edges";
+  const tasks = allTasks.filter((step) => !isOfEdges(step));
+  const edgeTasks = allTasks.filter(isOfEdges);
+
+  it("start with mixed edges, which are not too many", () => {
+    const cubes = edgeTasks.filter(({ task }) => task !== "remember");
+    expect(cubes.length).toBeGreaterThan(4);
+    for (const step of cubes) {
+      for (let i = 0; i < 20; i++) {
+        const { setup, letters } = makeCase(step);
+        const state = edges.readLetters(makeCube(setup));
+        expect(edges.checkLetters(state, letters).isDone, step.key).toBe(true);
+        expect(letters.length).toBeGreaterThan(1);
+        expect(letters.length).toBeLessThanOrEqual(12);
+        if (step.count) {
+          expect(letters).toHaveLength(step.count);
+          expect(edges.findLetters(state)).toEqual(letters);
+        }
+        if (step.minLoops) {
+          const numLoops = letters.filter((_, index) =>
+            edges.isNewLoop(
+              edges.checkLetters(state, letters.slice(0, index)).state
+            )
+          ).length;
+          expect(numLoops).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
 
   it("start with a cube that is not solved, held in the right way", () => {
     expect(tasks.length).toBeGreaterThan(6);
@@ -135,6 +168,8 @@ describe("the exercises with letters", () => {
       expect(letters).toHaveLength(step.count);
       for (const letter of letters) expect(LETTER_TURNS[letter]).toBeDefined();
     }
+    const [twelve] = edgeTasks.filter(({ task }) => task === "remember");
+    expect(makeCase(twelve).letters).toHaveLength(12);
   });
 });
 
@@ -219,7 +254,7 @@ describe("following the letters", () => {
   it("accepts every other way that works", () => {
     // Two other corners are swapped, so it can begin with any of their stickers.
     const setup = invertAlgorithm(
-      ["C", "O", "C"].map(getLetterMoves).join(" ")
+      ["C", "O", "C"].map((letter) => getLetterMoves(letter)).join(" ")
     );
     const state = read(setup);
     expect(findNextLetters(state).sort().join("")).toBe("CJMOTW");
@@ -243,7 +278,9 @@ describe("following the letters", () => {
   });
 
   it("solves a twisted corner with two of its letters", () => {
-    const setup = invertAlgorithm(["C", "J"].map(getLetterMoves).join(" "));
+    const setup = invertAlgorithm(
+      ["C", "J"].map((letter) => getLetterMoves(letter)).join(" ")
+    );
     const state = read(setup);
     // Both corners are at home, and none of their stickers is right.
     expect(isOfStartCorner(state.A)).toBe(true);
@@ -251,5 +288,173 @@ describe("following the letters", () => {
     expect("CMJ").toContain(state.C);
     expect(checkLetters(state, ["C", "J"]).isDone).toBe(true);
     expect(checkLetters(state, ["C", "M"]).isDone).toBe(false);
+  });
+});
+
+describe("the edges", () => {
+  const readEdges = (algorithm) => edges.readLetters(makeCube(algorithm));
+  const TURNS = BLIND_WAYS.edges.turns;
+  const ALL_TURNS = [...FACE_MOVES, "L", "D'", "B2", "L2", "D", "B'"];
+  // Where the corners are, and how they are turned.
+  const readCorners = (algorithm) =>
+    LETTER_SETS.corners.readLetters(makeCube(algorithm));
+
+  it("have letters that go round each side like a clock", () => {
+    for (const face of "ULFRBD") {
+      const letters = edges.getLettersOfSide(face);
+      const state = readEdges(face);
+      letters.forEach((letter, index) =>
+        expect(state[letters[(index + 1) % 4]]).toBe(letter)
+      );
+    }
+    for (const letter of ALL_LETTERS) {
+      const { face, place } = edges.LETTERS[letter];
+      expect(findLetter(place, face)).toBe(letter);
+      const [own, other] = edges.getPieceLetters(letter);
+      expect(own).toBe(letter);
+      expect(edges.LETTERS[other].place).toBe(place);
+      expect(edges.LETTERS[other].face).not.toBe(face);
+    }
+  });
+
+  it.each(Object.keys(TURNS))("are solved one by one: %s", (letter) => {
+    const moves = getLetterMoves(letter, "edges");
+    expect(readEdges(moves)).toEqual(edges.swapWith(readEdges(""), letter));
+    expect(TURNS[letter]).toMatch(/^([LlDd]['2]?( |$)){0,4}$/);
+    // It always swaps the same two corners, so the next letter swaps them back.
+    expect(readCorners(moves)).toEqual(readCorners(SWAP_RIGHT_CORNERS));
+    expect(isMiniSolved(makeCube(moves))).toBe(false);
+    expect(isMiniSolved(makeCube(`${moves} ${moves}`))).toBe(true);
+    const setup = mix(ALL_TURNS);
+    expect(readEdges(`${setup} ${moves}`)).toEqual(
+      edges.swapWith(readEdges(setup), letter)
+    );
+  });
+
+  it("know the turns for every letter but those of the start edge", () => {
+    expect(Object.keys(TURNS)).toEqual(
+      ALL_LETTERS.filter((letter) => !"BM".includes(letter))
+    );
+  });
+
+  it("are all solved in the end, and need about 12 letters", () => {
+    let numLetters = 0;
+    for (let i = 0; i < 200; i++) {
+      const setup = mix(ALL_TURNS);
+      const parts = solveBlindEdges(makeCube(setup));
+      numLetters += parts.length;
+      const solution = parts.map(({ moves }) => moves).join(" ");
+      const cube = makeCube(`${setup} ${solution}`);
+      expect(isStageReached("blindEdges", cube), setup).toBe(true);
+    }
+    expect(Math.round(numLetters / 200)).toBeGreaterThanOrEqual(11);
+    expect(Math.round(numLetters / 200)).toBeLessThanOrEqual(13);
+  });
+
+  it("are held in the right way first, if the learner turned the whole cube", () => {
+    const setup = getLetterMoves("J", "edges");
+    for (const turns of ["y", "x2", "z y'", "l", "M", "d2 l'", "x y l"]) {
+      const cube = `${setup} ${turns}`;
+      const parts = solveBlindEdges(makeCube(cube));
+      expect(parts[0].note.id, turns).toBe("holdForLetters");
+      expect(parts[0].moves).toMatch(/^[xyz]['2]?( y['2]?)?$/);
+      expect(parts[1].note.id).toBe("blindLetter");
+      const solution = parts.map(({ moves }) => moves).join(" ");
+      expect(
+        isStageReached("blindEdges", makeCube(`${cube} ${solution}`)),
+        turns
+      ).toBe(true);
+    }
+    // There is nothing to solve here, so there is no need to turn it either.
+    expect(solveBlindEdges(makeCube("y"))).toEqual([]);
+    expect(solveBlindEdges(makeCube(setup))[0].note.id).toBe("blindLetter");
+  });
+
+  it("begin again more often than not", () => {
+    let numEarly = 0;
+    for (let i = 0; i < 200; i++) {
+      const notes = solveBlindEdges(makeCube(mix(ALL_TURNS)));
+      if (notes.some(({ note }) => note.isFirst)) numEarly++;
+    }
+    expect(numEarly).toBeGreaterThan(100);
+  });
+
+  const getStep = (key) => STEPS.find((other) => other.key === key);
+  const readStep = (key, numGroups = 0) => {
+    const { moves = [], ...step } = getStep(key);
+    const { setup } = makeCase({ moves: moves.length ? moves : null, ...step });
+    return readEdges(`${setup} ${moves.slice(0, numGroups).join(" ")}`);
+  };
+
+  it("are followed as the lessons say", () => {
+    const chain = readStep("blindEdgeFollow/chain");
+    expect([chain.B, chain.J, chain.C]).toEqual(["J", "C", "O"]);
+    expect("BM").toContain(chain.O);
+    expect(edges.findLetters(chain).join("")).toBe("JCO");
+
+    const flipped = readStep("blindEdgeFollow/flipped");
+    expect(edges.isNewLoop(flipped)).toBe(true);
+    expect([flipped.B, flipped.C]).toEqual(["M", "I"]);
+    const wrong = ALL_LETTERS.filter((letter) => flipped[letter] !== letter);
+    expect(wrong.join("")).toBe("BCIM");
+    expect(edges.checkLetters(flipped, ["C", "I"]).isDone).toBe(true);
+  });
+
+  it("change places as the lessons say", () => {
+    const swapped = readStep("blindEdgeSwap/goal");
+    expect([swapped.B, swapped.D]).toEqual(["D", "B"]);
+    for (const [id, letter] of Object.entries({
+      left: "L",
+      lower: "J",
+      bottom: "V",
+      far: "I",
+      change: "E",
+    })) {
+      const key = `blindEdges/${id}`;
+      expect(edges.findLetters(readStep(key)).join("")).toBe(letter);
+      expect(edges.isAllRight(readStep(key, 3)), key).toBe(true);
+    }
+    expect(edges.isAllRight(readStep("blindEdges/rule"))).toBe(true);
+  });
+
+  // Where the sticker goes that belongs at a letter.
+  const move = (letter, turn) =>
+    Object.entries(readEdges(turn)).find(
+      ([, sticker]) => sticker === letter
+    )[0];
+
+  it("turn hard letters into easy ones", () => {
+    const { C, A, I, K, Q, S, E, G, O, U, V, W, X } = TURNS;
+    expect([U, V, W, X]).toEqual(["D' L2", "D2 L2", "D L2", "L2"]);
+    expect([I, K, Q, S]).toEqual([`l ${U}`, `l ${W}`, `l' ${W}`, `l' ${U}`]);
+    expect([A, C]).toEqual([`l2 ${U}`, `l2 ${W}`]);
+    expect([E, G]).toEqual([`L' ${TURNS.H}`, `L' ${TURNS.F}`]);
+    expect(O).toBe(`D' ${K}`);
+    expect(move("I", "l")).toBe("U");
+    expect(move("E", "L'")).toBe("H");
+    expect(move("G", "L'")).toBe("F");
+    expect(move("O", "D'")).toBe("K");
+    expect(move("V", "D2")).toBe("X");
+    for (const letter of "FHJNPT") {
+      expect(TURNS[letter]).toMatch(/^d['2]? L'?$/);
+    }
+    expect([TURNS.L, TURNS.R, TURNS.D]).toEqual(["L'", "L", ""]);
+  });
+
+  it("start with the place at the start, which these turns never move", () => {
+    for (const turn of ["L", "l", "D", "d"]) {
+      expect(readEdges(turn)).toMatchObject({ B: "B", M: "M" });
+      // The two corners beside it.
+      expect(readCorners(turn)).toMatchObject({ B: "B", C: "C" });
+    }
+    expect(edges.LETTERS.B.place).toBe("UR");
+    expect(getStage("blindEdges").shown).not.toContain("UFR");
+  });
+
+  it("has the four parts of the swap", () => {
+    expect(getStep("blindEdgeSwap/moves").moves.join(" ")).toBe(
+      SWAP_RIGHT_CORNERS
+    );
+    expect(getLetterGroups("D", "edges")).toEqual([SWAP_RIGHT_CORNERS]);
   });
 });

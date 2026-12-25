@@ -49,11 +49,12 @@ describe("getMemoryTask", () => {
 
   it.each(
     STEPS.filter(({ isMemory }) => isMemory).flatMap(({ key, cases }) =>
-      cases.map((moves) => [key, moves])
+      cases.map((moves) => [key, moves, cases.length])
     )
-  )("%s has a name for %s, and all its moves in order", (_key, moves) => {
+  )("%s says what %s is, and has all its moves in order", (_, moves, count) => {
     const { id, parts } = getMemoryTask(moves);
-    expect(id).toBeTruthy();
+    // The title of the step has the name if there is only one.
+    if (count > 1) expect(id).toBeTruthy();
     expect(parts.flatMap(({ notations }) => notations)).toEqual(split(moves));
     parts.forEach(({ start, notations }) =>
       expect(split(moves).slice(start, start + notations.length)).toEqual(

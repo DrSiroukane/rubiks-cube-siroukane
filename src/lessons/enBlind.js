@@ -23,7 +23,8 @@ export const blindUi = {
   hide: "Hide the letters",
 
   // Along the cube.
-  first: "Look at the sticker at {A}. Where does it belong? Write that letter.",
+  first: (place) =>
+    `Look at the sticker at {${place}}. Where does it belong? Write that letter.`,
   next: (place) =>
     `Right. Now look at the sticker at {${place}}. Where does that one belong?`,
   notThere: (place) =>
@@ -57,13 +58,34 @@ export const blindUi = {
 
   lookAndTurn:
     "Remember your letters. Then cover the cube, and turn it without seeing it.",
+
+  // What is different for the edges.
+  edges: {
+    mapText:
+      "Each side starts at the middle of its top and goes round like a clock. Yellow is on top and green is in front.",
+    notThere: (place) =>
+      `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other colour of its edge tells you the place.`,
+    readAgain: "Not that one. Read the letter on the edge that lights up.",
+    newLoop:
+      "The start edge is here, but other edges are still wrong. Write a letter of any wrong edge.",
+    alreadyRight: "That edge is already right. Choose one that is still wrong.",
+    allRight: "All right! With these letters, the edges get solved.",
+    solved: "You did it! With your letters, the edges get solved.",
+    wrongLoop: (number) =>
+      `Letter ${number} is not right. The start edge was at home there, so a letter of a wrong edge had to come next.`,
+    tooMany: (number) =>
+      `The edges were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the edges get solved",
+  },
 };
 
 export const blindExplanations = {
-  blindLetter: ({ letter, moves, move, isFirst }) =>
+  holdForLetters: () =>
+    "Turn the whole cube back first, with yellow on top and green in front. The letters only fit when you hold it like that.",
+  blindLetter: ({ kind, letter, moves, move, isFirst }) =>
     [
       isFirst
-        ? "The start corner is at home, so this letter begins a new loop."
+        ? `The start ${kind === "edges" ? "edge" : "corner"} is at home, so this letter begins a new loop.`
         : "",
       moves
         ? `{${letter}}: \`${moves}\` brings that place to the swap spot. Then comes the swap, and \`${move}\` goes back.`
@@ -87,6 +109,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `Right! It belongs at {${letter}}.`,
     wrong:
       "Not there. The colour of the sticker is the side where it belongs. The other two colours tell you which corner of that side.",
+  },
+  edgeLetter: {
+    ask: ({ letter }) =>
+      `Tap the edge sticker {${letter}}. If you cannot see it, drag the cube.`,
+    right: ({ letter }) => `Right! That is {${letter}}.`,
+    wrong:
+      "Not that one. Now you see which letter it is. Each side starts at the middle of its top and goes round like a clock.",
+  },
+  edgeBelongs: {
+    ask: ({ piece }) =>
+      `The ${nameColours(piece)} edge lights up. Look at its sticker with the {?}. Tap the place where that sticker belongs.`,
+    right: ({ letter }) => `Right! It belongs at {${letter}}.`,
+    wrong:
+      "Not there. Find the centre with the colour of the sticker: that is the side. The place is next to the centre with the other colour.",
   },
 });
 
@@ -382,6 +418,243 @@ export const blindLessons = {
           "Follow the letters and say your words twice in your head. Then close your eyes and begin. Go slowly: nobody is counting the seconds.",
           "Did it go wrong? That happens to everyone. Mostly it was a turn that did not go back. Try the same with your eyes open, letter by letter, and you will find it.",
           "A different colour in that corner is no problem either. What matters is that you always hold your cube in the same way.",
+        ],
+      },
+    },
+  },
+  blindEdgeNames: {
+    title: "Letters for the edges",
+    steps: {
+      hold: {
+        title: "Now a 3x3",
+        text: [
+          "A 3x3 has corners, which you know from the 2x2, and also edges. In this level you solve only the edges, so the corners are grey.",
+          "Hold it with the yellow centre on top and the green one in front. The centres never move, so they always tell you where a colour belongs.",
+        ],
+      },
+      sides: {
+        title: "The same letters",
+        text: [
+          "The edges have the letters {A} to {X} too. The sides come in the same order: top, left, front, right, back, bottom.",
+          "Only the beginning is different: start at the edge in the middle of the top of each side, and go round like a clock. On top, {A} is at the back, {B} on the right, {C} in front and {D} on the left.",
+        ],
+      },
+      two: {
+        title: "Two letters on every edge",
+        text: [
+          "An edge has two stickers, so it has two letters. The edge on top in front has {C} and {I}. The one on top on the right has {B} and {M}.",
+          "A corner and an edge can have the same letter. That is no problem, as you solve them one after the other.",
+        ],
+      },
+      quiz: {
+        title: "Can you find the letter?",
+        text: [
+          "The letters are hidden. Answer by tapping an edge, and drag the cube to see the other sides.",
+        ],
+      },
+    },
+  },
+  blindEdgeFollow: {
+    title: "Follow the edges",
+    steps: {
+      chain: {
+        title: "The start is B",
+        text: [
+          "For the edges, you begin at {B}, on top on the right. The sticker there belongs at {J}. That is your first letter.",
+          "Go to that place, in front on the right. The sticker there belongs at {C}. And the one at {C} belongs at {O}, on the right side below.",
+          "At {O} you find a sticker of the start edge, which has {B} and {M}. So you stop. The letters are {J}, {C}, {O}.",
+        ],
+      },
+      quiz: {
+        title: "Where does it belong?",
+        text: [
+          "It is easier than with corners. The colour of the sticker tells you the side, and the other colour of the edge tells you the place.",
+        ],
+      },
+      guided: {
+        title: "Write them yourself",
+        text: [
+          "One edge lights up, and one of its stickers has its letter. Write it. Then the light goes to the place with that letter.",
+          "{B} and {M} are not on the keys, as they belong to the start edge.",
+        ],
+      },
+      colours: {
+        title: "Without letters",
+        text: ["Now only the colours help you. Begin at {B} again."],
+      },
+      flipped: {
+        title: "In the right place, but flipped",
+        text: [
+          "An edge can be in its final place with its two colours the wrong way round. The edge on top in front is like that here, and the start edge too.",
+          "You know this from the twisted corners: it is a loop with two letters. Write one letter of the flipped edge, such as {C}. The sticker there belongs at {I}. So the letters are {C}, {I}.",
+        ],
+      },
+      write: {
+        title: "Practise: more than one loop",
+        text: [
+          "Here you come back to the start edge too early. Then write a letter of any wrong edge, and go on until all of them are right. On a 3x3 that happens often.",
+        ],
+      },
+    },
+  },
+  blindEdgeSwap: {
+    title: "The swap for edges",
+    steps: {
+      goal: {
+        title: "Two edges change places",
+        text: [
+          "The edges have a swap of their own. It swaps the sticker at {B} with the one at {D}. So {B} is the start, and {D}, on top on the left, is the swap spot.",
+          "It also swaps the two corners on top on the right. Never mind: the next letter swaps them back. That is why the corners are grey in the exercises, and only the edges count.",
+        ],
+      },
+      moves: {
+        title: "The moves of the swap",
+        text: [
+          "Maybe you know them already: in Level 2 of the 3x3, this algorithm swaps the last two corners. Cubers call it the T perm.",
+          "Learn it in four parts, and make it slowly a few times on a real cube too.",
+        ],
+        notes: [
+          "`R U R' U'`: the right hand, which you know.",
+          "`R' F R2`: the front turns once, between two turns of the right side.",
+          "`U' R' U'`: the right side turns once, between two turns of the top.",
+          "`R U R' F'`: it begins like the right hand and ends with the front.",
+        ],
+      },
+      memory: {
+        title: "From memory: the swap",
+        text: [
+          "You will make it many times with your eyes closed, so make it now without reading the moves. Stuck? The light bulb shows the next one.",
+        ],
+      },
+    },
+  },
+  blindEdges: {
+    title: "One letter, one edge",
+    steps: {
+      left: {
+        title: "On the left side",
+        text: [
+          "It works as with the corners: bring the place of your letter to the swap spot, make the swap, and go back.",
+          "Three letters only need the left side: {L} needs `L'`, {R} needs `L`, and {X} needs `L2`. And {D} is already there.",
+        ],
+        notes: [
+          "`L'` brings the place of {L} to the swap spot.",
+          "The swap puts the right edge in.",
+          "`L` goes back, and that edge is solved.",
+        ],
+      },
+      lower: {
+        title: "In the middle layer",
+        text: [
+          "This is {J}, in front on the right. Turn the two lower layers together, until the edge is on the left side. That is `d2`. Then `L` brings it up.",
+          "{F}, {H}, {J}, {N}, {P} and {T} all work like this. First `d`, `d'` or `d2`, and then `L` or `L'`.",
+        ],
+        notes: [
+          "`d2` and `L` bring the place of {J} to the swap spot.",
+          "The swap, as always.",
+          "`L'` and `d2` take everything back.",
+        ],
+      },
+      bottom: {
+        title: "At the bottom",
+        text: [
+          "This is {V}. Turn the bottom until the edge is below on the left, which is the place of {X}. Then `L2` brings it up.",
+          "{U} and {W} work in the same way: `D' L2` and `D L2`.",
+        ],
+        notes: [
+          "`D2` and `L2` bring the place of {V} to the swap spot.",
+          "The swap, as always.",
+          "`L2` and `D2` take everything back.",
+        ],
+      },
+      easy: {
+        title: "Practise: one easy letter",
+        text: [
+          "Read the letter on the sticker in the place of {B}. Bring that place to {D}, make the swap, and go back.",
+          "The button below makes the whole swap for you. The keys also have the turns of two layers, like `d`.",
+        ],
+      },
+      far: {
+        title: "Between left and right",
+        text: [
+          "This is {I}. The left side cannot reach it. But `l` turns the left side and the layer beside it together, and takes {I} to the place of {U}. You know the rest: `D' L2`.",
+          "{A}, {C}, {I}, {K}, {Q} and {S} work like this: first `l`, `l'` or `l2`, until the sticker is at the bottom, and then as before.",
+        ],
+        notes: [
+          "`l` takes {I} to the bottom, and `D' L2` brings it to the swap spot.",
+          "The swap, as always.",
+          "`L2 D l'` takes everything back.",
+        ],
+      },
+      change: {
+        title: "Three that need one turn more",
+        text: [
+          "This is {E}. It is already on the edge of the swap spot, but on its other sticker. One turn changes it into a letter that you know: `L'` takes {E} to the place of {H}. Then do what you do for {H}.",
+          "In the same way, `L'` takes {G} to the place of {F}, and `D'` takes {O} to the place of {K}.",
+        ],
+        notes: [
+          "`L'` makes it an {H}, and `d L'` is what you do for {H}.",
+          "The swap, as always.",
+          "`L d' L` takes everything back.",
+        ],
+      },
+      rule: {
+        title: "Only left and bottom",
+        text: [
+          "To go there, use only `L`, `l`, `D` and `d`. They never move the start edge at {B}, or the two corners beside it.",
+          "So there is no list to learn. Look at your letter, and find out how it gets to {D}. If you forget to go back, everything after it is wrong, so say it in your head: there, swap, back.",
+        ],
+        notes: [
+          "`L` does not move {B}.",
+          "`l` does not move it either.",
+          "`D` does not.",
+          "And `d` does not.",
+        ],
+      },
+      practice: {
+        title: "Practise: any letter",
+        text: [
+          "Now it can be any letter. If it is a hard one, first change it into one that you know.",
+        ],
+      },
+    },
+  },
+  blindEdgeSolve: {
+    title: "All edges without looking",
+    steps: {
+      twelve: {
+        title: "Practise: twelve letters",
+        text: [
+          "The edges of a 3x3 need about 12 letters. That sounds like a lot, but it is only six words, and two short stories of three words.",
+          "Look at the letters as long as you like. Then hide them, and write them from memory.",
+        ],
+      },
+      short: {
+        title: "A short one: six letters",
+        text: [
+          "Follow the letters, remember them, and cover the cube. Then write them from memory, and see if the edges get solved.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now the edges are mixed in any way. Think of the start edge: if you come back to it too early, begin again with a letter of a wrong edge.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the four letters, cover the cube, and make the turns for each letter yourself. When the edges are solved, the colours come back.",
+          "There, swap, back. After each letter, think only of the next one.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Mix your cube. Hold it with yellow on top and green in front until the end. Follow the letters of the edges, and say your words twice in your head.",
+          "Then close your eyes, and solve letter by letter. Take a short break after each word, so that you do not lose your place.",
+          "Open your eyes: every edge now fits the centres. The corners are still mixed, and that is right.",
+          "Did it go wrong? Try the same with your eyes open, and look at the edges after each letter: one more has to be right.",
         ],
       },
     },

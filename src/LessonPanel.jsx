@@ -39,6 +39,7 @@ import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
   LESSONS,
   PUZZLE_LEVELS,
+  getCubeSize,
   getPuzzleSteps,
   getStageLayers,
   isExercise,
@@ -53,9 +54,8 @@ import {
   findLookPositions,
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
-import { CORNER_SWAP } from "./lessons/algorithms";
 import { ALL_LETTERS } from "./lessons/blindLetters";
-import { solveBlind } from "./lessons/blindSolver";
+import { BLIND_WAYS } from "./lessons/blindSolver";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
@@ -229,6 +229,9 @@ const StageList = ({ cube, stages }) => {
 // Where beginners still have to get used to how the cube is held.
 const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
 
+// The turns that lead to the swap spot, and those of the swap.
+const BLIND_EDGE_LAYERS = "UDLRFBldMy";
+
 // The buttons of the furthest stage that this cube got to, up to the goal. The
 // centres come apart in the middle of many algorithms, and then the buttons must
 // not change.
@@ -265,6 +268,8 @@ const LessonPanel = ({ puzzle, onBack }) => {
 
   const step = steps[stepIndex];
   const { lesson } = step;
+  const { letterKind } = lesson;
+  const cubeSize = getCubeSize(lesson);
   const text = lessonTexts[lesson.id].steps[step.id];
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMovesToWatch = Boolean(step.moves) || isShowingMoves;
@@ -293,6 +298,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
   useEffect(() => {
     threeAppActions.showCase({
       id: view,
+      cubeSize,
       setup: currentCase.setup,
       moves: isYourTurn ? "" : currentCase.solution,
       parts: isYourTurn ? [] : currentCase.parts,
@@ -307,8 +313,19 @@ const LessonPanel = ({ puzzle, onBack }) => {
       canTap: Boolean(question),
       clock: getClockOfStep(step, question),
       letters: getLettersOfStep(step),
+      letterKind,
     });
-  }, [threeAppActions, view, currentCase, isYourTurn, step, tour, question]);
+  }, [
+    threeAppActions,
+    view,
+    currentCase,
+    isYourTurn,
+    step,
+    tour,
+    question,
+    cubeSize,
+    letterKind,
+  ]);
 
   const isCovered = isYourTurn && coveredView === view && !isDone;
   useEffect(() => {
@@ -349,7 +366,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
     playerState,
   });
   usePieceFocus({
-    cubeSize: settings.cubeSize,
+    cubeSize,
     playerState,
     view,
     step,
@@ -398,7 +415,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
 
   // How the letters that the learner wrote solve the cube.
   const watchLetters = (letters) => {
-    const parts = solveBlind(playerState.cube, undefined, letters);
+    const parts = lesson.solve(playerState.cube, undefined, letters);
     const solution = parts.map(({ moves }) => moves).join(" ");
     setView({
       ...view,
@@ -408,7 +425,9 @@ const LessonPanel = ({ puzzle, onBack }) => {
   };
 
   const makeSwap = () =>
-    CORNER_SWAP.split(" ").forEach((move) => threeAppActions.turn(move));
+    BLIND_WAYS[letterKind ?? "corners"].swap
+      .split(" ")
+      .forEach((move) => threeAppActions.turn(move));
 
   // A random cube has no moves of its own, so solve it from where the user is.
   const showMoves = () =>
@@ -452,7 +471,9 @@ const LessonPanel = ({ puzzle, onBack }) => {
         onBack={onBack}
         actions={
           <>
-            {BLIND_LEVELS.includes(lesson.level) && <LetterMap />}
+            {BLIND_LEVELS.includes(lesson.level) && (
+              <LetterMap letterKind={letterKind} />
+            )}
             {isYourTurn
               ? canFocus(step) &&
                 !step.hasCover && (
@@ -484,7 +505,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
       </TopBar>
       <PracticeTurnMode
         key={lesson.id}
-        cubeSize={settings.cubeSize}
+        cubeSize={cubeSize}
         startMode={needsMiddle(lesson) ? "layers" : "faces"}
         // Before the first letters, there is enough to learn.
         canChoose={isYourTurn && !lesson.hidesLetters}
@@ -597,7 +618,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
               )}
               {isYourTurn &&
                 keys.isOpen &&
-                (settings.cubeSize > 3 ? (
+                (cubeSize > 3 ? (
                   <BigTurnButtons
                     isNarrow
                     turnMode={settings.turnMode}
@@ -608,8 +629,11 @@ const LessonPanel = ({ puzzle, onBack }) => {
                   <TurnButtons
                     isNarrow
                     turnMode={settings.turnMode}
-                    cubeSize={settings.cubeSize}
+                    cubeSize={cubeSize}
                     hasFastLayers={lesson.level >= 2}
+                    layers={
+                      letterKind === "edges" ? BLIND_EDGE_LAYERS : undefined
+                    }
                   />
                 ))}
               {isYourTurn && step.hasSwap && (

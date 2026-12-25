@@ -1,5 +1,9 @@
 import { Fragment } from "react";
-import { StyledLetter, StyledPartOfText } from "./LessonPanel.styles";
+import {
+  StyledLetter,
+  StyledLetterAndSign,
+  StyledPartOfText,
+} from "./LessonPanel.styles";
 import { splitAlgorithm } from "./lessons/algorithmParts";
 import { markParagraphs, markWords } from "./lessons/markWords";
 import { marks } from "./lessons/words";
@@ -26,6 +30,10 @@ const Moves = ({ children }) => {
   });
 };
 
+// A comma or a full stop after a letter stays on the line of that letter.
+const SIGN_AT_START = /^[\u00a0\u202f]?[.,:;!?)،؛؟]/;
+const getSign = (part) => part?.text.match(SIGN_AT_START)?.[0] ?? "";
+
 const MarkedWords = ({ parts }) =>
   parts.map(({ text, isMoves, isLetter, colour, isKeyWord }, index) => {
     if (isMoves) {
@@ -35,7 +43,14 @@ const MarkedWords = ({ parts }) =>
         </code>
       );
     }
-    if (isLetter) return <StyledLetter key={index}>{text}</StyledLetter>;
+    if (isLetter) {
+      return (
+        <StyledLetterAndSign key={index}>
+          <StyledLetter>{text}</StyledLetter>
+          {getSign(parts[index + 1])}
+        </StyledLetterAndSign>
+      );
+    }
     if (colour) {
       return (
         <b key={index} data-colour={colour}>
@@ -43,7 +58,10 @@ const MarkedWords = ({ parts }) =>
         </b>
       );
     }
-    return isKeyWord ? <strong key={index}>{text}</strong> : text;
+    if (isKeyWord) return <strong key={index}>{text}</strong>;
+    return parts[index - 1]?.isLetter
+      ? text.slice(getSign({ text }).length)
+      : text;
   });
 
 // Shows the parts between backticks as moves, and colours in their own colour.

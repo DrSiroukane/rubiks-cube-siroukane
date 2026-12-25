@@ -2,7 +2,7 @@
 
 # Learn to solve the cube
 
-From your first look at a 3×3 cube to a fast solve, then the 2×2, 4×4 and 5×5, and even a 2×2 with your eyes closed, one step at a time, on a 3D cube that you can turn.
+From your first look at a 3×3 cube to a fast solve, then the 2×2, 4×4 and 5×5, and even with your eyes closed, one step at a time, on a 3D cube that you can turn.
 
 **[▶ Open the live demo](https://drsiroukane.github.io/rubiks-cube-siroukane/)**
 
@@ -69,10 +69,11 @@ The 5×5 cube:
 
 Blindfolded, for people who can already solve a cube:
 
-| Level | Goal    | What you learn                                                                                           |
-| ----- | ------- | -------------------------------------------------------------------------------------------------------- |
-| **1** | Letters | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
-| **2** | A 2×2   | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
+| Level | Goal      | What you learn                                                                                           |
+| ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| **1** | Letters   | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
+| **2** | A 2×2     | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
+| **3** | The edges | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters               |
 
 ## Run it yourself
 

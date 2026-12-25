@@ -1,142 +1,180 @@
-// The letters of the corner stickers, to solve a cube blindfolded. They are the ones that
-// most cubers use (Speffz): each side starts at its top left and goes round like a clock.
+// The letters of the stickers, to solve a cube blindfolded. They are the ones that most
+// cubers use (Speffz): each side starts at its top left and goes round like a clock. The
+// corners and the edges have the same letters, as they are solved one after the other.
 //
 // The cube is always held with yellow on top and green in front. The names of the places
 // are those of the faces: "UBL" is on top, at the back, on the left.
-import { getStickerFaces, sortLetters } from "./stages.js";
-
-// The order of the sides, and of the corners on each of them.
-const SIDES = {
-  U: ["UBL", "URB", "UFR", "ULF"],
-  L: ["UBL", "ULF", "DLF", "DBL"],
-  F: ["ULF", "UFR", "DFR", "DLF"],
-  R: ["UFR", "URB", "DRB", "DFR"],
-  B: ["URB", "UBL", "DBL", "DRB"],
-  D: ["DLF", "DFR", "DRB", "DBL"],
-};
+import { sortLetters, viewStickers } from "./stages.js";
 
 const FIRST_LETTER = "A".charCodeAt(0);
 
-// { A: { face: "U", place: "UBL" }, ... }
-export const LETTERS = Object.fromEntries(
-  Object.entries(SIDES).flatMap(([face, places], side) =>
-    places.map((place, index) => [
-      String.fromCharCode(FIRST_LETTER + side * places.length + index),
-      { face, place: sortLetters(place) },
+export const ALL_LETTERS = Array.from({ length: 24 }, (_, index) =>
+  String.fromCharCode(FIRST_LETTER + index)
+);
+
+// Which sticker is where, and how to follow them, for one kind of piece.
+// sides: the order of the sides, and of the pieces on each of them.
+// pieces: the letters of each piece, clockwise around it. So the same number of steps
+// leads from one sticker to another on all of them.
+// start: every piece passes through this place on its way.
+const makeLetters = ({ sides, pieces, start }) => {
+  // { A: { face: "U", place: "UBL" }, ... }
+  const LETTERS = Object.fromEntries(
+    Object.entries(sides).flatMap(([face, places], side) =>
+      places.map((place, index) => [
+        ALL_LETTERS[side * places.length + index],
+        { face, place: sortLetters(place) },
+      ])
+    )
+  );
+  const numStickers = pieces[0].length;
+
+  const getLettersOfSide = (face) =>
+    ALL_LETTERS.filter((letter) => LETTERS[letter].face === face);
+
+  // All letters of the piece with this one, which comes first.
+  const getPieceLetters = (letter) => {
+    const letters = pieces.find((each) => each.includes(letter));
+    const index = letters.indexOf(letter);
+    return letters.slice(index) + letters.slice(0, index);
+  };
+
+  const startLetters = getPieceLetters(start);
+  const isOfStart = (letter) => startLetters.includes(letter);
+
+  // Which sticker is at each letter: { A: "M", ... }, where a solved cube has { A: "A" }.
+  const readLettersInView = (view) =>
+    Object.fromEntries(
+      Object.values(view).flatMap((faces) => {
+        const name = Object.keys(faces).join("");
+        if (name.length !== numStickers) return [];
+        const place = Object.values(faces).join("");
+        return Object.entries(faces).map(([letter, face]) => [
+          findLetter(place, face),
+          findLetter(name, letter),
+        ]);
+      })
+    );
+
+  const readLetters = (cube) => readLettersInView(viewStickers(cube));
+
+  // Swaps the start piece with the piece of a letter, so that the sticker that was at
+  // the start is at that letter now.
+  const swapWith = (state, letter) => {
+    const others = getPieceLetters(letter);
+    const next = { ...state };
+    [...startLetters].forEach((own, index) => {
+      next[own] = state[others[index]];
+      next[others[index]] = state[own];
+    });
+    return next;
+  };
+
+  const isAllRight = (state) =>
+    ALL_LETTERS.every((letter) => state[letter] === letter);
+
+  // The letters that can come next. While another piece is at the start, that is only
+  // the one where it belongs. With the start piece itself, it is any letter of a piece
+  // that is still wrong.
+  const findNextLetters = (state) => {
+    if (isAllRight(state)) return [];
+    const letter = state[start];
+    if (!isOfStart(letter)) return [letter];
+    return ALL_LETTERS.filter(
+      (other) => !isOfStart(other) && state[other] !== other
+    );
+  };
+
+  const isNewLoop = (state) => isOfStart(state[start]);
+
+  // Follows the pieces from one to the next, until all of them are right.
+  const findLetters = (state) => {
+    const letters = [];
+    let current = state;
+    for (;;) {
+      const [letter] = findNextLetters(current);
+      if (!letter) return letters;
+      letters.push(letter);
+      current = swapWith(current, letter);
+    }
+  };
+
+  // How many of these letters are right from the start, and what the cube is like then.
+  const checkLetters = (state, letters) => {
+    let current = state;
+    let numRight = 0;
+    for (const letter of letters) {
+      if (!findNextLetters(current).includes(letter)) break;
+      current = swapWith(current, letter);
+      numRight++;
+    }
+    return {
+      numRight,
+      isWrong: numRight < letters.length,
+      isDone: numRight === letters.length && isAllRight(current),
+      state: current,
+      nextLetters: findNextLetters(current),
+    };
+  };
+
+  return {
+    LETTERS,
+    START_LETTER: start,
+    numStickers,
+    getLettersOfSide,
+    getPieceLetters,
+    isOfStart,
+    readLetters,
+    readLettersInView,
+    swapWith,
+    isAllRight,
+    findNextLetters,
+    isNewLoop,
+    findLetters,
+    checkLetters,
+  };
+};
+
+export const LETTER_SETS = {
+  corners: makeLetters({
+    sides: {
+      U: ["UBL", "URB", "UFR", "ULF"],
+      L: ["UBL", "ULF", "DLF", "DBL"],
+      F: ["ULF", "UFR", "DFR", "DLF"],
+      R: ["UFR", "URB", "DRB", "DFR"],
+      B: ["URB", "UBL", "DBL", "DRB"],
+      D: ["DLF", "DFR", "DRB", "DBL"],
+    },
+    pieces: ["AER", "BQN", "CMJ", "DIF", "GLU", "HXS", "KPV", "OTW"],
+    start: "A",
+  }),
+  edges: makeLetters({
+    sides: {
+      U: ["UB", "UR", "UF", "UL"],
+      L: ["UL", "FL", "DL", "BL"],
+      F: ["UF", "FR", "DF", "FL"],
+      R: ["UR", "BR", "DR", "FR"],
+      B: ["UB", "BL", "DB", "BR"],
+      D: ["DF", "DR", "DB", "DL"],
+    },
+    pieces: [
+      ...["AQ", "BM", "CI", "DE", "FL", "GX"],
+      ...["HR", "JP", "KU", "NT", "OV", "SW"],
+    ],
+    start: "B",
+  }),
+};
+
+const LETTERS_BY_STICKER = Object.fromEntries(
+  Object.values(LETTER_SETS).flatMap(({ LETTERS }) =>
+    Object.entries(LETTERS).map(([letter, { face, place }]) => [
+      place + face,
+      letter,
     ])
   )
 );
 
-export const ALL_LETTERS = Object.keys(LETTERS);
-
-export const getLettersOfSide = (face) =>
-  ALL_LETTERS.filter((letter) => LETTERS[letter].face === face);
-
-const LETTERS_BY_STICKER = Object.fromEntries(
-  Object.entries(LETTERS).map(([letter, { face, place }]) => [
-    place + face,
-    letter,
-  ])
-);
-
-// The letter of a sticker of a corner, by its place and its face. Edges have none.
-export const findLetter = (place, face) =>
-  LETTERS_BY_STICKER[sortLetters(place) + face];
-
-// The letters of each corner, clockwise around it. So the same number of steps leads
-// from one sticker to another on all of them.
-const CORNERS = ["AER", "BQN", "CMJ", "DIF", "GLU", "HXS", "KPV", "OTW"];
-
-const turnTo = (letters, letter) => {
-  const index = letters.indexOf(letter);
-  return letters.slice(index) + letters.slice(0, index);
-};
-
-// The three letters of the corner with this one, which comes first.
-export const getCornerLetters = (letter) =>
-  turnTo(
-    CORNERS.find((letters) => letters.includes(letter)),
-    letter
-  );
-
-// Every corner passes through here on its way.
-export const START_LETTER = "A";
-export const START_CORNER = getCornerLetters(START_LETTER);
-
-export const isOfStartCorner = (letter) => START_CORNER.includes(letter);
-
-// Which sticker is at each letter: { A: "M", ... }, where a solved cube has { A: "A" }.
-export const readLetters = (cube) =>
-  Object.fromEntries(
-    cube.flatMap((piece) => {
-      const faces = getStickerFaces(piece);
-      const name = Object.keys(faces).join("");
-      if (name.length !== 3) return [];
-      const place = Object.values(faces).join("");
-      return Object.entries(faces).map(([letter, face]) => [
-        findLetter(place, face),
-        findLetter(name, letter),
-      ]);
-    })
-  );
-
-// Swaps the start corner with the corner of a letter, so that the sticker that was at
-// the start is at that letter now.
-export const swapWith = (state, letter) => {
-  const others = getCornerLetters(letter);
-  const next = { ...state };
-  [...START_CORNER].forEach((start, index) => {
-    next[start] = state[others[index]];
-    next[others[index]] = state[start];
-  });
-  return next;
-};
-
-export const isAllRight = (state) =>
-  ALL_LETTERS.every((letter) => state[letter] === letter);
-
-const isRightThere = (state, letter) => state[letter] === letter;
-
-// The letters that can come next. While another corner is at the start, that is only
-// the one where it belongs. With the start corner itself, it is any letter of a
-// corner that is still wrong.
-export const findNextLetters = (state) => {
-  if (isAllRight(state)) return [];
-  const letter = state[START_LETTER];
-  if (!isOfStartCorner(letter)) return [letter];
-  return ALL_LETTERS.filter(
-    (other) => !isOfStartCorner(other) && !isRightThere(state, other)
-  );
-};
-
-export const isNewLoop = (state) => isOfStartCorner(state[START_LETTER]);
-
-// Follows the corners from one to the next, until all of them are right.
-export const findLetters = (state) => {
-  const letters = [];
-  let current = state;
-  for (;;) {
-    const [letter] = findNextLetters(current);
-    if (!letter) return letters;
-    letters.push(letter);
-    current = swapWith(current, letter);
-  }
-};
-
-// How many of these letters are right from the start, and what the cube is like then.
-export const checkLetters = (state, letters) => {
-  let current = state;
-  let numRight = 0;
-  for (const letter of letters) {
-    if (!findNextLetters(current).includes(letter)) break;
-    current = swapWith(current, letter);
-    numRight++;
-  }
-  return {
-    numRight,
-    isWrong: numRight < letters.length,
-    isDone: numRight === letters.length && isAllRight(current),
-    state: current,
-    nextLetters: findNextLetters(current),
-  };
-};
+// The letter of a sticker, by its place and its face. Centres have none.
+export function findLetter(place, face) {
+  return LETTERS_BY_STICKER[sortLetters(place) + face];
+}

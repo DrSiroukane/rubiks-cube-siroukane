@@ -116,12 +116,22 @@ const splitByTriggers = (moves, offset) =>
     makeItem(start, found.moves),
   ]);
 
+// A long group can be an algorithm that was taught in parts. Then it keeps those.
+const splitLong = (moves, start) => {
+  const known = getKnown().find(
+    (each) => each.moves === moves && each.parts.length > 1
+  );
+  return known
+    ? splitGroups(known.parts, start)
+    : splitByTriggers(moves, start);
+};
+
 const splitGroups = (groups, offset = 0) => {
   let start = offset;
   return groups.flatMap((moves) => {
     const items =
       split(moves).length > MAX_IN_BRACKETS
-        ? splitByTriggers(moves, start)
+        ? splitLong(moves, start)
         : [makeItem(start, moves)];
     start += split(moves).length;
     return items;

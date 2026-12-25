@@ -30,7 +30,10 @@ export const recall = (solution, made) => {
 // What the learner has to remember: { id, times, parts }, where the parts are
 // between brackets and the id is the one of the name.
 export const getMemoryTask = (solution) => {
-  const [{ id, times, parts }] = splitWatchedMoves([solution]);
+  const items = splitWatchedMoves([solution]);
+  const [{ id, times, parts }] = items;
+  // Without a name, it only has its parts.
+  if (!id) return { times: 1, parts: items };
   const { length } = split(solution);
   const all = Array.from({ length: times }, (_, round) =>
     parts.map((part) => ({
