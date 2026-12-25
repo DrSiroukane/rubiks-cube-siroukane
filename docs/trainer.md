@@ -43,7 +43,7 @@ Clearing your progress on the **Me** tab also clears the reviews.
 
 ## Pairs of letters
 
-The 378 pairs of 3-style, for solving blindfolded, have a card of their own. It is there as soon as the learner opens the first lesson about them. They are chosen by their first letters, which are 18 pairs each. At most five of them are being learned at a time, the easy ones first: another one comes when a pair has reached level 2. They take part in the daily review like all the other cases, once they were trained.
+The pairs of 3-style, for solving blindfolded, have cards of their own: one for the 378 pairs of corners, and one for the 440 pairs of edges. Each is there as soon as the learner opens the first lesson about it. The pairs are chosen by their first letters, which are 18 or 20 pairs each. At most five of them are being learned at a time, the easy ones first: another one comes when a pair has reached level 2. They take part in the daily review like all the other cases, once they were trained.
 
 ## Files
 
@@ -56,4 +56,4 @@ The 378 pairs of 3-style, for solving blindfolded, have a card of their own. It 
 | `src/trainer/reviews.js`        | When each case comes back                         |
 | `src/trainer/ReviewCard.jsx`    | The card on the Learn tab                         |
 | `src/trainer/TrainerCard.jsx`   | The card on the Practise tab, to choose the cases |
-| `src/trainer/PairCard.jsx`      | The card for the pairs of letters                 |
+| `src/trainer/PairCard.jsx`      | The cards for the pairs of letters                |

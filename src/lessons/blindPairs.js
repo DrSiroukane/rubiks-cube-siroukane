@@ -2,9 +2,11 @@
 // second one too, and the third piece comes to the start.
 import { invertAlgorithm } from "../logic/moves3x3.js";
 import { CORNER_PAIRS } from "./cornerPairs.js";
+import { EDGE_PAIRS } from "./edgePairs.js";
 import { join } from "./solverTools.js";
 
-const ALGORITHMS = { corners: CORNER_PAIRS };
+// The kinds are those of the letters. The edges start at the same place as with M2.
+const ALGORITHMS = { corners: CORNER_PAIRS, m2: EDGE_PAIRS };
 
 const swapLetters = ([one, other]) => other + one;
 
@@ -46,12 +48,16 @@ export const getPairGroups = (letters, kind) => {
 export const getPairMoves = (letters, kind) =>
   join(...getPairGroups(letters, kind));
 
-// All of them, both ways round. The easiest ones come first.
+// All of them, both ways round. The easiest ones come first, and at the end those edges
+// that are both in the middle layer, as their moves look different.
 export const getAllPairs = (kind = "corners") => {
   const known = Object.keys(ALGORITHMS[kind]);
-  const countBefore = (letters) =>
-    getPair(letters, kind).before.split(" ").filter(Boolean).length;
+  const isUnusual = (letters) => /^[ACIQSW]{2}$/.test(letters);
+  const getEffort = (letters) =>
+    kind === "m2" && isUnusual(letters)
+      ? 9
+      : getPair(letters, kind).before.split(" ").filter(Boolean).length;
   return [...known, ...known.map(swapLetters)]
     .sort()
-    .sort((one, other) => countBefore(one) - countBefore(other));
+    .sort((one, other) => getEffort(one) - getEffort(other));
 };

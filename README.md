@@ -82,7 +82,8 @@ Then with a 3×3, which needs the letters and the corners of the 2×2:
 | **2** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                    |
 | **3** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                         |
 | **+** | Faster edges  | Optional: the M2 method, where the swap for the edges is one move instead of 14            |
-| **+** | Two at once   | Optional: 3-style for the corners, where one short algorithm solves two letters            |
+| **+** | Two corners   | Optional: 3-style for the corners, where one short algorithm solves two letters            |
+| **+** | Two edges     | Optional: 3-style for the edges, where a whole cube takes about 110 moves                  |
 
 ## Run it yourself
 

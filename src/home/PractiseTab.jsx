@@ -68,8 +68,11 @@ const findNextExercise = (lastLevel, doneSteps) => {
   );
 };
 
-// Before that, nobody would know what the card with the pairs is about.
-const isAboutPairs = (key) => key.startsWith("blindPair");
+// Before a lesson about them, nobody would know what a card with pairs is about.
+const PAIR_CARDS = [
+  { letterKind: "corners", screen: "pairs", lessons: "blindPair" },
+  { letterKind: "m2", screen: "edgePairs", lessons: "blindEdgePair" },
+];
 
 // Every exercise of the lessons, to go straight to one of them.
 const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
@@ -84,9 +87,15 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <TrainerCard onStart={() => onOpenScreen("trainer")} />
-      {doneSteps.some(isAboutPairs) && (
-        <PairCard onStart={() => onOpenScreen("pairs")} />
-      )}
+      {PAIR_CARDS.filter(({ lessons }) =>
+        doneSteps.some((key) => key.startsWith(lessons))
+      ).map(({ letterKind, screen }) => (
+        <PairCard
+          key={letterKind}
+          letterKind={letterKind}
+          onStart={() => onOpenScreen(screen)}
+        />
+      ))}
       <TimerCard
         onStart={() => onOpenScreen("timer")}
         onTrain={(cubeSize) => {

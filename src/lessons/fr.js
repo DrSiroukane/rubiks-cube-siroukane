@@ -46,6 +46,7 @@ export const ui = {
     "À l'aveugle : un 3x3 entier",
     "À l'aveugle : les arêtes plus vite",
     "À l'aveugle : deux coins à la fois",
+    "À l'aveugle : deux arêtes à la fois",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -411,7 +412,8 @@ export const app = {
     learnblind3: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
-    pairs: { title: "Paires de lettres" },
+    pairs: { title: "Paires de lettres : coins" },
+    edgePairs: { title: "Paires de lettres : arêtes" },
     own: {
       title: "Mon propre cube",
       details: "Entre ses couleurs, et vois comment le résoudre pas à pas",
@@ -473,15 +475,24 @@ export const trainer = {
   solvedAfterHelp: "Bien. Ce cas reviendra bientôt.",
 
   pairs: {
-    title: "Paires de lettres",
-    intro:
-      "Deux coins avec un seul algorithme, pour résoudre à l'aveugle. Choisis les premières lettres. Cinq paires au plus sont nouvelles à la fois.",
+    titles: {
+      corners: "Paires de lettres : coins",
+      m2: "Paires de lettres : arêtes",
+    },
+    intros: {
+      corners:
+        "Deux coins avec un seul algorithme, pour résoudre à l'aveugle. Choisis les premières lettres. Cinq paires au plus sont nouvelles à la fois.",
+      m2: "Deux arêtes avec un seul algorithme, pour résoudre à l'aveugle. Choisis les premières lettres. Cinq paires au plus sont nouvelles à la fois.",
+    },
     firstLetters: "Premières lettres",
     learned: (count, total) =>
       `${count} ${count > 1 ? "paires apprises" : "paire apprise"} sur ${total}`,
     start: "S'entraîner aux paires",
     name: (one, other) => `${one} et ${other}`,
-    goal: "Lis les deux lettres à partir de A, et résous-les en une fois.",
+    goals: {
+      corners: "Lis les deux lettres à partir de A, et résous-les en une fois.",
+      m2: "Lis les deux lettres à partir de U, et résous-les en une fois.",
+    },
   },
 
   goals: {

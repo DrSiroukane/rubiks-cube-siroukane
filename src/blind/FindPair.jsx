@@ -28,7 +28,7 @@ const FindPair = ({ step, onDone, onWatchPair }) => {
     if (!isFull) return ui.blind.writeTwo;
     return isFound
       ? explanations.letterPair(getPair(pair, letterKind))
-      : ui.blind.samePiece;
+      : ui.blind.samePiece[letterKind];
   };
 
   return (

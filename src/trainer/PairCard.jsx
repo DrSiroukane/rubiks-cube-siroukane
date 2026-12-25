@@ -47,7 +47,7 @@ const FirstLetters = ({ letterKind, chosen }) => (
 );
 
 // Two letters at once, for those who solve blindfolded.
-const PairCard = ({ letterKind = "corners", onStart }) => {
+const PairCard = ({ letterKind, onStart }) => {
   const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
   const chosen = getFirstLetters(letterKind);
   const pairs = PAIR_CASES.filter(
@@ -61,10 +61,10 @@ const PairCard = ({ letterKind = "corners", onStart }) => {
     <Card>
       <CardContent>
         <Typography variant="h6" component="h2">
-          {trainer.pairs.title}
+          {trainer.pairs.titles[letterKind]}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {trainer.pairs.intro}
+          {trainer.pairs.intros[letterKind]}
         </Typography>
         <FirstLetters letterKind={letterKind} chosen={chosen} />
         <Typography variant="body2" color="text.secondary" sx={{ my: 1.5 }}>

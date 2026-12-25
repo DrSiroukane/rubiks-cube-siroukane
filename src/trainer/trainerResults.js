@@ -10,7 +10,7 @@ import {
 // The cube to train, and the chosen cases of each cube. Pairs of letters are chosen by
 // their first letters, for each kind of piece.
 const EMPTY = { cubeSize: 3, chosenCases: {}, firstLetters: {}, results: {} };
-const FIRST_LETTERS = { corners: "C" };
+const FIRST_LETTERS = { corners: "C", m2: "A" };
 
 const isObject = (value) => typeof value === "object" && value !== null;
 
@@ -73,7 +73,7 @@ export const chooseCases = (ids) => {
   save({ ...get(), chosenCases: { ...chosenCases, [cubeSize]: ids } });
 };
 
-// The lessons begin with the pairs that start with C.
+// The lessons begin with the pairs that start with these.
 export const getFirstLetters = (letterKind) =>
   get().firstLetters[letterKind] ?? FIRST_LETTERS[letterKind];
 

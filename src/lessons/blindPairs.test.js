@@ -3,11 +3,7 @@ import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { CORNER_SWAP } from "./algorithms.js";
 import { splitAlgorithm } from "./algorithmParts.js";
 import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
-import {
-  NEAR_LETTERS,
-  TURNED_PAIRS,
-  findNearPairs,
-} from "./blindPairLessons.js";
+import { NEAR_LETTERS, TOP_PAIRS, TURNED_PAIRS } from "./blindPairLessons.js";
 import {
   getAllPairs,
   getPair,
@@ -22,6 +18,7 @@ import {
 } from "./blindSolver.js";
 import { explanations, lessons } from "./en.js";
 import { STEPS, isExtra, makeCase, solveFrom } from "./lessons.js";
+import { findPairsNear } from "./pairSteps.js";
 import { isStageReached } from "./stages.js";
 
 const { corners, edges } = LETTER_SETS;
@@ -149,10 +146,9 @@ describe("what the lessons say about the pairs", () => {
   });
 
   it("some are fetched to A, and then the fetch comes first", () => {
-    const top = findNearPairs("U");
-    const fetchFirst = top.filter((pair) => !getPair(pair).isTurnFirst);
+    const fetchFirst = TOP_PAIRS.filter((pair) => !getPair(pair).isTurnFirst);
     expect(fetchFirst.sort()).toEqual(["BP", "BS", "CL", "CO", "DH", "DK"]);
-    expect(top).toHaveLength(24);
+    expect(TOP_PAIRS).toHaveLength(24);
     expect(lessons.blindPairTop.steps.practice.title).toContain("24");
     const turns = { B: "U'", C: "U2", D: "U" };
     for (const pair of fetchFirst) {
@@ -163,7 +159,7 @@ describe("what the lessons say about the pairs", () => {
   it("the turn and the middle of the fetch are on opposite sides", () => {
     const opposite = { U: "D", L: "R", B: "F" };
     for (const [side, other] of Object.entries(opposite)) {
-      const pairs = findNearPairs(side);
+      const pairs = findPairsNear({ [side]: NEAR_LETTERS[side] });
       expect(pairs.length).toBeGreaterThan(20);
       for (const pair of pairs) {
         const [, middle] = getPart(pair).split(" ");

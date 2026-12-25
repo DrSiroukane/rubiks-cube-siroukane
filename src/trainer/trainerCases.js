@@ -22,7 +22,10 @@ import {
 } from "../lessons/algorithms.js";
 import { solveBig } from "../lessons/bigSolver.js";
 import { getAllPairs, getPairMoves } from "../lessons/blindPairs.js";
-import { solveBlindPairs } from "../lessons/blindSolver.js";
+import {
+  solveBlindEdgePairs,
+  solveBlindPairs,
+} from "../lessons/blindSolver.js";
 import {
   solveFast,
   solveFully,
@@ -110,7 +113,7 @@ export const TRAINER_CASES = TRAINER_SETS.flatMap(({ cases }) => cases);
 
 // Two letters at once, for solving blindfolded. There are too many for a list, so they
 // are chosen by their first letter.
-const PAIR_KINDS = ["corners"];
+export const PAIR_KINDS = ["corners", "m2"];
 
 export const PAIR_CASES = PAIR_KINDS.flatMap((letterKind) =>
   getAllPairs(letterKind).map((letters) => ({
@@ -247,8 +250,9 @@ const SOLVERS = {
   hugeLast: solveHuge,
   hugeYauSides: solveHugeYau,
   hugeYauRest: solveHugeYau,
-  blindOdd: solveBlindPairs,
 };
+
+const PAIR_SOLVERS = { corners: solveBlindPairs, m2: solveBlindEdgePairs };
 
 // Everywhere else, the case is the same however the top is turned.
 const TURNS = {
@@ -283,9 +287,9 @@ export const getSetups = ({ algorithm, stageId, cubeSize }) => {
 
 // Mixes the cube so that this case is left, seen from any side.
 export const makeTrainerCube = (trainerCase, random = Math.random) => {
-  const { stageId, cubeSize } = trainerCase;
+  const { stageId, cubeSize, letterKind } = trainerCase;
   const setup = pickRandom(getSetups(trainerCase), random);
-  const solve = SOLVERS[stageId] ?? solveFast;
+  const solve = PAIR_SOLVERS[letterKind] ?? SOLVERS[stageId] ?? solveFast;
   const parts = solve(getMovesOfSize(cubeSize).makeCube(setup), stageId);
   return {
     setup,

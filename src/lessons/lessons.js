@@ -47,6 +47,7 @@ import {
   solveBlindWhole,
   solveBlindWholeM2,
 } from "./blindSolver.js";
+import { BLIND_EDGE_PAIR_LESSONS } from "./blindEdgePairLessons.js";
 import { BLIND_PAIR_LESSONS } from "./blindPairLessons.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
@@ -253,11 +254,11 @@ export const PUZZLE_LEVELS = {
   4: [7, 9],
   5: [8, 11],
   blind2: [13, 14],
-  blind3: [15, 16, 17, 18, 19],
+  blind3: [15, 16, 17, 18, 19, 20],
 };
 
 // Nobody has to do these, so a cube is finished without them.
-const EXTRA_LEVELS = [10, 12, 18, 19];
+const EXTRA_LEVELS = [10, 12, 18, 19, 20];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
@@ -2203,6 +2204,7 @@ export const LESSONS = [
   ...BLIND_WHOLE_LESSONS,
   ...BLIND_M2_LESSONS,
   ...BLIND_PAIR_LESSONS,
+  ...BLIND_EDGE_PAIR_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.

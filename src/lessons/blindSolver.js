@@ -250,7 +250,10 @@ const solveWhole = (view, letters, startView) => {
   return [...edgeParts, ...solveKind("corners", next, letters?.corners)];
 };
 
-const isMiddleOdd = (view, parts) => isOdd(parts) !== isTurnedOver(view);
+// Two letters with one algorithm bring the middle layer back themselves.
+const isMiddleOdd = (view, parts) =>
+  isOdd(parts.filter(({ note }) => note.id !== "letterPair")) !==
+  isTurnedOver(view);
 
 const makeM2Repair = (moves = "") => ({
   stage: "blindOdd",
@@ -258,37 +261,53 @@ const makeM2Repair = (moves = "") => ({
   moves: join(M2_REPAIR, moves),
 });
 
+const solveEdgesAlone = (view, letters) => solveKind("m2", view, letters);
+
 // The exercises have an even number. It can only be odd if a turn of a letter did not go
 // back, and then the corners do not matter any more.
-const solveM2 = (view, letters) => {
-  const parts = solveKind("m2", view, letters);
+const solveM2 = (view, letters, solveEdges = solveEdgesAlone) => {
+  const parts = solveEdges(view, letters);
   if (!isMiddleOdd(view, parts)) return parts;
   return [...parts, { ...makeM2Repair(CORNER_SWAP), stage: "blindEdges" }];
 };
 
+const PAIR_LESSONS = { corners: "blindPairMeet", m2: "blindEdgePairMeet" };
+
 const makePairPart = (letters, kind = "corners") => ({
   stage: BLIND_WAYS[kind].stage,
-  lesson: "blindPairMeet",
+  lesson: PAIR_LESSONS[kind],
   note: { id: "letterPair", ...getPair(letters, kind) },
   moves: getPairMoves(letters, kind),
 });
 
-// What comes after the edges, two letters at a time. A last one alone, and two letters of
-// the same corner, are solved one by one.
-const solveInPairs = (view, letters) => {
-  const parts = solveKind("corners", view, letters);
+const REASONS = {
+  corners: { alone: "alone", same: "sameCorner" },
+  m2: { alone: "aloneEdge", same: "sameEdge" },
+};
+
+// One kind of piece, two letters at a time. A last one alone, and two letters of the same
+// piece, are solved one by one.
+const solveInPairs = (kind) => (view, letters) => {
+  const parts = solveKind(kind, view, letters);
+  // In the middle of a word of M2, its second letter comes first.
+  const isInWord = kind === "m2" && isTurnedOver(view);
+  const begun = isInWord ? parts.splice(0, 1) : [];
   const twos = parts.flatMap((part, index) =>
     index % 2 === 0 ? [parts.slice(index, index + 2)] : []
   );
-  return twos.flatMap((two) => {
+  const solved = twos.flatMap((two) => {
     const both = two.map(({ note }) => note.letter).join("");
-    if (two.length === 1 || !hasPair(both)) {
-      const reason = two.length === 1 ? "alone" : "sameCorner";
+    if (two.length === 1 || !hasPair(both, kind)) {
+      const reason = REASONS[kind][two.length === 1 ? "alone" : "same"];
       return two.map((part) => ({ ...part, note: { ...part.note, reason } }));
     }
-    return [makePairPart(both)];
+    return [makePairPart(both, kind)];
   });
+  return [...begun, ...solved];
 };
+
+const solveCornersInPairs = solveInPairs("corners");
+const solveEdgesInPairs = solveInPairs("m2");
 
 // A cube for watching how two letters are solved.
 export const makePairCase = (letters, kind) => {
@@ -303,11 +322,16 @@ export const makePairCase = (letters, kind) => {
 const solveCornersAlone = (view, letters) =>
   solveKind("corners", view, letters);
 
-const solveWholeM2 = (view, letters, solveCorners = solveCornersAlone) => {
+const solveWholeM2 = (
+  view,
+  letters,
+  solveCorners = solveCornersAlone,
+  solveEdges = solveEdgesAlone
+) => {
   const parts =
     !letters && !isTurnedOver(view) && areEdgesRepaired(view)
       ? []
-      : solveKind("m2", view, letters?.edges);
+      : solveEdges(view, letters?.edges);
   if (isMiddleOdd(view, parts)) parts.push(makeM2Repair());
   const next = turnStickers(view, getMoves(parts));
   return [...parts, ...solveCorners(next, letters?.corners)];
@@ -331,7 +355,10 @@ const findRest = (view, startView, parts) => {
 };
 
 const solveWholeInPairs = (view, letters) =>
-  solveWholeM2(view, letters, solveInPairs);
+  solveWholeM2(view, letters, solveCornersInPairs);
+
+const solveAllInPairs = (view, letters) =>
+  solveWholeM2(view, letters, solveCornersInPairs, solveEdgesInPairs);
 
 const pickCorners = (view) =>
   Object.fromEntries(
@@ -372,7 +399,10 @@ export const solveBlindEdges = makeSolver((view, letters) =>
 // Here the letters are { edges, corners }.
 export const solveBlindWhole = makeSolver(solveWhole);
 
-export const solveBlindM2 = makeSolver(solveM2, findM2Hold);
+export const solveBlindM2 = makeSolver(
+  (view, letters) => solveM2(view, letters),
+  findM2Hold
+);
 export const solveBlindWholeM2 = makeSolver(
   (view, letters) => solveWholeM2(view, letters),
   findM2Hold
@@ -390,14 +420,27 @@ const makePairSolver = (solve) => {
   };
 };
 
+// With only the corners in pairs, and with the edges in pairs too.
 export const solveBlindWholePairs = makePairSolver(solveWholeInPairs);
+export const solveBlindAllPairs = makePairSolver(solveAllInPairs);
 
-const solveOnlyCorners = makePairSolver(solveInPairs);
-
-// Only the corners, if nothing else counts or if the learner wrote their letters. For a
+// Only this kind, if nothing else counts or if the learner wrote its letters. For a
 // single pair, the rest of the cube has to stay right too.
-export const solveBlindPairs = (cube, lastStage, letters, startCube) => {
-  const isOnlyCorners = letters || lastStage === BLIND_WAYS.corners.stage;
-  const solve = isOnlyCorners ? solveOnlyCorners : solveBlindWholePairs;
-  return solve(cube, lastStage, letters, startCube);
-};
+const makeKindSolver =
+  (kind, solveKindOnly, solveAll) => (cube, lastStage, letters, startCube) => {
+    const isOnlyKind = letters || lastStage === BLIND_WAYS[kind].stage;
+    const solve = isOnlyKind ? solveKindOnly : solveAll;
+    return solve(cube, lastStage, letters, startCube);
+  };
+
+export const solveBlindPairs = makeKindSolver(
+  "corners",
+  makePairSolver(solveCornersInPairs),
+  solveBlindWholePairs
+);
+
+export const solveBlindEdgePairs = makeKindSolver(
+  "m2",
+  makePairSolver((view, letters) => solveM2(view, letters, solveEdgesInPairs)),
+  solveBlindAllPairs
+);

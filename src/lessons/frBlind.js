@@ -57,8 +57,11 @@ export const blindUi = {
     "Retiens tes lettres. Puis couvre le cube, et tourne-le sans le voir.",
 
   writeTwo: "Écris les deux lettres d'un mot.",
-  samePiece:
-    "Les deux lettres sont celles du même coin. Résous-les à l'ancienne façon, l'une après l'autre.",
+  samePiece: {
+    corners:
+      "Les deux lettres sont celles du même coin. Résous-les à l'ancienne façon, l'une après l'autre.",
+    m2: "Les deux lettres sont celles de la même arête. Résous-les avec M2, l'une après l'autre.",
+  },
   watchPair: "Le voir sur le cube",
   otherPair: "D'autres lettres",
 
@@ -107,15 +110,30 @@ export const blindUi = {
   },
 };
 
+// Why a letter is not solved together with another one.
+const REASONS = {
+  alone: "Il reste une lettre, donc elle se résout à l'ancienne façon.",
+  aloneEdge: "Il reste une lettre, donc elle se résout avec M2.",
+  sameCorner:
+    "Les deux lettres sont celles du même coin, donc on les résout à l'ancienne façon.",
+  sameEdge:
+    "Les deux lettres sont celles de la même arête, donc on les résout avec M2.",
+};
+
 export const blindExplanations = {
   oddLetters: ({ count }) =>
     `Lettres des arêtes : ${count}. C'est un nombre impair, donc la réparation vient maintenant, avant les coins.`,
   holdForLetters: () =>
     "Retourne d'abord tout le cube, avec le jaune en haut et le vert devant. Les lettres ne vont que si tu le tiens comme ça.",
-  middleLetter: ({ letter, moved }) =>
-    moved
-      ? `{${letter}} est la deuxième lettre d'un mot, donc la couche du milieu est retournée. Fais les mouvements de {${moved}}.`
-      : `{${letter}} est dans la couche du milieu, elle a donc ses propres mouvements.`,
+  middleLetter: ({ letter, moved, reason }) =>
+    [
+      REASONS[reason],
+      moved
+        ? `{${letter}} est la deuxième lettre d'un mot, donc la couche du milieu est retournée. Fais les mouvements de {${moved}}.`
+        : `{${letter}} est dans la couche du milieu, elle a donc ses propres mouvements.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
   turnedMiddle: () =>
     "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
   lostTurn: () =>
@@ -133,11 +151,7 @@ export const blindExplanations = {
       .join(" "),
   blindLetter: ({ kind, letter, moves, move, isFirst, reason }) =>
     [
-      {
-        alone: "Il reste une lettre, donc elle se résout à l'ancienne façon.",
-        sameCorner:
-          "Les deux lettres sont celles du même coin, donc on les résout à l'ancienne façon.",
-      }[reason],
+      REASONS[reason],
       isFirst
         ? `${kind === "corners" ? "Le coin de départ est chez lui" : "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
         : "",
@@ -1509,7 +1523,340 @@ export const blindLessons = {
         title: "Et après ?",
         text: [
           "Très peu de cubeurs savent ce que tu sais maintenant. Donne-toi des mois pour les paires, pas des jours.",
-          "La même idée marche aussi pour les arêtes : un tour, une pêche, et défaire les deux. Si tu es curieux, cherche « 3-style edges ».",
+          "La même idée marche aussi pour les arêtes : un tour, une pêche, et défaire les deux. C'est le niveau suivant.",
+        ],
+      },
+    },
+  },
+  blindEdgePairMeet: {
+    title: "Deux arêtes à la fois",
+    steps: {
+      why: {
+        title: "Environ 9 mouvements pour deux lettres",
+        text: [
+          "Avec M2, la plupart des lettres des arêtes demandent 7 mouvements. Maintenant, un seul algorithme d'environ 9 mouvements résout deux lettres à la fois, comme pour les coins. Les cubeurs l'appellent 3-style pour les arêtes.",
+          "L'idée est la même qu'avant : un tour, une pêche, puis défaire les deux. Si c'est nouveau pour toi, commence par le niveau sur les deux coins.",
+          "Le départ est toujours {U}, comme avec M2. Tu n'as pas besoin de ce niveau pour résoudre un cube sans regarder. Il sert à raccourcir tes résolutions.",
+        ],
+      },
+      watch: {
+        title: "Le tour est M2",
+        text: [
+          "Les lettres sont {A} et {J}. Le tour est `M2`, car il amène l'arête de départ de {U} à {A}. La pêche amène l'arête de {J} en {A}.",
+          "Tu connais cette pêche : `U R U'`, ce sont les mouvements que tu fais pour {J} avec M2. Si la première lettre est {A}, tu connais donc déjà presque toutes les pêches.",
+        ],
+        notes: [
+          "Le tour : `M2` amène l'arête de départ en {A}, là où elle doit aller.",
+          "La pêche : `U R U'` amène l'arête de {J} en {A}. L'arête de départ attend à droite.",
+          "Défais le tour : `M2` descend l'arête pêchée en {U}, là où elle doit aller.",
+          "Défais la pêche : `U R' U'` remet l'arête de départ en {A}, et la dernière arête en {J}. Résolu !",
+        ],
+      },
+      first: {
+        title: "Essaie toi-même",
+        text: [
+          "Fais les mouvements écrits ci-dessous. Après chaque partie, arrête-toi et regarde : quelle arête a bougé, et vers où ?",
+          "Fais-le plusieurs fois. Seul le mouvement au milieu de la pêche change.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : d'abord A",
+        text: [
+          "Ici, la première lettre est toujours {A}, donc tu commences toujours par `M2`. La deuxième lettre est sur l'autocollant à la place {A}.",
+          "Pêche cette arête avec les mouvements que tu fais pour sa lettre avec M2. Puis défais les deux parties.",
+        ],
+      },
+      turned: {
+        title: "D'abord J, puis A",
+        text: [
+          "Maintenant, les lettres sont {J} et {A}. Fais les deux mêmes parties dans l'autre ordre : d'abord la pêche, puis le tour.",
+          "Regarde tous les mouvements ensemble : ce sont exactement ceux que tu faisais avec M2, lettre par lettre ! Tu as donc toujours résolu comme ça les mots qui finissent par {A}.",
+        ],
+        notes: [
+          "La pêche que tu connais : `U R U'`.",
+          "Le tour que tu connais : `M2`.",
+          "Défais la pêche.",
+          "Défais le tour, et les trois sont résolues.",
+        ],
+      },
+      both: {
+        title: "Entraînement : les deux sens",
+        text: [
+          "Maintenant, {A} peut être la première lettre ou la deuxième. Si c'est la première, commence par le tour. Si c'est la deuxième, commence par la pêche.",
+        ],
+      },
+    },
+  },
+  blindEdgePairMiddle: {
+    title: "D'abord I ou S",
+    steps: {
+      three: {
+        title: "Trois lettres dans la couche du milieu",
+        text: [
+          "La couche du milieu peut amener l'arête de départ à trois places : en {A} avec `M2`, en {I} avec `M'`, et en {S} avec `M`. {I} est devant, en haut. {S} est derrière, en bas.",
+          "La deuxième lettre est à gauche ou à droite. La pêche se fait donc seulement avec les côtés extérieurs, et la couche du milieu est le tour.",
+        ],
+      },
+      front: {
+        title: "Pêcher vers I",
+        text: [
+          "Le tour est `M'`. Voici {I} et {N}, et la pêche est `U' R' U` : le haut amène la place {I} sur le côté droit, `R'` y met l'arête, et le haut la ramène.",
+        ],
+        notes: [
+          "Le tour : `M'` monte l'arête de départ en {I}.",
+          "La pêche : `U' R' U` amène l'arête de {N} en {I}.",
+          "Défais le tour : `M` descend cette arête en {U}.",
+          "Défais la pêche, et les trois sont résolues.",
+        ],
+      },
+      frontRule: {
+        title: "Quel côté pour quelle lettre",
+        text: [
+          "Le haut amène la place {I} sur le côté pour {F}, {G} et {H} à gauche, et pour {N}, {O} et {P} à droite. L'avant fait pareil pour {D}, {R} et {X} à gauche, et pour {B}, {T} et {V} à droite : `F R' F'` apporte {B}.",
+          "Il en reste quatre. Pour {E} et {M}, c'est le haut qui apporte l'arête lui-même, et `B` fait d'abord de la place : `B U' B'`. Pour {J} et {L}, c'est l'avant qui l'apporte, et `D` fait de la place : `D F' D'`.",
+        ],
+      },
+      frontPractice: {
+        title: "Entraînement : d'abord I",
+        text: [
+          "Ici, la première lettre est toujours {I}, donc tu commences par `M'`. Puis demande-toi : est-ce le haut ou l'avant qui amène la place {I} sur le côté ?",
+          "Pas besoin de retenir une liste. Essaie, et regarde : est-ce la bonne arête qui est venue ? Sinon, défais la pêche et essaies-en une autre.",
+        ],
+      },
+      back: {
+        title: "Pêcher vers S",
+        text: [
+          "Maintenant, le tour est `M`, et l'arête de départ va en {S}, derrière en bas. Tout est comme avec {I}, mais le bas fait le travail du haut, et l'arrière fait celui de l'avant.",
+          "Voici {S} et {N}, et la pêche est `D' R D`.",
+        ],
+        notes: [
+          "Le tour : `M` amène l'arête de départ derrière, en {S}.",
+          "La pêche : `D' R D` amène l'arête de {N} en {S}.",
+          "Défais le tour : `M'` amène cette arête en {U}.",
+          "Défais la pêche, et les trois sont résolues.",
+        ],
+      },
+      backRule: {
+        title: "Quel côté pour quelle lettre",
+        text: [
+          "Le bas sert pour {E}, {F}, {H}, {M}, {N} et {P}, et l'arrière sert pour {B}, {D}, {J}, {L}, {V} et {X}.",
+          "Là aussi, il en reste quatre. Pour {G} et {O}, c'est le bas qui apporte l'arête lui-même, et `F` fait d'abord de la place : `F D F'` apporte {O}. Pour {R} et {T}, c'est l'arrière qui l'apporte, et `U` fait de la place : `U B' U'` apporte {T}.",
+        ],
+      },
+      backPractice: {
+        title: "Entraînement : d'abord S",
+        text: [
+          "Ici, la première lettre est toujours {S}, donc tu commences par `M`. On voit mal ce qui se passe derrière, alors fais un peu glisser le cube.",
+        ],
+      },
+      both: {
+        title: "Entraînement : A, I et S",
+        text: [
+          "Une des deux lettres est {A}, {I} ou {S}, et elle peut être la première ou la deuxième. Elle te dit quel est le tour. Si c'est la deuxième, la pêche vient en premier.",
+        ],
+      },
+    },
+  },
+  blindEdgePairOuter: {
+    title: "Le tour est devant ou en bas",
+    steps: {
+      six: {
+        title: "Six autres lettres près de U",
+        text: [
+          "L'avant peut aussi emmener l'arête de départ : en {F} avec `F`, en {C} avec `F2`, et en {P} avec `F'`.",
+          "Le bas l'amène en {V} avec `D`, en {W} avec `D2`, et en {X} avec `D'`. Avec {A}, {I} et {S}, neuf lettres sont maintenant à un seul tour de {U}.",
+          "Avant, la couche du milieu était le tour. Ici, elle est dans la pêche.",
+        ],
+      },
+      front: {
+        title: "Par la couche du milieu",
+        text: [
+          "Voici {C} et {G}. Le tour est `F2`. La pêche se fait en trois temps : un côté amène l'arête dans la couche du milieu, la couche du milieu l'emmène plus loin, et le côté revient.",
+          "La pêche est donc `D M' D'` : `D` amène {G} devant, et `M'` le monte en {C}.",
+        ],
+        notes: [
+          "Le tour : `F2` monte l'arête de départ en {C}.",
+          "La pêche : `D M' D'` amène l'arête de {G} en {C}. L'arête de départ attend en haut, derrière.",
+          "Défais le tour : `F2` descend cette arête en {U}.",
+          "Défais la pêche, et les trois sont résolues.",
+        ],
+      },
+      home: {
+        title: "Pêcher vers U",
+        text: [
+          "Pour {F} et {P}, pêche vers {U}. Alors la pêche vient en premier, et le tour va de la première lettre vers {U} : c'est `F'` pour {F}, et `F` pour {P}. Voici {F} et {B}.",
+          "Le haut apporte {B}, {D}, {E} et {M} : `U` ou `U'`, puis la couche du milieu, puis le haut revient. Pour {R}, {T} et {W} derrière, la couche du milieu passe d'abord : `M B M'` apporte {R}.",
+        ],
+        notes: [
+          "La pêche : `U' M2 U` amène l'arête de {B} en {U}. L'arête de départ attend en haut.",
+          "Le tour : `F'` amène l'arête de {F} en {U}.",
+          "Défais la pêche : `U' M2 U` amène cette arête en {B}, là où elle doit aller.",
+          "Défais le tour : `F` amène l'arête de départ en {F}. Résolu !",
+        ],
+      },
+      frontPractice: {
+        title: "Entraînement : d'abord C, F ou P",
+        text: [
+          "Ici, le tour est devant. Trouve l'arête de la deuxième lettre, et demande-toi : quel côté l'amène dans la couche du milieu ?",
+          "Pour {C}, tu peux pêcher vers {C} ou vers {U}. Si tu pêches vers {C}, le tour vient en premier. Si tu pêches vers {U}, c'est la pêche.",
+        ],
+      },
+      below: {
+        title: "Le tour est en bas",
+        text: [
+          "Voici {X} et {M}. Le tour est `D`, de {X} vers {U}. La pêche vient en premier, et la couche du milieu y passe d'abord : `M' U M`.",
+          "Pour {V} et {X}, c'est comme ça que le haut apporte {E} et {M}. L'arrière apporte {H}, {N}, {R} et {T} comme tu le connais : `B` ou `B'`, la couche du milieu, puis encore l'arrière.",
+        ],
+        notes: [
+          "La pêche : `M' U M` amène l'arête de {M} en {U}. L'arête de départ attend en haut.",
+          "Le tour : `D` amène l'arête de {X} en {U}.",
+          "Défais la pêche : `M' U' M` amène cette arête en {M}, là où elle doit aller.",
+          "Défais le tour : `D'` amène l'arête de départ en {X}. Résolu !",
+        ],
+      },
+      belowPractice: {
+        title: "Entraînement : d'abord V, W ou X",
+        text: [
+          "Ici, le tour est en bas. Pour {W}, c'est `D2`, et tu peux pêcher vers {W} ou vers {U}. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
+        ],
+      },
+      both: {
+        title: "Entraînement : les six, dans les deux sens",
+        text: [
+          "Une des lettres est {C}, {F}, {P}, {V}, {W} ou {X}, et elle peut être la première ou la deuxième. C'est parti dans le mauvais sens ? Recommence, avec l'autre partie d'abord.",
+        ],
+      },
+    },
+  },
+  blindEdgePairPrepare: {
+    title: "Quand aucune lettre n'est près de U",
+    steps: {
+      between: {
+        title: "D'une lettre à l'autre",
+        text: [
+          "{M} et {O} sont toutes les deux loin de {U}. Mais un seul tour amène {M} en {O} : c'est `R2`. C'est donc lui le tour, et cette fois tu pêches l'arête de départ.",
+          "Regarde donc toujours les trois places : {U}, la première lettre et la deuxième lettre. Y a-t-il un seul tour entre deux d'entre elles ?",
+        ],
+        notes: [
+          "La pêche : `U M' U'` amène l'arête de départ en {M}, là où elle doit aller.",
+          "Le tour : `R2` l'emmène en {O}, et l'arête de {O} vient en {M}.",
+          "Défais la pêche : `U M U'` amène cette arête en {U}, là où elle doit aller.",
+          "Défais le tour : `R2` remet l'arête de départ en {M}, et la dernière arête en {O}. Résolu !",
+        ],
+      },
+      before: {
+        title: "Un mouvement pour préparer",
+        text: [
+          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `U`, `R` et `L` sont les meilleurs, car ils ne bougent jamais l'arête de départ.",
+          "Ici, les lettres sont {E} et {J}. `U'` amène {E} en {I}, et {J} reste où il est. Résous donc {I} et {J}, et défais le premier mouvement à la fin.",
+        ],
+        notes: [
+          "`U'` prépare : maintenant, les lettres sont {I} et {J}.",
+          "Le tour : `M'`.",
+          "La pêche : `D F' D'`.",
+          "Défais le tour.",
+          "Défais la pêche.",
+          "`U` défait le premier mouvement, et tout est résolu.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : prépare d'abord",
+        text: [
+          "Ici, un tour de `U`, `R` ou `L` te donne toujours une paire que tu connais. Regarde où il amène les deux lettres : l'une d'elles est-elle alors près de {U} ? À la fin, n'oublie pas de le défaire.",
+        ],
+      },
+      find: {
+        title: "Les mouvements pour deux lettres",
+        text: [
+          "Écris deux lettres, et tu obtiens leurs mouvements. Reviens ici quand tu résous un vrai cube et que tu ne trouves pas.",
+          "Pour quelques paires, les mouvements sont un peu différents, surtout quand les deux lettres sont dans la couche du milieu. Cherche-les ici, ou résous-les avec M2.",
+        ],
+      },
+    },
+  },
+  blindEdgePairSolve: {
+    title: "Toutes les arêtes, deux par deux",
+    steps: {
+      same: {
+        title: "Deux lettres de la même arête",
+        text: [
+          "Parfois, les deux lettres d'un mot sont celles de la même arête. Voici {J} et {P} : l'arête est à sa place, mais retournée. Ce ne sont pas trois arêtes, donc il n'y a ni tour ni pêche.",
+          "Résous les deux lettres avec M2, l'une après l'autre.",
+        ],
+        notes: [
+          "{J} avec M2 : aller, échanger, revenir.",
+          "{P} avec M2, et l'arête est bonne. La couche du milieu est bonne aussi.",
+        ],
+      },
+      short: {
+        title: "Un court : quatre lettres",
+        text: [
+          "Suis les arêtes à partir de {U}, retiens les lettres, et couvre le cube. Puis écris-les de mémoire, et regarde deux algorithmes les résoudre.",
+        ],
+      },
+      full: {
+        title: "N'importe quelles arêtes",
+        text: [
+          "Maintenant, les arêtes sont mélangées n'importe comment. Suis-les, retiens les lettres, et écris-les de mémoire. Puis regarde : comment chaque mot est-il résolu ?",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Regarde les quatre lettres, et trouve le tour et la pêche des deux mots avant de couvrir le cube. Puis fais-les de mémoire.",
+          "Si tu ne trouves pas une paire, résous ses lettres avec M2. Les deux façons vont ensemble.",
+        ],
+      },
+    },
+  },
+  blindEdgePairWhole: {
+    title: "Un 3x3 entier, tout par paires",
+    steps: {
+      watch: {
+        title: "Tout ensemble",
+        text: [
+          "D'abord les arêtes, deux par deux. S'il reste une lettre, elle se résout avec M2, et puis vient la réparation que tu connais. Ensuite les coins, deux par deux aussi.",
+        ],
+        notes: [
+          "{A} et {J} avec un seul algorithme.",
+          "Il reste {T}, qui se résout avec M2.",
+          "La réparation, car les arêtes avaient un nombre impair de lettres.",
+          "{C} et {G} avec un seul algorithme.",
+          "Il reste {M}, à l'ancienne façon. Les deux dernières arêtes sont bonnes aussi.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Suis les coins à partir de {A}, puis les arêtes à partir de {U}. Écris les deux listes de mémoire. Puis regarde : un cube entier prend maintenant environ 110 mouvements.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les lettres, et couvre le cube. D'abord les arêtes par paires, puis la réparation si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "Commence par les mots qui contiennent {A}, car tu les connais de M2. Résous tous les autres lettre par lettre, jusqu'à ce que tu les connaisses. Les deux façons vont ensemble dans une même résolution.",
+          "Pendant que tu retiens les arêtes, pense déjà au tour et à la pêche de chaque mot.",
+          "Ça n'a pas marché ? Si exactement trois arêtes sont fausses, une paire est partie dans le mauvais sens. Si les centres sont faux aussi, un tour de la couche du milieu n'a pas été défait.",
+        ],
+      },
+      daily: {
+        title: "Cinq nouvelles paires à la fois",
+        text: [
+          "Les arêtes ont 440 paires. Dans l'onglet Pratiquer, il y a maintenant une carte pour elles : Paires de lettres, arêtes. Elle commence par {A}. Continue avec {I} et {S}, et prends seulement ensuite les autres lettres.",
+          "Cinq paires au plus sont nouvelles à la fois, et la révision du jour ramène celles que tu as travaillées. Si tu t'entraînes aussi aux coins, choisis moins de premières lettres sur les deux cartes.",
+        ],
+      },
+      next: {
+        title: "Et après ?",
+        text: [
+          "Les plus rapides à l'aveugle utilisent exactement cette méthode. Tu sais maintenant comment tout marche, pour les coins et pour les arêtes.",
+          "À partir d'ici, l'entraînement aide plus que de nouvelles leçons : quelques paires chaque jour, et un vrai cube. D'abord les pauses raccourcissent, puis les mouvements viennent tout seuls.",
         ],
       },
     },

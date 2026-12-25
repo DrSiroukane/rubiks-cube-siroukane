@@ -61,8 +61,11 @@ export const blindUi = {
 
   // 3-style: two letters at once.
   writeTwo: "Write the two letters of a word.",
-  samePiece:
-    "Both letters belong to the same corner. Solve them the old way, one after the other.",
+  samePiece: {
+    corners:
+      "Both letters belong to the same corner. Solve them the old way, one after the other.",
+    m2: "Both letters belong to the same edge. Solve them with M2, one after the other.",
+  },
   watchPair: "Watch it on the cube",
   otherPair: "Other letters",
 
@@ -113,16 +116,29 @@ export const blindUi = {
   },
 };
 
+// Why a letter is not solved together with another one.
+const REASONS = {
+  alone: "One letter is left, so it goes the old way.",
+  aloneEdge: "One letter is left, so it goes with M2.",
+  sameCorner: "Both letters belong to the same corner, so they go the old way.",
+  sameEdge: "Both letters belong to the same edge, so they go with M2.",
+};
+
 export const blindExplanations = {
   oddLetters: ({ count }) =>
     `Letters for the edges: ${count}. That is an odd number, so the repair comes now, before the corners.`,
   holdForLetters: () =>
     "Turn the whole cube back first, with yellow on top and green in front. The letters only fit when you hold it like that.",
   // With M2, for the edges that are in the middle layer.
-  middleLetter: ({ letter, moved }) =>
-    moved
-      ? `{${letter}} is the second letter of a word, so the middle layer is turned over. Make the moves of {${moved}}.`
-      : `{${letter}} is in the middle layer, so it has moves of its own.`,
+  middleLetter: ({ letter, moved, reason }) =>
+    [
+      REASONS[reason],
+      moved
+        ? `{${letter}} is the second letter of a word, so the middle layer is turned over. Make the moves of {${moved}}.`
+        : `{${letter}} is in the middle layer, so it has moves of its own.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
   turnedMiddle: () =>
     "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
   lostTurn: () =>
@@ -141,11 +157,7 @@ export const blindExplanations = {
       .join(" "),
   blindLetter: ({ kind, letter, moves, move, isFirst, reason }) =>
     [
-      {
-        alone: "One letter is left, so it goes the old way.",
-        sameCorner:
-          "Both letters belong to the same corner, so they go the old way.",
-      }[reason],
+      REASONS[reason],
       isFirst
         ? `The start ${kind === "corners" ? "corner" : "edge"} is at home, so this letter begins a new loop.`
         : "",
@@ -1513,7 +1525,340 @@ export const blindLessons = {
         title: "What comes next",
         text: [
           "Very few cubers know what you know now. Take months for the pairs, not days.",
-          "The same idea works for the edges too: a turn, a fetch, and undo both. If you are curious, search for 3-style edges.",
+          "The same idea works for the edges too: a turn, a fetch, and undo both. That is the next level.",
+        ],
+      },
+    },
+  },
+  blindEdgePairMeet: {
+    title: "Two edges at once",
+    steps: {
+      why: {
+        title: "About 9 moves for two letters",
+        text: [
+          "With M2, most letters of the edges take 7 moves. Now one algorithm of about 9 moves solves two letters at once, as with the corners. Cubers call it 3-style for the edges.",
+          "The idea is the same as before: a turn, a fetch, and then undo both. If that is new to you, begin with the level about two corners.",
+          "The start is still {U}, as with M2. You do not need this level to solve a cube without looking. It is there to make your solves shorter.",
+        ],
+      },
+      watch: {
+        title: "The turn is M2",
+        text: [
+          "The letters are {A} and {J}. The turn is `M2`, as it takes the start edge from {U} to {A}. The fetch brings the edge from {J} to {A}.",
+          "You know this fetch: `U R U'` are the moves that you make for {J} with M2. So if the first letter is {A}, you already know nearly all the fetches.",
+        ],
+        notes: [
+          "The turn: `M2` takes the start edge to {A}, where it belongs.",
+          "The fetch: `U R U'` brings the edge from {J} to {A}. The start edge waits on the right.",
+          "Undo the turn: `M2` takes the fetched edge down to {U}, where it belongs.",
+          "Undo the fetch: `U R' U'` puts the start edge back at {A}, and the last edge at {J}. Solved!",
+        ],
+      },
+      first: {
+        title: "Try it yourself",
+        text: [
+          "Make the moves that are written below. After each part, stop and look: which edge did it move, and where to?",
+          "Do it a few times. Only one move in the middle of the fetch changes.",
+        ],
+      },
+      practice: {
+        title: "Practise: first A",
+        text: [
+          "The first letter is always {A} here, so you always begin with `M2`. The second letter is on the sticker in the place {A}.",
+          "Fetch that edge with the moves that you make for its letter with M2. Then undo both parts.",
+        ],
+      },
+      turned: {
+        title: "First J, then A",
+        text: [
+          "Now the letters are {J} and {A}. Make the same two parts in the other order: first the fetch, and then the turn.",
+          "Look at all the moves together: they are exactly the ones that you made with M2, letter by letter! So you have solved words with {A} at the end like this all the time.",
+        ],
+        notes: [
+          "The fetch, as you know it: `U R U'`.",
+          "The turn, as you know it: `M2`.",
+          "Undo the fetch.",
+          "Undo the turn, and all three are solved.",
+        ],
+      },
+      both: {
+        title: "Practise: both ways",
+        text: [
+          "Now {A} can be the first letter or the second one. If it is the first, begin with the turn. If it is the second, begin with the fetch.",
+        ],
+      },
+    },
+  },
+  blindEdgePairMiddle: {
+    title: "First I or S",
+    steps: {
+      three: {
+        title: "Three letters in the middle layer",
+        text: [
+          "The middle layer can take the start edge to three places: to {A} with `M2`, to {I} with `M'`, and to {S} with `M`. {I} is in front, at the top. {S} is at the back, at the bottom.",
+          "The second letter is on the left or on the right. So the fetch is made with the outer sides only, and the middle layer is the turn.",
+        ],
+      },
+      front: {
+        title: "Fetch to I",
+        text: [
+          "The turn is `M'`. This is {I} and {N}, and the fetch is `U' R' U`: the top takes the place {I} to the right side, `R'` puts the edge in, and the top brings it back.",
+        ],
+        notes: [
+          "The turn: `M'` takes the start edge up to {I}.",
+          "The fetch: `U' R' U` brings the edge from {N} to {I}.",
+          "Undo the turn: `M` takes that edge down to {U}.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      frontRule: {
+        title: "Which side for which letter",
+        text: [
+          "The top takes the place {I} to the side for {F}, {G} and {H} on the left, and for {N}, {O} and {P} on the right. The front does the same for {D}, {R} and {X} on the left, and for {B}, {T} and {V} on the right: `F R' F'` brings {B}.",
+          "Four are left. For {E} and {M}, the top brings the edge itself, and `B` makes room first: `B U' B'`. For {J} and {L}, the front brings it, and `D` makes room: `D F' D'`.",
+        ],
+      },
+      frontPractice: {
+        title: "Practise: first I",
+        text: [
+          "The first letter is always {I} here, so you begin with `M'`. Then ask yourself: does the top or the front take the place {I} to the side?",
+          "You do not need to remember a list. Try one, and look: did the right edge come? If not, undo the fetch and try another one.",
+        ],
+      },
+      back: {
+        title: "Fetch to S",
+        text: [
+          "Now the turn is `M`, and the start edge goes to {S}, at the back below. Everything is as with {I}, but the bottom does the work of the top, and the back does the work of the front.",
+          "This is {S} and {N}, and the fetch is `D' R D`.",
+        ],
+        notes: [
+          "The turn: `M` takes the start edge back to {S}.",
+          "The fetch: `D' R D` brings the edge from {N} to {S}.",
+          "Undo the turn: `M'` takes that edge to {U}.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      backRule: {
+        title: "Which side for which letter",
+        text: [
+          "The bottom is for {E}, {F}, {H}, {M}, {N} and {P}, and the back is for {B}, {D}, {J}, {L}, {V} and {X}.",
+          "Again, four are left. For {G} and {O}, the bottom brings the edge itself, and `F` makes room first: `F D F'` brings {O}. For {R} and {T}, the back brings it, and `U` makes room: `U B' U'` brings {T}.",
+        ],
+      },
+      backPractice: {
+        title: "Practise: first S",
+        text: [
+          "The first letter is always {S} here, so you begin with `M`. It is hard to see what happens at the back, so drag the cube a little.",
+        ],
+      },
+      both: {
+        title: "Practise: A, I and S",
+        text: [
+          "One of the two letters is {A}, {I} or {S}, and it can be the first one or the second one. It tells you the turn. If it is the second one, the fetch comes first.",
+        ],
+      },
+    },
+  },
+  blindEdgePairOuter: {
+    title: "The turn is in front or below",
+    steps: {
+      six: {
+        title: "Six more letters near U",
+        text: [
+          "The front can take the start edge along too: to {F} with `F`, to {C} with `F2`, and to {P} with `F'`.",
+          "The bottom takes it to {V} with `D`, to {W} with `D2`, and to {X} with `D'`. With {A}, {I} and {S}, nine letters are now only one turn away from {U}.",
+          "Before, the middle layer was the turn. Here it is in the fetch instead.",
+        ],
+      },
+      front: {
+        title: "Through the middle layer",
+        text: [
+          "This is {C} and {G}. The turn is `F2`. The fetch has three steps: one side brings the edge into the middle layer, the middle layer takes it on, and the side goes back.",
+          "So the fetch is `D M' D'`: `D` brings {G} to the front, and `M'` takes it up to {C}.",
+        ],
+        notes: [
+          "The turn: `F2` takes the start edge up to {C}.",
+          "The fetch: `D M' D'` brings the edge from {G} to {C}. The start edge waits on top, at the back.",
+          "Undo the turn: `F2` takes that edge down to {U}.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      home: {
+        title: "Fetch to U",
+        text: [
+          "For {F} and {P}, fetch to {U}. Then the fetch comes first, and the turn goes from the first letter to {U}: it is `F'` for {F}, and `F` for {P}. This is {F} and {B}.",
+          "The top brings {B}, {D}, {E} and {M}: `U` or `U'`, then the middle layer, then the top back. For {R}, {T} and {W} at the back, the middle layer goes first: `M B M'` brings {R}.",
+        ],
+        notes: [
+          "The fetch: `U' M2 U` brings the edge from {B} to {U}. The start edge waits on top.",
+          "The turn: `F'` takes the edge from {F} to {U}.",
+          "Undo the fetch: `U' M2 U` takes that edge to {B}, where it belongs.",
+          "Undo the turn: `F` takes the start edge to {F}. Solved!",
+        ],
+      },
+      frontPractice: {
+        title: "Practise: first C, F or P",
+        text: [
+          "The turn is in front here. Find the edge of the second letter, and ask yourself: which side brings it into the middle layer?",
+          "For {C}, you can fetch to {C} or to {U}. If you fetch to {C}, the turn comes first. If you fetch to {U}, the fetch comes first.",
+        ],
+      },
+      below: {
+        title: "The turn is below",
+        text: [
+          "This is {X} and {M}. The turn is `D`, from {X} to {U}. The fetch comes first, and in it the middle layer moves first: `M' U M`.",
+          "For {V} and {X}, that is how the top brings {E} and {M}. The back brings {H}, {N}, {R} and {T} in the way you know: `B` or `B'`, the middle layer, and the back again.",
+        ],
+        notes: [
+          "The fetch: `M' U M` brings the edge from {M} to {U}. The start edge waits on top.",
+          "The turn: `D` takes the edge from {X} to {U}.",
+          "Undo the fetch: `M' U' M` takes that edge to {M}, where it belongs.",
+          "Undo the turn: `D'` takes the start edge to {X}. Solved!",
+        ],
+      },
+      belowPractice: {
+        title: "Practise: first V, W or X",
+        text: [
+          "The turn is below here. For {W}, it is `D2`, and you can fetch to {W} or to {U}. Stuck? The light bulb shows the next move.",
+        ],
+      },
+      both: {
+        title: "Practise: all six, both ways",
+        text: [
+          "One of the letters is {C}, {F}, {P}, {V}, {W} or {X}, and it can be the first one or the second one. Did it go the wrong way round? Then start again, with the other part first.",
+        ],
+      },
+    },
+  },
+  blindEdgePairPrepare: {
+    title: "When no letter is near U",
+    steps: {
+      between: {
+        title: "From one letter to the other",
+        text: [
+          "{M} and {O} are both far from {U}. But one turn takes {M} to {O}: it is `R2`. So that is the turn, and now you fetch the start edge.",
+          "So always look at all three places: {U}, the first letter and the second letter. Is there one turn between any two of them?",
+        ],
+        notes: [
+          "The fetch: `U M' U'` brings the start edge to {M}, where it belongs.",
+          "The turn: `R2` takes it on to {O}, and the edge from {O} comes to {M}.",
+          "Undo the fetch: `U M U'` takes that edge to {U}, where it belongs.",
+          "Undo the turn: `R2` puts the start edge back at {M}, and the last edge at {O}. Solved!",
+        ],
+      },
+      before: {
+        title: "One move to prepare",
+        text: [
+          "Is there no such turn at all? Then make one move first, so that you get a pair that you know. `U`, `R` and `L` are the best ones, as they never move the start edge.",
+          "Here the letters are {E} and {J}. `U'` takes {E} to {I}, and {J} stays where it is. So solve {I} and {J}, and undo the first move at the end.",
+        ],
+        notes: [
+          "`U'` prepares: now the letters are {I} and {J}.",
+          "The turn: `M'`.",
+          "The fetch: `D F' D'`.",
+          "Undo the turn.",
+          "Undo the fetch.",
+          "`U` undoes the first move, and everything is solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: prepare it first",
+        text: [
+          "Here one turn of `U`, `R` or `L` always gives you a pair that you know. Look where it takes both letters: is one of them near {U} then? At the end, do not forget to undo it.",
+        ],
+      },
+      find: {
+        title: "The moves for any two letters",
+        text: [
+          "Write any two letters, and you get their moves. Come back here when you solve a real cube and do not find a way.",
+          "For a few pairs, the moves look a little different, most of all when both letters are in the middle layer. Look those up here, or solve them with M2.",
+        ],
+      },
+    },
+  },
+  blindEdgePairSolve: {
+    title: "All edges, two by two",
+    steps: {
+      same: {
+        title: "Two letters of one edge",
+        text: [
+          "Sometimes both letters of a word belong to the same edge. This is {J} and {P}: the edge is in its place, but flipped. These are not three edges, so there is no turn and no fetch.",
+          "Solve both letters with M2, one after the other.",
+        ],
+        notes: [
+          "{J} with M2: there, swap, back.",
+          "{P} with M2, and the edge is right. The middle layer is right again too.",
+        ],
+      },
+      short: {
+        title: "A short one: four letters",
+        text: [
+          "Follow the edges from {U}, remember the letters, and cover the cube. Then write them from memory, and watch how two algorithms solve them.",
+        ],
+      },
+      full: {
+        title: "Any edges",
+        text: [
+          "Now the edges are mixed in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Look at the four letters, and find the turn and the fetch for both words before you cover the cube. Then make them from memory.",
+          "If you do not find a pair, solve its letters with M2. Both ways fit together.",
+        ],
+      },
+    },
+  },
+  blindEdgePairWhole: {
+    title: "A whole 3x3, all in pairs",
+    steps: {
+      watch: {
+        title: "Everything together",
+        text: [
+          "First the edges, two by two. If one letter is left, it goes with M2, and then comes the repair that you know. After that the corners, also two by two.",
+        ],
+        notes: [
+          "{A} and {J} with one algorithm.",
+          "{T} is left, so it goes with M2.",
+          "The repair, because the edges had an odd number of letters.",
+          "{C} and {G} with one algorithm.",
+          "{M} is left, so it goes the old way. The last two edges are right again too.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Follow the corners from {A}, and then the edges from {U}. Write both lists from memory. Then watch: a whole cube now takes about 110 moves.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the letters, and cover the cube. First the edges in pairs, then the repair if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Begin with the words that have {A} in them, as you know those from M2. Solve all the others letter by letter until you know them. Both ways fit together in one solve.",
+          "While you remember the edges, already think of the turn and the fetch of each word.",
+          "Did it go wrong? If exactly three edges are wrong, a pair went the wrong way round. If the centres are wrong too, a turn of the middle layer was not undone.",
+        ],
+      },
+      daily: {
+        title: "Five new pairs at a time",
+        text: [
+          "The edges have 440 pairs. On the Practise tab, there is a card for them now: Pairs of letters, edges. It begins with {A}. Go on with {I} and {S}, and only then take the other letters.",
+          "At most five pairs are new at a time, and the daily review brings back the ones that you trained. If you train the corners too, choose fewer first letters on both cards.",
+        ],
+      },
+      next: {
+        title: "What comes next",
+        text: [
+          "The fastest blindfolded solvers use exactly this method. You now know how all of it works, for the corners and for the edges.",
+          "From here on, practice helps more than new lessons: a few pairs each day, and one real cube. First the pauses get shorter, and then the moves come by themselves.",
         ],
       },
     },

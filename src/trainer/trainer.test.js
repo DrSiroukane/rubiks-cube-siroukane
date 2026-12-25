@@ -158,14 +158,14 @@ describe("pickCase", () => {
 });
 
 describe("pairs of letters", () => {
-  const idsOf = (letters) =>
-    PAIR_CASES.filter((pair) => letters.includes(pair.letters[0])).map(
-      ({ id }) => id
-    );
+  const idsOf = (letters, kind = "corners") =>
+    PAIR_CASES.filter(
+      (pair) => pair.letterKind === kind && letters.includes(pair.letters[0])
+    ).map(({ id }) => id);
   const learned = { level: 2, best: 1000 };
 
   it("are solved by their algorithm, with the cube held in one way", () => {
-    expect(PAIR_CASES).toHaveLength(378);
+    expect(PAIR_CASES).toHaveLength(378 + 440);
     for (const pair of PAIR_CASES) {
       const { setup, solution, parts } = makeTrainerCube(pair);
       const { makeCube } = getMovesOfSize(3);
@@ -192,6 +192,11 @@ describe("pairs of letters", () => {
     expect(next).toEqual(idsOf("C").slice(0, 7));
     const all = Object.fromEntries(idsOf("CG").map((id) => [id, learned]));
     expect(findPairsToTrain("corners", "CG", all)).toHaveLength(36);
+    const edges = findPairsToTrain("m2", "A", all);
+    expect(edges).toEqual(idsOf("A", "m2").slice(0, 5));
+    // These begin with another turn than the lesson says.
+    const last = idsOf("A", "m2").slice(-4);
+    expect(last.sort()).toEqual(["m2/AC", "m2/AI", "m2/AS", "m2/AW"]);
   });
 
   it("remember the first letters, also those from a file", () => {
@@ -201,6 +206,7 @@ describe("pairs of letters", () => {
     chooseFirstLetters("corners", "B");
     addSavedTrainerState({ firstLetters: { corners: "GH" } });
     expect(getFirstLetters("corners")).toBe("B");
+    expect(getFirstLetters("m2")).toBe("A");
   });
 });
 

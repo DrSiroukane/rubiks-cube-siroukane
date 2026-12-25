@@ -1,65 +1,30 @@
 // The lessons about solving two letters of corners at once: 3-style.
 import { M2_REPAIR } from "./algorithms.js";
-import {
-  getAllPairs,
-  getPair,
-  getPairGroups,
-  getPairMoves,
-} from "./blindPairs.js";
+import { getPairMoves } from "./blindPairs.js";
 import {
   getLetterMoves,
   solveBlindPairs,
   solveBlindWholePairs,
 } from "./blindSolver.js";
+import {
+  bothWays,
+  findPairsNear,
+  findTurnedPairs,
+  makePairPractice,
+  makePairWatch,
+  swapLetters,
+} from "./pairSteps.js";
 import { CENTRES_AND_CORNERS } from "./stages.js";
 
 // One turn of these sides takes the start to the place of each of these letters.
 export const NEAR_LETTERS = { U: "BCD", L: "ISU", B: "HNW" };
 
-const swapLetters = ([one, other]) => other + one;
+const { U, ...LEFT_AND_BACK } = NEAR_LETTERS;
+export const TOP_PAIRS = findPairsNear({ U });
+const SIDE_PAIRS = findPairsNear(LEFT_AND_BACK);
 
-const isNear = (pair, sides) => {
-  const { before, turn } = getPair(pair);
-  return (
-    !before &&
-    sides.includes(turn[0]) &&
-    NEAR_LETTERS[turn[0]].includes(pair[0])
-  );
-};
-
-// The first letter is near, and the second one is fetched.
-export const findNearPairs = (sides) =>
-  getAllPairs().filter((pair) => isNear(pair, sides));
-
-const TOP_PAIRS = findNearPairs("U");
-const SIDE_PAIRS = findNearPairs("LB");
-
-// One turn makes one of the pairs above out of these. It does not move the start corner.
-export const TURNED_PAIRS = getAllPairs().filter((pair) => {
-  const { before, turn, fetch } = getPair(pair);
-  return (
-    /^[RFD]['2]?$/.test(before) &&
-    TOP_PAIRS.some((near) => {
-      const other = getPair(near);
-      return other.turn === turn && other.fetch === fetch;
-    })
-  );
-});
-
-const makePractice = (id, pairs) => ({
-  id,
-  goal: "blindOdd",
-  letters: "all",
-  cases: pairs.map((pair) => getPairMoves(pair)),
-});
-
-const both = (pairs) => [...pairs, ...pairs.map(swapLetters)];
-
-const watchPair = (id, pair) => ({
-  id,
-  letters: `A${pair}`,
-  moves: getPairGroups(pair),
-});
+// One turn makes one of the pairs above out of these.
+export const TURNED_PAIRS = findTurnedPairs(TOP_PAIRS, "RFD");
 
 export const BLIND_PAIR_LESSONS = [
   ...[
@@ -73,9 +38,9 @@ export const BLIND_PAIR_LESSONS = [
           tour: "around",
           setup: getPairMoves("GC"),
         },
-        watchPair("watch", "CG"),
+        makePairWatch("watch", "CG"),
         {
-          ...makePractice("first", ["CG", "CP", "CS"]),
+          ...makePairPractice("first", ["CG", "CP", "CS"]),
           showCaseMoves: true,
         },
       ],
@@ -83,37 +48,37 @@ export const BLIND_PAIR_LESSONS = [
     {
       id: "blindPairTop",
       steps: [
-        watchPair("right", "CS"),
-        watchPair("front", "CK"),
-        makePractice("corner", ["CG", "CP", "CS", "CH", "CK", "CT"]),
-        watchPair("others", "BO"),
-        watchPair("home", "CL"),
-        makePractice("practice", TOP_PAIRS),
+        makePairWatch("right", "CS"),
+        makePairWatch("front", "CK"),
+        makePairPractice("corner", ["CG", "CP", "CS", "CH", "CK", "CT"]),
+        makePairWatch("others", "BO"),
+        makePairWatch("home", "CL"),
+        makePairPractice("practice", TOP_PAIRS),
       ],
     },
     {
       id: "blindPairBack",
       steps: [
-        watchPair("turned", "GC"),
-        makePractice("practice", TOP_PAIRS.map(swapLetters)),
-        makePractice("both", both(TOP_PAIRS)),
+        makePairWatch("turned", "GC"),
+        makePairPractice("practice", TOP_PAIRS.map(swapLetters)),
+        makePairPractice("both", bothWays(TOP_PAIRS)),
       ],
     },
     {
       id: "blindPairSides",
       steps: [
         { id: "nine", letters: "ABCDISUHNW", tour: "around" },
-        watchPair("left", "IJ"),
-        watchPair("back", "ND"),
-        makePractice("practice", both(SIDE_PAIRS)),
+        makePairWatch("left", "IJ"),
+        makePairWatch("back", "ND"),
+        makePairPractice("practice", bothWays(SIDE_PAIRS)),
       ],
     },
     {
       id: "blindPairPrepare",
       steps: [
-        watchPair("between", "GK"),
-        watchPair("before", "FV"),
-        makePractice("practice", TURNED_PAIRS),
+        makePairWatch("between", "GK"),
+        makePairWatch("before", "FV"),
+        makePairPractice("practice", TURNED_PAIRS),
         { id: "find", task: "find" },
       ],
     },

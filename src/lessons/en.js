@@ -45,6 +45,7 @@ export const ui = {
     "Blindfolded: The whole 3x3",
     "Blindfolded: Faster edges",
     "Blindfolded: Two corners at once",
+    "Blindfolded: Two edges at once",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
@@ -397,7 +398,8 @@ export const app = {
     learnblind3: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
-    pairs: { title: "Pairs of letters" },
+    pairs: { title: "Pairs of letters: corners" },
+    edgePairs: { title: "Pairs of letters: edges" },
     own: {
       title: "My own cube",
       details: "Type in its colours, and see how to solve it step by step",
@@ -457,14 +459,24 @@ export const trainer = {
 
   // Two letters at once, for solving blindfolded.
   pairs: {
-    title: "Pairs of letters",
-    intro:
-      "Two corners with one algorithm, for solving blindfolded. Choose the first letters. At most five pairs are new at a time.",
+    // The letters of the edges have the name of their method.
+    titles: {
+      corners: "Pairs of letters: corners",
+      m2: "Pairs of letters: edges",
+    },
+    intros: {
+      corners:
+        "Two corners with one algorithm, for solving blindfolded. Choose the first letters. At most five pairs are new at a time.",
+      m2: "Two edges with one algorithm, for solving blindfolded. Choose the first letters. At most five pairs are new at a time.",
+    },
     firstLetters: "First letters",
     learned: (count, total) => `${count} of ${total} pairs learned`,
     start: "Train the pairs",
     name: (one, other) => `${one} and ${other}`,
-    goal: "Read the two letters from A, and solve both at once.",
+    goals: {
+      corners: "Read the two letters from A, and solve both at once.",
+      m2: "Read the two letters from U, and solve both at once.",
+    },
   },
 
   goals: {

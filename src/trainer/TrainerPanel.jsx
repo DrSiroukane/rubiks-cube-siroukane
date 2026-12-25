@@ -20,6 +20,7 @@ import { PracticeTurnMode } from "../TurnMode";
 import LetterMap from "../blind/LetterMap";
 import { useThreeAppActions } from "../context";
 import { markPracticeDay } from "../home/practiceDays";
+import { hasEdges } from "../lessons/blindLetters";
 import { review, trainer, ui } from "../lessons/words";
 import {
   getLayersOfStage,
@@ -70,30 +71,28 @@ const preferSameCube = (ids, previousCase) => {
 const FIND_CASES = {
   chosen: () => getChosenCases(getProgress().doneSteps),
   review: readDueCases,
-  pairs: () =>
-    findPairsToTrain(
-      "corners",
-      getFirstLetters("corners"),
-      getTrainerState().results
-    ),
 };
 
-const getTitle = (source) =>
-  ({
-    chosen: trainer.title,
-    review: review.title,
-    pairs: trainer.pairs.title,
-  })[source];
+const findCases = (source) =>
+  FIND_CASES[source]?.() ??
+  findPairsToTrain(source, getFirstLetters(source), getTrainerState().results);
 
-const getTexts = ({ id, stageId, letters }) =>
+const getTitle = (source) =>
+  ({ chosen: trainer.title, review: review.title })[source] ??
+  trainer.pairs.titles[source];
+
+const getTexts = ({ id, stageId, letters, letterKind }) =>
   letters
-    ? { name: trainer.pairs.name(...letters), goal: trainer.pairs.goal }
+    ? {
+        name: trainer.pairs.name(...letters),
+        goal: trainer.pairs.goals[letterKind],
+      }
     : { name: trainer.cases[id], goal: trainer.goals[stageId] };
 
 // Gives null when every review of today is done.
 const makeView = (source, previousCase) => {
   const { results } = getTrainerState();
-  const ids = FIND_CASES[source]();
+  const ids = findCases(source);
   if (ids.length === 0) return null;
   const trainerCase = pickCase(
     preferSameCube(ids, previousCase),
@@ -132,6 +131,10 @@ const CasePanel = ({ view, setView, source, onBack }) => {
   const { trainerCase, isShowingMoves, hadHelp } = view;
   const { id, stageId, cubeSize, letterKind } = trainerCase;
   const isBig = cubeSize > 3;
+  // The corners never need the middle layer.
+  const hasMiddle = letterKind
+    ? hasEdges(letterKind)
+    : needsMiddle({ id: stageId });
   const isReview = source === "review";
   const texts = getTexts(trainerCase);
   // Letters only fit when the cube is held in one way.
@@ -227,11 +230,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
       <PracticeTurnMode
         key={stageId}
         cubeSize={cubeSize}
-        startMode={
-          isBig || (!letterKind && needsMiddle({ id: stageId }))
-            ? "layers"
-            : "faces"
-        }
+        startMode={isBig || hasMiddle ? "layers" : "faces"}
         canChoose={!isShowingMoves}
       />
       <CaseFigure
@@ -280,7 +279,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
           {!isShowingMoves && !isDone && keys.isOpen && (
             <TurnButtons
               isNarrow
-              hasFastLayers={!letterKind}
+              hasFastLayers={!letterKind || hasMiddle}
               turnMode={settings.turnMode}
               cubeSize={cubeSize}
               layers={isBig ? getLayersOfStage(stageId) : undefined}
@@ -327,7 +326,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
 };
 
 // source: "chosen" for the cases that the learner chose, "review" for those of today, or
-// "pairs" for two letters at once.
+// the kind of the letters for two of them at once.
 const TrainerPanel = ({ source = "chosen", onBack }) => {
   const [view, setView] = useState(() => makeView(source));
   return view ? (
