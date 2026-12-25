@@ -114,6 +114,17 @@ describe("solving a whole 4x4", () => {
     }
   });
 
+  it("has nothing left to do at the end, also after a repair", () => {
+    for (const key of ["blindBigPlan/practice", "blindBigWhole/turns"]) {
+      for (let i = 0; i < 4; i++) {
+        const { setup } = makeCase(findStep(key));
+        const moves = getMoves(solve(setup)).split(" ");
+        expect(solve(setup, moves), setup).toEqual([]);
+        expect(getMoves(solve(setup, moves.slice(0, -1)))).toBe(moves.at(-1));
+      }
+    }
+  });
+
   it("goes on after another choice, also in the middle of the next letter", () => {
     // Red is missing at E and at G.
     const letters = {

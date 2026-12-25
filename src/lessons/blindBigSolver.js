@@ -79,7 +79,8 @@ const findRest = (colours, startColours, parts) => {
       current = turnBy(current, moves[made]);
     }
   }
-  return rest;
+  // At the end, nothing is left.
+  return colours === current ? [] : rest;
 };
 
 // One kind after the other. kinds: { name: kind, ... }, where letters have the same names.

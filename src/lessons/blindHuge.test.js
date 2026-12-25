@@ -216,6 +216,17 @@ describe("solving a whole 5x5", () => {
     }
   });
 
+  it("has nothing left to do at the end, also after a repair", () => {
+    for (const key of ["blindHugePlan/practice", "blindHugeWhole/turns"]) {
+      for (let i = 0; i < 4; i++) {
+        const { setup } = makeCase(findStep(key));
+        const moves = getMoves(solve(setup)).split(" ");
+        expect(solve(setup, moves), setup).toEqual([]);
+        expect(getMoves(solve(setup, moves.slice(0, -1)))).toBe(moves.at(-1));
+      }
+    }
+  });
+
   it("goes back first after a wrong turn", () => {
     const { setup } = makeCase(findStep("blindHugeWhole/turns"));
     const moves = getMoves(solve(setup)).split(" ");
