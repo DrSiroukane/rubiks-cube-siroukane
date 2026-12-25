@@ -121,11 +121,13 @@ vi.mock("@mui/icons-material", async () => ({
   PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
   Replay: (await import("@mui/icons-material/Replay")).default,
   School: (await import("@mui/icons-material/School")).default,
+  Refresh: (await import("@mui/icons-material/Refresh")).default,
   RotateRight: (await import("@mui/icons-material/RotateRight")).default,
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
   Star: (await import("@mui/icons-material/Star")).default,
+  SwapHoriz: (await import("@mui/icons-material/SwapHoriz")).default,
   ThreeSixty: (await import("@mui/icons-material/ThreeSixty")).default,
   Translate: (await import("@mui/icons-material/Translate")).default,
   ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
@@ -309,6 +311,10 @@ const chooseLight = async (name) => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument()
   );
 };
+
+// Of the 3x3, which comes first.
+const showAllLessons = () =>
+  fireEvent.click(screen.getAllByText(/^Show all \d+ lessons$/)[0]);
 
 const waitForMenu = () =>
   screen.findByLabelText("Main menu", {}, { timeout: 5_000 });
@@ -1300,6 +1306,27 @@ describe("lessons", () => {
     expect(findArrows()).toEqual([]);
   });
 
+  it("lets the learner choose what a swipe turns in an exercise", async () => {
+    await openLesson("cross");
+    const findMode = () => screen.queryByLabelText(/^What a swipe turns/);
+    // Not while the app makes the moves.
+    expect(findMode()).not.toBeInTheDocument();
+    for (let i = 0; i < 9; i++) click("Next");
+    expect(findMode()).toHaveAccessibleName(/Faces only/);
+    fireEvent.click(findMode());
+    expect(findMode()).toHaveAccessibleName(/Any layer/);
+    fireEvent.click(findMode());
+    expect(findMode()).toHaveAccessibleName(/Two layers together/);
+    expect(screen.getByLabelText("Turn r")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Turn R")).not.toBeInTheDocument();
+    // Another lesson starts again with what it needs.
+    fireEvent.change(screen.getByLabelText("Lesson"), {
+      target: { value: "corners" },
+    });
+    while (!findMode()) click("Next");
+    expect(findMode()).toHaveAccessibleName(/Faces only/);
+  });
+
   it("gives a hint, which goes on when those pieces are solved", async () => {
     await openLesson("cross");
     for (let i = 0; i < 9; i++) click("Next");
@@ -2081,6 +2108,7 @@ describe("lessons", () => {
         .getByRole("progressbar", { name: "3x3 cube" })
         .getAttribute("aria-valuenow");
     expect(getPercentage()).toBe("100");
+    showAllLessons();
     expect(screen.getByText("Extra: Corners in one go")).toBeInTheDocument();
     expect(screen.getByText("0 of 6 lessons done")).toBeInTheDocument();
     expect(screen.getByText("0 of 9 lessons done")).toBeInTheDocument();
@@ -2540,6 +2568,7 @@ describe("main menu", () => {
     expect(
       await screen.findByText(/^Your progress is back!/)
     ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Show every level"));
     expect(screen.getByText("1 of 18 steps")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
@@ -2789,6 +2818,21 @@ describe("main menu", () => {
       expect(getSaved()).toEqual(readMixed());
     });
 
+    it("has its button on the side of the hand that holds the phone", async () => {
+      await openScreen("My own cube");
+      click("Camera");
+      const getHand = () =>
+        screen.getByText("Take this side").parentElement.dataset.hand;
+      await waitFor(() => expect(getHand()).toBe("right"));
+      fireEvent.click(screen.getByLabelText("Button for the other hand"));
+      expect(getHand()).toBe("left");
+      // It stays there the next time.
+      cleanup();
+      await openScreen("My own cube");
+      click("Camera");
+      await waitFor(() => expect(getHand()).toBe("left"));
+    });
+
     it("says what to do without permission", async () => {
       vi.spyOn(console, "warn").mockImplementation(() => {});
       navigator.mediaDevices.getUserMedia.mockRejectedValue(
@@ -2939,6 +2983,7 @@ describe("main menu", () => {
   it("shows the names that cubers use", async () => {
     openApp();
     await waitForMenu();
+    showAllLessons();
     // The level, and its last lesson.
     expect(screen.getAllByText("CFOP")).toHaveLength(2);
     expect(screen.getAllByText("F2L")[0].closest("button")).toHaveTextContent(
@@ -3098,7 +3143,15 @@ describe("main menu", () => {
     expect(open("moves/practice", allOf("meet", "moves"))).toEqual([
       "1. White cross 0 of 10 steps",
     ]);
-    // Nothing is locked.
+    // Only that one is shown, but nothing is locked.
+    const findOther = () =>
+      screen.queryByRole("button", { name: /^4\. Yellow cross/ });
+    expect(findOther()).not.toBeInTheDocument();
+    showAllLessons();
+    expect(findOther()).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Show less"));
+    expect(findOther()).not.toBeInTheDocument();
+    showAllLessons();
     fireEvent.click(screen.getByRole("button", { name: /^4\. Yellow cross/ }));
     await wait(100);
     expect(screen.getByLabelText("Lesson")).toHaveValue("yellowCross");
@@ -3198,6 +3251,9 @@ describe("main menu", () => {
   it("goes straight to an exercise", async () => {
     openApp();
     openTab("Practise");
+    // Only the next one, until the user wants to see all.
+    expect(screen.queryByText("Level 2: Solve faster")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(/^Show all \d+ exercises$/));
     fireEvent.click(screen.getByText("Level 2: Solve faster"));
     const [exercise] = screen.getAllByRole("button", {
       name: /^4. The yellow face/,

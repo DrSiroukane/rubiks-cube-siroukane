@@ -29,7 +29,7 @@ import SolutionGuide from "./SolutionGuide";
 import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
 import TurnKeysButton from "./TurnKeysButton";
-import { TurnMode } from "./TurnMode";
+import { PracticeTurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
 import { markPracticeDay } from "./home/practiceDays";
 import { findNames } from "./lessons/algorithmParts";
@@ -428,9 +428,12 @@ const LessonPanel = ({ onBack }) => {
           />
         </StyledStepInBar>
       </TopBar>
-      <TurnMode
-        mode={needsMiddle(lesson) ? "layers" : "faces"}
-        hint={ui.middleNotNeeded}
+      <PracticeTurnMode
+        key={lesson.id}
+        cubeSize={settings.cubeSize}
+        startMode={needsMiddle(lesson) ? "layers" : "faces"}
+        // Before the first letters, there is enough to learn.
+        canChoose={isYourTurn && !lesson.hidesLetters}
       />
       {/* A question would be answered by it. */}
       {!question && (
@@ -522,12 +525,14 @@ const LessonPanel = ({ onBack }) => {
                 (settings.cubeSize > 3 ? (
                   <BigTurnButtons
                     isNarrow
+                    turnMode={settings.turnMode}
                     playerState={playerState}
                     step={step}
                   />
                 ) : (
                   <TurnButtons
                     isNarrow
+                    turnMode={settings.turnMode}
                     cubeSize={settings.cubeSize}
                     hasFastLayers={lesson.level >= 2}
                   />

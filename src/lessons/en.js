@@ -274,6 +274,14 @@ export const app = {
   tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
 
   startHere: "Start here",
+  // An installed app has no button of the browser for this.
+  refresh: "Load the app again",
+  newVersion: { text: "A new version of the app is ready.", open: "Open it" },
+  // Below a list that only shows where the user is.
+  showLess: "Show less",
+  showAllLessons: (count) => `Show all ${count} lessons`,
+  showAllExercises: (count) => `Show all ${count} exercises`,
+  showAllLevels: "Show every level",
   whereYouStopped: "Where you stopped",
   start: "Start",
   continue: "Continue",
@@ -619,6 +627,8 @@ export const own = {
   // The colours of a real cube, from the camera.
   camera: {
     open: "Camera",
+    // On the screen, the button to take a picture is on the right or on the left.
+    otherHand: "Button for the other hand",
     close: "Close the camera",
     waiting: "Asking for the camera…",
     refused:

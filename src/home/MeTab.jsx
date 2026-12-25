@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
+  Box,
   Button,
   Card,
   CardContent,
@@ -9,7 +10,13 @@ import {
 import license from "../../LICENSE.md?raw";
 import Version from "../Version";
 import { app, ui } from "../lessons/words";
-import { LESSONS, LEVELS, countDoneSteps } from "../lessons/lessons";
+import {
+  LESSONS,
+  LEVELS,
+  countDoneSteps,
+  getCubeSize,
+  isExtra,
+} from "../lessons/lessons";
 import {
   clearProgress,
   getProgress,
@@ -25,6 +32,7 @@ import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
 import BackupCard from "./BackupCard";
 import InstallCard from "./InstallCard";
 import OfflineCard from "./OfflineCard";
+import ShowAllButton from "./ShowAllButton";
 import { StyledLicense } from "./Home.styles";
 import {
   clearPracticeDays,
@@ -32,7 +40,9 @@ import {
   subscribeToPracticeDays,
 } from "./practiceDays";
 
-const LevelProgress = ({ title, lessons, doneSteps }) => {
+const SIZES = [3, 2, 4, 5];
+
+const PartProgress = ({ title, lessons, doneSteps }) => {
   const numSteps = lessons.flatMap(({ steps }) => steps).length;
   const numDone = countDoneSteps(lessons, doneSteps);
   return (
@@ -60,6 +70,7 @@ const confirmAndClearProgress = () => {
 };
 
 const MeTab = () => {
+  const [isOpen, setIsOpen] = useState(false);
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
   const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
   const isTimed = useSyncExternalStore(subscribeToTimer, hasSolves);
@@ -80,17 +91,36 @@ const MeTab = () => {
           <Typography variant="h6" component="h2">
             {app.yourProgress}
           </Typography>
-          {LEVELS.map((level) => (
-            <LevelProgress
-              key={level}
-              title={ui.levels[level]}
-              lessons={LESSONS.filter((lesson) => lesson.level === level)}
-              doneSteps={doneSteps}
+          {isOpen
+            ? LEVELS.map((level) => (
+                <PartProgress
+                  key={level}
+                  title={ui.levels[level]}
+                  lessons={LESSONS.filter((lesson) => lesson.level === level)}
+                  doneSteps={doneSteps}
+                />
+              ))
+            : SIZES.map((size) => (
+                <PartProgress
+                  key={size}
+                  title={app.puzzle(size)}
+                  // The same as on the Learn tab.
+                  lessons={LESSONS.filter(
+                    (lesson) => getCubeSize(lesson) === size && !isExtra(lesson)
+                  )}
+                  doneSteps={doneSteps}
+                />
+              ))}
+          <Box sx={{ mt: 1 }}>
+            <ShowAllButton
+              label={app.showAllLevels}
+              isOpen={isOpen}
+              onToggle={() => setIsOpen(!isOpen)}
             />
-          ))}
+          </Box>
           <Button
             color="error"
-            sx={{ mt: 2, minHeight: 44 }}
+            sx={{ mt: 1, minHeight: 44 }}
             disabled={isEmpty}
             onClick={confirmAndClearProgress}
           >

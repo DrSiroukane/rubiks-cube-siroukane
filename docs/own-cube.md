@@ -24,6 +24,8 @@ If the picture is still the same as for the side before, or if its centre has an
 
 A phone that is held close to the cube puts it in its own shadow, and cannot see it sharply. So the camera on the back of a phone starts with a zoom of 2x, and the phone can be twice as far away. The buttons at the top change that. The zoom only takes a smaller part of the picture, so it works with every camera, and the app asks for a large picture.
 
+One hand holds the cube, and the other one the phone. So the button to take a picture is large, and right below the picture on the right, where the thumb is, in every language. The arrows beside it move it to the left for the other hand, and `src/own/hand.js` remembers that. On a phone held sideways it is on the right of the picture.
+
 ### Holding every side the right way up
 
 A side can have all the right colours and still not fit, because it was held turned. So the coloured edges are around the picture of the camera too, with words on the one on top, such as "Yellow on top".

@@ -16,7 +16,7 @@ import SolutionGuide from "../SolutionGuide";
 import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
 import TurnKeysButton from "../TurnKeysButton";
-import { TurnMode } from "../TurnMode";
+import { PracticeTurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
 import { markPracticeDay } from "../home/practiceDays";
 import { review, trainer, ui } from "../lessons/words";
@@ -185,9 +185,11 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
           <Typography variant="body2">{review.left(due.length)}</Typography>
         )}
       </TopBar>
-      <TurnMode
-        mode={isBig || needsMiddle({ id: stageId }) ? "layers" : "faces"}
-        hint={ui.middleNotNeeded}
+      <PracticeTurnMode
+        key={stageId}
+        cubeSize={cubeSize}
+        startMode={isBig || needsMiddle({ id: stageId }) ? "layers" : "faces"}
+        canChoose={!isShowingMoves}
       />
       <CaseFigure
         playerState={playerState}
@@ -238,6 +240,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
             <TurnButtons
               isNarrow
               hasFastLayers
+              turnMode={settings.turnMode}
               cubeSize={cubeSize}
               layers={isBig ? getLayersOfStage(stageId) : undefined}
             />

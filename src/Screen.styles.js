@@ -48,6 +48,15 @@ export const StyledScreen = styled.div`
     }
   }
 
+  ${NARROW} and (orientation: portrait) {
+    /* The cube gets what the panel does not need: without words and without keys. */
+    &[data-layout="player"]:not(:has([data-note], [data-has-next])) {
+      grid-template-rows:
+        auto clamp(144px, max(var(--cube-height), 100dvh - 27rem), 30rem)
+        minmax(0, 1fr);
+    }
+  }
+
   ${LOW} {
     &[data-layout] {
       grid-template:
@@ -72,12 +81,16 @@ export const StyledScreen = styled.div`
   }
 `;
 
-// In a corner beside the cube.
+// In a corner beside the cube, where a thumb gets to it.
 export const StyledCorner = styled.div`
   grid-area: cube;
   align-self: end;
   justify-self: end;
   z-index: 1;
+
+  &[data-at="start"] {
+    justify-self: start;
+  }
 `;
 
 // In the corner on the other side of the cube. A swipe goes through it.

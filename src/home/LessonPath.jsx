@@ -44,13 +44,13 @@ const Node = ({ state, number, part, isAlone }) => (
 
 // The lessons of a level along a winding road. Nothing is locked, as some people
 // already know the first ones.
-// lessons: [{ id, title, realName, details, isDone, isAlone, isNext, part }], where part is how
-// much of it is done, and isAlone if its cube was solved without any help.
+// lessons: [{ id, number, title, realName, details, isDone, isAlone, isNext, part }], where
+// part is how much of it is done, and isAlone if its cube was solved without any help.
 const LessonPath = ({ lessons, onSelect }) => (
   <StyledPath>
     {lessons.map(
       (
-        { id, title, realName, details, isDone, isAlone, isNext, part },
+        { id, number, title, realName, details, isDone, isAlone, isNext, part },
         index
       ) => (
         <li key={id}>
@@ -79,7 +79,7 @@ const LessonPath = ({ lessons, onSelect }) => (
             </span>
             <Node
               state={isDone ? "done" : isNext ? "next" : "open"}
-              number={index + 1}
+              number={number}
               part={part}
               isAlone={isAlone}
             />

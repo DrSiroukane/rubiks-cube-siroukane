@@ -74,6 +74,19 @@ export const StyledPuzzleHeader = styled.div`
   }
 `;
 
+// The level and the lesson to go on with.
+export const StyledCurrentLesson = styled.div`
+  border-top: 1px solid var(--soft);
+
+  > div {
+    padding: 0.75rem 1rem 0;
+  }
+  > ol {
+    max-width: none;
+    padding: 0.625rem 1rem 1rem;
+  }
+`;
+
 export const StyledPuzzleIcon = styled.svg`
   flex: none;
   width: 2.75rem;

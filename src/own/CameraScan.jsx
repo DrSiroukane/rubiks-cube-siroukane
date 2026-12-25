@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Close as CloseIcon } from "@mui/icons-material";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Close as CloseIcon,
+  PhotoCamera as CameraIcon,
+  SwapHoriz as OtherHandIcon,
+} from "@mui/icons-material";
 import {
   Button,
   Dialog,
@@ -10,12 +14,12 @@ import {
 } from "@mui/material";
 import { StyledLessonText } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
-import { StyledRow } from "../Screen.styles";
 import { own } from "../lessons/words";
 import {
   FRAME,
   StyledCamera,
   StyledCells,
+  StyledShutter,
   StyledView,
 } from "./CameraScan.styles";
 import HoldFrame from "./HoldFrame";
@@ -27,6 +31,7 @@ import {
   wasShown,
 } from "./cameraColours";
 import { getSpots, isCentre } from "./facelets";
+import { getHand, subscribeToHand, switchHand } from "./hand";
 import { getPaint } from "./paint";
 import { useCamera } from "./useCamera";
 
@@ -73,6 +78,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const { state: camera, isBack } = useCamera(videoRef);
+  const hand = useSyncExternalStore(subscribeToHand, getHand);
   // Nobody holds a computer above a cube.
   const [chosenZoom, setChosenZoom] = useState(null);
   const zoom = chosenZoom ?? (isBack ? 2 : 1);
@@ -198,25 +204,34 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           </HoldFrame>
         )}
       </StyledView>
+      {/* The other hand holds the cube, so it is where the thumb is. */}
+      <StyledShutter data-hand={hand} dir="ltr">
+        <Button
+          variant="contained"
+          size="large"
+          startIcon={<CameraIcon />}
+          disabled={!isOn}
+          onClick={take}
+        >
+          {doubt ? own.camera.takeAnyway : own.camera.take}
+        </Button>
+        <IconButton
+          aria-label={own.camera.otherHand}
+          title={own.camera.otherHand}
+          onClick={switchHand}
+        >
+          <OtherHandIcon />
+        </IconButton>
+        <Button disabled={sides.length === 0} onClick={goBack}>
+          {own.camera.previous}
+        </Button>
+      </StyledShutter>
       <Typography variant="body2" color="text.secondary">
         {cubeSize === 3 && own.camera.edges}
         {cubeSize !== 3 && sides.length > 0 && own.camera.anyOrder}{" "}
         {sides.length === 0 && `${own.camera.fit} ${own.camera.private}`}
         <span>{own.camera.shiny}</span>
       </Typography>
-      <StyledRow data-spread="true">
-        <Button disabled={sides.length === 0} onClick={goBack}>
-          {own.camera.previous}
-        </Button>
-        <Button
-          variant="contained"
-          size="large"
-          disabled={!isOn}
-          onClick={take}
-        >
-          {doubt ? own.camera.takeAnyway : own.camera.take}
-        </Button>
-      </StyledRow>
     </StyledCamera>
   );
 };

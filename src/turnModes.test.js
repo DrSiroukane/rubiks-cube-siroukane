@@ -2,12 +2,16 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { parseMove } from "./logic/moves3x3.js";
 import {
   TURN_MODES,
-  chooseNextTurnMode,
+  getNextTurnMode,
   getSwipedTurn,
   getTurnMode,
   getTurnModes,
+  saveTurnMode,
   widenTurn,
 } from "./turnModes.js";
+
+const chooseNextTurnMode = (modes) =>
+  saveTurnMode(getNextTurnMode(getTurnMode(), modes));
 
 const FACES = [..."UDLRFB"];
 

@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-On the **Learn** tab, the lessons of a level are on a winding path. A green button is done, a ring shows how much of a lesson is done, and the star is where to go on: with the last lesson, or with the next one if that is done. A small tag has the name that cubers use, such as F2L or 2-look OLL, for who wants to search for more. Nothing is locked, as some people already know the first lessons. `src/home/LessonPath.jsx` draws it, and `findNextLesson` in `src/lessons/lessons.js` finds the star.
+On the **Learn** tab, each puzzle shows only the lesson to go on with. **Show all lessons** opens its levels, where the lessons are on a winding path. The exercises on the **Practise** tab and the levels on the **Me** tab are short in the same way (`src/home/ShowAllButton.jsx`). A green button is done, a ring shows how much of a lesson is done, and the star is where to go on: with the last lesson, or with the next one if that is done. A small tag has the name that cubers use, such as F2L or 2-look OLL, for who wants to search for more. Nothing is locked, as some people already know the first lessons. `src/home/LessonPath.jsx` draws it, and `findNextLesson` in `src/lessons/lessons.js` finds the star.
 
 The 3×3 has five levels, and two extra ones:
 

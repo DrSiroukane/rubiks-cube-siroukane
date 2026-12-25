@@ -16,6 +16,7 @@ import AppearanceButton from "./AppearanceButton";
 import LanguageButton from "./LanguageButton";
 import LearnTab from "./LearnTab";
 import MeTab from "./MeTab";
+import { NewVersionNotice, RefreshButton } from "./NewVersion";
 import PractiseTab from "./PractiseTab";
 import SolveTab from "./SolveTab";
 
@@ -44,12 +45,14 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
             {app.tabs[tab]}
           </Typography>
           <div>
+            <RefreshButton />
             <LanguageButton />
             <AppearanceButton />
           </div>
         </StyledHeading>
         <TabContent onOpenScreen={onOpenScreen} onOpenStep={onOpenStep} />
       </main>
+      <NewVersionNotice />
       <Paper component="nav" aria-label={app.mainMenu} elevation={4} square>
         <BottomNavigation
           showLabels

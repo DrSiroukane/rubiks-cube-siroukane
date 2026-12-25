@@ -39,13 +39,6 @@ export const StyledCamera = styled.div`
     display: block;
     margin-top: 0.375rem;
   }
-  /* The buttons stay on the screen, even with large text on a small phone. */
-  > :last-child {
-    position: sticky;
-    bottom: 0;
-    padding-block: 0.25rem;
-    background: var(--screen);
-  }
   [data-doubtful="true"] {
     border-inline-start: 3px solid var(--bad);
     padding-inline-start: 0.75rem;
@@ -54,14 +47,81 @@ export const StyledCamera = styled.div`
   ${LOW} {
     max-width: 56rem;
     display: grid;
-    gap: 0.25rem 1.5rem;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr auto;
+    gap: 0.25rem 1rem;
+    grid-template-columns: minmax(0, 1fr) auto 7.5rem;
+    grid-template-rows: auto auto 1fr;
 
     > div:first-of-type {
       grid-column: 2;
       grid-row: 1 / -1;
       width: min(82vh, 24rem);
+    }
+  }
+`;
+
+// Right below the picture, on the side of the hand that holds the phone. A phone held
+// sideways has it beside the picture.
+export const StyledShutter = styled.div`
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.25rem;
+  /* It stays on the screen, even with large text on a small phone. */
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 0.25rem;
+  background: var(--screen);
+
+  &[data-hand="left"] {
+    flex-direction: row;
+  }
+  button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    line-height: 1.2;
+  }
+  button:first-of-type {
+    flex: 0 1 auto;
+    min-width: 50%;
+    min-height: 4.25rem;
+    border-radius: 2.25rem;
+    font-size: 1.05rem;
+  }
+  /* The same in every language, as the row always goes from left to right. */
+  .MuiButton-startIcon {
+    margin: 0;
+    margin-inline-end: 0.5rem;
+  }
+  button:last-of-type {
+    margin-inline-end: auto;
+  }
+  &[data-hand="left"] button:last-of-type {
+    margin-inline: auto 0;
+  }
+
+  ${LOW} {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    position: static;
+
+    &[data-hand] {
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    button:first-of-type {
+      width: 100%;
+      min-height: 6rem;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    /* The picture is in the middle anyway. */
+    button:nth-of-type(2) {
+      display: none;
+    }
+    button:last-of-type {
+      margin: 0;
     }
   }
 `;

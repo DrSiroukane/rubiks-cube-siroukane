@@ -14,7 +14,7 @@ import { app, ui } from "./lessons/words";
 import { getSolveMethod } from "./solveMethods";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
-import { TurnModeButton } from "./TurnMode";
+import { FreeTurnMode } from "./TurnMode";
 
 const getLayout = (playerEnabled, hasSidePanel) => {
   if (hasSidePanel) return "lessons";
@@ -30,9 +30,6 @@ const CubeControls = ({
 }) => (
   <>
     <TopBar title={title} onBack={backToMainMenu}>
-      {options.playerEnabled && options.cubeSize > 2 && (
-        <TurnModeButton cubeSize={options.cubeSize} />
-      )}
       {options.playerEnabled && <FocusButton />}
       {showSettings && (
         <SettingsButton
@@ -41,6 +38,9 @@ const CubeControls = ({
         />
       )}
     </TopBar>
+    {options.playerEnabled && options.cubeSize > 2 && (
+      <FreeTurnMode cubeSize={options.cubeSize} />
+    )}
     {options.playerEnabled ? (
       <MovePlayer isOwnCube={isOwnCube} onChangeColours={backToMainMenu} />
     ) : (

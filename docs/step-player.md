@@ -17,7 +17,7 @@ You can also turn the cube yourself. If you make the next move of the solution, 
 
 Swipe on the cube to turn the layer under your finger, in the direction of the swipe. One swipe is a quarter turn. Drag beside the cube to look at it from another side, and pinch beside it to zoom.
 
-On the 3×3, the button at the top chooses what a swipe turns, at any moment:
+On the 3×3, the button beside the cube, in the corner near its front, chooses what a swipe turns, at any moment:
 
 | Button      | A swipe turns                                              |
 | ----------- | ---------------------------------------------------------- |
@@ -25,7 +25,9 @@ On the 3×3, the button at the top chooses what a swipe turns, at any moment:
 | Open lock   | Any layer, also the middle                                 |
 | **Rw**      | Two layers together: a swipe that would do `R` does `Rw`   |
 
-With **Rw**, the turn buttons and the keyboard turn two layers too. The keyboard and the **M** button always turn the middle. The browser remembers your choice. In the lessons and the trainer, the middle is locked by itself wherever it is not needed, which is everywhere before the last edges of Level 2.
+With **Rw**, the turn buttons and the keyboard turn two layers too. The keyboard and the **M** button always turn the middle. The browser remembers your choice.
+
+The exercises and the trainer have the same button as soon as it is your turn. There the middle starts locked wherever it is not needed, which is everywhere before the last edges of Level 2. Another choice lasts until the next lesson. The first lesson about the cube has no such button.
 
 The 4×4 and the 5×5 have only the last two, as nobody can solve them with the faces alone. With the open lock, a swipe on the layer next to a face takes that face along: it does `r`, and not the inner layer alone. The middle layer of a 5×5 turns alone. The rules are in `src/turnModes.js`.
 

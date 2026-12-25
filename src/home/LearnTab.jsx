@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import {
   Accordion,
@@ -25,11 +25,12 @@ import {
 import { getLessonName, getLevelName } from "../lessons/realNames";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import ReviewCard from "../trainer/ReviewCard";
-import { StyledPuzzleHeader } from "./Home.styles";
+import { StyledCurrentLesson, StyledPuzzleHeader } from "./Home.styles";
 import LessonPath from "./LessonPath";
 import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
 import RealName from "./RealName";
+import ShowAllButton from "./ShowAllButton";
 
 const SIZES = [3, 2, 4, 5];
 
@@ -76,56 +77,75 @@ const describeLesson = (lesson, doneSteps) => {
   ].join(" · ");
 };
 
-const Level = ({
-  title,
-  realName,
+const LevelTitle = ({ level, children }) => (
+  <div>
+    <Typography>{ui.levels[level]}</Typography>
+    <RealName>{getLevelName(level)}</RealName>
+    {children}
+  </div>
+);
+
+// lessons: all of the level. shown: those of them that are on the path.
+const Path = ({
   lessons,
+  shown = lessons,
   nextLesson,
   doneSteps,
-  isOpen,
   onOpenStep,
-}) => {
+}) => (
+  <LessonPath
+    lessons={shown.map((lesson) => ({
+      id: lesson.id,
+      number: lessons.indexOf(lesson) + 1,
+      title: lessonTexts[lesson.id].title,
+      realName: getLessonName(lesson.id),
+      details: describeLesson(lesson, doneSteps),
+      isDone: isLessonDone(lesson, doneSteps),
+      isAlone: isSolvedAlone(lesson),
+      isNext: lesson === nextLesson,
+      part: countDoneSteps([lesson], doneSteps) / lesson.steps.length,
+    }))}
+    onSelect={(id) =>
+      onOpenStep(
+        getNextStep(
+          lessons.find((lesson) => lesson.id === id),
+          doneSteps
+        )
+      )
+    }
+  />
+);
+
+const Level = ({ level, isOpen, ...props }) => {
+  const { lessons, doneSteps } = props;
   const numDone = lessons.filter((lesson) =>
     isLessonDone(lesson, doneSteps)
   ).length;
   return (
     <Accordion defaultExpanded={isOpen} disableGutters elevation={0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <div>
-          <Typography>{title}</Typography>
-          <RealName>{realName}</RealName>
+        <LevelTitle level={level}>
           <Typography variant="body2" color="text.secondary">
             {app.lessonsDone(numDone, lessons.length)}
           </Typography>
-        </div>
+        </LevelTitle>
       </AccordionSummary>
       <AccordionDetails sx={{ p: 0 }}>
-        <LessonPath
-          lessons={lessons.map((lesson) => ({
-            id: lesson.id,
-            title: lessonTexts[lesson.id].title,
-            realName: getLessonName(lesson.id),
-            details: describeLesson(lesson, doneSteps),
-            isDone: isLessonDone(lesson, doneSteps),
-            isAlone: isSolvedAlone(lesson),
-            isNext: lesson === nextLesson,
-            part: countDoneSteps([lesson], doneSteps) / lesson.steps.length,
-          }))}
-          onSelect={(id) =>
-            onOpenStep(
-              getNextStep(
-                lessons.find((lesson) => lesson.id === id),
-                doneSteps
-              )
-            )
-          }
-        />
+        <Path {...props} />
       </AccordionDetails>
     </Accordion>
   );
 };
 
-const PuzzleCard = ({ size, openLevel, nextLesson, doneSteps, onOpenStep }) => {
+// Shows only the lesson to go on with, until the user wants to see all of them.
+const PuzzleCard = ({
+  size,
+  lastLesson,
+  nextLesson,
+  doneSteps,
+  onOpenStep,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[size].includes(level)
   );
@@ -134,6 +154,16 @@ const PuzzleCard = ({ size, openLevel, nextLesson, doneSteps, onOpenStep }) => {
     (100 * countDoneSteps(needed, doneSteps)) /
       needed.flatMap(({ steps }) => steps).length
   );
+  // Of another puzzle than the last lesson, it is the first one that is not done.
+  const current = lessons.includes(lastLesson)
+    ? nextLesson
+    : findNextLesson(lessons[0], doneSteps);
+  const getPathOf = (level) => ({
+    lessons: lessons.filter((lesson) => lesson.level === level),
+    nextLesson,
+    doneSteps,
+    onOpenStep,
+  });
   return (
     <Card>
       <StyledPuzzleHeader>
@@ -150,18 +180,26 @@ const PuzzleCard = ({ size, openLevel, nextLesson, doneSteps, onOpenStep }) => {
         </div>
         <Typography>{percentage}%</Typography>
       </StyledPuzzleHeader>
-      {PUZZLE_LEVELS[size].map((level) => (
-        <Level
-          key={level}
-          title={ui.levels[level]}
-          realName={getLevelName(level)}
-          lessons={lessons.filter((lesson) => lesson.level === level)}
-          doneSteps={doneSteps}
-          nextLesson={nextLesson}
-          isOpen={level === openLevel}
-          onOpenStep={onOpenStep}
-        />
-      ))}
+      {!isOpen && current && (
+        <StyledCurrentLesson>
+          <LevelTitle level={current.level} />
+          <Path {...getPathOf(current.level)} shown={[current]} />
+        </StyledCurrentLesson>
+      )}
+      {isOpen &&
+        PUZZLE_LEVELS[size].map((level) => (
+          <Level
+            key={level}
+            level={level}
+            isOpen={level === current?.level}
+            {...getPathOf(level)}
+          />
+        ))}
+      <ShowAllButton
+        label={app.showAllLessons(lessons.length)}
+        isOpen={isOpen}
+        onToggle={() => setIsOpen(!isOpen)}
+      />
     </Card>
   );
 };
@@ -183,7 +221,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
         <PuzzleCard
           key={size}
           size={size}
-          openLevel={(nextLesson ?? lastLesson).level}
+          lastLesson={lastLesson}
           nextLesson={nextLesson}
           doneSteps={doneSteps}
           onOpenStep={onOpenStep}

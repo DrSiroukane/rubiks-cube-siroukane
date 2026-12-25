@@ -40,9 +40,9 @@ export const getTurnMode = () => get().mode;
 export const getTurnModes = (cubeSize) =>
   cubeSize > 3 ? TURN_MODES.slice(1) : TURN_MODES;
 
-export const chooseNextTurnMode = (modes = TURN_MODES) => {
-  const index = Math.max(0, modes.indexOf(getTurnMode()));
-  save({ mode: modes[(index + 1) % modes.length] });
-};
+export const getNextTurnMode = (mode, modes = TURN_MODES) =>
+  modes[(Math.max(0, modes.indexOf(mode)) + 1) % modes.length];
+
+export const saveTurnMode = (mode) => save({ mode });
 
 export const subscribeToTurnMode = subscribe;
