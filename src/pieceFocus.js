@@ -13,7 +13,7 @@ import {
 } from "./lessons/focus";
 import { findNextMove } from "./lessons/nextMove";
 import {
-  PUZZLE_LEVELS,
+  BLIND_LEVELS,
   getCubeSize,
   getMovesOfSize,
   solveFrom,
@@ -140,7 +140,7 @@ const findWatchedFocus = (cubeSize, playerState, step) => {
 };
 
 // These lessons are about the pieces themselves, and say which ones are grey.
-const LEVELS_ABOUT_PIECES = [0, ...PUZZLE_LEVELS.blind];
+const LEVELS_ABOUT_PIECES = [0, ...BLIND_LEVELS];
 const isAboutPieces = (step) =>
   LEVELS_ABOUT_PIECES.includes(step?.lesson.level);
 

@@ -372,6 +372,12 @@ export const app = {
   puzzle: (size) => `${size}x${size} cube`,
   blindfolded: "Blindfolded",
   blindfoldedFor: "If you can already solve a cube",
+  blindPuzzle: (size) => `${size}x${size} blindfolded`,
+  // For who opens a puzzle before the one that it needs.
+  puzzleBefore: {
+    blind3:
+      "Begin with the 2x2 blindfolded. It teaches the letters and the corners.",
+  },
   lessonsDone: (count, total) => `${count} of ${total} lessons done`,
   stepsDone: (count, total) => `${count} of ${total} steps`,
   exercisesDone: (count, total) => `${count} of ${total} exercises solved`,
@@ -385,7 +391,8 @@ export const app = {
     learn2: { title: "Learn" },
     learn4: { title: "Learn" },
     learn5: { title: "Learn" },
-    learnblind: { title: "Learn" },
+    learnblind2: { title: "Learn" },
+    learnblind3: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     own: {

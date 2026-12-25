@@ -449,6 +449,13 @@ export const blindLessons = {
           "A different colour in that corner is no problem either. What matters is that you always hold your cube in the same way.",
         ],
       },
+      next: {
+        title: "What comes next",
+        text: [
+          "Now you know the letters, the swap and the stories. That is most of what a 3x3 needs.",
+          "Go back to the menu. On the Learn tab, below this one, is the 3x3 blindfolded. The corners work as they do here, and only the edges are new.",
+        ],
+      },
     },
   },
   blindEdgeNames: {

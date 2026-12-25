@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { app, lessons as lessonTexts, ui } from "../lessons/words";
 import {
+  BLIND_PUZZLES,
   LESSONS,
   PUZZLES,
   PUZZLE_LEVELS,
@@ -27,7 +28,11 @@ import { getLessonName, getLevelName } from "../lessons/realNames";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import UsedBefore from "../drive/UsedBefore";
 import ReviewCard from "../trainer/ReviewCard";
-import { StyledCurrentLesson, StyledPuzzleHeader } from "./Home.styles";
+import {
+  StyledCurrentLesson,
+  StyledPartHeader,
+  StyledPuzzleHeader,
+} from "./Home.styles";
 import LessonPath from "./LessonPath";
 import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
@@ -138,6 +143,19 @@ const Level = ({ level, isOpen, ...props }) => {
   );
 };
 
+const NORMAL_PUZZLES = PUZZLES.filter(
+  (puzzle) => !BLIND_PUZZLES.includes(puzzle)
+);
+
+// Puzzles that need what another one teaches. They are not locked, as some people know
+// it already.
+const PUZZLES_BEFORE = { blind3: "blind2" };
+
+const isPuzzleDone = (puzzle, doneSteps) =>
+  LESSONS.filter(({ level }) => PUZZLE_LEVELS[puzzle].includes(level)).every(
+    (lesson) => isLessonDone(lesson, doneSteps)
+  );
+
 // Shows only the lesson to go on with, until the user wants to see all of them.
 const PuzzleCard = ({
   puzzle,
@@ -147,6 +165,7 @@ const PuzzleCard = ({
   onOpenStep,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const puzzleBefore = PUZZLES_BEFORE[puzzle];
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[puzzle].includes(level)
   );
@@ -170,12 +189,15 @@ const PuzzleCard = ({
       <StyledPuzzleHeader>
         <PuzzleIcon puzzle={puzzle} />
         <div>
-          <Typography variant="h6" component="h2">
+          <Typography
+            variant="h6"
+            component={BLIND_PUZZLES.includes(puzzle) ? "h3" : "h2"}
+          >
             {getPuzzleName(puzzle)}
           </Typography>
-          {puzzle === "blind" && (
+          {puzzleBefore && !isPuzzleDone(puzzleBefore, doneSteps) && (
             <Typography variant="body2" color="text.secondary">
-              {app.blindfoldedFor}
+              {app.puzzleBefore[puzzle]}
             </Typography>
           )}
           <LinearProgress
@@ -219,21 +241,32 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
     STEPS.find(({ key }) => key === lastStep)?.lesson ?? STEPS[0].lesson;
   const nextLesson = findNextLesson(lastLesson, doneSteps);
 
+  const showCard = (puzzle) => (
+    <PuzzleCard
+      key={puzzle}
+      puzzle={puzzle}
+      lastLesson={lastLesson}
+      nextLesson={nextLesson}
+      doneSteps={doneSteps}
+      onOpenStep={onOpenStep}
+    />
+  );
+
   return (
     <>
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
       <UsedBefore />
       <ReviewCard onStart={() => onOpenScreen("review")} />
-      {PUZZLES.map((puzzle) => (
-        <PuzzleCard
-          key={puzzle}
-          puzzle={puzzle}
-          lastLesson={lastLesson}
-          nextLesson={nextLesson}
-          doneSteps={doneSteps}
-          onOpenStep={onOpenStep}
-        />
-      ))}
+      {NORMAL_PUZZLES.map(showCard)}
+      <StyledPartHeader>
+        <Typography variant="h6" component="h2">
+          {app.blindfolded}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {app.blindfoldedFor}
+        </Typography>
+      </StyledPartHeader>
+      {BLIND_PUZZLES.map(showCard)}
     </>
   );
 };

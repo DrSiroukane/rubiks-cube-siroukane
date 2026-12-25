@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3.js";
 import { questions as words } from "./en.js";
-import { STEPS, getPuzzle, isGoalReached } from "./lessons.js";
+import { BLIND_PUZZLES, STEPS, getPuzzle, isGoalReached } from "./lessons.js";
 import { makeQuestionCase } from "./questionCase.js";
 import { QUESTIONS, findAnswers, isAnswer, viewPlaces } from "./questions.js";
 
@@ -35,7 +35,7 @@ describe("questions", () => {
       expect(lessonIds).toContain(lesson.id);
     }
     for (const { lesson } of QUIZZES) {
-      expect([3, "blind"]).toContain(getPuzzle(lesson));
+      expect([3, ...BLIND_PUZZLES]).toContain(getPuzzle(lesson));
     }
   });
 

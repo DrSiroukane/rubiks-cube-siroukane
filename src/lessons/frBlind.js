@@ -446,6 +446,13 @@ export const blindLessons = {
           "Une autre couleur dans ce coin n'est pas un problème non plus. Ce qui compte, c'est de toujours tenir ton cube de la même façon.",
         ],
       },
+      next: {
+        title: "Et après ?",
+        text: [
+          "Tu connais maintenant les lettres, l'échange et les histoires. C'est presque tout ce qu'il faut pour un 3x3.",
+          "Retourne au menu. Dans l'onglet Apprendre, juste en dessous de celui-ci, il y a le 3x3 à l'aveugle. Les coins marchent comme ici, et seules les arêtes sont nouvelles.",
+        ],
+      },
     },
   },
   blindEdgeNames: {

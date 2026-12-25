@@ -40,6 +40,7 @@ import { findNames } from "./lessons/algorithmParts";
 import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
   LESSONS,
+  BLIND_LEVELS,
   PUZZLE_LEVELS,
   getCubeSize,
   getPuzzleSteps,
@@ -102,8 +103,6 @@ const STAGES_BY_LEVEL = {
 };
 
 const LEVEL_WITH_HINTS = 1;
-
-const BLIND_LEVELS = PUZZLE_LEVELS.blind;
 
 // { A: "A", ... } for the letters of a step, which are a text or "all".
 const getLettersOfStep = ({ letters = "" }) =>

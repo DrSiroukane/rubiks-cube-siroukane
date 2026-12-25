@@ -365,6 +365,10 @@ export const app = {
   puzzle: (size) => `مكعب ${size}x${size}`,
   blindfolded: "دون نظر",
   blindfoldedFor: "لمن يعرف كيف يحلّ مكعبًا",
+  blindPuzzle: (size) => `${size}x${size} دون نظر`,
+  puzzleBefore: {
+    blind3: "ابدأ بمكعب 2x2 دون نظر، ففيه تتعلّم الأحرف والزوايا.",
+  },
   lessonsDone: (count, total) => `الدروس المكتملة: ${count} من ${total}`,
   stepsDone: (count, total) => `الخطوات: ${count} من ${total}`,
   exercisesDone: (count, total) => `التمارين المحلولة: ${count} من ${total}`,
@@ -377,7 +381,8 @@ export const app = {
     learn2: { title: "تعلّم" },
     learn4: { title: "تعلّم" },
     learn5: { title: "تعلّم" },
-    learnblind: { title: "تعلّم" },
+    learnblind2: { title: "تعلّم" },
+    learnblind3: { title: "تعلّم" },
     trainer: { title: "مدرّب الخوارزميات" },
     review: { title: "المراجعة اليومية" },
     own: {

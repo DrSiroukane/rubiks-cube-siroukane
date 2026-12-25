@@ -74,6 +74,11 @@ export const StyledPuzzleHeader = styled.div`
   }
 `;
 
+// Above the cards of another way to solve.
+export const StyledPartHeader = styled.div`
+  padding: 1rem 0.25rem 0;
+`;
+
 // The level and the lesson to go on with.
 export const StyledCurrentLesson = styled.div`
   border-top: 1px solid var(--soft);

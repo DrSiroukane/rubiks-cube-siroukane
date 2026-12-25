@@ -21,7 +21,7 @@ import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
-import { STEPS, solveFrom } from "./lessons/lessons";
+import { LESSONS, PUZZLE_LEVELS, STEPS, solveFrom } from "./lessons/lessons";
 import { getProgress, markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
 
@@ -2241,10 +2241,13 @@ describe("blindfolded course", () => {
       fireEvent.click(screen.getByLabelText(`Write ${letter}`))
     );
 
-  const openStep = async (lesson, number) => {
-    openApp("?animationSpeed=100");
-    fireEvent.click(screen.getByText("Blindfolded: Letters"));
-    fireEvent.click(screen.getByRole("button", { name: /^How can that work/ }));
+  const openStepOfLesson = async (lesson, number = 1) => {
+    const { level } = LESSONS.find(({ id }) => id === lesson);
+    // Each size of cube has its own section, which shows its first lesson.
+    const firstLesson = PUZZLE_LEVELS.blind2.includes(level)
+      ? /^How can that work/
+      : /^Letters for the edges/;
+    fireEvent.click(screen.getByRole("button", { name: firstLesson }));
     await wait(100);
     fireEvent.change(screen.getByLabelText("Lesson"), {
       target: { value: lesson },
@@ -2256,14 +2259,40 @@ describe("blindfolded course", () => {
     return fake.cases.at(-1).letters;
   };
 
+  const openStep = (lesson, number) => {
+    openApp("?animationSpeed=100");
+    return openStepOfLesson(lesson, number);
+  };
+
   const isTicked = (key) => getProgress().doneSteps.includes(key);
+
+  it("has a section for each size of cube", async () => {
+    openApp();
+    const getSection = (name) =>
+      within(screen.getByRole("heading", { name }).closest(".MuiCard-root"));
+    const hint = /^Begin with the 2x2 blindfolded/;
+    const small = getSection("2x2 blindfolded");
+    const normal = getSection("3x3 blindfolded");
+    expect(small.getByText("Show all 8 lessons")).toBeInTheDocument();
+    expect(small.queryByText(hint)).toBeNull();
+    expect(normal.getByText("Show all 9 lessons")).toBeInTheDocument();
+    expect(normal.getByText(hint)).toBeInTheDocument();
+    act(() =>
+      LESSONS.filter(({ level }) => PUZZLE_LEVELS.blind2.includes(level))
+        .flatMap(({ id, steps }) => steps.map((step) => `${id}/${step.id}`))
+        .forEach(markStepDone)
+    );
+    expect(small.getByText("100%")).toBeInTheDocument();
+    expect(normal.getByText("0%")).toBeInTheDocument();
+    expect(normal.queryByText(hint)).toBeNull();
+  });
 
   it("has its own lessons, and a map of the letters", async () => {
     await openStep("blindNames", 1);
     expect(countPieces()).toBe(NUM_PIECES[2]);
     expect(
       within(screen.getByLabelText("Lesson")).getAllByRole("option")
-    ).toHaveLength(17);
+    ).toHaveLength(8);
     click("Letters");
     expect(
       screen.getByText("The letters of a solved cube")
@@ -2374,12 +2403,17 @@ describe("blindfolded course", () => {
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
 
-  it("goes back to a 2x2 for the lessons before", async () => {
+  it("ends with a 2x2 where the section of the 3x3 begins", async () => {
     await openStep("blindEdgeNames", 1);
     expect(countPieces()).toBe(NUM_PIECES[3]);
-    fireEvent.click(screen.getByText("Back"));
-    await wait(100);
+    expect(screen.getByText("Back")).toBeDisabled();
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    await screen.findByText("2x2 blindfolded");
+    await openStepOfLesson("blindSolve");
+    for (let i = 1; i < 5; i++) fireEvent.click(screen.getByText("Next"));
     expect(countPieces()).toBe(NUM_PIECES[2]);
+    expect(screen.getByText("What comes next")).toBeInTheDocument();
+    expect(screen.getByText("Next")).toBeDisabled();
   });
 
   it(

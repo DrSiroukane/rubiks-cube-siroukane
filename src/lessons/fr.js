@@ -383,6 +383,11 @@ export const app = {
   puzzle: (size) => `Cube ${size}x${size}`,
   blindfolded: "À l'aveugle",
   blindfoldedFor: "Pour ceux qui savent déjà résoudre un cube",
+  blindPuzzle: (size) => `${size}x${size} à l'aveugle`,
+  puzzleBefore: {
+    blind3:
+      "Commence par le 2x2 à l'aveugle. Il t'apprend les lettres et les coins.",
+  },
   lessonsDone: (count, total) =>
     `${count} ${count > 1 ? "leçons terminées" : "leçon terminée"} sur ${total}`,
   stepsDone: (count, total) =>
@@ -400,7 +405,8 @@ export const app = {
     learn2: { title: "Apprendre" },
     learn4: { title: "Apprendre" },
     learn5: { title: "Apprendre" },
-    learnblind: { title: "Apprendre" },
+    learnblind2: { title: "Apprendre" },
+    learnblind3: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
     own: {

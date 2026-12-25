@@ -239,13 +239,15 @@ const makeWinterLesson = ([id, pack]) => ({
   ),
 });
 
-// The levels of each size of cube, which are also in en.js.
+// The levels of each puzzle, which are also in en.js. Blindfolded, each size of cube is
+// a puzzle of its own.
 export const PUZZLE_LEVELS = {
   2: [5, 6],
   3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
-  blind: [13, 14, 15, 16, 17],
+  blind2: [13, 14],
+  blind3: [15, 16, 17],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -253,23 +255,25 @@ const EXTRA_LEVELS = [10, 12];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
+const BLIND_SIZES = { blind2: 2, blind3: 3 };
+
+export const BLIND_PUZZLES = Object.keys(BLIND_SIZES);
+
+export const BLIND_LEVELS = BLIND_PUZZLES.flatMap(
+  (puzzle) => PUZZLE_LEVELS[puzzle]
+);
+
 // In the order in which the lessons follow each other. Most are the size of a cube.
-export const PUZZLES = [3, 2, 4, 5, "blind"];
+export const PUZZLES = [3, 2, 4, 5, ...BLIND_PUZZLES];
 
 export const LEVELS = PUZZLES.flatMap((puzzle) => PUZZLE_LEVELS[puzzle]);
 
 export const getPuzzle = ({ level }) =>
   PUZZLES.find((puzzle) => PUZZLE_LEVELS[puzzle].includes(level));
 
-// Blindfolded, the first lessons are only about corners.
-const BLIND_SIZES = { 13: 2, 14: 2, 15: 3, 16: 3, 17: 3 };
+export const getSizeOfPuzzle = (puzzle) => BLIND_SIZES[puzzle] ?? puzzle;
 
-export const getCubeSize = (lesson) =>
-  BLIND_SIZES[lesson.level] ?? getPuzzle(lesson);
-
-// The one that its first lesson has.
-export const getSizeOfPuzzle = (puzzle) =>
-  getCubeSize({ level: PUZZLE_LEVELS[puzzle][0] });
+export const getCubeSize = (lesson) => getSizeOfPuzzle(getPuzzle(lesson));
 
 // Turned over, to mix up the bottom.
 const BELOW_DIAGONAL = `x2 ${SWAP_DIAGONAL_CORNERS} x2`;
@@ -1144,6 +1148,7 @@ const BLIND_LESSONS = [
         hasSwap: true,
       },
       { id: "real", shown: ["DBL"], view: BELOW, setup: "R U' F2 R' U F'" },
+      { id: "next" },
     ],
   },
 ];

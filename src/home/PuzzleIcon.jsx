@@ -1,14 +1,14 @@
+import { BLIND_PUZZLES, getSizeOfPuzzle } from "../lessons/lessons";
 import { StyledPuzzleIcon } from "./Home.styles";
 
 const COLOURS = ["#ffff00", "#ff8c00", "#008000", "#ff0000", "#0060ff"];
+const BLIND_COLOURS = ["#3a3f48"];
 const GAP = 0.12;
-
-const BLIND = { size: 3, colours: ["#3a3f48"] };
 
 // One face of a cube with this many stickers on each side. Blindfolded, they are dark.
 const PuzzleIcon = ({ puzzle }) => {
-  const { size, colours } =
-    puzzle === "blind" ? BLIND : { size: puzzle, colours: COLOURS };
+  const size = getSizeOfPuzzle(puzzle);
+  const colours = BLIND_PUZZLES.includes(puzzle) ? BLIND_COLOURS : COLOURS;
   return (
     <StyledPuzzleIcon
       viewBox={`${-GAP} ${-GAP} ${size + GAP} ${size + GAP}`}

@@ -67,15 +67,20 @@ The 5×5 cube:
 | **1** | Your first solve | The same plan with bigger centres and longer edges, mostly with moves that you know from the 4×4 |
 | **2** | Solve faster     | The Yau method again: the white cross comes first, and one join can finish up to three edges     |
 
-Blindfolded, for people who can already solve a cube:
+Blindfolded, for people who can already solve a cube, first with a 2×2:
 
-| Level | Goal          | What you learn                                                                                           |
-| ----- | ------------- | -------------------------------------------------------------------------------------------------------- |
-| **1** | Letters       | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
-| **2** | A 2×2         | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
-| **3** | The edges     | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters               |
-| **4** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                                  |
-| **5** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                                       |
+| Level | Goal    | What you learn                                                                                           |
+| ----- | ------- | -------------------------------------------------------------------------------------------------------- |
+| **1** | Letters | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
+| **2** | A 2×2   | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
+
+Then with a 3×3, which needs the letters and the corners of the 2×2:
+
+| Level | Goal          | What you learn                                                                             |
+| ----- | ------------- | ------------------------------------------------------------------------------------------ |
+| **1** | The edges     | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters |
+| **2** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                    |
+| **3** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                         |
 
 ## Run it yourself
 
