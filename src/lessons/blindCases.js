@@ -1,6 +1,7 @@
 // Cubes for the exercises with letters.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { M2_REPAIR, ODD_REPAIR } from "./algorithms.js";
+import { big } from "./bigCube.js";
 import {
   ALL_LETTERS,
   LETTER_SETS,
@@ -24,11 +25,12 @@ export const USED_LETTERS = {
   corners: findUsedLetters("corners"),
   edges: findUsedLetters("edges"),
   m2: findUsedLetters("m2"),
+  halves: findUsedLetters("halves"),
 };
 
 const MIXED_LENGTH = 20;
 // With more, there is too much to remember.
-const MAX_LETTERS = { corners: 8, edges: 12, m2: 12 };
+const MAX_LETTERS = { corners: 8, edges: 12, m2: 12, halves: 22 };
 
 const REPAIRS = { edges: ODD_REPAIR, m2: M2_REPAIR };
 
@@ -101,6 +103,40 @@ const makeWholeCase = (edgeKind, count) => {
   }
 };
 
+const shuffle = (list) => {
+  const rest = [...list];
+  return list.map(
+    () => rest.splice(Math.floor(Math.random() * rest.length), 1)[0]
+  );
+};
+
+// The half edges of a 4x4, where the number of letters is always even. All the other
+// pieces are solved.
+const makeHalvesCase = (count, minLoops) => {
+  const { findLetters, isNewLoop } = LETTER_SETS.halves;
+  // Every loop after the first one has its first letter twice.
+  const moved = count
+    ? ["U", ...pickLetters("halves", count + 1 - minLoops)]
+    : ALL_LETTERS;
+  for (;;) {
+    const own = shuffle(moved);
+    const state = Object.fromEntries(
+      ALL_LETTERS.map((letter) => [letter, letter])
+    );
+    moved.forEach((letter, index) => (state[letter] = own[index]));
+    const letters = findLetters(state);
+    const isWanted = count
+      ? letters.length === count &&
+        !isNewLoop(state) &&
+        countLoops("halves", state, letters) === minLoops
+      : isGoodLength("halves", letters) && !isOdd(letters);
+    if (isWanted) {
+      const moves = getMovesOfLetters(letters, "halves");
+      return { setup: big.invertAlgorithm(moves), solution: "", letters };
+    }
+  }
+};
+
 // count: how many letters it takes, all in one loop. Without it the cube is mixed in
 // any way, and minLoops is how often a new loop has to begin. For a whole cube, count is
 // one or more of { edges, corners }.
@@ -114,6 +150,7 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   // Solved until the learner wants to see the moves for two letters.
   if (task === "find") return { setup: "", solution: "" };
   if (isWhole(letterKind)) return makeWholeCase(kind, count);
+  if (kind === "halves") return makeHalvesCase(count, minLoops);
   if (count) {
     const letters = pickLetters(kind, count, used);
     const setup = invertAlgorithm(getMovesOfLetters(letters, kind));

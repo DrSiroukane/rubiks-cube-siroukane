@@ -503,6 +503,23 @@ export const BLIND_WHOLE_STAGES = [
   },
 ];
 
+// On a big cube, the half edges come before the corners. The centres are only right when the
+// inner layer is not turned over.
+const PLACES_WITHOUT_CORNERS = big.PLACES.filter(
+  ({ piece }) => piece.length < 3
+);
+
+export const BLIND_HALF_STAGES = [
+  {
+    id: "blindHalfSolve",
+    shown: CENTRES_AND_EDGES,
+    isReached: ({ colours }) =>
+      PLACES_WITHOUT_CORNERS.every(
+        ({ index, face }) => colours[index] === face
+      ),
+  },
+];
+
 // The parts of its solution: the edges, what an odd number of letters leaves behind, and
 // the corners.
 const BLIND_WHOLE_PARTS = [
@@ -717,6 +734,7 @@ const ALL_STAGES = [
   ...BLIND_STAGES,
   ...BLIND_EDGE_STAGES,
   ...BLIND_WHOLE_STAGES,
+  ...BLIND_HALF_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -740,6 +758,7 @@ export const getStagesOf = (ids) =>
     BLIND_EDGE_STAGES,
     BLIND_WHOLE_STAGES,
     BLIND_WHOLE_PARTS,
+    BLIND_HALF_STAGES,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

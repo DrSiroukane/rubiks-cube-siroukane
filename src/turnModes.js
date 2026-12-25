@@ -18,7 +18,9 @@ export const widenTurn = (notation, mode) =>
 
 // Gives null when the layer under the finger is locked. On a big cube an inner
 // layer takes the outer one along, as that is what the lessons need.
+// With "inner", it turns alone, as in the lessons about half edges.
 export const getSwipedTurn = (notation, mode) => {
+  if (mode === "inner") return notation;
   if (isInner(notation)) {
     return mode === "faces" ? null : widenTurn(notation, "wide");
   }

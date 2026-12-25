@@ -40,6 +40,12 @@ const PLACES = {
     [3, null, 1],
     [null, 2, null],
   ],
+  halves: [
+    [null, null, 0, null],
+    [3, null, null, null],
+    [null, null, null, 1],
+    [null, 2, null, null],
+  ],
   both: [
     [0, 0, 1],
     [3, null, 1],
@@ -69,7 +75,9 @@ const Net = ({ letterKind, title }) => {
           <g key={face} transform={`translate(${x * step} ${y * step})`}>
             {rows.flatMap((row, top) =>
               row.map((index, left) => {
-                const isCentre = top === 1 && left === 1;
+                const isCentre = [top, left].every(
+                  (place) => place > 0 && place < size - 1
+                );
                 const isUnused = index === null && !isCentre;
                 return (
                   <g

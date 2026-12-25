@@ -87,3 +87,18 @@ export const solveInStages = (
 
   return parts;
 };
+
+// The way back of turns of any cube, also of one inner layer.
+export const undo = (turns) =>
+  turns
+    .split(" ")
+    .filter(Boolean)
+    .reverse()
+    .map((turn) =>
+      turn.endsWith("2")
+        ? turn
+        : turn.endsWith("'")
+          ? turn.slice(0, -1)
+          : `${turn}'`
+    )
+    .join(" ");

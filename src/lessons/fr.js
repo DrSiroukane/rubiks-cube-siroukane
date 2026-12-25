@@ -47,6 +47,7 @@ export const ui = {
     "À l'aveugle : les arêtes plus vite",
     "À l'aveugle : deux coins à la fois",
     "À l'aveugle : deux arêtes à la fois",
+    "À l'aveugle : les demi-arêtes d'un 4x4",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -206,6 +207,8 @@ export const ui = {
     d: "Les deux couches du bas",
     f: "Les deux couches de devant",
     b: "Les deux couches de derrière",
+    "2R": "La deuxième couche en partant de la droite",
+    "2L": "La deuxième couche en partant de la gauche",
   },
   clockwise: (layer) => `${layer}, sens des aiguilles d'une montre`,
   counterClockwise: (layer) =>
@@ -390,6 +393,7 @@ export const app = {
   puzzleBefore: {
     blind3:
       "Commence par le 2x2 à l'aveugle. Il t'apprend les lettres et les coins.",
+    blind4: "Commence par le 3x3 à l'aveugle, jusqu'à M2. Tu le retrouves ici.",
   },
   lessonsDone: (count, total) =>
     `${count} ${count > 1 ? "leçons terminées" : "leçon terminée"} sur ${total}`,
@@ -410,6 +414,7 @@ export const app = {
     learn5: { title: "Apprendre" },
     learnblind2: { title: "Apprendre" },
     learnblind3: { title: "Apprendre" },
+    learnblind4: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
     pairs: { title: "Paires de lettres : coins" },

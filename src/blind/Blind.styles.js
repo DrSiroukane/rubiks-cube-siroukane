@@ -145,7 +145,10 @@ export const StyledLetterKeys = styled(StyledTurnButtons)`
 
   ${LOW} {
     &&& {
-      grid-template-columns: repeat(11, minmax(0, 3rem));
+      grid-template-columns: repeat(
+        ${({ "data-wide-columns": n }) => n ?? 11},
+        minmax(0, 3rem)
+      );
 
       button {
         min-height: 2.25rem;

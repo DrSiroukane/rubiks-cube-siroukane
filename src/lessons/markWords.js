@@ -15,7 +15,7 @@ const WORDS = {
     },
     keyWords: {
       centre: "centres?",
-      edge: "edges?",
+      edge: "(?:half )?edges?",
       corner: "corners?",
       layer: "layers?",
       sticker: "stickers?",
@@ -33,7 +33,7 @@ const WORDS = {
     },
     keyWords: {
       centre: "centres?",
-      edge: "arêtes?",
+      edge: "(?:demi-)?arêtes?",
       corner: "coins?",
       layer: "(?:étage|couche)s?",
       sticker: "autocollants?",
@@ -53,7 +53,7 @@ const WORDS = {
     },
     keyWords: {
       centre: "مركز|مراكز",
-      edge: "حافة|حافت|حواف",
+      edge: "نصف حافة|أنصاف الحواف|حافة|حافت|حواف",
       corner: "زاوية|زاويت|زوايا",
       layer: "طبقة|طبقت|طبقات",
       sticker: "ملصق",

@@ -85,6 +85,12 @@ Then with a 3×3, which needs the letters and the corners of the 2×2:
 | **+** | Two corners   | Optional: 3-style for the corners, where one short algorithm solves two letters            |
 | **+** | Two edges     | Optional: 3-style for the edges, where a whole cube takes about 110 moves                  |
 
+And with a 4×4, which needs M2:
+
+| Level | Goal           | What you learn                                                                                               |
+| ----- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| **1** | The half edges | One letter for each of the 24 half edges, moves that you mostly know from M2, and how to remember 22 letters |
+
 ## Run it yourself
 
 You need [Node.js](https://nodejs.org/) 24.

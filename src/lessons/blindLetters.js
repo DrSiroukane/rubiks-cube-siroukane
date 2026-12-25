@@ -4,7 +4,8 @@
 //
 // The cube is always held with yellow on top and green in front. The names of the places
 // are those of the faces: "UBL" is on top, at the back, on the left.
-import { sortLetters, viewStickers } from "./stages.js";
+import { findLetterSide, readHalves } from "./halfEdges.js";
+import { getStickerFaces, sortLetters, viewStickers } from "./stages.js";
 
 const FIRST_LETTER = "A".charCodeAt(0);
 
@@ -17,7 +18,8 @@ export const ALL_LETTERS = Array.from({ length: 24 }, (_, index) =>
 // pieces: the letters of each piece, clockwise around it. So the same number of steps
 // leads from one sticker to another on all of them.
 // start: every piece passes through this place on its way.
-const makeLetters = ({ sides, pieces, start }) => {
+// readView: for the pieces of a big cube, where several of them have the same colours.
+const makeLetters = ({ sides, pieces, start, readView }) => {
   // { A: { face: "U", place: "UBL" }, ... }
   const LETTERS = Object.fromEntries(
     Object.entries(sides).flatMap(([face, places], side) =>
@@ -43,7 +45,7 @@ const makeLetters = ({ sides, pieces, start }) => {
   const isOfStart = (letter) => startLetters.includes(letter);
 
   // Which sticker is at each letter: { A: "M", ... }, where a solved cube has { A: "A" }.
-  const readLettersInView = (view) =>
+  const readLettersOfPieces = (view) =>
     Object.fromEntries(
       Object.values(view).flatMap((faces) => {
         const name = Object.keys(faces).join("");
@@ -55,6 +57,9 @@ const makeLetters = ({ sides, pieces, start }) => {
         ]);
       })
     );
+
+  const readLettersInView = (view) =>
+    readView ? readView(view, findLetter) : readLettersOfPieces(view);
 
   const readLetters = (cube) => readLettersInView(viewStickers(cube));
 
@@ -166,6 +171,13 @@ export const LETTER_SETS = {
   edges: makeLetters({ ...EDGES, start: "B" }),
   // The faster way for the edges, by Stefan Pochmann too. It only starts elsewhere.
   m2: makeLetters({ ...EDGES, start: "U" }),
+  // On a 4x4 every edge has two halves, with one letter each.
+  halves: makeLetters({
+    ...EDGES,
+    pieces: ALL_LETTERS,
+    start: "U",
+    readView: readHalves,
+  }),
 };
 
 // The lessons about a whole cube have letters for the edges and for the corners.
@@ -193,3 +205,38 @@ const LETTERS_BY_STICKER = Object.fromEntries(
 export function findLetter(place, face) {
   return LETTERS_BY_STICKER[sortLetters(place) + face];
 }
+
+const getSides = (faces) => Object.values(faces).filter((face) => face !== "-");
+
+// The letters of a piece, by the side on which each of them is: { U: "A", B: "Q" }.
+// faces has the sides of its stickers. On a half edge, only one of them has a letter.
+const findLettersOnSides = (letterKind, position, faces) => {
+  const sides = getSides(faces);
+  const isHalf = letterKind === "halves";
+  if (sides.length !== (isHalf ? 2 : LETTER_SETS[letterKind].numStickers)) {
+    return {};
+  }
+  const place = sides.join("");
+  return Object.fromEntries(
+    (isHalf ? [findLetterSide(position, sides)] : sides).map((side) => [
+      side,
+      findLetter(place, side),
+    ])
+  );
+};
+
+// The same for a piece of a solved cube.
+export const findLettersOfPiece = (letterKind, { x, y, z, faces }) =>
+  findLettersOnSides(letterKind, [x, y, z], faces);
+
+// A half edge has the letter of its place and its own letter, which belongs to the sticker
+// on that side: { at: "J", own: "T", side: "F" }.
+export const describeHalf = (piece) => {
+  const faces = getStickerFaces(piece);
+  const [[side, at] = []] = Object.entries(
+    findLettersOnSides("halves", [piece.x, piece.y, piece.z], faces)
+  );
+  if (!side) return null;
+  const colour = Object.keys(faces).find((key) => faces[key] === side);
+  return { at, side, own: findLetter(Object.keys(faces).join(""), colour) };
+};

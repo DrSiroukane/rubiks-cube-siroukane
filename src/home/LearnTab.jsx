@@ -149,11 +149,15 @@ const NORMAL_PUZZLES = PUZZLES.filter(
 
 // Puzzles that need what another one teaches. They are not locked, as some people know
 // it already.
-const PUZZLES_BEFORE = { blind3: "blind2" };
+const LEVELS_BEFORE = {
+  blind3: PUZZLE_LEVELS.blind2,
+  // Up to M2.
+  blind4: [15, 16, 17, 18],
+};
 
-const isPuzzleDone = (puzzle, doneSteps) =>
-  LESSONS.filter(({ level }) => PUZZLE_LEVELS[puzzle].includes(level)).every(
-    (lesson) => isLessonDone(lesson, doneSteps)
+const areLevelsDone = (levels, doneSteps) =>
+  LESSONS.filter(({ level }) => levels.includes(level)).every((lesson) =>
+    isLessonDone(lesson, doneSteps)
   );
 
 // Shows only the lesson to go on with, until the user wants to see all of them.
@@ -165,7 +169,7 @@ const PuzzleCard = ({
   onOpenStep,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const puzzleBefore = PUZZLES_BEFORE[puzzle];
+  const levelsBefore = LEVELS_BEFORE[puzzle];
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[puzzle].includes(level)
   );
@@ -195,7 +199,7 @@ const PuzzleCard = ({
           >
             {getPuzzleName(puzzle)}
           </Typography>
-          {puzzleBefore && !isPuzzleDone(puzzleBefore, doneSteps) && (
+          {levelsBefore && !areLevelsDone(levelsBefore, doneSteps) && (
             <Typography variant="body2" color="text.secondary">
               {app.puzzleBefore[puzzle]}
             </Typography>

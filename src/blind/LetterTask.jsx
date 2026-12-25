@@ -19,7 +19,9 @@ const useGuide = ({ isOn, letterSet, cube, letter }) => {
   useEffect(() => {
     if (!isOn) return;
     const { place, face } = letterSet.LETTERS[letter];
-    const piece = viewPlaces(cube).find((other) => other.place === place);
+    const piece = viewPlaces(cube).find(({ half, ...other }) =>
+      half ? half.at === letter : other.place === place
+    );
     threeAppActions.setMarks({ [piece.id]: "asked" });
     const sticker = letterSet.readLetters(cube)[letter];
     threeAppActions.setLetters({ [sticker]: sticker });

@@ -9,7 +9,7 @@ import {
 } from "./algorithms.js";
 import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
 import { getPair, getPairMoves, hasPair } from "./blindPairs.js";
-import { HOLDS, findTurns, join } from "./solverTools.js";
+import { HOLDS, findTurns, join, undo } from "./solverTools.js";
 import { viewStickers } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
 
@@ -109,17 +109,42 @@ export const BLIND_WAYS = {
     // After an odd number of letters, each of them is where the other one belongs.
     partners: { C: "W", W: "C", I: "S", S: "I" },
   },
+  // The same for the half edges of a 4x4. The swap is half a turn of the right inner layer
+  // alone. The left inner layer can turn without it, so C, K and W come to the place of Q
+  // and are only two turns longer.
+  halves: {
+    stage: "blindHalfSolve",
+    swap: "2R2",
+    turns: {
+      A: "",
+      B: "R U R' U'",
+      C: "2L' U B' R U' B",
+      D: "L' U' L U",
+      E: "B L' B'",
+      F: "B L2 B'",
+      G: "B L B'",
+      H: "L B L' B'",
+      J: "U R U'",
+      K: "2L2 U B' R U' B",
+      L: "U' L' U",
+      M: "B' R B",
+      N: "R' B' R B",
+      O: "B' R' B",
+      P: "B' R2 B",
+      Q: "U B' R U' B",
+      R: "U' L U",
+      T: "U R' U'",
+      V: "U R2 U'",
+      W: "2L U B' R U' B",
+      X: "U' L2 U",
+    },
+    ownMoves: {
+      I: ["D 2R", "U R2 U'", "2R'", "U R2 U'", "D' 2R2"],
+      S: ["2R2 D", "U R2 U'", "2R", "U R2 U'", "2R' D'"],
+    },
+    partners: { I: "S", S: "I" },
+  },
 };
-
-const undo = (turns) =>
-  turns
-    .split(" ")
-    .filter(Boolean)
-    .reverse()
-    .map((turn) =>
-      turn.endsWith("2") ? turn : turn.endsWith("'") ? turn[0] : `${turn}'`
-    )
-    .join(" ");
 
 // The letter whose moves are needed. numBefore: how many letters came before this one.
 const findMoved = (letter, kind, numBefore) =>
@@ -168,16 +193,24 @@ const describeLetter = (letter, kind, numBefore) => {
   const { turns, ownMoves } = BLIND_WAYS[kind];
   const moved = findMoved(letter, kind, numBefore);
   if (ownMoves?.[moved]) {
-    return { id: "middleLetter", moved: moved === letter ? null : moved };
+    return {
+      id: kind === "halves" ? "innerLetter" : "middleLetter",
+      moved: moved === letter ? null : moved,
+    };
   }
   return { id: "blindLetter", moves: turns[letter], move: undo(turns[letter]) };
 };
 
 // letters: what the learner wrote. Without them, it finds them itself.
-const solveKind = (kind, view, letters) => {
+// numBefore: 1 if the layer of the swap is turned over at the start.
+export const solveKind = (
+  kind,
+  view,
+  letters,
+  numBefore = BLIND_WAYS[kind].partners && isTurnedOver(view) ? 1 : 0
+) => {
   const way = BLIND_WAYS[kind];
   const { stage } = way;
-  const numBefore = way.partners && isTurnedOver(view) ? 1 : 0;
   const { readLettersInView, findLetters, isOfStart, isNewLoop, swapWith } =
     LETTER_SETS[kind];
   let state = readLettersInView(view);

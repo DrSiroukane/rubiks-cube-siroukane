@@ -14,14 +14,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { installFakeDrive } from "./drive/fakeDrive";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
-import { BLIND_WAYS } from "./lessons/blindSolver";
+import { BLIND_WAYS, getMovesOfLetters } from "./lessons/blindSolver";
 import { getBigMoves } from "./logic/bigMoves";
 import { invertAlgorithm, makeCube } from "./logic/moves3x3";
 import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
-import { LESSONS, PUZZLE_LEVELS, STEPS, solveFrom } from "./lessons/lessons";
+import {
+  LESSONS,
+  PUZZLE_LEVELS,
+  STEPS,
+  getPuzzle,
+  solveFrom,
+} from "./lessons/lessons";
 import { getProgress, markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
 
@@ -2246,9 +2252,11 @@ describe("blindfolded course", () => {
   const openStepOfLesson = async (lesson, number = 1) => {
     const { level } = LESSONS.find(({ id }) => id === lesson);
     // Each size of cube has its own section, which shows its first lesson.
-    const firstLesson = PUZZLE_LEVELS.blind2.includes(level)
-      ? /^How can that work/
-      : /^Letters for the edges/;
+    const firstLesson = {
+      blind2: /^How can that work/,
+      blind3: /^Letters for the edges/,
+      blind4: /^A 4x4 without looking/,
+    }[getPuzzle({ level })];
     fireEvent.click(screen.getByRole("button", { name: firstLesson }));
     await wait(100);
     fireEvent.change(screen.getByLabelText("Lesson"), {
@@ -2404,6 +2412,63 @@ describe("blindfolded course", () => {
     await wait(100);
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
+
+  it("has a section for the half edges of a 4x4", async () => {
+    openApp();
+    const getSection = () =>
+      within(
+        screen
+          .getByRole("heading", { name: "4x4 blindfolded" })
+          .closest(".MuiCard-root")
+      );
+    expect(getSection().getByText("Show all 5 lessons")).toBeInTheDocument();
+    expect(getSection().getByText(/up to M2/)).toBeInTheDocument();
+    // 3-style is not needed for it.
+    act(() =>
+      LESSONS.filter(({ level }) => level >= 15 && level <= 18)
+        .flatMap(({ id, steps }) => steps.map((step) => `${id}/${step.id}`))
+        .forEach(markStepDone)
+    );
+    expect(getSection().queryByText(/up to M2/)).toBeNull();
+  });
+
+  it("follows the half edges of a 4x4", async () => {
+    const letters = await openStep("blindHalfFollow", 4);
+    expect(countPieces()).toBe(NUM_PIECES[4]);
+    expect(getGreyPieces()).toHaveLength(8);
+    click("Write the letters");
+    // The start has only one letter.
+    expect(screen.queryByLabelText("Write U")).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText(/^Write [A-X]$/)).toHaveLength(23);
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!.* half edges/);
+    expect(isTicked("blindHalfFollow/write")).toBe(true);
+    click("Watch the half edges get solved");
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+    // Only two half edges stand out.
+    expect(getLitPieces()).toHaveLength(2);
+  });
+
+  it(
+    "turns one inner layer alone for the half edges",
+    async () => {
+      const letters = await openStep("blindHalfSolve", 5);
+      click("Cover the cube");
+      await wait(100);
+      for (const move of getMovesOfLetters(letters, "halves").split(" ")) {
+        const isHalfTurn = move.endsWith("2");
+        const key = isHalfTurn ? move.slice(0, -1) : move;
+        for (let i = 0; i < (isHalfTurn ? 2 : 1); i++) {
+          fireEvent.click(screen.getByLabelText(`Turn ${key}`));
+        }
+      }
+      await waitFor(() => expect(isTicked("blindHalfSolve/turns")).toBe(true), {
+        timeout: TURNING_TIME,
+      });
+    },
+    2 * TURNING_TIME
+  );
 
   it("begins the faster way for the edges below in front", async () => {
     const letters = await openStep("blindFastMeet", 4);

@@ -29,7 +29,8 @@ const makeMarks = (question, { tapped, isRight }, answers) => ({
 // In the others the cube is solved, so the tapped sticker says itself which one it is.
 const writeOnStickers = ({ sticker, asked }, { tapped, isKnown }) => {
   if (asked) return { [sticker]: isKnown ? sticker : "?" };
-  const letter = tapped && findLetter(tapped.place, tapped.face);
+  const letter =
+    tapped && (tapped.half?.at ?? findLetter(tapped.place, tapped.face));
   return {
     ...(letter && { [letter]: letter }),
     ...(isKnown && { [sticker]: sticker }),

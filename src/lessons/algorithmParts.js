@@ -1,7 +1,6 @@
 // Splits algorithms into parts that are easy to remember, the way cubers write them:
 // F (R U R' U') F'. Some have a name, and what is made several times is only shown
 // once, with the number of times.
-import { invertAlgorithm } from "../logic/moves3x3.js";
 import {
   CORNER_CYCLE,
   CORNER_SWAP,
@@ -15,6 +14,7 @@ import {
   YELLOW_FACE,
 } from "./algorithms.js";
 import { STEPS } from "./lessons.js";
+import { undo } from "./solverTools.js";
 
 const LEFT_HAND = "L' U' L U";
 
@@ -151,14 +151,13 @@ const splitPair = (notations) => {
   }
   const before = notations.slice(0, numBefore);
   const both = notations.slice(numBefore, numBefore + PAIR_LENGTH / 2);
-  const undo = (moves) => invertAlgorithm(moves.join(" "));
   for (const length of [1, 3]) {
     const parts = [both.slice(0, length), both.slice(length)];
     const groups = [
       ...before,
       ...parts.map((part) => part.join(" ")),
-      ...parts.map(undo),
-      ...split(before.length > 0 ? undo(before) : ""),
+      ...parts.map((part) => undo(part.join(" "))),
+      ...split(undo(before.join(" "))),
     ];
     if (groups.join(" ") === notations.join(" ")) return splitGroups(groups);
   }

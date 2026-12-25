@@ -19,7 +19,7 @@
 // - letterKind: whether these letters are those of the corners or of the edges.
 // - words: the words to use, if they are not under the id of the question.
 import { DAISY } from "./algorithms.js";
-import { LETTER_SETS, findLetter } from "./blindLetters.js";
+import { LETTER_SETS, describeHalf, findLetter } from "./blindLetters.js";
 import { getHour, getSideOfHour } from "./clock.js";
 import {
   CENTRES,
@@ -102,6 +102,17 @@ const makePlaceQuestion = (letterKind, isAsked) => ({
       .find(Boolean);
     return findLetter(name, letter);
   },
+});
+
+// The same for the half edges of a 4x4. Both halves of an edge have the same place, so
+// here it is the letter of the place that counts.
+const makeHalfQuestion = (side) => ({
+  words: "halfLetter",
+  letterKind: "halves",
+  stickers: LETTER_SETS.halves.getLettersOfSide(side),
+  shown: CENTRES_AND_EDGES,
+  isAnswer: ({ half, face }, { sticker }) =>
+    half?.at === sticker && half.side === face,
 });
 
 const FLIPPED_PETAL = `${DAISY} R' F'`;
@@ -221,17 +232,38 @@ export const QUESTIONS = {
     mixedStage: "blindEdges",
     shown: CENTRES_AND_EDGES,
   },
+  halfOnTop: makeHalfQuestion("U"),
+  halfInFront: makeHalfQuestion("F"),
+  halfRight: makeHalfQuestion("R"),
+  halfLeft: makeHalfQuestion("L"),
+  halfBack: makeHalfQuestion("B"),
+  halfBelow: makeHalfQuestion("D"),
+  halfBelongs: {
+    letterKind: "halves",
+    mixedStage: "blindHalfSolve",
+    shown: CENTRES_AND_EDGES,
+    // Its letter is in front or on the right, where it can be seen best.
+    canAsk: ({ half }) =>
+      half && half.at !== half.own && /[FR]/.test(half.side),
+    pickSticker: ({ half }) => half.own,
+    isAnswer: ({ half }, { sticker }) => half?.at === sticker,
+  },
 };
 
-// Where each piece of a cube is, and what is on it.
+// With all the pieces of a 3x3, every edge is only one.
+const NUM_PIECES_3X3 = 26;
+
+// Where each piece of a cube is, and what is on it. A half edge also has letters.
 export const viewPlaces = (cube) =>
   cube.map((piece) => {
     const faces = getStickerFaces(piece);
+    const half = cube.length > NUM_PIECES_3X3 && describeHalf(piece);
     return {
       id: piece.id,
       name: getPieceName(piece),
       place: sortLetters(Object.values(faces)),
       faces,
+      ...(half && { half }),
     };
   });
 
@@ -243,7 +275,11 @@ export const isAnswer = ({ id, asked, ...question }, tapped) =>
 // piece that has it.
 export const findAnswers = (question, places) =>
   places.filter((piece) => {
-    if (question.sticker) return piece.place === findSticker(question).place;
+    if (question.sticker) {
+      return piece.half
+        ? piece.half.at === question.sticker
+        : piece.place === findSticker(question).place;
+    }
     return question.letter
       ? piece.name === question.letter
       : isAnswer(question, piece);

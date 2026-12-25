@@ -7,6 +7,7 @@ import { useThreeAppActions } from "./context";
 import {
   areInPlace,
   findGroupFocus,
+  findHalvesAt,
   findPartFocus,
   findShown,
   getDrawnPieces,
@@ -58,9 +59,14 @@ const findFocusOfGroups = (cubeSize, cube, groups, step) => {
     cubes.push(makeMoves(cubeSize, cubes.at(-1), group))
   );
   const drawn = cubes.map((each) => getDrawnPieces(cubeSize, each));
-  const focus = canFocus(step)
-    ? findGroupFocus(groups, drawn, step.focus ?? step.shown)
-    : groups.map(() => []);
+  const findFocus = () => {
+    if (!canFocus(step)) return groups.map(() => []);
+    if (step.places) {
+      return Array(groups.length).fill(findHalvesAt(drawn[0], step.places));
+    }
+    return findGroupFocus(groups, drawn, step.focus ?? step.shown);
+  };
+  const focus = findFocus();
 
   // Groups about the same pieces are one algorithm, so they are seen from one side.
   return focus.map((ids) => {

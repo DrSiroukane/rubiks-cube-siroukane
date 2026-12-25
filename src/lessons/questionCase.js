@@ -1,6 +1,5 @@
 // Makes a cube for a question, and picks what the question is about.
-import { makeCase } from "./lessons.js";
-import { makeCube } from "../logic/moves3x3.js";
+import { getCubeSize, getMovesOfSize, makeCase } from "./lessons.js";
 import { QUESTIONS, findAnswers, viewPlaces } from "./questions.js";
 import { ALL_STICKERS } from "./stages.js";
 
@@ -21,6 +20,7 @@ export const makeQuestionCase = (step, id) => {
     shown = ALL_STICKERS,
     maxAnswers = Infinity,
   } = QUESTIONS[id];
+  const { makeCube } = getMovesOfSize(getCubeSize(step.lesson));
   for (;;) {
     const { setup } = mixedStage
       ? makeCase({ lesson: step.lesson, mixedStage })

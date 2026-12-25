@@ -48,6 +48,7 @@ import {
   solveBlindWholeM2,
 } from "./blindSolver.js";
 import { BLIND_EDGE_PAIR_LESSONS } from "./blindEdgePairLessons.js";
+import { BLIND_HALF_LESSONS } from "./blindHalfLessons.js";
 import { BLIND_PAIR_LESSONS } from "./blindPairLessons.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
@@ -117,8 +118,9 @@ import {
 // showPauses tells the user how long they stopped between two moves.
 //
 // letterKind: whether the letters of a lesson are those of the "corners" or of the "edges"
-// of a 3x3, or "both". With "m2" and "bothM2", the edges begin at another place. The
-// lessons about a 2x2 do not have it.
+// of a 3x3, or "both". With "m2" and "bothM2", the edges begin at another place. "halves"
+// are the half edges of a 4x4. The lessons about a 2x2 do not have it.
+// places: the letters of the half edges that light up while their moves are watched.
 // letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
@@ -255,6 +257,7 @@ export const PUZZLE_LEVELS = {
   5: [8, 11],
   blind2: [13, 14],
   blind3: [15, 16, 17, 18, 19, 20],
+  blind4: [21],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -262,7 +265,7 @@ const EXTRA_LEVELS = [10, 12, 18, 19, 20];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
-const BLIND_SIZES = { blind2: 2, blind3: 3 };
+const BLIND_SIZES = { blind2: 2, blind3: 3, blind4: 4 };
 
 export const BLIND_PUZZLES = Object.keys(BLIND_SIZES);
 
@@ -2205,6 +2208,7 @@ export const LESSONS = [
   ...BLIND_M2_LESSONS,
   ...BLIND_PAIR_LESSONS,
   ...BLIND_EDGE_PAIR_LESSONS,
+  ...BLIND_HALF_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -2220,6 +2224,9 @@ export const STEPS = LESSONS.flatMap((lesson) =>
 
 export const getPuzzleSteps = (puzzle) =>
   STEPS.filter(({ lesson }) => getPuzzle(lesson) === puzzle);
+
+// Where one inner layer of a big cube turns alone.
+export const turnsInnerLayers = ({ letterKind }) => letterKind === "halves";
 
 const LESSONS_WITH_MIDDLE = [
   "lastEdges",
@@ -2372,7 +2379,7 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const solve = lesson.solve ?? SOLVERS[lesson.level] ?? solveLikeBeginner;
   const { makeCube } = getMoves(lesson);
   const cubes = [makeCube(currentSetup), makeCube(setup)];
-  const parts = solve(cubes[0], lastStage, undefined, cubes[1]);
+  const parts = solve(cubes[0], lastStage, undefined, cubes[1], movesMade);
   return {
     setup: currentSetup,
     solution: parts.map(({ moves }) => moves).join(" "),
@@ -2383,7 +2390,8 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
 // The cube to start a step with, and the moves that finish it if there are any.
 export const makeCase = (step, previousCase) => {
   const { moves, cases, mixedStage, setup = "", end = "", lesson } = step;
-  if (step.task || (mixedStage && step.count)) return makeBlindCase(step);
+  const isMixedByLetters = step.count || lesson.letterKind === "halves";
+  if (step.task || (mixedStage && isMixedByLetters)) return makeBlindCase(step);
   const { invertAlgorithm, makeCube, turnColours } = getMoves(lesson);
   if (cases) {
     const others = cases.filter(

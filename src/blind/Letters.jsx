@@ -1,6 +1,6 @@
 import { IconButton } from "@mui/material";
 import { StyledMove } from "../MovePlayer.styles";
-import { ALL_LETTERS, LETTER_SETS, hasEdges } from "../lessons/blindLetters";
+import { ALL_LETTERS, LETTER_SETS } from "../lessons/blindLetters";
 import { ui } from "../lessons/words";
 import { StyledLetterKeys, StyledWritten } from "./Blind.styles";
 
@@ -35,28 +35,32 @@ export const Written = ({ letters, isOpen, markOf }) => {
 };
 
 // A key for every letter that can be written: not those of the start piece.
-export const LetterKeys = ({ letterKind, onWrite }) => (
-  <StyledLetterKeys
-    role="group"
-    dir="ltr"
-    aria-label={ui.blind.keys}
-    data-columns={hasEdges(letterKind) ? 8 : 7}
-    data-instead-of-words
-  >
-    {ALL_LETTERS.filter(
-      (letter) => !LETTER_SETS[letterKind].isOfStart(letter)
-    ).map((letter) => (
-      <StyledMove
-        key={letter}
-        type="button"
-        aria-label={ui.blind.key(letter)}
-        onClick={() => onWrite(letter)}
-      >
-        {letter}
-      </StyledMove>
-    ))}
-  </StyledLetterKeys>
-);
+export const LetterKeys = ({ letterKind, onWrite }) => {
+  const letters = ALL_LETTERS.filter(
+    (letter) => !LETTER_SETS[letterKind].isOfStart(letter)
+  );
+  return (
+    <StyledLetterKeys
+      role="group"
+      dir="ltr"
+      aria-label={ui.blind.keys}
+      data-columns={Math.ceil(letters.length / 3)}
+      data-wide-columns={Math.ceil(letters.length / 2)}
+      data-instead-of-words
+    >
+      {letters.map((letter) => (
+        <StyledMove
+          key={letter}
+          type="button"
+          aria-label={ui.blind.key(letter)}
+          onClick={() => onWrite(letter)}
+        >
+          {letter}
+        </StyledMove>
+      ))}
+    </StyledLetterKeys>
+  );
+};
 
 export const RemoveButton = ({ disabled, onClick }) => (
   <IconButton

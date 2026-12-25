@@ -84,6 +84,26 @@ export const blindUi = {
     watch: "Voir les arêtes se résoudre",
   },
 
+  halves: {
+    mapText:
+      "Chaque côté tourne comme une horloge. Chaque arête a une lettre sur chacun de ses côtés, toujours sur la deuxième moitié. Le jaune est en haut et le vert est devant.",
+    notThere: (place) =>
+      `Pas là. La couleur de l'autocollant en {${place}} est le côté où il doit aller. L'autre couleur de sa demi-arête te dit l'arête.`,
+    readAgain: "Pas celle-là. Lis la lettre sur la demi-arête qui s'allume.",
+    newLoop:
+      "La demi-arête de départ est ici, mais d'autres sont encore fausses. Écris la lettre de n'importe quelle demi-arête fausse.",
+    alreadyRight:
+      "Cette demi-arête est déjà bonne. Choisis-en une qui est encore fausse.",
+    allRight:
+      "Tout est juste ! Avec ces lettres, les demi-arêtes sont résolues.",
+    solved: "Tu as réussi ! Avec tes lettres, les demi-arêtes sont résolues.",
+    wrongLoop: (number) =>
+      `La lettre ${number} n'est pas juste. La demi-arête de départ était chez elle à ce moment, il fallait donc la lettre d'une fausse.`,
+    tooMany: (number) =>
+      `Les demi-arêtes étaient déjà résolues avant la lettre ${number}. Enlève ce qui vient après.`,
+    watch: "Voir les demi-arêtes se résoudre",
+  },
+
   corners: {
     allRight: "Tout est juste ! Avec ces lettres, les coins sont résolus.",
     solved: "Tu as réussi ! Avec tes lettres, les coins sont résolus.",
@@ -120,6 +140,11 @@ const REASONS = {
     "Les deux lettres sont celles de la même arête, donc on les résout avec M2.",
 };
 
+const STARTS = {
+  corners: "Le coin de départ est chez lui",
+  halves: "La demi-arête de départ est chez elle",
+};
+
 export const blindExplanations = {
   oddLetters: ({ count }) =>
     `Lettres des arêtes : ${count}. C'est un nombre impair, donc la réparation vient maintenant, avant les coins.`,
@@ -134,6 +159,10 @@ export const blindExplanations = {
     ]
       .filter(Boolean)
       .join(" "),
+  innerLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} est la deuxième lettre d'un mot, donc la couche intérieure est retournée. Fais les mouvements de {${moved}}.`
+      : `{${letter}} est dans la couche intérieure droite, elle a donc ses propres mouvements.`,
   turnedMiddle: () =>
     "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
   lostTurn: () =>
@@ -153,7 +182,7 @@ export const blindExplanations = {
     [
       REASONS[reason],
       isFirst
-        ? `${kind === "corners" ? "Le coin de départ est chez lui" : "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
+        ? `${STARTS[kind] ?? "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
         : "",
       moves
         ? `{${letter}} : \`${moves}\` amène cette place au point d'échange. Puis vient l'échange, et \`${move}\` revient en arrière.`
@@ -191,6 +220,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `C'est ça ! Il va à la place {${letter}}.`,
     wrong:
       "Pas là. Trouve le centre de la couleur de l'autocollant : c'est le côté. La place est près du centre de l'autre couleur.",
+  },
+  halfLetter: {
+    ask: ({ letter }) =>
+      `Touche l'autocollant de demi-arête {${letter}}. Si tu ne le vois pas, fais glisser le cube.`,
+    right: ({ letter }) => `C'est ça ! Voilà {${letter}}.`,
+    wrong:
+      "Pas celui-là. Tu vois maintenant quelle lettre il a. Tourne autour du côté comme une horloge : la lettre est toujours sur la deuxième moitié d'une arête.",
+  },
+  halfBelongs: {
+    ask: ({ piece }) =>
+      `Une demi-arête ${nameColours(piece)} s'allume. Regarde son autocollant avec le {?}. Touche la demi-arête où cet autocollant doit aller.`,
+    right: ({ letter }) => `C'est ça ! Sa place est {${letter}}.`,
+    wrong:
+      "Pas là. La couleur de l'autocollant est le côté, et l'autre couleur est l'arête. En tournant autour de ce côté comme une horloge, c'est la deuxième moitié de l'arête.",
   },
 });
 
@@ -1857,6 +1900,285 @@ export const blindLessons = {
         text: [
           "Les plus rapides à l'aveugle utilisent exactement cette méthode. Tu sais maintenant comment tout marche, pour les coins et pour les arêtes.",
           "À partir d'ici, l'entraînement aide plus que de nouvelles leçons : quelques paires chaque jour, et un vrai cube. D'abord les pauses raccourcissent, puis les mouvements viennent tout seuls.",
+        ],
+      },
+    },
+  },
+
+  blindHalfMeet: {
+    title: "Un 4x4 sans regarder",
+    steps: {
+      plan: {
+        title: "Une sorte après l'autre",
+        text: [
+          "Un 4x4 a 24 pièces de centre, 24 demi-arêtes et 8 coins. Sans regarder, tu ne les assembles jamais. Tu résous une sorte après l'autre, lettre par lettre, comme sur un 3x3.",
+          "Ce niveau parle des demi-arêtes. Les coins sont donc gris, et les centres sont déjà résolus. Tiens le cube avec le jaune en haut et le vert devant.",
+          "Pour ça, il te faut M2, du cours sur le 3x3 à l'aveugle. Presque tous ses mouvements reviennent ici.",
+        ],
+      },
+      one: {
+        title: "Une lettre par demi-arête",
+        text: [
+          "Un 3x3 a 12 arêtes avec deux lettres chacune. Un 4x4 a 24 demi-arêtes, et chacune n'a qu'une seule lettre. Ce sont donc encore les mêmes lettres, de {A} à {X}.",
+          "Regarde un côté bien en face, et tourne autour comme une horloge. La lettre est toujours sur la deuxième moitié d'une arête : en haut à droite, puis à droite en bas, puis en bas à gauche, puis à gauche en haut.",
+        ],
+      },
+      two: {
+        title: "Deux moitiés, deux lettres",
+        text: [
+          "Voici les deux moitiés de l'arête du haut, derrière. Celle de droite a {A}, sur son autocollant jaune. Celle de gauche a {Q}, sur son autocollant bleu.",
+          "Elles ont les mêmes couleurs, mais ce sont deux pièces différentes. {A} ne peut jamais être à la place de {Q} sans changer de côté : là, son autocollant jaune est derrière. La place te dit donc toujours quel autocollant lire.",
+        ],
+      },
+      quiz: {
+        title: "Tu trouves la lettre ?",
+        text: [
+          "Les lettres sont cachées. Touche la demi-arête qui a la lettre, du côté où est la lettre. Fais glisser le cube pour voir les autres côtés.",
+        ],
+      },
+    },
+  },
+  blindHalfFollow: {
+    title: "Suivre les demi-arêtes",
+    steps: {
+      chain: {
+        title: "Le départ est U, comme avec M2",
+        text: [
+          "{U} est en bas, devant, sur la moitié droite. Fais glisser le cube pour la voir. L'autocollant qui est là doit aller en {J}. C'est ta première lettre.",
+          "Va en {J}. L'autocollant qui s'y trouve doit aller en {T}. Celui qui est en {T} doit aller en {C}, et celui qui est en {C} doit aller en {M}.",
+          "En {M}, tu trouves la demi-arête de départ, qui doit aller en {U}. Tu t'arrêtes donc. Les lettres sont {J}, {T}, {C}, {M}.",
+        ],
+      },
+      quiz: {
+        title: "Où est sa place ?",
+        text: [
+          "C'est comme avec les arêtes d'un 3x3. La couleur de l'autocollant te dit le côté, et l'autre couleur te dit l'arête. Il ne reste alors qu'une moitié avec une lettre de ce côté.",
+        ],
+      },
+      guided: {
+        title: "Écris-les toi-même",
+        text: [
+          "Une demi-arête s'allume et montre sa lettre. Écris-la. Puis la lumière va à la place de cette lettre.",
+          "Seule {U} manque sur les touches, car le départ n'a plus qu'une lettre.",
+        ],
+      },
+      write: {
+        title: "Entraînement : deux boucles",
+        text: [
+          "Maintenant, seules les couleurs t'aident. Ici, tu reviens trop tôt au départ. Écris alors la lettre de n'importe quelle demi-arête fausse. Cette boucle se termine quand la même lettre revient.",
+        ],
+      },
+    },
+  },
+  blindHalfSwap: {
+    title: "Une couche intérieure seule",
+    steps: {
+      layer: {
+        title: "Un nouveau mouvement : 2R",
+        text: [
+          "`2R` tourne seulement la deuxième couche en partant de la droite, celle qui touche le côté droit. Le côté droit, lui, ne bouge pas. `2L` fait pareil à gauche.",
+          "Sur un vrai cube, tourne ensemble les deux couches de droite, puis ramène seulement le côté droit : `r R'`.",
+        ],
+        notes: [
+          "`2R` : la couche intérieure droite monte, comme `R`.",
+          "`2R'` la ramène.",
+          "`2L` : la couche intérieure gauche descend, comme `L`.",
+          "`2L'` la ramène.",
+        ],
+      },
+      move: {
+        title: "L'échange : 2R2",
+        text: [
+          "`2R2` est un demi-tour de la couche intérieure droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le départ, et {A} est le point d'échange, exactement comme avec M2.",
+          "Deux autres demi-arêtes et quatre pièces de centre partent avec. Le `2R2` suivant les ramène.",
+        ],
+        notes: [
+          "`2R2` : les demi-arêtes en {U} et en {A} ont échangé leurs places. Les centres montrent que la couche intérieure est retournée.",
+        ],
+      },
+      same: {
+        title: "Douze lettres que tu connais",
+        text: [
+          "Toutes les lettres des côtés gauche et droit marchent comme avec M2. Aller, `2R2`, et retour. Ici, tu vois {J}, puis {L}.",
+          "{J}, {T}, {V} et {L}, {R}, {X} passent par le haut. {M}, {O}, {P} et {E}, {G}, {F} passent par le derrière.",
+        ],
+        notes: [
+          "`U R U'` amène la place de {J} au point d'échange, comme avec M2.",
+          "`2R2` est l'échange.",
+          "`U R' U'` remet tout en place.",
+          "`U' L' U` amène la place de {L} au point d'échange.",
+          "`2R2` est l'échange.",
+          "`U' L U` remet tout en place.",
+        ],
+      },
+      easy: {
+        title: "Entraînement : les douze lettres",
+        text: [
+          "Lis l'autocollant en {U}, en bas. Va à sa place, fais `2R2`, et reviens. La deuxième lettre est toujours {A} ici, termine donc par un `2R2` de plus.",
+          "La touche `2R` fait un quart de tour de la couche intérieure. Touche-la deux fois pour `2R2`.",
+        ],
+      },
+      top: {
+        title: "Deux en haut : B et D",
+        text: [
+          "Ces deux-là ont de nouveaux mouvements. Voici {B}, en haut à droite : `R U R' U'`. Tu connais bien ces quatre mouvements du 3x3.",
+          "{D}, c'est la même chose avec la main gauche : `L' U' L U`.",
+        ],
+        notes: [
+          "`R U R' U'` amène {B} au point d'échange.",
+          "`2R2` est l'échange.",
+          "`U R U' R'` remet tout en place.",
+          "La dernière lettre est {A} : seulement `2R2`.",
+        ],
+      },
+      back: {
+        title: "Deux derrière : H et N",
+        text: [
+          "Voici {H}, derrière à gauche : `L B L' B'`. {N}, derrière à droite, c'est `R' B' R B`.",
+          "C'est la même idée qu'avant, avec le derrière à la place du haut.",
+        ],
+        notes: [
+          "`L B L' B'` amène {H} au point d'échange.",
+          "`2R2` est l'échange.",
+          "`B L B' L'` remet tout en place.",
+          "Encore {A} : seulement `2R2`.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : seize lettres",
+        text: [
+          "Maintenant, {B}, {D}, {H} et {N} viennent aussi, et plus souvent que les autres.",
+        ],
+      },
+    },
+  },
+  blindHalfInner: {
+    title: "Les couches intérieures",
+    steps: {
+      eight: {
+        title: "Il reste huit places",
+        text: [
+          "Toutes les autres lettres sont dans les deux couches intérieures. {U}, {A}, {I} et {S} sont dans celle de droite, qui fait l'échange. {Q}, {C}, {K} et {W} sont dans celle de gauche.",
+          "La couche intérieure gauche peut tourner sans celle de droite. Ses lettres sont donc plus faciles que {C} et {W} avec M2.",
+        ],
+      },
+      swapSpot: {
+        title: "À côté du point d'échange : Q",
+        text: [
+          "{Q} est l'autre moitié de la même arête que {A}. Ses mouvements sont ceux de {Q} avec M2 : `U B' R U' B`.",
+        ],
+        notes: [
+          "`U B' R U' B` amène {Q} au point d'échange.",
+          "`2R2` est l'échange.",
+          "`B' U R' B U'` remet tout en place.",
+          "Encore {A} : seulement `2R2`.",
+        ],
+      },
+      left: {
+        title: "C, K et W passent par Q",
+        text: [
+          "Un tour de la couche intérieure gauche amène chacune d'elles à la place de {Q}. Puis continue comme pour {Q}.",
+          "{C}, en haut devant, demande `2L'`. {W}, en bas derrière, demande `2L`. {K}, en bas devant, demande `2L2`. Voici {C}.",
+        ],
+        notes: [
+          "`2L'` amène {C} à la place de {Q}.",
+          "`U B' R U' B` : à partir d'ici, les mouvements de {Q}.",
+          "`2R2` est l'échange.",
+          "`B' U R' B U'` revient à la place de {Q}.",
+          "`2L` ramène la couche intérieure gauche.",
+          "Encore {A} : seulement `2R2`.",
+        ],
+      },
+      leftPractice: {
+        title: "Entraînement : la couche intérieure gauche",
+        text: [
+          "Seulement {Q}, {C}, {K} et {W}. Demande-toi d'abord : quel tour de `2L` l'amène en {Q} ?",
+        ],
+      },
+      right: {
+        title: "Les deux dernières : I et S",
+        text: [
+          "{I} et {S} sont dans la couche de l'échange, elles ont donc leurs propres mouvements. Si tu connais {I} de M2, tu connais celle-ci : fais `2R` là où il y avait `M'`, et `2R'` là où il y avait `M`.",
+          "{S}, c'est {I} à l'envers : `2R2 D`, `U R2 U'`, `2R`, `U R2 U'`, `2R' D'`.",
+        ],
+        notes: [
+          "`D 2R` : le début.",
+          "`U R2 U'` : comme pour {V}.",
+          "`2R'` : la couche intérieure tourne une fois.",
+          "Encore `U R2 U'`.",
+          "`D' 2R2` : la fin, et {I} est résolue.",
+          "Encore {A} : seulement `2R2`.",
+        ],
+      },
+      trade: {
+        title: "I et S s'échangent",
+        text: [
+          "Après une lettre, la couche intérieure est retournée. Si {I} est la deuxième lettre d'un mot, fais donc les mouvements de {S}. Si {S} est la deuxième lettre, fais les mouvements de {I}.",
+          "Seules ces deux-là s'échangent. Toutes les autres lettres restent pareilles, première ou deuxième. Ici, le mot est {A} et {I}.",
+        ],
+        notes: [
+          "{A} est la première lettre : `2R2`.",
+          "{I} est la deuxième lettre. Ce sont donc les mouvements de {S} : `2R2 D`.",
+          "`U R2 U'` : comme pour {V}.",
+          "`2R` : la couche intérieure tourne une fois.",
+          "Encore `U R2 U'`.",
+          "`2R' D'` : la fin, et les deux demi-arêtes sont résolues.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : les couches intérieures",
+        text: [
+          "Suis d'abord les deux lettres, avant de tourner quoi que ce soit. La deuxième est {I} ou {S} ? Alors prends les mouvements de l'autre.",
+        ],
+      },
+    },
+  },
+  blindHalfSolve: {
+    title: "Toutes les demi-arêtes",
+    steps: {
+      short: {
+        title: "Un court : huit lettres",
+        text: [
+          "Suis les lettres à partir de {U}, fais un mot avec deux lettres à la fois, et couvre le cube. Puis écris-les de mémoire.",
+          "Ensuite, regarde comment les demi-arêtes se résolvent.",
+        ],
+      },
+      walk: {
+        title: "Une promenade chez toi",
+        text: [
+          "Toutes les demi-arêtes demandent environ 22 lettres. C'est trop pour une seule histoire. Mais il y a une vieille astuce pour les longues listes : une promenade que tu connais bien.",
+          "Pense à cinq endroits chez toi, toujours dans le même ordre. Par exemple le lit, la fenêtre, la table, la cuisine et la porte d'entrée.",
+          "Fais une petite histoire avec quatre lettres à la fois, et pose-la à un endroit : quelque chose de drôle se passe sur ton lit, et autre chose à la fenêtre. Plus tard, tu repasses par ces endroits, et tu y revois les histoires.",
+          "La fois suivante, tu prends les mêmes endroits avec de nouvelles histoires. Elles prennent toutes seules la place des anciennes.",
+        ],
+      },
+      many: {
+        title: "Entraînement : vingt lettres",
+        text: [
+          "Cinq endroits, avec quatre lettres chacun. Prends tout ton temps. Si tu en oublies une, il ne manque que son endroit, et tous les autres sont encore là.",
+        ],
+      },
+      full: {
+        title: "Les 24 demi-arêtes",
+        text: [
+          "Maintenant, toutes les demi-arêtes sont mélangées. Attends-toi à environ 22 lettres et à plus d'une boucle. Prends ta promenade avec toi.",
+          "Une seule chose reste facile : le nombre de lettres est toujours pair.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les quatre lettres, couvre le cube, et fais toi-même les mouvements de chaque lettre. Touche deux fois la touche `2R` pour `2R2`.",
+          "À la deuxième lettre d'un mot, demande-toi : est-ce {I} ou {S} ? Alors prends les mouvements de l'autre.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 4x4",
+        text: [
+          "Mélange ton cube, et résous les six centres les yeux ouverts, comme tu sais le faire. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin.",
+          "Suis les demi-arêtes à partir de {U}, et compte les lettres. Puis ferme les yeux, et résous lettre par lettre. Pour `2R2`, fais `r2 R2` : un demi-tour des deux couches de droite, puis du côté droit seul.",
+          "Avec un nombre pair de lettres, toutes les demi-arêtes sont bonnes à la fin. Après un nombre impair, deux demi-arêtes et quatre pièces de centre sont encore fausses. Ce n'est pas une erreur : il leur faut une réparation, qui fait partie d'un 4x4 entier.",
+          "Ça n'a pas marché ? Refais d'abord la même chose les yeux ouverts. Le plus souvent, c'est un tour qui n'est pas revenu en arrière.",
         ],
       },
     },

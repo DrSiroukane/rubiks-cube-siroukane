@@ -25,7 +25,7 @@ import { toggleFullscreen } from "./fullscreen";
 import { prefersLessMotion } from "./lessMotion";
 import { createFrontLabel } from "./frontLabel";
 import { createStickerLetters } from "./blind/stickerLetters";
-import { LETTER_SETS, findLetter } from "./lessons/blindLetters";
+import { findLettersOfPiece } from "./lessons/blindLetters";
 import { hasClock } from "./lessons/clock";
 import { SIGNS } from "./signs/shapes";
 import { createStickerSigns } from "./signs/stickerSigns";
@@ -478,17 +478,13 @@ const threeApp = ({
     if (globals.isCovered || Object.keys(globals.letters).length === 0) {
       return {};
     }
-    const { faces } = L.getSolvedCube(getLogicSize()).find(
+    const piece = L.getSolvedCube(getLogicSize()).find(
       ({ id }) => id === pieceId
     );
-    const stickers = Object.entries(faces).filter(([, side]) => side !== "-");
-    if (stickers.length !== LETTER_SETS[globals.letterKind].numStickers) {
-      return {};
-    }
-    const place = stickers.map(([, side]) => side).join("");
+    const letters = findLettersOfPiece(globals.letterKind, piece);
     return Object.fromEntries(
-      stickers
-        .map(([face, side]) => [face, globals.letters[findLetter(place, side)]])
+      Object.entries(piece.faces)
+        .map(([face, side]) => [face, globals.letters[letters[side]]])
         .filter(([, text]) => text)
     );
   };
@@ -638,7 +634,7 @@ const threeApp = ({
   const getTurnQuaternion = (move) => {
     const quaternion = makeQuaternion(move);
     if (!playerEnabled || move.numTurns !== 2) return quaternion;
-    const letter = cubeMoves.formatMove(move).replace("2", "");
+    const letter = cubeMoves.formatMove(move).replace(/2$/, "");
     const quarterTurn = makeQuaternion(cubeMoves.parseMove(letter));
     const { x, y, z } = quarterTurn;
     const isOpposite =

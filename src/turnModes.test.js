@@ -34,6 +34,12 @@ describe("turn modes", () => {
     expect(getSwipedTurn("2R'", "faces")).toBeNull();
   });
 
+  it("turn one inner layer alone in the lessons about half edges", () => {
+    expect(getSwipedTurn("2R'", "inner")).toBe("2R'");
+    expect(getSwipedTurn("R'", "inner")).toBe("R'");
+    expect(widenTurn("2R", "inner")).toBe("2R");
+  });
+
   it("never lock the inner layers of a big cube", () => {
     const modes = getTurnModes(4);
     expect(modes).toEqual(["layers", "wide"]);

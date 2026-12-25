@@ -95,7 +95,7 @@ describe("the arrow of a hint", () => {
       expect(next).not.toBe(null);
       ({ plan } = next);
       // The user has only quarter turns.
-      const quarterTurn = next.notation.replace("2", "");
+      const quarterTurn = next.notation.replace(/2$/, "");
       turn(quarterTurn);
       if (quarterTurn !== next.notation) turn(quarterTurn);
     }

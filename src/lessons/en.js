@@ -46,6 +46,7 @@ export const ui = {
     "Blindfolded: Faster edges",
     "Blindfolded: Two corners at once",
     "Blindfolded: Two edges at once",
+    "Blindfolded: The half edges of a 4x4",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
@@ -208,6 +209,8 @@ export const ui = {
     d: "Bottom two layers",
     f: "Front two layers",
     b: "Back two layers",
+    "2R": "Second layer from the right",
+    "2L": "Second layer from the left",
   },
   clockwise: (layer) => `${layer}, clockwise`,
   counterClockwise: (layer) => `${layer}, counter-clockwise`,
@@ -380,6 +383,7 @@ export const app = {
   puzzleBefore: {
     blind3:
       "Begin with the 2x2 blindfolded. It teaches the letters and the corners.",
+    blind4: "Begin with the 3x3 blindfolded, up to M2. It comes back here.",
   },
   lessonsDone: (count, total) => `${count} of ${total} lessons done`,
   stepsDone: (count, total) => `${count} of ${total} steps`,
@@ -396,6 +400,7 @@ export const app = {
     learn5: { title: "Learn" },
     learnblind2: { title: "Learn" },
     learnblind3: { title: "Learn" },
+    learnblind4: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
     pairs: { title: "Pairs of letters: corners" },

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { makeCube } from "../logic/moves3x3.js";
 import { questions as words } from "./en.js";
-import { BLIND_PUZZLES, STEPS, getPuzzle, isGoalReached } from "./lessons.js";
+import {
+  BLIND_PUZZLES,
+  STEPS,
+  getCubeSize,
+  getMovesOfSize,
+  getPuzzle,
+  isGoalReached,
+} from "./lessons.js";
 import { makeQuestionCase } from "./questionCase.js";
 import { QUESTIONS, findAnswers, isAnswer, viewPlaces } from "./questions.js";
 
@@ -20,6 +27,7 @@ const NUM_CASES = 12;
 const makeCases = (step, id) =>
   Array.from({ length: NUM_CASES }, () => {
     const { setup, shown, question } = makeQuestionCase(step, id);
+    const { makeCube } = getMovesOfSize(getCubeSize(step.lesson));
     const places = viewPlaces(makeCube(setup));
     const answers = findAnswers(question, places);
     return { setup, shown, question, places, answers };

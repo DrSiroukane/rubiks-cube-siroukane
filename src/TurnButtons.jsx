@@ -20,9 +20,8 @@ const getLayers = (cubeSize, hasFastLayers, isComputer) => {
 };
 
 const describeTurn = (notation) => {
-  const [layer, suffix] = notation;
-  const describe = suffix ? ui.counterClockwise : ui.clockwise;
-  return describe(ui.layers[layer]);
+  const describe = notation.endsWith("'") ? ui.counterClockwise : ui.clockwise;
+  return describe(ui.layers[notation.replace("'", "")]);
 };
 
 // nextMove: of the solution that the user follows. A half turn is its key, twice. The
@@ -45,7 +44,7 @@ const TurnButtons = ({
   const [isWarning, setIsWarning] = useState(false);
   const notations = [...layers].flatMap((layer) => [layer, `${layer}'`]);
 
-  const nextKey = nextMove?.replace("2", "");
+  const nextKey = nextMove?.replace(/2$/, "");
   const hasNext = notations.includes(nextKey);
 
   const press = (notation) => {

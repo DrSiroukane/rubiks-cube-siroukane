@@ -52,6 +52,7 @@ import {
   isPractice,
   makeCase,
   needsMiddle,
+  turnsInnerLayers,
   solveFrom,
 } from "./lessons/lessons";
 import {
@@ -233,6 +234,19 @@ const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
 
 // The turns that lead to the swap spot, and those of the swap.
 const BLIND_EDGE_LAYERS = "UDLRFBldMy";
+const HALF_LAYERS = [..."UDLRFB", "2R", "2L"];
+
+// Without them, there are the usual ones.
+const findBlindLayers = (lesson) => {
+  if (turnsInnerLayers(lesson)) return HALF_LAYERS;
+  return hasEdges(lesson.letterKind) ? BLIND_EDGE_LAYERS : undefined;
+};
+
+// What a swipe turns at first.
+const findStartMode = (lesson) => {
+  if (turnsInnerLayers(lesson)) return "inner";
+  return needsMiddle(lesson) ? "layers" : "faces";
+};
 
 // The buttons of the furthest stage that this cube got to, up to the goal. The
 // centres come apart in the middle of many algorithms, and then the buttons must
@@ -516,9 +530,11 @@ const LessonPanel = ({ puzzle, onBack }) => {
       <PracticeTurnMode
         key={lesson.id}
         cubeSize={cubeSize}
-        startMode={needsMiddle(lesson) ? "layers" : "faces"}
+        startMode={findStartMode(lesson)}
         // Before the first letters, there is enough to learn.
-        canChoose={isYourTurn && !lesson.hidesLetters}
+        canChoose={
+          isYourTurn && !lesson.hidesLetters && !turnsInnerLayers(lesson)
+        }
       />
       {/* A question would be answered by it. */}
       {!question && (
@@ -629,7 +645,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
               )}
               {isYourTurn &&
                 keys.isOpen &&
-                (cubeSize > 3 ? (
+                (cubeSize > 3 && !turnsInnerLayers(lesson) ? (
                   <BigTurnButtons
                     isNarrow
                     turnMode={settings.turnMode}
@@ -642,9 +658,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
                     turnMode={settings.turnMode}
                     cubeSize={cubeSize}
                     hasFastLayers={lesson.level >= 2}
-                    layers={
-                      hasEdges(letterKind) ? BLIND_EDGE_LAYERS : undefined
-                    }
+                    layers={findBlindLayers(lesson)}
                   />
                 ))}
               {isYourTurn && step.hasSwap && (

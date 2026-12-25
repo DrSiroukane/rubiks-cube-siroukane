@@ -88,6 +88,26 @@ export const blindUi = {
     watch: "Watch the edges get solved",
   },
 
+  // What is different for the half edges of a 4x4.
+  halves: {
+    mapText:
+      "Each side goes round like a clock. Every edge has one letter on each of its sides, always on the second half. Yellow is on top and green is in front.",
+    notThere: (place) =>
+      `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other colour of its half edge tells you the edge.`,
+    readAgain: "Not that one. Read the letter on the half edge that lights up.",
+    newLoop:
+      "The start half edge is here, but others are still wrong. Write the letter of any wrong half edge.",
+    alreadyRight:
+      "That half edge is already right. Choose one that is still wrong.",
+    allRight: "All right! With these letters, the half edges get solved.",
+    solved: "You did it! With your letters, the half edges get solved.",
+    wrongLoop: (number) =>
+      `Letter ${number} is not right. The start half edge was at home there, so the letter of a wrong one had to come next.`,
+    tooMany: (number) =>
+      `The half edges were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the half edges get solved",
+  },
+
   // What is different for the corners of a 3x3, which also has edges.
   corners: {
     allRight: "All right! With these letters, the corners get solved.",
@@ -124,6 +144,8 @@ const REASONS = {
   sameEdge: "Both letters belong to the same edge, so they go with M2.",
 };
 
+const PIECES = { corners: "corner", halves: "half edge" };
+
 export const blindExplanations = {
   oddLetters: ({ count }) =>
     `Letters for the edges: ${count}. That is an odd number, so the repair comes now, before the corners.`,
@@ -139,6 +161,11 @@ export const blindExplanations = {
     ]
       .filter(Boolean)
       .join(" "),
+  // On a 4x4, for the half edges that are in the right inner layer.
+  innerLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} is the second letter of a word, so the inner layer is turned over. Make the moves of {${moved}}.`
+      : `{${letter}} is in the right inner layer, so it has moves of its own.`,
   turnedMiddle: () =>
     "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
   lostTurn: () =>
@@ -159,7 +186,7 @@ export const blindExplanations = {
     [
       REASONS[reason],
       isFirst
-        ? `The start ${kind === "corners" ? "corner" : "edge"} is at home, so this letter begins a new loop.`
+        ? `The start ${PIECES[kind] ?? "edge"} is at home, so this letter begins a new loop.`
         : "",
       moves
         ? `{${letter}}: \`${moves}\` brings that place to the swap spot. Then comes the swap, and \`${move}\` goes back.`
@@ -197,6 +224,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `Right! It belongs at {${letter}}.`,
     wrong:
       "Not there. Find the centre with the colour of the sticker: that is the side. The place is next to the centre with the other colour.",
+  },
+  halfLetter: {
+    ask: ({ letter }) =>
+      `Tap the half edge sticker {${letter}}. If you cannot see it, drag the cube.`,
+    right: ({ letter }) => `Right! That is {${letter}}.`,
+    wrong:
+      "Not that one. Now you see which letter it is. Go round the side like a clock: the letter is always on the second half of an edge.",
+  },
+  halfBelongs: {
+    ask: ({ piece }) =>
+      `A ${nameColours(piece)} half edge lights up. Look at its sticker with the {?}. Tap the half edge where that sticker belongs.`,
+    right: ({ letter }) => `Right! It belongs at {${letter}}.`,
+    wrong:
+      "Not there. The colour of the sticker is the side, and the other colour is the edge. Going round that side like a clock, it is the second half of the edge.",
   },
 });
 
@@ -1859,6 +1900,285 @@ export const blindLessons = {
         text: [
           "The fastest blindfolded solvers use exactly this method. You now know how all of it works, for the corners and for the edges.",
           "From here on, practice helps more than new lessons: a few pairs each day, and one real cube. First the pauses get shorter, and then the moves come by themselves.",
+        ],
+      },
+    },
+  },
+
+  blindHalfMeet: {
+    title: "A 4x4 without looking",
+    steps: {
+      plan: {
+        title: "One kind after the other",
+        text: [
+          "A 4x4 has 24 centre pieces, 24 half edges and 8 corners. Without looking, you never join them. You solve one kind after the other, letter by letter, as on a 3x3.",
+          "This level is about the half edges, so the corners are grey, and the centres are already solved. Hold the cube with yellow on top and green in front.",
+          "You need M2 for this, from the course for the 3x3 blindfolded. Nearly all of its moves come back here.",
+        ],
+      },
+      one: {
+        title: "One letter for each half edge",
+        text: [
+          "A 3x3 has 12 edges with two letters each. A 4x4 has 24 half edges, and each of them has only one letter. So these are the same letters again, from {A} to {X}.",
+          "Look straight at a side, and go round it like a clock. The letter is always on the second half of an edge: on top on the right, then on the right below, then below on the left, then on the left on top.",
+        ],
+      },
+      two: {
+        title: "Two halves, two letters",
+        text: [
+          "These are the two halves of the edge on top at the back. The right one has {A}, on its yellow sticker. The left one has {Q}, on its blue sticker.",
+          "Both have the same colours, but they are different pieces. {A} can never be in the place of {Q} without changing sides: there its yellow sticker is at the back. So the place always tells you which sticker to read.",
+        ],
+      },
+      quiz: {
+        title: "Can you find the letter?",
+        text: [
+          "The letters are hidden. Tap the half edge with the letter, on the side where the letter is. Drag the cube to see the other sides.",
+        ],
+      },
+    },
+  },
+  blindHalfFollow: {
+    title: "Follow the half edges",
+    steps: {
+      chain: {
+        title: "The start is U, as with M2",
+        text: [
+          "{U} is on the bottom, in front, on the right half. Drag the cube to see it. The sticker there belongs at {J}. That is your first letter.",
+          "Go to {J}. The sticker there belongs at {T}. The one at {T} belongs at {C}, and the one at {C} belongs at {M}.",
+          "At {M} you find the start half edge, which belongs at {U}. So you stop. The letters are {J}, {T}, {C}, {M}.",
+        ],
+      },
+      quiz: {
+        title: "Where does it belong?",
+        text: [
+          "It works like the edges of a 3x3. The colour of the sticker tells you the side, and the other colour tells you the edge. Then there is only one half with a letter on that side.",
+        ],
+      },
+      guided: {
+        title: "Write them yourself",
+        text: [
+          "A half edge lights up and shows its letter. Write it. Then the light goes to the place with that letter.",
+          "Only {U} is missing on the keys, as the start has just one letter now.",
+        ],
+      },
+      write: {
+        title: "Practise: two loops",
+        text: [
+          "Now only the colours help you. Here you come back to the start too early. Then write the letter of any wrong half edge. That loop ends when the same letter comes again.",
+        ],
+      },
+    },
+  },
+  blindHalfSwap: {
+    title: "One inner layer alone",
+    steps: {
+      layer: {
+        title: "A new move: 2R",
+        text: [
+          "`2R` turns only the second layer from the right, the one next to the right side. The right side itself stays. `2L` is the same on the left.",
+          "On a real cube, turn the two right layers together, and then only the right side back: `r R'`.",
+        ],
+        notes: [
+          "`2R`: the right inner layer goes up, like `R`.",
+          "`2R'` takes it back.",
+          "`2L`: the left inner layer goes down, like `L`.",
+          "`2L'` takes it back.",
+        ],
+      },
+      move: {
+        title: "The swap: 2R2",
+        text: [
+          "`2R2` is half a turn of the right inner layer. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the start, and {A} is the swap spot, just as with M2.",
+          "Two other half edges and four centre pieces go along. The next `2R2` brings them back.",
+        ],
+        notes: [
+          "`2R2`: the half edges at {U} and {A} have changed places. The centres show that the inner layer is turned over.",
+        ],
+      },
+      same: {
+        title: "Twelve letters that you know",
+        text: [
+          "All the letters of the left and the right sides work as with M2. There, `2R2`, and back. Here you see {J} and then {L}.",
+          "{J}, {T}, {V} and {L}, {R}, {X} go with the top. {M}, {O}, {P} and {E}, {G}, {F} go with the back.",
+        ],
+        notes: [
+          "`U R U'` brings the place of {J} to the swap spot, as with M2.",
+          "`2R2` is the swap.",
+          "`U R' U'` takes everything back.",
+          "`U' L' U` brings the place of {L} to the swap spot.",
+          "`2R2` is the swap.",
+          "`U' L U` takes everything back.",
+        ],
+      },
+      easy: {
+        title: "Practise: the twelve letters",
+        text: [
+          "Read the sticker at {U}, on the bottom. Go there, make `2R2`, and go back. The second letter is always {A} here, so end with one more `2R2`.",
+          "The key `2R` turns the inner layer a quarter. Tap it twice for `2R2`.",
+        ],
+      },
+      top: {
+        title: "Two on top: B and D",
+        text: [
+          "These two have new moves. This is {B}, on top on the right: `R U R' U'`. You know these four moves well from the 3x3.",
+          "{D} is the same with the left hand: `L' U' L U`.",
+        ],
+        notes: [
+          "`R U R' U'` brings {B} to the swap spot.",
+          "`2R2` is the swap.",
+          "`U R U' R'` takes everything back.",
+          "The last letter is {A}: only `2R2`.",
+        ],
+      },
+      back: {
+        title: "Two at the back: H and N",
+        text: [
+          "This is {H}, at the back on the left: `L B L' B'`. {N}, at the back on the right, is `R' B' R B`.",
+          "It is the same idea as before, with the back in place of the top.",
+        ],
+        notes: [
+          "`L B L' B'` brings {H} to the swap spot.",
+          "`2R2` is the swap.",
+          "`B L B' L'` takes everything back.",
+          "{A} again: only `2R2`.",
+        ],
+      },
+      practice: {
+        title: "Practise: sixteen letters",
+        text: [
+          "Now {B}, {D}, {H} and {N} come too, and more often than the others.",
+        ],
+      },
+    },
+  },
+  blindHalfInner: {
+    title: "The inner layers",
+    steps: {
+      eight: {
+        title: "Eight places are left",
+        text: [
+          "All the other letters are in the two inner layers. {U}, {A}, {I} and {S} are in the right one, which makes the swap. {Q}, {C}, {K} and {W} are in the left one.",
+          "The left inner layer can turn without the right one. That makes its letters easier than {C} and {W} of M2.",
+        ],
+      },
+      swapSpot: {
+        title: "Next to the swap spot: Q",
+        text: [
+          "{Q} is the other half of the same edge as {A}. Its moves are those of {Q} with M2: `U B' R U' B`.",
+        ],
+        notes: [
+          "`U B' R U' B` brings {Q} to the swap spot.",
+          "`2R2` is the swap.",
+          "`B' U R' B U'` takes everything back.",
+          "{A} again: only `2R2`.",
+        ],
+      },
+      left: {
+        title: "C, K and W go by way of Q",
+        text: [
+          "One turn of the left inner layer brings each of them to the place of {Q}. Then go on as with {Q}.",
+          "{C}, on top in front, needs `2L'`. {W}, below at the back, needs `2L`. {K}, below in front, needs `2L2`. This is {C}.",
+        ],
+        notes: [
+          "`2L'` brings {C} to the place of {Q}.",
+          "`U B' R U' B`: from here, the moves of {Q}.",
+          "`2R2` is the swap.",
+          "`B' U R' B U'` goes back to the place of {Q}.",
+          "`2L` turns the left inner layer back.",
+          "{A} again: only `2R2`.",
+        ],
+      },
+      leftPractice: {
+        title: "Practise: the left inner layer",
+        text: [
+          "Only {Q}, {C}, {K} and {W}. First ask yourself: which turn of `2L` brings it to {Q}?",
+        ],
+      },
+      right: {
+        title: "The last two: I and S",
+        text: [
+          "{I} and {S} are in the layer of the swap, so they have moves of their own. If you know {I} of M2, you know this one: make `2R` where `M'` was, and `2R'` where `M` was.",
+          "{S} is {I} backwards: `2R2 D`, `U R2 U'`, `2R`, `U R2 U'`, `2R' D'`.",
+        ],
+        notes: [
+          "`D 2R`: the beginning.",
+          "`U R2 U'`: as with {V}.",
+          "`2R'`: the inner layer turns once.",
+          "`U R2 U'` again.",
+          "`D' 2R2`: the end, and {I} is solved.",
+          "{A} again: only `2R2`.",
+        ],
+      },
+      trade: {
+        title: "I and S trade",
+        text: [
+          "After one letter, the inner layer is turned over. So if {I} is the second letter of a word, make the moves of {S}. If {S} is the second letter, make the moves of {I}.",
+          "Only these two trade. All the other letters are the same, first or second. Here the word is {A} and {I}.",
+        ],
+        notes: [
+          "{A} is the first letter: `2R2`.",
+          "{I} is the second letter. So these are the moves of {S}: `2R2 D`.",
+          "`U R2 U'`: as with {V}.",
+          "`2R`: the inner layer turns once.",
+          "`U R2 U'` again.",
+          "`2R' D'`: the end, and both half edges are solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: the inner layers",
+        text: [
+          "Follow both letters first, before you turn anything. Is the second one {I} or {S}? Then trade.",
+        ],
+      },
+    },
+  },
+  blindHalfSolve: {
+    title: "All the half edges",
+    steps: {
+      short: {
+        title: "A short one: eight letters",
+        text: [
+          "Follow the letters from {U}, make a word from every two of them, and cover the cube. Then write them from memory.",
+          "After that, watch how the half edges get solved.",
+        ],
+      },
+      walk: {
+        title: "A walk through your home",
+        text: [
+          "All the half edges need about 22 letters. That is too much for one story. But there is an old trick for long lists: a walk that you know well.",
+          "Think of five places in your home, always in the same order. For example the bed, the window, the table, the kitchen and the front door.",
+          "Make a small story from every four letters, and put it at one place: something odd happens on your bed, and something else at the window. Later you walk past the places again, and see the stories there.",
+          "The next time, you use the same places with new stories. The new ones take the place of the old ones by themselves.",
+        ],
+      },
+      many: {
+        title: "Practise: twenty letters",
+        text: [
+          "Five places, with four letters each. Take as long as you like. If you forget one, only its place is missing, and all the others are still there.",
+        ],
+      },
+      full: {
+        title: "All 24 half edges",
+        text: [
+          "Now all the half edges are mixed. Expect about 22 letters and more than one loop. Take your walk with you.",
+          "Only one thing is made easy for you: the number of letters is always even.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the four letters, cover the cube, and make the moves for each letter yourself. Tap the key `2R` twice for `2R2`.",
+          "With the second letter of a word, ask yourself: is it {I} or {S}? Then trade.",
+        ],
+      },
+      real: {
+        title: "With a real 4x4",
+        text: [
+          "Mix your cube, and solve the six centres with your eyes open, as you know it. Hold it with yellow on top and green in front until the end.",
+          "Follow the half edges from {U}, and count the letters. Then close your eyes, and solve letter by letter. For `2R2`, make `r2 R2`: half a turn of the two right layers, and then of the right side alone.",
+          "With an even number of letters, every half edge is right at the end. After an odd number, two half edges and four centre pieces are still wrong. That is no mistake: they need a repair, which belongs to a whole 4x4.",
+          "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
         ],
       },
     },
