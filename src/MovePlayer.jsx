@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button, TextField, Typography } from "@mui/material";
 import MoveList from "./MoveList";
 import PlayerControls from "./PlayerControls";
@@ -11,6 +12,7 @@ import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
 import TurnKeysButton from "./TurnKeysButton";
 import { useThreeAppActions } from "./context";
+import { prepareHugeInBackground } from "./lessons/hugeInBackground";
 import { own, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
@@ -60,6 +62,10 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
     isPlain: realCube.isAsking,
     isSolving: true,
   });
+  const isLong = cubeSize === 5 && settings.solveMethod === "computer";
+  useEffect(() => {
+    if (isLong) prepareHugeInBackground();
+  }, [isLong]);
   useWakeLock(isOwnCube);
   useFrontLabel(isOwnCube || settings.solveMethod === "beginner");
 
@@ -84,6 +90,11 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
         >
           {getPlayerStatus(playerState, isSolving)}
         </Typography>
+        {isSolving && isLong && (
+          <Typography variant="body2" sx={{ textAlign: "center" }}>
+            {ui.status.solvingLong}
+          </Typography>
+        )}
         {isOwnCube && playerState.isSolved && (
           <Typography sx={{ textAlign: "center" }}>{own.finished}</Typography>
         )}

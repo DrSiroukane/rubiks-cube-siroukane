@@ -55,6 +55,10 @@ For a 4×4, `src/lessons/bigShortest.js` finds about 60 turns in about half a se
 
 The tables for this (`bigTables.js`) are made when somebody asks for such a solution for the first time. The solutions only turn faces and the two layers on the right, on top and in front, so that nobody has to hold the cube in another way.
 
+For a 5×5, `src/lessons/hugeShortest.js` finds about 85 turns in the same three parts, but an edge has a middle there, and a centre has two kinds of pieces. Tables for each kind alone say little, as nearly every move changes both. So the first five moves only go on with the best 2,000 positions, and from those the solver tries everything. In the third part, the tables look at both kinds of an axis together, and it goes on with the best 3,000 positions. It knows every position that is at most five moves away from the end. The solutions also turn the two layers on the left, below and at the back, as holding the cube in another way does not save them on a 5×5.
+
+That takes one or two seconds on a computer, and several on a phone. The first time takes much longer, because of the tables. So it runs in a worker (`hugeWorker.js`), and the app can still move. It gets ready as soon as somebody chooses this method or enters a real 5×5.
+
 ## Scrambles
 
 | Cube size | Scramble                                                | Solution                                                                                                            |
@@ -62,7 +66,7 @@ The tables for this (`bigTables.js`) are made when somebody asks for such a solu
 | **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
 | **2×2**   | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
 | **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person), or the [computer solver](#the-computer-solver)                  |
-| **5×5**   | Random slice moves                                      | The way of the lessons                                                                                              |
+| **5×5**   | Random slice moves                                      | The same as for the 4×4                                                                                             |
 
 For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
 

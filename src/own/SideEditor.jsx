@@ -2,7 +2,7 @@
 import { own } from "../lessons/words";
 import { SignOfButton } from "../signs/Sign";
 import { StyledColours, StyledSide } from "./OwnCubeScreen.styles";
-import { COLOURS, isCentre } from "./facelets";
+import { COLOURS, isFixedCentre } from "./facelets";
 import { getPaint } from "./paint";
 
 // spots: the stickers of this side. spot: the one that gets the next colour.
@@ -33,7 +33,7 @@ export const SideEditor = ({
         aria-pressed={one === spot}
         data-empty={!stickers[one]}
         data-wrong={wrongSpots.includes(one)}
-        disabled={cubeSize === 3 && isCentre(one)}
+        disabled={isFixedCentre(one, cubeSize)}
         style={getPaint(stickers[one])}
         onClick={() => onChoose(one)}
       >

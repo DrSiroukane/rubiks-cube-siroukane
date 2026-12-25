@@ -151,6 +151,8 @@ export const ui = {
   // What the player is doing.
   status: {
     solving: "Finding a solution…",
+    // For the 5x5, on a phone.
+    solvingLong: "This can take up to half a minute the first time.",
     start: "Scramble the cube, or swipe to turn it",
     undoing: (number, total, notation) =>
       `Undoing move ${number} of ${total}: ${notation}`,
@@ -308,6 +310,7 @@ export const app = {
     own2: { title: "My own cube" },
     own3: { title: "My own cube" },
     own4: { title: "My own cube" },
+    own5: { title: "My own cube" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",

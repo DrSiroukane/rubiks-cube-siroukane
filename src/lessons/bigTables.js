@@ -11,10 +11,10 @@ export const NUM_PLACES = 24;
 export const PLACES_OF_AXIS = 8;
 export const AXES = [0, 1, 2];
 
-const turnsOf = (names) =>
+export const turnsOf = (names) =>
   [...names].flatMap((name) => [name, `${name}2`, `${name}'`]);
 
-const QUARTER_SUFFIXES = ["", "'"];
+export const QUARTER_SUFFIXES = ["", "'"];
 const FACE_MOVES = turnsOf(FACES);
 
 // The first part has all of them. The second one cannot turn two layers of the top, the
@@ -32,7 +32,7 @@ export const SECOND_MOVES = ALL.slice(0, -8);
 const LAST_NAMES = [...FACE_MOVES, "r2", "u2", "f2"];
 export const LAST_MOVES = LAST_NAMES.map((name) => MOVES.indexOf(name));
 
-const isQuarter = (name) => !name.endsWith("2");
+export const isQuarter = (name) => !name.endsWith("2");
 export const isQuarterTurn = MOVES.map(isQuarter);
 export const isWideQuarterTurn = MOVES.map(
   (name) => isQuarter(name) && name[0] === name[0].toLowerCase()
@@ -48,12 +48,39 @@ const isUseful = (last, next) => {
     layers.indexOf(next[0]) > layers.indexOf(last[0])
   );
 };
-const USEFUL = MOVES.map((last) => MOVES.map((next) => isUseful(last, next)));
+export const findUseful = (moves) =>
+  moves.map((last) => moves.map((next) => isUseful(last, next)));
+const USEFUL = findUseful(MOVES);
 export const canFollow = (last, move) =>
   last === undefined || USEFUL[last][move];
 
 export const CENTRES = [...FACES].flatMap((face) => big.CENTRES[face]);
 export const HALVES = Object.values(big.EDGES).flat();
+
+const NORMALS = {
+  U: [0, 1, 0],
+  D: [0, -1, 0],
+  L: [-1, 0, 0],
+  R: [1, 0, 0],
+  F: [0, 0, 1],
+  B: [0, 0, -1],
+};
+
+// The two halves of an edge, or the two outer parts on a 5x5, have the same colours, but
+// clockwise around the nearest corner they are in another order. So each has its own name.
+export const putInOrder = (spots, places) => {
+  const [{ face, position }, other] = spots.map((spot) => places[spot]);
+  const [a, b] = [NORMALS[face], NORMALS[other.face]];
+  const side = position.reduce(
+    (sum, value, axis) =>
+      sum +
+      value *
+        (a[(axis + 1) % 3] * b[(axis + 2) % 3] -
+          a[(axis + 2) % 3] * b[(axis + 1) % 3]),
+    0
+  );
+  return side > 0 ? spots : [...spots].reverse();
+};
 
 const invert = (name) => {
   if (!isQuarter(name)) return name;
@@ -65,8 +92,8 @@ const OPPOSITE = { U: "D", D: "U", L: "R", R: "L", F: "B", B: "F" };
 
 // Moves that people know for the last edges. They pair one or two and leave the centres
 // alone, and the solver may need them when only a few edges are left.
-const makePairings = () =>
-  Object.entries(SIDES_OF).flatMap(([top, sides]) =>
+export const makePairings = (sidesOf = SIDES_OF) =>
+  Object.entries(sidesOf).flatMap(([top, sides]) =>
     QUARTER_SUFFIXES.flatMap((end) => {
       const inner = `${top.toLowerCase()}${end}`;
       const tops = [top, OPPOSITE[top]];
@@ -112,8 +139,8 @@ const makeSources = () => {
 };
 
 // A set of places is a number with a bit for each of them. This moves eight bits at once.
-const makeSetTurner = (sources) => {
-  const parts = sources.map(({ centres }) =>
+export const makeSetTurner = (allCentres) => {
+  const parts = allCentres.map((centres) =>
     [0, 8, 16].map((start) =>
       Int32Array.from({ length: 256 }, (_, bits) =>
         centres.reduce((set, from, to) => {
@@ -132,7 +159,7 @@ const makeSetTurner = (sources) => {
 const UNKNOWN = 255;
 
 // How many moves each position is away from the nearest goal.
-const measure = (size, goals, forEachNext) => {
+export const measure = (size, goals, forEachNext) => {
   const distances = new Uint8Array(size).fill(UNKNOWN);
   for (const goal of goals) distances[goal] = 0;
   let positions = goals;
@@ -157,7 +184,7 @@ const countBits = (bits) =>
 
 // The ways to choose four of the eight places of an axis: which colour is where, if
 // only its two colours are there.
-const CHOICES = Array.from({ length: 256 }, (_, bits) => bits).filter(
+export const CHOICES = Array.from({ length: 256 }, (_, bits) => bits).filter(
   (bits) => countBits(bits) === 4
 );
 const NUM_CHOICES = CHOICES.length;
@@ -187,13 +214,15 @@ const GOALS = [[], [0, 1], [0, 2], [1, 2]].map((turned) =>
   )
 );
 
-const makeRandomNumbers = (length) => {
+// The keys of positions are made of these with "^". Simple random numbers are made with "^"
+// too, and then different positions get the same key much too often. So this multiplies.
+export const makeRandomNumbers = (length) => {
   let state = 12345;
   return Int32Array.from({ length }, () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return state;
+    state = (state + 0x9e3779b9) | 0;
+    let mixed = Math.imul(state ^ (state >>> 16), 0x21f0aaad);
+    mixed = Math.imul(mixed ^ (mixed >>> 15), 0x735a2d97);
+    return mixed ^ (mixed >>> 15);
   });
 };
 const LOW = makeRandomNumbers(2 * NUM_PLACES ** 2);
@@ -260,7 +289,7 @@ const turnHalves = (halves, from) => {
 
 const makeTables = () => {
   const sources = makeSources();
-  const turnSet = makeSetTurner(sources);
+  const turnSet = makeSetTurner(sources.map(({ centres }) => centres));
 
   const toSides = measure(1 << NUM_PLACES, [LEFT_AND_RIGHT], (set, add) => {
     for (const move of FIRST_MOVES) add(turnSet(set, move));

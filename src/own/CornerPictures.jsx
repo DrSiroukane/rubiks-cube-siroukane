@@ -2,6 +2,7 @@ import { own } from "../lessons/words";
 import { Sign } from "../signs/Sign";
 import { StyledCorners } from "./CornerPictures.styles";
 import { getCorners } from "./cornerSides";
+import { hasFixedCentres } from "./facelets";
 import { getPaint } from "./paint";
 
 // Where one step along a row and one step down a column of each side lead. All of them
@@ -82,8 +83,11 @@ const CornerPictures = ({
       const [{ face: top }] = sides;
       return (
         <figure key={top}>
-          <figcaption dir="auto" style={cubeSize === 3 ? getPaint(top) : null}>
-            {cubeSize === 3 ? own.onTop[top] : own.sides[top]}
+          <figcaption
+            dir="auto"
+            style={hasFixedCentres(cubeSize) ? getPaint(top) : null}
+          >
+            {hasFixedCentres(cubeSize) ? own.onTop[top] : own.sides[top]}
           </figcaption>
           <svg viewBox="-0.9 -0.87 1.8 1.9">
             {sides.map(({ face, place, spots }) => (

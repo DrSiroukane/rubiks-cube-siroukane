@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { getBigMoves } from "../logic/bigMoves";
 import { makeCube } from "../logic/moves3x3";
 import { isOtherSide, nameColours, readSide, wasShown } from "./cameraColours";
-import { getFace, getSpots, isCentre, readStickers } from "./facelets";
+import {
+  getFace,
+  getSpots,
+  isCentre,
+  readStickers,
+  readStickersHeldNormally,
+} from "./facelets";
 
 // A real cube in white light.
 const PAINT = {
@@ -19,7 +26,7 @@ const toScreen = (value) => 255 * Math.min(1, value) ** (1 / 2.2);
 // light: how much red, green and blue it has. Some sides are in the shade.
 const SHADES = { U: 1, F: 0.8, R: 0.55, B: 0.9, L: 0.5, D: 0.65 };
 
-const look = (stickers, light) =>
+const look = (stickers, light, cubeSize = 3) =>
   Object.fromEntries(
     stickers.flatMap((letter, spot) =>
       letter
@@ -29,7 +36,7 @@ const look = (stickers, light) =>
               PAINT[letter].map((value, part) => {
                 // The plastic also reflects the room a little.
                 const seen = (toLinear(value) + 0.02) * light[part];
-                return toScreen(seen * SHADES[getFace(spot)]);
+                return toScreen(seen * SHADES[getFace(spot, cubeSize)]);
               }),
             ],
           ]
@@ -61,6 +68,23 @@ describe("nameColours", () => {
 
   it.each(Object.entries(LIGHTS))("knows a 2x2 in %s", (_name, light) => {
     check(SCRAMBLE, 2, light);
+  });
+
+  it.each(Object.entries(LIGHTS))("knows a 5x5 in %s", (_name, light) => {
+    const cube = getBigMoves(5).makeCube(
+      "r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D"
+    );
+    const stickers = readStickersHeldNormally(cube, 5);
+    const seen = look(stickers, light, 5);
+    const names = nameColours(seen, 5);
+    expect(stickers.map((_, spot) => names[spot])).toEqual(stickers);
+    // The middle of the first side is known too.
+    const front = getSpots(5, "F");
+    const first = nameColours(
+      Object.fromEntries(front.map((spot) => [spot, seen[spot]])),
+      5
+    );
+    expect(first[front[12]]).toBe("F");
   });
 
   it("already names the first side", () => {

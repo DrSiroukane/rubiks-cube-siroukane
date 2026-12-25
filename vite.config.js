@@ -5,6 +5,7 @@ import { offlinePlugin } from "./scripts/offlinePlugin.js";
 export default defineConfig({
   base: "/rubiks-cube-siroukane/",
   plugins: [react(), offlinePlugin()],
+  worker: { format: "es" },
   test: {
     environment: "jsdom",
     setupFiles: "./src/setupTests.js",

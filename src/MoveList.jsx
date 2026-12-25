@@ -84,6 +84,7 @@ const MoveList = ({
       type="button"
       ref={index === currentIndex ? currentMoveRef : null}
       aria-label={ui.goToMove(index + 1, writeMoves(notations[index]))}
+      data-letter={writeMoves(notations[index])[0]}
       aria-current={index === currentIndex ? "step" : undefined}
       data-done={index < currentIndex}
       onClick={() => threeAppActions.seek(index)}

@@ -12,11 +12,12 @@ import { getGroupIndex } from "../lessons/moveGroups";
 import { own } from "../lessons/words";
 import { ColourButtons, SideEditor } from "./SideEditor";
 import { looksBroken } from "./checks";
-import { getSpots, readStickers } from "./facelets";
+import { getSpots, hasFixedCentres, readStickers } from "./facelets";
 
-const CENTRES = { 2: [], 3: [4], 4: [5, 6, 9, 10] };
+const CENTRES = { 2: [], 3: [4], 4: [5, 6, 9, 10], 5: [12] };
 
-// The centres say how to hold it, as soon as a 4x4 has them. A 2x2 has none.
+// The centres say how to hold it, as soon as a 4x4 has them. A 2x2 has none, and those of
+// a 5x5 never move.
 const describeHold = (cube, cubeSize) => {
   const stickers = readStickers(cube, cubeSize);
   const [front, top] = [..."FU"].map((face) => {
@@ -74,7 +75,9 @@ const RealCubeCheck = ({
         return {
           title: check.title,
           texts: [
-            isAtStart && cubeSize !== 3 ? check.holdMiniAtStart : hold,
+            isAtStart && !hasFixedCentres(cubeSize)
+              ? check.holdMiniAtStart
+              : hold,
             isBroken(playerState) ? check.broken : check.look,
           ],
         };

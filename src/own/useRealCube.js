@@ -77,7 +77,7 @@ export const useRealCube = ({ isOn, cubeSize, playerState }) => {
   };
 
   const askForSide = () => {
-    // Without fixed centres, nothing says how it is held.
+    // The others have no fixed centres, which say how it is held, or too many pieces.
     if (cubeSize !== 3) return say("lost");
     const moves = notations.slice(start, position);
     showSide({ slips: findSlips(undoMoves(cube, moves), moves) });

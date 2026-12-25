@@ -1,4 +1,4 @@
-import { Fragment, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
 import {
   PhotoCamera as CameraIcon,
   RotateRight as TurnIcon,
@@ -10,6 +10,7 @@ import LessonText from "../LessonText";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
+import { prepareHugeInBackground } from "../lessons/hugeInBackground";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
 import { putTogether, swapSides } from "./arrange";
@@ -31,6 +32,7 @@ import {
   getFace,
   getNumOfColour,
   getSpots,
+  hasFixedCentres,
 } from "./facelets";
 import {
   OWN_SIZES,
@@ -134,6 +136,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
   // After that { numbers, isDone }, with both of them in their new places.
   const [swap, setSwap] = useState(null);
 
+  const isFixed = hasFixedCentres(cubeSize);
   const spots = getSpots(cubeSize, side);
   const spot = chosenSpot ?? spots.find((one) => !stickers[one]) ?? null;
   const wrongSpots = problem?.spots ?? [];
@@ -271,14 +274,14 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
     }
     if (isMoved) return `${own.moved.text} ${own.compare.text}`;
     if (turnedSides.length > 0) {
-      const names = cubeSize === 3 ? own.holdColours : own.sides;
+      const names = isFixed ? own.holdColours : own.sides;
       const list = turnedSides.map((face) => names[face]).join(own.comma);
-      const turned = own.turned[cubeSize === 3 ? "normal" : "mini"](list);
+      const turned = own.turned[isFixed ? "normal" : "mini"](list);
       return `${turned} ${own.compare.text}`;
     }
     if (isFromCamera) return `${own.compare.text} ${own.camera.done}`;
     if (isChecking) return own.compare.text;
-    return own.howToHold[cubeSize === 3 ? "normal" : "mini"][side];
+    return own.howToHold[isFixed ? "normal" : "mini"][side];
   };
 
   return (
@@ -331,7 +334,7 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
       ) : (
         <>
           <StyledSideRow>
-            <HoldFrame side={cubeSize === 3 ? side : null}>
+            <HoldFrame side={isFixed ? side : null}>
               <SideEditor
                 stickers={stickers}
                 cubeSize={cubeSize}
@@ -364,8 +367,8 @@ const EntryPanel = ({ stickers, cubeSize, onSolve }) => {
           {isFull && !isChecking && (
             <Button onClick={compare}>{own.compare.button}</Button>
           )}
-          {/* The centres of a 3x3 say where each side belongs. */}
-          {isFull && isChecking && cubeSize !== 3 && (
+          {/* Fixed centres say where each side belongs. */}
+          {isFull && isChecking && !isFixed && (
             <Button onClick={isSwapping ? compare : startSwap}>
               {isSwapping ? own.swap.cancel : own.swap.button}
             </Button>
@@ -396,6 +399,11 @@ const OwnCubeScreen = ({ onBack, onOpenSolution }) => {
     subscribeToOwnCube,
     getOwnCube
   );
+
+  // There is enough time for that while the user enters all the colours.
+  useEffect(() => {
+    if (cubeSize === 5) prepareHugeInBackground();
+  }, [cubeSize]);
 
   const solve = async () => {
     saveSetup(await findSetup(stickers[cubeSize], cubeSize));

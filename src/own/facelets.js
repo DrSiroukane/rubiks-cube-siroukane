@@ -1,11 +1,13 @@
-import { readBigStickers } from "../logic/bigFaces.js";
+import { readBigStickers, toStickers } from "../logic/bigFaces.js";
+import { getBigMoves } from "../logic/bigMoves.js";
 import { exportFacelets } from "../logic/notation.js";
 import { parseAlgorithm } from "../logic/moves3x3.js";
 
 // The colours of a real cube, as somebody typed them in. There are 54 stickers, face
 // after face (U R F D L B) and row after row, like the solver reads them. Each colour
 // has the letter of the face where it is on the cube of the app: yellow is U, green F.
-// A 2x2 is the corners of a 3x3, and its other stickers stay empty. A 4x4 has 96.
+// A 2x2 is the corners of a 3x3, and its other stickers stay empty. A 4x4 has 96, and a
+// 5x5 has 150.
 
 export const FACES = [..."URFDLB"];
 export const COLOURS = [..."UDFBRL"];
@@ -46,6 +48,9 @@ const EDGES = [
 const getFaceSize = (cubeSize) =>
   cubeSize > 3 ? cubeSize * cubeSize : FACE_SIZE;
 
+// The middle of a side never moves on a 3x3 and a 5x5, so it says which side it is.
+export const hasFixedCentres = (cubeSize) => cubeSize % 2 === 1;
+
 export const getFace = (index, cubeSize = 3) =>
   FACES[Math.floor(index / getFaceSize(cubeSize))];
 
@@ -57,37 +62,63 @@ export const getSpots = (cubeSize, face) => {
   return (cubeSize === 2 ? CORNER_SPOTS : all).map((index) => start + index);
 };
 
-// The same corners on a 4x4.
-const BIG_CORNERS = CORNERS.map((corner) =>
-  corner.map((spot) => {
-    const place = CORNER_SPOTS.indexOf(spot % FACE_SIZE);
-    return getSpots(4, getFace(spot))[[0, 3, 12, 15][place]];
-  })
-);
+// The same corners on a 4x4 and a 5x5.
+const makeBigCorners = (cubeSize) => {
+  const last = cubeSize - 1;
+  const places = [0, last, cubeSize * last, cubeSize * last + last];
+  return CORNERS.map((corner) =>
+    corner.map((spot) => {
+      const place = CORNER_SPOTS.indexOf(spot % FACE_SIZE);
+      return getSpots(cubeSize, getFace(spot))[places[place]];
+    })
+  );
+};
 
 // The two pieces of each edge of a 4x4, one beside each of its corners. They have the
 // same colours, but not the same way round: clockwise around its own corner, each piece
-// has them in another order.
-const HALF_EDGES = BIG_CORNERS.flatMap((corner) =>
-  corner.map((first, index) => {
-    const spots = [first, corner[(index + 1) % 3]];
-    const faces = spots.map((spot) => getFace(spot, 4));
-    const other = BIG_CORNERS.find(
-      (one) =>
-        one !== corner &&
-        faces.every((face) => one.some((spot) => getFace(spot, 4) === face))
-    );
-    return spots.map((spot, i) => {
-      const end = other.find((one) => getFace(one, 4) === faces[i]);
-      return (2 * spot + end) / 3;
-    });
+// has them in another order. A 5x5 has one more piece between them.
+const makeBigEdges = (cubeSize) => {
+  const last = cubeSize - 1;
+  const corners = makeBigCorners(cubeSize);
+  return corners.flatMap((corner) =>
+    corner.map((first, index) => {
+      const spots = [first, corner[(index + 1) % 3]];
+      const faces = spots.map((spot) => getFace(spot, cubeSize));
+      const other = corners.find(
+        (one) =>
+          one !== corner &&
+          faces.every((face) =>
+            one.some((spot) => getFace(spot, cubeSize) === face)
+          )
+      );
+      // One step from this corner to the other one.
+      return spots.map((spot, i) => {
+        const end = other.find((one) => getFace(one, cubeSize) === faces[i]);
+        return spot + (end - spot) / last;
+      });
+    })
+  );
+};
+
+// Between the two pieces of each edge of a 5x5, in the order of EDGES.
+const HUGE_MIDDLES = EDGES.map((edge) =>
+  edge.map((spot) => {
+    const place = spot % FACE_SIZE;
+    const [row, column] = [Math.floor(place / 3), place % 3];
+    return getSpots(5, getFace(spot))[2 * row * 5 + 2 * column];
   })
 );
 
+// edges: those that belong together in pairs. middles: like the edges of a 3x3.
 const PLACES = {
-  2: { corners: CORNERS, edges: [] },
-  3: { corners: CORNERS, edges: EDGES },
-  4: { corners: BIG_CORNERS, edges: HALF_EDGES },
+  2: { corners: CORNERS, edges: [], middles: [] },
+  3: { corners: CORNERS, edges: [], middles: EDGES },
+  4: { corners: makeBigCorners(4), edges: makeBigEdges(4), middles: [] },
+  5: {
+    corners: makeBigCorners(5),
+    edges: makeBigEdges(5),
+    middles: HUGE_MIDDLES,
+  },
 };
 
 // Where the middle of each edge of a side is. "next" is on its right.
@@ -105,10 +136,19 @@ export const getNeighbours = (face) =>
 
 export const isCentre = (index) => index % FACE_SIZE === CENTRE;
 
+// The spot in the middle of a side, or null if it can move or if there is none.
+export const getCentre = (cubeSize, face) => {
+  const spots = getSpots(cubeSize, face);
+  return hasFixedCentres(cubeSize) ? spots[(spots.length - 1) / 2] : null;
+};
+
+export const isFixedCentre = (index, cubeSize) =>
+  getCentre(cubeSize, getFace(index, cubeSize)) === index;
+
 // Nothing is known but the centres. Those of a 2x2 and a 4x4 are not fixed.
 export const makeEmpty = (cubeSize) =>
   Array.from({ length: FACES.length * getFaceSize(cubeSize) }, (_, index) =>
-    cubeSize === 3 && isCentre(index) ? getFace(index) : null
+    isFixedCentre(index, cubeSize) ? getFace(index, cubeSize) : null
   );
 
 export const countColour = (stickers, colour) =>
@@ -142,7 +182,8 @@ const getHomes = (places, cubeSize) =>
   places.map((spots) => spots.map((spot) => getFace(spot, cubeSize)).join(""));
 
 const CORNER_HOMES = getHomes(CORNERS, 3);
-const EDGE_HOMES = { 3: getHomes(EDGES, 3), 4: getHomes(HALF_EDGES, 4) };
+const MIDDLE_HOMES = getHomes(EDGES, 3);
+const EDGE_HOMES = getHomes(makeBigEdges(4), 4);
 
 const turnLetters = (letters, count) =>
   letters.slice(count) + letters.slice(0, count);
@@ -203,8 +244,11 @@ const findCorners = (stickers, cubeSize) =>
 
 const findPieces = (stickers, cubeSize) => [
   findCorners(stickers, cubeSize),
+  readPlaces(stickers, PLACES[cubeSize].middles).map((place) =>
+    identify(MIDDLE_HOMES, place)
+  ),
   readPlaces(stickers, PLACES[cubeSize].edges).map((place) =>
-    identify(EDGE_HOMES[cubeSize], place)
+    identify(EDGE_HOMES, place)
   ),
 ];
 
@@ -247,7 +291,7 @@ export const findProblem = (stickers, cubeSize) => {
   }
 
   const pieces = findPieces(stickers, cubeSize);
-  const [corners, edges] = pieces;
+  const [corners, middles] = pieces;
 
   const unknown = pieces.flat().filter(({ piece }) => piece === null);
   if (unknown.length > 0) {
@@ -261,15 +305,15 @@ export const findProblem = (stickers, cubeSize) => {
 
   // From here on every piece is there. So the colours are probably right, and the cube
   // was put together in a way that no turn can reach.
-  const held =
-    cubeSize === 3
-      ? corners
-      : findCorners(holdNormally(stickers, cubeSize), cubeSize);
+  const held = hasFixedCentres(cubeSize)
+    ? corners
+    : findCorners(holdNormally(stickers, cubeSize), cubeSize);
   if (sumTwists(held) % 3 !== 0) return { id: "twistedCorner", spots: [] };
-  // Everything else is possible on a 2x2 and a 4x4.
-  if (cubeSize !== 3) return null;
-  if (sumTwists(edges) % 2 !== 0) return { id: "flippedEdge", spots: [] };
-  const [isCornersOdd, isEdgesOdd] = pieces.map((list) =>
+  // Everything else is possible on a 2x2 and a 4x4. The corners and the middles of a 5x5
+  // are like a 3x3, and its other pieces can change places in every way.
+  if (!hasFixedCentres(cubeSize)) return null;
+  if (sumTwists(middles) % 2 !== 0) return { id: "flippedEdge", spots: [] };
+  const [isCornersOdd, isEdgesOdd] = [corners, middles].map((list) =>
     isOdd(list.map(({ piece }) => piece))
   );
   if (isCornersOdd !== isEdgesOdd) return { id: "swappedPieces", spots: [] };
@@ -301,14 +345,21 @@ const rotate = (cube, rotation) =>
     cube
   );
 
-// The stickers of a 3x3 when it is held with yellow on top and green in front.
-export const readStickersHeldNormally = (cube) =>
-  ROTATIONS.map((rotation) => readStickers(rotate(cube, rotation))).find(
-    (stickers) =>
-      stickers.every((colour, index) =>
-        isCentre(index) ? colour === getFace(index) : true
-      )
-  );
+const isHeldNormally = (stickers, cubeSize) =>
+  FACES.every((face) => stickers[getCentre(cubeSize, face)] === face);
+
+const rotateColours = (cube, cubeSize, rotation) => {
+  const { readColours, turnColours } = getBigMoves(cubeSize);
+  return toStickers(turnColours(readColours(cube), rotation), cubeSize);
+};
+
+// The stickers of a 3x3 or a 5x5 when it is held with yellow on top and green in front.
+export const readStickersHeldNormally = (cube, cubeSize = 3) =>
+  ROTATIONS.map((rotation) =>
+    cubeSize > 3
+      ? rotateColours(cube, cubeSize, rotation)
+      : readStickers(rotate(cube, rotation))
+  ).find((stickers) => isHeldNormally(stickers, cubeSize));
 
 // The rotation of the whole cube, from how the app holds it to how a 2x2 was held.
 export const findRotation = (stickers, cubeSize, readCentres) => {

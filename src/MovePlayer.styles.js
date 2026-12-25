@@ -96,6 +96,11 @@ export const StyledMove = styled.button`
   font: inherit;
   cursor: pointer;
 
+  /* Like this it has a tail, and nobody takes it for an "I". */
+  &[data-letter="l"] {
+    font-family: "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
   &[data-done="true"] {
     opacity: 0.5;
   }
@@ -317,6 +322,20 @@ export const StyledTurnButtons = styled.div`
     max-width: none;
     margin-inline: -0.5rem;
     justify-content: center;
+  }
+
+  &[data-many="true"] {
+    grid-template-rows: repeat(2, auto);
+
+    /* Three rows, with both ways to turn beside each other. */
+    @media (max-width: 500px) {
+      grid-auto-flow: row;
+      grid-template: none / repeat(8, minmax(0, 1fr));
+
+      button {
+        min-height: 2.5rem;
+      }
+    }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {

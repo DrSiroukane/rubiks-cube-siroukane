@@ -448,9 +448,14 @@ const STAGE_SOLVERS = [
 // No cube needs nearly this many parts for one stage.
 const MAX_PARTS = 60;
 
-export const solveHugeYau = (cube, lastStage = "hugeYauRest") => {
+// start: the colours of the cube, if they are all that is known about it.
+export const solveHugeYau = (
+  cube,
+  lastStage = "hugeYauRest",
+  start = huge.readColours(cube)
+) => {
   const parts = [];
-  let colours = huge.readColours(cube);
+  let colours = start;
 
   const add = (part) => {
     parts.push(part);

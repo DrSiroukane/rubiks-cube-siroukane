@@ -148,6 +148,8 @@ export const ui = {
   solve: "Résoudre",
   status: {
     solving: "Recherche d'une solution…",
+    // For the 5x5, on a phone.
+    solvingLong: "La première fois, cela peut prendre jusqu'à une demi-minute.",
     start: "Mélange le cube, ou tourne-le avec le doigt",
     undoing: (number, total, notation) =>
       `Annulation du mouvement ${number} sur ${total} : ${notation}`,
@@ -322,6 +324,7 @@ export const app = {
     own2: { title: "Mon propre cube" },
     own3: { title: "Mon propre cube" },
     own4: { title: "Mon propre cube" },
+    own5: { title: "Mon propre cube" },
     cube3: {
       title: "Cube 3x3",
       details:

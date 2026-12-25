@@ -1,6 +1,7 @@
 // The colours of the user's own cube, which the browser remembers. So a mistake can be
 // corrected later, and the solution is still there after a phone call.
 import { createSavedState } from "../lessons/savedState.js";
+import { solveHugeYau } from "../lessons/hugeYauSolver.js";
 import { solveYau } from "../lessons/yauSolver.js";
 import { toColours } from "../logic/bigFaces.js";
 import { getBigMoves } from "../logic/bigMoves.js";
@@ -13,12 +14,13 @@ import {
   ROTATIONS,
   completeFacelets,
   findRotation,
+  hasFixedCentres,
   makeEmpty,
   readStickers,
   readStickersHeldNormally,
 } from "./facelets.js";
 
-export const OWN_SIZES = [3, 2, 4];
+export const OWN_SIZES = [3, 2, 4, 5];
 
 const forEachSize = (getOne) =>
   Object.fromEntries(OWN_SIZES.map((size) => [size, getOne(size)]));
@@ -98,7 +100,8 @@ const readCentres = (rotation) => {
 const findBigSetup = (stickers, cubeSize) => {
   const big = getBigMoves(cubeSize);
   const colours = toColours(stickers, cubeSize);
-  const solution = solveYau(null, undefined, colours)
+  const solve = cubeSize === 4 ? solveYau : solveHugeYau;
+  const solution = solve(null, undefined, colours)
     .map(({ moves }) => moves)
     .join(" ");
   const end = big.turnColours(colours, solution);
@@ -138,8 +141,8 @@ export const saveCube = (cube, setup) => {
   const { cubeSize } = getOwnCube();
   saveOf(
     "stickers",
-    cubeSize === 3
-      ? readStickersHeldNormally(cube)
+    hasFixedCentres(cubeSize)
+      ? readStickersHeldNormally(cube, cubeSize)
       : readStickers(cube, cubeSize)
   );
 };

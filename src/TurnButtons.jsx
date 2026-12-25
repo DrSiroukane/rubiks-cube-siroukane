@@ -9,11 +9,13 @@ import { writeMoves } from "./wideLetters";
 const BASIC_LAYERS = "UDLRFBxyz";
 const FAST_LAYERS = "UDLRFByMrf";
 const BIG_LAYERS = "UDLRFBrxyz";
-// All that the computer uses on a 4x4.
-const BIG_COMPUTER_LAYERS = "UDLRFBruf";
+// All that the computer uses on a big cube.
+const COMPUTER_LAYERS = { 4: "UDLRFBruf", 5: "UDLRFBudlrfb" };
+// More than these do not fit beside each other on a phone.
+const MAX_IN_ROW = 10;
 
 const getLayers = (cubeSize, hasFastLayers, isComputer) => {
-  if (cubeSize > 3) return isComputer ? BIG_COMPUTER_LAYERS : BIG_LAYERS;
+  if (cubeSize > 3) return isComputer ? COMPUTER_LAYERS[cubeSize] : BIG_LAYERS;
   return cubeSize === 3 && hasFastLayers ? FAST_LAYERS : BASIC_LAYERS;
 };
 
@@ -60,6 +62,7 @@ const TurnButtons = ({
         aria-label={ui.turnTheCube}
         data-has-next={hasNext}
         data-narrow={isNarrow}
+        data-many={layers.size > MAX_IN_ROW}
       >
         {notations.map((notation) => (
           <StyledMove
@@ -68,6 +71,7 @@ const TurnButtons = ({
             aria-label={ui.turn(writeMoves(notation))}
             title={describeTurn(notation)}
             data-next={notation === nextKey}
+            data-letter={writeMoves(notation)[0]}
             disabled={disabled}
             onClick={() => press(notation)}
           >

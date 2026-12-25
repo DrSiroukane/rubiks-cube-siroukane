@@ -8,6 +8,7 @@ import {
   countWrongPieces,
   findProblem,
   getSpots,
+  hasFixedCentres,
 } from "./facelets.js";
 import {
   countHolds,
@@ -88,7 +89,7 @@ export const putTogether = (stickers, cubeSize) => {
   const isFull = FACES.every((face) =>
     getSpots(cubeSize, face).every((spot) => stickers[spot])
   );
-  if (cubeSize === 3 || !isFull) return straight;
+  if (hasFixedCentres(cubeSize) || !isFull) return straight;
   const now = straight?.stickers ?? stickers;
   if (!findProblem(now, cubeSize)) return straight;
 

@@ -27,6 +27,7 @@ import {
   getTables,
   isQuarterTurn,
   isWideQuarterTurn,
+  putInOrder,
 } from "./bigTables.js";
 import { solveYau } from "./yauSolver.js";
 
@@ -43,7 +44,7 @@ const CORNERS = [
   big.PLACES.filter(({ piece }) => piece === corner).map(({ index }) => index)
 );
 
-const isOddOrder = (order) =>
+export const isOddOrder = (order) =>
   order.reduce(
     (sum, one, index) =>
       sum + order.slice(index + 1).filter((other) => other < one).length,
@@ -52,30 +53,7 @@ const isOddOrder = (order) =>
     2 ===
   1;
 
-const NORMALS = {
-  U: [0, 1, 0],
-  D: [0, -1, 0],
-  L: [-1, 0, 0],
-  R: [1, 0, 0],
-  F: [0, 0, 1],
-  B: [0, 0, -1],
-};
-
-// The two halves of an edge have the same colours, but clockwise around the nearest
-// corner they are in another order. So each half has its own name.
-const HALVES_IN_ORDER = HALVES.map((spots) => {
-  const [{ face, position }, other] = spots.map((spot) => big.PLACES[spot]);
-  const [a, b] = [NORMALS[face], NORMALS[other.face]];
-  const side = position.reduce(
-    (sum, value, axis) =>
-      sum +
-      value *
-        (a[(axis + 1) % 3] * b[(axis + 2) % 3] -
-          a[(axis + 2) % 3] * b[(axis + 1) % 3]),
-    0
-  );
-  return side > 0 ? spots : [...spots].reverse();
-});
+const HALVES_IN_ORDER = HALVES.map((spots) => putInOrder(spots, big.PLACES));
 
 const readNames = (colours, places, change = (name) => name) =>
   places.map((spots) => change(spots.map((spot) => colours[spot]).join("")));
@@ -394,10 +372,10 @@ const makeEasyToTurn = (names) => {
   });
 };
 
-const AXIS_LETTERS = ["UDu", "LRr", "FBf"];
+const AXIS_LETTERS = ["UDud", "LRlr", "FBfb"];
 
 // Makes one turn out of two of the same layers, such as where two parts meet.
-const joinTurns = (names) =>
+export const joinTurns = (names) =>
   names.reduce((joined, name) => {
     const [letter, suffix = ""] = name;
     const axis = AXIS_LETTERS.find((letters) => letters.includes(letter));
@@ -413,15 +391,15 @@ const joinTurns = (names) =>
   }, []);
 
 const NUM_TRIED = 3;
-const ROWS_OF_THREE = [0, 1, 3];
 
 // The cube as a 3x3, with the colours named after the centres.
-const readAsThree = (colours) => {
-  const stickers = toStickers(colours, BIG_SIZE);
+export const readAsThree = (colours, cubeSize = BIG_SIZE) => {
+  const stickers = toStickers(colours, cubeSize);
+  const rows = [0, 1, cubeSize - 1];
   const faces = [..."URFDLB"].map((_, face) =>
-    ROWS_OF_THREE.flatMap((row) =>
-      ROWS_OF_THREE.map(
-        (column) => stickers[(face * BIG_SIZE + row) * BIG_SIZE + column]
+    rows.flatMap((row) =>
+      rows.map(
+        (column) => stickers[(face * cubeSize + row) * cubeSize + column]
       )
     )
   );

@@ -30,13 +30,13 @@ import {
   readSide,
   wasShown,
 } from "./cameraColours";
-import { getSpots, isCentre } from "./facelets";
+import { getCentre, getSpots, hasFixedCentres } from "./facelets";
 import { getHand, subscribeToHand, switchHand } from "./hand";
 import { getPaint } from "./paint";
 import { useCamera } from "./useCamera";
 
 // Enough for the colours, and quick on any phone.
-const getPictureSize = (cubeSize) => (cubeSize > 3 ? 128 : 96);
+const getPictureSize = (cubeSize) => 32 * Math.max(3, cubeSize);
 
 const LOOK_EVERY = 250;
 
@@ -69,8 +69,8 @@ const takePicture = (video, canvas, zoom) => {
 // Why this may not be the side that the app asks for, or null.
 const findDoubt = (seen, sides, cubeSize, side) => {
   if (sides.length > 0 && isSameSide(seen, sides.at(-1))) return "sameSide";
-  if (cubeSize !== 3) return wasShown(seen, sides) ? "shownSide" : null;
-  const centre = getSpots(cubeSize, side).find(isCentre);
+  const centre = getCentre(cubeSize, side);
+  if (centre === null) return wasShown(seen, sides) ? "shownSide" : null;
   return isOtherSide(seen[centre], side) ? "otherSide" : null;
 };
 
@@ -127,7 +127,8 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
   };
 
   const isOn = camera === "on";
-  const hold = own.howToHold[cubeSize === 3 ? "normal" : "mini"][side];
+  const hold =
+    own.howToHold[hasFixedCentres(cubeSize) ? "normal" : "mini"][side];
 
   const getWords = () => {
     if (!isOn) return own.camera[camera];
@@ -190,7 +191,7 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
           hidden
         />
         {isOn && (
-          <HoldFrame side={cubeSize === 3 ? side : null}>
+          <HoldFrame side={hasFixedCentres(cubeSize) ? side : null}>
             <StyledCells
               aria-hidden="true"
               style={{ gridTemplateColumns: `repeat(${cubeSize}, 1fr)` }}
@@ -227,8 +228,10 @@ const CameraPanel = ({ order, cubeSize, onSee, onDone, onClose }) => {
         </Button>
       </StyledShutter>
       <Typography variant="body2" color="text.secondary">
-        {cubeSize === 3 && own.camera.edges}
-        {cubeSize !== 3 && sides.length > 0 && own.camera.anyOrder}{" "}
+        {hasFixedCentres(cubeSize) && own.camera.edges}
+        {!hasFixedCentres(cubeSize) &&
+          sides.length > 0 &&
+          own.camera.anyOrder}{" "}
         {sides.length === 0 && `${own.camera.fit} ${own.camera.private}`}
         <span>{own.camera.shiny}</span>
       </Typography>

@@ -8,6 +8,7 @@ import { solveLikeBeginner } from "../lessons/beginnerSolver.js";
 import { solveFast } from "../lessons/fastSolver.js";
 import { solveMini } from "../lessons/miniSolver.js";
 import { solveBig } from "../lessons/bigSolver.js";
+import { solveHugeYau } from "../lessons/hugeYauSolver.js";
 import { getBigMoves } from "../logic/bigMoves.js";
 import { findChecks } from "./checks.js";
 import {
@@ -54,6 +55,11 @@ const makeBigScramble = () =>
   ).join(" ");
 
 const readBigCube = (algorithm) => readStickers(big.makeCube(algorithm), 4);
+
+const huge = getBigMoves(5);
+
+const readHugeCube = (algorithm) =>
+  readStickersHeldNormally(huge.makeCube(algorithm), 5);
 
 const swap = (stickers, ...pairs) =>
   pairs.reduce((current, [a, b]) => {
@@ -139,6 +145,44 @@ describe("the colours of a real cube", () => {
     expect(findProblem(twisted, 4).id).toBe("twistedCorner");
   });
 
+  it("fit for every 5x5 that turns can reach", () => {
+    for (let i = 0; i < 40; i++) {
+      const held = `${makeBigScramble()} ${pickRandom(ROTATIONS)}`;
+      const stickers = readHugeCube(held);
+      expect(findProblem(stickers, 5)).toBeNull();
+      // The middles of the sides say how to hold it.
+      expect([..."URFDLB"].map((_, face) => stickers[25 * face + 12])).toEqual([
+        ..."URFDLB",
+      ]);
+    }
+  });
+
+  it("are looked at on a 5x5 too", () => {
+    expect(findProblem(makeEmpty(5), 5)).toMatchObject({
+      id: "empty",
+      count: 144,
+    });
+    const solved = readHugeCube("");
+    const [top, front, right] = [..."UFR"].map((face) => getSpots(5, face));
+    // The middle of an edge alone, like on a 3x3.
+    const middle = [top[22], front[2]];
+    expect(findProblem(swap(solved, middle), 5).id).toBe("flippedEdge");
+    const other = [top[14], right[2]];
+    const swapped = swap(solved, [middle[0], other[0]], [middle[1], other[1]]);
+    expect(findProblem(swapped, 5).id).toBe("swappedPieces");
+    // Both outer parts of an edge can be the wrong way round, but not one alone.
+    const [a, b, c, d] = [top[21], front[1], top[23], front[3]];
+    expect(findProblem(swap(solved, [a, b], [c, d]), 5)).toBeNull();
+    expect(findProblem(swap(solved, [a, b]), 5).id).toBe("twice");
+    const corner = [top[24], right[0], front[4]];
+    const twisted = swap(
+      solved,
+      [corner[0], corner[1]],
+      [corner[1], corner[2]]
+    );
+    expect(findProblem(twisted, 5).id).toBe("twistedCorner");
+  });
+
   it("notices a piece that is there twice", () => {
     // The edges in front get orange, and the ones on the right green.
     const stickers = readCube("");
@@ -213,6 +257,19 @@ describe("the solution of a real cube", () => {
       );
     }
   }, 30_000);
+
+  it("is for exactly this 5x5", async () => {
+    for (let i = 0; i < 4; i++) {
+      const stickers = readHugeCube(makeBigScramble());
+      const setup = await findSetup(stickers, 5);
+      expect(readStickers(huge.makeCube(setup), 5)).toEqual(stickers);
+      const parts = solveHugeYau(huge.makeCube(setup));
+      const moves = parts.map((part) => part.moves).join(" ");
+      const end = huge.makeCube(`${setup} ${moves}`);
+      expect(huge.isSolvedHoweverHeld(end)).toBe(true);
+    }
+    expect(await findSetup(readHugeCube(""), 5)).toBe("");
+  }, 60_000);
 
   it("starts from any moment of it, however it is held", () => {
     const stickers = readStickersHeldNormally(makeCube("R U y F x' D"));
@@ -389,14 +446,14 @@ describe("what the browser remembers of it", () => {
       JSON.stringify({
         cubeSize: 7,
         stickers: { 3: ["pink", "U", null, "U", "L"] },
-        setups: { 3: "nonsense", 4: "R nonsense" },
+        setups: { 3: "nonsense", 4: "R nonsense", 5: "7r" },
       })
     );
     const { cubeSize, stickers, setups } = getOwnCube();
     expect(cubeSize).toBe(3);
     // The centre stays what it is.
     expect(stickers[3].slice(0, 5)).toEqual([null, "U", null, "U", "U"]);
-    expect(setups).toEqual({ 2: "", 3: "", 4: "" });
+    expect(setups).toEqual({ 2: "", 3: "", 4: "", 5: "" });
     expect(stickers[4]).toEqual(makeEmpty(4));
     expect(COLOURS).toHaveLength(6);
   });
@@ -446,6 +503,19 @@ describe("sides that were held in another way", () => {
     const known = swap(right, [2, other]);
     const seen = turnFace(turnFace(turnFace(known, "B"), "L"), "L");
     expect(straighten(seen, 4)).toEqual({ stickers: known, sides: ["L", "B"] });
+  });
+
+  it("are found on a 5x5, although two colours are wrong", () => {
+    const right = readHugeCube(
+      "r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D"
+    );
+    const other = right.findIndex((colour) => colour !== right[1]);
+    const known = swap(right, [1, other]);
+    const seen = turnFace(turnFace(turnFace(known, "B"), "L"), "L");
+    const straight = { stickers: known, sides: ["L", "B"] };
+    expect(straighten(seen, 5)).toEqual(straight);
+    // Its sides cannot be in another order.
+    expect(putTogether(seen, 5)).toEqual(straight);
   });
 
   it("are put in order if they were shown in another one", () => {

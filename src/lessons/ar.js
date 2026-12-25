@@ -148,6 +148,8 @@ export const ui = {
   solve: "حُلّ",
   status: {
     solving: "جارٍ البحث عن حلّ…",
+    // For the 5x5, on a phone.
+    solvingLong: "قد يستغرق هذا نصف دقيقة في المرة الأولى.",
     start: "اخلط المكعب، أو أدره بإصبعك",
     undoing: (number, total, notation) =>
       `التراجع عن الحركة ${number} من ${total}: ${keepLeftToRight(notation)}`,
@@ -301,6 +303,7 @@ export const app = {
     own2: { title: "مكعبي أنا" },
     own3: { title: "مكعبي أنا" },
     own4: { title: "مكعبي أنا" },
+    own5: { title: "مكعبي أنا" },
     cube3: {
       title: "مكعب 3x3",
       details: "اخلطه وأدره، وشاهد كيف يُحلّ خطوة بخطوة",

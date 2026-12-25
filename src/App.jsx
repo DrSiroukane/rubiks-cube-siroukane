@@ -27,6 +27,7 @@ const SCREENS = [
   { id: "own2", cubeSize: 2, hasPlayer: true, isOwn: true },
   { id: "own3", cubeSize: 3, hasPlayer: true, isOwn: true },
   { id: "own4", cubeSize: 4, hasPlayer: true, isOwn: true },
+  { id: "own5", cubeSize: 5, hasPlayer: true, isOwn: true },
   { id: "example", isExample: true },
 ];
 

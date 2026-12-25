@@ -6,7 +6,7 @@ export const METHODS = {
   2: ["beginner", "fast", "computer"],
   3: ["beginner", "fast", "full", "computer"],
   4: ["beginner", "fast", "computer"],
-  5: ["beginner", "fast"],
+  5: ["beginner", "fast", "computer"],
 };
 
 const DEFAULT = Object.fromEntries(

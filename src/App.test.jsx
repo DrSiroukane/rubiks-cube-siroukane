@@ -838,11 +838,33 @@ describe("move player", () => {
     expect(screen.getByText(/^Solved in \d+ moves$/)).toBeInTheDocument();
   }, 30_000);
 
+  it("solves a 5x5 like a computer", async () => {
+    await openScreen("5x5 cube", "?animationSpeed=100");
+    openKeys();
+    fireEvent.change(screen.getByLabelText("Method"), {
+      target: { value: "computer" },
+    });
+    // All the layers that it turns.
+    for (const turn of ["l", "F", "d'", "R", "b"]) {
+      fireEvent.click(screen.getByLabelText(`Turn ${turn}`));
+    }
+    await wait(800);
+    fireEvent.click(screen.getByText("Solve"));
+    await waitFor(() => expect(getMoves().length).toBeGreaterThan(0), {
+      timeout: 40_000,
+    });
+    expect(getMoves().length).toBeLessThan(80);
+    fireEvent.click(getMoves().at(-1));
+    fireEvent.click(screen.getByLabelText("Next move"));
+    await wait(500);
+    expect(screen.getByText(/^Solved in \d+ moves$/)).toBeInTheDocument();
+  }, 60_000);
+
   it("also shows it for a 5x5", async () => {
     await openScreen("5x5 cube", "?animationSpeed=100");
     expect(
       within(screen.getByLabelText("Method")).getAllByRole("option")
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "fast" },
     });
@@ -1856,7 +1878,8 @@ describe("lessons", () => {
       await openMini();
       await solveAsLearner();
       expect(screen.getByText("Solved without any help!")).toBeInTheDocument();
-      expect(getAlone()).toEqual(["miniSolveFaster/full"]);
+      // It is saved just after the message shows.
+      await waitFor(() => expect(getAlone()).toEqual(["miniSolveFaster/full"]));
       expect(
         screen.getByLabelText(/\(Solved without help\)$/)
       ).toBeInTheDocument();
@@ -1868,7 +1891,9 @@ describe("lessons", () => {
       await wait(100);
       await solveAsLearner();
       expect(screen.getByText("Well done!")).toBeInTheDocument();
-      expect(getDoneSteps()).toEqual(["miniSolveFaster/full"]);
+      await waitFor(() =>
+        expect(getDoneSteps()).toEqual(["miniSolveFaster/full"])
+      );
       expect(getAlone()).toEqual([]);
       click("Try another");
       expect(
@@ -2590,7 +2615,8 @@ describe("main menu", () => {
     let stopTrack;
 
     const readMixed = () => {
-      const { makeCube: make } = cubeSize === 4 ? getBigMoves(4) : { makeCube };
+      const { makeCube: make } =
+        cubeSize > 3 ? getBigMoves(cubeSize) : { makeCube };
       return readStickers(make(mix), cubeSize);
     };
 
@@ -2616,7 +2642,7 @@ describe("main menu", () => {
       vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
         function (...args) {
           // The others are drawn on by the cube.
-          if (![96, 128].includes(this.width))
+          if (![96, 128, 160].includes(this.width))
             return getContext?.apply(this, args) ?? null;
           return {
             drawImage: () => {},
@@ -2754,6 +2780,38 @@ describe("main menu", () => {
       // What was right the last time is still there.
       expect(getSaved().stickers[4]).toEqual(readMixed());
     }, 30_000);
+
+    it("solves a 5x5, which has its centres in fixed places", async () => {
+      cubeSize = 5;
+      upsideDown = "R";
+      mix = "r U2 F' l D b2 R' u F2 L' f D2 R u' B2 l2 U F r' D";
+      await openScreen("My own cube");
+      click("5x5");
+      click("Camera");
+      await waitFor(() =>
+        expect(screen.getByText("Take this side")).toBeEnabled()
+      );
+      expect(screen.getByRole("dialog")).toHaveTextContent(
+        "Hold the green centre towards you"
+      );
+      for (const face of "FRBLUD") {
+        side = face;
+        fireEvent.click(screen.getByText(/^Take (this side|it anyway)$/));
+      }
+      expect(
+        screen.getByText("Some sides were held another way")
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Swap sides")).not.toBeInTheDocument();
+      const saved = JSON.parse(window.localStorage.getItem("rubiks-cube-own"));
+      expect(saved.stickers[5]).toEqual(readMixed());
+      click("Solve it");
+      await screen.findByText("Does yours look like this?", undefined, {
+        timeout: 20_000,
+      });
+      expect(document.body).toHaveTextContent(
+        "Hold your cube with green in front and yellow on top"
+      );
+    }, 40_000);
 
     it("puts the sides of a 4x4 in order, and swaps two by hand", async () => {
       cubeSize = 4;

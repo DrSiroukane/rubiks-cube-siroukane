@@ -8,8 +8,10 @@ import {
   COLOURS,
   getFace,
   getNumOfColour,
+  getCentre,
   getSpots,
-  isCentre,
+  hasFixedCentres,
+  isFixedCentre,
 } from "./facelets.js";
 import { turnInAllWays } from "./straighten.js";
 
@@ -81,9 +83,9 @@ const getDistance = (one, other) => {
   return across * across + up * up;
 };
 
-// Their colour is known, as the app asks for one side after the other. A 2x2 has none.
+// Their colour is known, as the app asks for one side after the other.
 const findCentres = (spots, cubeSize) =>
-  cubeSize === 3 ? spots.filter(isCentre) : [];
+  spots.filter((spot) => isFixedCentre(Number(spot), cubeSize));
 
 // Until all the sides are there, blue in the light of a lamp looks nearly like white. But
 // it is much darker than the centre of its side should allow for white. Returns how
@@ -91,9 +93,9 @@ const findCentres = (spots, cubeSize) =>
 const BRIGHTNESS_COUNTS = 0.15;
 
 const compareBrightness = (seen, spot, cubeSize) => {
-  if (cubeSize !== 3) return () => 0;
-  const face = getFace(spot);
-  const centre = getSpots(cubeSize, face).find(isCentre);
+  if (!hasFixedCentres(cubeSize)) return () => 0;
+  const face = getFace(spot, cubeSize);
+  const centre = getCentre(cubeSize, face);
   if (!seen[centre]) return () => 0;
   const brighter = getBrightness(seen[spot]) - getBrightness(seen[centre]);
   return (colour) => {
@@ -146,7 +148,7 @@ const findKnown = (points, getExtras, cubeSize) => {
         const cost = (colour) =>
           getDistance(points[spot], known[colour]) + getExtras[spot](colour);
         return centres.includes(spot)
-          ? CENTRE_COUNTS * cost(getFace(spot))
+          ? CENTRE_COUNTS * cost(getFace(spot, cubeSize))
           : Math.min(...COLOURS.map(cost));
       })
     );
@@ -166,7 +168,7 @@ const shareOut = (points, known, cubeSize) => {
   const spots = Object.keys(points);
   const centres = findCentres(spots, cubeSize);
   const cost = (spot, colour) =>
-    centres.includes(spot) && getFace(spot) !== colour
+    centres.includes(spot) && getFace(spot, cubeSize) !== colour
       ? Infinity
       : getDistance(points[spot], known[colour]);
   const numLeft = Object.fromEntries(
@@ -174,7 +176,7 @@ const shareOut = (points, known, cubeSize) => {
   );
   const names = {};
   for (const spot of centres) {
-    names[spot] = getFace(spot);
+    names[spot] = getFace(spot, cubeSize);
     numLeft[names[spot]]--;
   }
   spots
@@ -222,7 +224,7 @@ const shareOut = (points, known, cubeSize) => {
 const NUM_ROUNDS = 4;
 
 // seen: { [spot]: [red, green, blue] }, for one side or more. Returns { [spot]: colour }.
-// The centres of a 3x3 are always the colour of their side.
+// Fixed centres are always the colour of their side.
 export const nameColours = (seen, cubeSize) => {
   const points = Object.fromEntries(
     Object.entries(seen).map(([spot, rgb]) => [spot, toPoint(rgb)])
@@ -259,15 +261,17 @@ export const nameColours = (seen, cubeSize) => {
       })
     );
   }
-  for (const spot of findCentres(spots, cubeSize)) names[spot] = getFace(spot);
+  for (const spot of findCentres(spots, cubeSize)) {
+    names[spot] = getFace(spot, cubeSize);
+  }
   return names;
 };
 
 // These are easily taken for each other in the light of a lamp.
 const WARM = "URL";
 
-// Whether another side was held in front of the camera. Only for a 3x3, and only if
-// there is no doubt.
+// Whether another side was held in front of the camera. Only for a cube with fixed
+// centres, and only if there is no doubt.
 export const isOtherSide = (rgb, face) => {
   const point = toPoint(rgb);
   const [lighter] = LIGHTER_KINDS;
