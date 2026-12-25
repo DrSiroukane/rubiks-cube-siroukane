@@ -12,7 +12,12 @@ const SolutionGuide = ({ playerState }) => {
   const threeAppActions = useThreeAppActions();
   const { solutionParts, notations } = playerState;
   const groups = solutionParts.map(({ moves }) => moves);
-  const { stage, note } = solutionParts[getGroupIndex(groups, playerState)];
+  // lesson: whose title says it better than that of the whole stage.
+  const {
+    stage,
+    note,
+    lesson = stage,
+  } = solutionParts[getGroupIndex(groups, playerState)];
   const stages = getStagesOf(solutionParts.map((part) => part.stage));
   const usedStages = stages.filter(({ id }) =>
     solutionParts.some((part) => part.stage === id)
@@ -27,7 +32,7 @@ const SolutionGuide = ({ playerState }) => {
     <StyledNote data-note>
       <StyledStageButtons>
         <Typography variant="subtitle2" component="h2">
-          {lessons[stage].title}
+          {lessons[lesson].title}
         </Typography>
         {usedStages.length > 1 && (
           <div role="group" aria-label={ui.stages}>

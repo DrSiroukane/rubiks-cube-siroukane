@@ -59,6 +59,13 @@ export const blindUi = {
   lookAndTurn:
     "Remember your letters. Then cover the cube, and turn it without seeing it.",
 
+  // 3-style: two letters at once.
+  writeTwo: "Write the two letters of a word.",
+  samePiece:
+    "Both letters belong to the same corner. Solve them the old way, one after the other.",
+  watchPair: "Watch it on the cube",
+  otherPair: "Other letters",
+
   // What is different for the edges.
   edges: {
     mapText:
@@ -120,8 +127,25 @@ export const blindExplanations = {
     "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
   lostTurn: () =>
     "One of your turns did not go back, so one more exchange is needed. These moves put the last edges right.",
-  blindLetter: ({ kind, letter, moves, move, isFirst }) =>
+  // Two corners at once: 3-style.
+  letterPair: ({ letters: [one, other], before, turn, fetch, isTurnFirst }) =>
     [
+      `{${one}} and {${other}}:`,
+      before ? `\`${before}\` prepares. Then` : "",
+      isTurnFirst
+        ? `the turn \`${turn}\`, the fetch \`${fetch}\`,`
+        : `the fetch \`${fetch}\`, the turn \`${turn}\`,`,
+      before ? "and undo all three." : "and undo both.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  blindLetter: ({ kind, letter, moves, move, isFirst, reason }) =>
+    [
+      {
+        alone: "One letter is left, so it goes the old way.",
+        sameCorner:
+          "Both letters belong to the same corner, so they go the old way.",
+      }[reason],
       isFirst
         ? `The start ${kind === "corners" ? "corner" : "edge"} is at home, so this letter begins a new loop.`
         : "",
@@ -884,7 +908,7 @@ export const blindLessons = {
         text: [
           "Have you solved a real 3x3 without looking? Well done! Very few people can do that.",
           "Now get quicker with what you know. One cube every day helps more than a new method. If two letters always make the same word for you, you remember them much faster.",
-          "Are you curious? The next level, Faster edges, teaches M2, where the edges need fewer moves. After that comes 3-style, which solves two pieces at once. You do not need them, but many cubers love them.",
+          "Are you curious? The next level, Faster edges, teaches M2, where the edges need fewer moves. After that comes 3-style, in the level Two corners at once: there, one algorithm solves two letters. You do not need them, but many cubers love them.",
         ],
       },
     },
@@ -1160,7 +1184,336 @@ export const blindLessons = {
         title: "What comes next",
         text: [
           "Now you know the way that many cubers use for years. Use it until you no longer have to think about the moves.",
-          "Are you still curious? The next step is called 3-style: one short algorithm solves two pieces at once. That is the word to search for.",
+          "Are you still curious? The next level, Two corners at once, teaches 3-style: one short algorithm solves two letters of the corners.",
+        ],
+      },
+    },
+  },
+  blindPairMeet: {
+    title: "Two letters at once",
+    steps: {
+      why: {
+        title: "Nine moves for two letters",
+        text: [
+          "The old way takes up to 21 moves for every letter of the corners. There is a much shorter way: one small algorithm of about 9 moves solves two letters at once. Cubers call it 3-style.",
+          "You do not need it to solve a cube without looking. But almost all of its algorithms come from one idea. So you do not learn them by heart: you learn to find them.",
+          "The letters, the stories and the start corner stay as they are. Take your time with this level. It is the last big step of the corners.",
+        ],
+      },
+      cycle: {
+        title: "Three corners change places",
+        text: [
+          "Look at the sticker at {A}: it belongs at {C}. The sticker at {C} belongs at {G}, and the sticker at {G} belongs at {A}. So the letters are {C} and {G}.",
+          "With the old way, you swap two corners for each letter. Now all three corners move on by one place, and everything else on the cube stays where it is.",
+        ],
+      },
+      watch: {
+        title: "The turn and the fetch",
+        text: [
+          "The algorithm for {C} and {G} only has two parts. The turn is one move: it takes the start corner from {A} to {C}. The fetch is three moves: it brings the corner from {G} up to {C}.",
+          "Make both parts, and then undo both, in the same order. Everything comes back, except for our three corners.",
+        ],
+        notes: [
+          "The turn: `U2` takes the start corner to {C}, where it belongs.",
+          "The fetch: `R' D R` brings the corner from {G} up to {C}. The start corner waits below.",
+          "Undo the turn: `U2` takes the fetched corner to {A}, where it belongs.",
+          "Undo the fetch: `R' D' R` puts the start corner back at {C}, and the last corner at {G}. Solved!",
+        ],
+      },
+      first: {
+        title: "Try it yourself",
+        text: [
+          "Make the moves that are written below. After each part, stop and look: which corner did it move, and where to?",
+          "Do it a few times. Only one move in the middle of the fetch changes.",
+        ],
+      },
+    },
+  },
+  blindPairTop: {
+    title: "The first letter is on top",
+    steps: {
+      right: {
+        title: "Fetch from the right",
+        text: [
+          "The first letter is {C}, so the turn is `U2`. The second letter tells you what to fetch. From the right side, the fetch is `R'`, then the bottom, then `R`.",
+          "The bottom makes the difference: `D` brings {G}, `D'` brings {P}, and `D2` brings {S}. Here it is {S}.",
+        ],
+        notes: [
+          "The turn: `U2` takes the start corner to {C}.",
+          "The fetch: `R' D2 R` brings the corner from {S} up to {C}.",
+          "Undo the turn.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      front: {
+        title: "Fetch from the front",
+        text: [
+          "You can also come from the front side: `F`, then the bottom, then `F'`. `D` brings {K}, `D'` brings {T}, and `D2` brings {H}. Here it is {K}.",
+        ],
+        notes: [
+          "The turn: `U2` takes the start corner to {C}.",
+          "The fetch: `F D F'` brings the corner from {K} up to {C}.",
+          "Undo the turn.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      corner: {
+        title: "Practise: first C",
+        text: [
+          "The first letter is always {C} here. Read the second one on the sticker in the place {C}. Make the turn, and then ask yourself: do I fetch from the right or from the front?",
+          "You do not need to remember a list. Try one, and look: did the right corner come up? If not, undo the fetch and try another one.",
+        ],
+      },
+      others: {
+        title: "First B or D",
+        text: [
+          "For {B} the turn is `U`, and for {D} it is `U'`: always the one that takes the start corner there. Then fetch to that place, from one of its two sides.",
+          "To {B}, you fetch with `R` from the right or with `B'` from the back. To {D}, you fetch with `L` from the left or with `F'` from the front. This is {B} and {O}.",
+        ],
+        notes: [
+          "The turn: `U` takes the start corner to {B}.",
+          "The fetch: `R D R'` brings the corner from {O} up to {B}.",
+          "Undo the turn: `U'`.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      home: {
+        title: "Fetch to A",
+        text: [
+          "Two corners cannot come up to {C} in three moves: {L} and {O}. So fetch them to {A}. Then the fetch comes first, and the turn comes second.",
+          "The turn now goes from the first letter to {A}: `U'` for {B}, `U2` for {C}, and `U` for {D}. You need this for {B} with {P} or {S}, and for {D} with {H} or {K}.",
+        ],
+        notes: [
+          "The fetch: `B D' B'` brings the corner from {L} up to {A}. The start corner waits below.",
+          "The turn: `U2` takes the corner from {C} to {A}.",
+          "Undo the fetch: `B D B'` takes that corner down to {L}, where it belongs.",
+          "Undo the turn: `U2` takes the start corner to {C}. Solved!",
+        ],
+      },
+      practice: {
+        title: "Practise: 24 pairs",
+        text: [
+          "Now the first letter can be {B}, {C} or {D}. Read both letters before you turn anything. If the second corner cannot come to the first letter, fetch it to {A}.",
+        ],
+      },
+    },
+  },
+  blindPairBack: {
+    title: "The other way round",
+    steps: {
+      turned: {
+        title: "First G, then C",
+        text: [
+          "Now the letters are {G} and {C}. The same three corners change places, but the other way round. So make the same two parts in the other order: here, first the fetch and then the turn.",
+          "That works for every pair. If you know {C} and {G}, you also know {G} and {C}.",
+        ],
+        notes: [
+          "The fetch, as you know it: `R' D R`.",
+          "The turn, as you know it: `U2`.",
+          "Undo the fetch.",
+          "Undo the turn, and all three are solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: the top comes second",
+        text: [
+          "Here the second letter is {B}, {C} or {D}. Think of the pair the way round that you know. Which part comes first there? Now it comes second.",
+        ],
+      },
+      both: {
+        title: "Practise: both ways",
+        text: [
+          "Now the top letter can be the first one or the second one. Did it go the wrong way round? Then start again, with the other part first.",
+        ],
+      },
+    },
+  },
+  blindPairSides: {
+    title: "The left side and the back",
+    steps: {
+      nine: {
+        title: "Nine letters near A",
+        text: [
+          "The top can take the start corner to {B}, {C} and {D}. But the left side and the back can take it along too. The left side takes it to {I} with `L`, to {U} with `L2`, and to {S} with `L'`.",
+          "The back takes it to {H} with `B`, to {W} with `B2`, and to {N} with `B'`. So nine letters are only one turn away from {A}.",
+          "Is one of your two letters among these nine? Then you know the turn, and the rest is a fetch.",
+        ],
+      },
+      left: {
+        title: "The turn is on the left",
+        text: [
+          "Before, the turn was on top, and the middle of the fetch was at the bottom. They are always on opposite sides. So if the turn is on the left, the middle of the fetch is on the right.",
+          "This is {I} and {J}. The turn is `L`, and the fetch is `U' R' U`.",
+        ],
+        notes: [
+          "The turn: `L` takes the start corner to {I}.",
+          "The fetch: `U' R' U` brings the corner from {J} to {I}.",
+          "Undo the turn: `L'`.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      back: {
+        title: "The turn is at the back",
+        text: [
+          "If the turn is at the back, the middle of the fetch is in front. This is {N} and {D}. The turn is `B'`, and the fetch is `R' F R`.",
+          "It is hard to see what happens at the back. Drag the cube a little while you learn it.",
+        ],
+        notes: [
+          "The turn: `B'` takes the start corner to {N}.",
+          "The fetch: `R' F R` brings the corner from {D} to {N}.",
+          "Undo the turn: `B`.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: left and back",
+        text: [
+          "Read both letters. Which one is near {A}? Take the turn that brings the start corner there. Then look for the fetch, with its middle on the opposite side.",
+          "If the near letter is the second one, exchange the two parts. Stuck? The light bulb shows the next move.",
+        ],
+      },
+    },
+  },
+  blindPairPrepare: {
+    title: "When no letter is near A",
+    steps: {
+      between: {
+        title: "From one letter to the other",
+        text: [
+          "{G} and {K} are both far from {A}. But one turn takes {G} to {K}: it is `D`. So that is the turn, and now you fetch the start corner.",
+          "So always look at all three places: {A}, the first letter and the second letter. Is there one turn between any two of them?",
+        ],
+        notes: [
+          "The turn: `D` takes the corner from {G} to {K}, where it belongs.",
+          "The fetch: `R U2 R'` brings the start corner down to {K}.",
+          "Undo the turn: `D'` takes the start corner to {G}, where it belongs.",
+          "Undo the fetch, and all three are solved.",
+        ],
+      },
+      before: {
+        title: "One move to prepare",
+        text: [
+          "Is there no such turn at all? Then make one move first, so that you get a pair that you know. `R`, `F` and `D` are the best ones, as they never move the start corner.",
+          "Here the letters are {F} and {V}. `F` takes {F} to {C}, and {V} to {G}. So solve {C} and {G}, and undo the first move at the end.",
+        ],
+        notes: [
+          "`F` prepares: now the letters are {C} and {G}.",
+          "The turn: `U2`.",
+          "The fetch: `R' D R`.",
+          "Undo the turn.",
+          "Undo the fetch.",
+          "`F'` undoes the first move, and everything is solved.",
+        ],
+      },
+      practice: {
+        title: "Practise: prepare it first",
+        text: [
+          "Here one turn of `R`, `F` or `D` always gives you a pair with the top. Look where it takes both letters. At the end, do not forget to undo it.",
+        ],
+      },
+      find: {
+        title: "The moves for any two letters",
+        text: [
+          "Write any two letters, and you get their moves. Come back here when you solve a real cube and do not find a way.",
+          "A few pairs need two or three moves to prepare. Leave those for the end, and solve them the old way until then.",
+        ],
+      },
+    },
+  },
+  blindPairSolve: {
+    title: "All corners, two by two",
+    steps: {
+      alone: {
+        title: "When one letter is left",
+        text: [
+          "You solve the corners word by word: two letters, one algorithm. If their number is odd, one letter is left at the end. Solve that one the old way, with the swap.",
+          "The cube even needs this. With an odd number, two edges on top are exchanged, and the old swap puts them back. Here the letters are {C}, {G} and {M}.",
+        ],
+        notes: [
+          "{C} and {G} together, as you know them.",
+          "{M} is alone, so it goes the old way: there, swap, back. The two edges are right again too.",
+        ],
+      },
+      same: {
+        title: "Two letters of one corner",
+        text: [
+          "Sometimes both letters of a word belong to the same corner. This is {C} and {J}: the corner is in its place, but twisted. These are not three corners, so there is no turn and no fetch.",
+          "Solve both letters the old way, one after the other.",
+        ],
+        notes: [
+          "{C} the old way: there, swap, back.",
+          "{J} the old way, and the corner is right.",
+        ],
+      },
+      short: {
+        title: "A short one: four letters",
+        text: [
+          "Follow the corners from {A}, remember the letters, and cover the cube. Then write them from memory, and watch how two algorithms solve them.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now the corners are mixed in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Look at the four letters, and find the turn and the fetch for both words before you cover the cube. Then make them from memory.",
+          "If you do not find a pair, solve its letters the old way. Both ways fit together.",
+        ],
+      },
+    },
+  },
+  blindPairWhole: {
+    title: "A whole 3x3 in pairs",
+    steps: {
+      watch: {
+        title: "Everything together",
+        text: [
+          "First the edges with `M2`, and the repair if their number is odd. Then the corners, two by two. If one letter is left, it goes the old way.",
+        ],
+        notes: [
+          "{J}: the only letter of the edges.",
+          "The repair, because one is an odd number.",
+          "{C} and {G} with one algorithm.",
+          "{M} is left, so it goes the old way. The last two edges are right again too.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Follow the corners from {A}, and then the edges from {U}. Write both lists from memory. Then watch how short the part with the corners is now.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the letters, and cover the cube. First the edges, then the repair if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Do not wait until you know all the pairs. Solve the words that you know in the new way, and the others in the old way, letter by letter. Both fit together in one solve.",
+          "While you remember the corners, already think of the turn and the fetch of each word. Then your hands know what to do when your eyes are closed.",
+          "Did it go wrong? If exactly three corners are wrong, a pair went the wrong way round. If almost everything is mixed, one part was not undone.",
+        ],
+      },
+      daily: {
+        title: "Five new pairs at a time",
+        text: [
+          "There are 378 pairs. Learn them slowly, by their first letter. On the Practise tab, there is a new card now: Pairs of letters. Choose one or two first letters there, and start.",
+          "At most five pairs are new at a time. The hard ones come back more often, and the daily review reminds you of the others before you forget them.",
+          "You do not have to learn what the app shows. If you find another way for a pair that you like better, take that one, and always use the same.",
+        ],
+      },
+      next: {
+        title: "What comes next",
+        text: [
+          "Very few cubers know what you know now. Take months for the pairs, not days.",
+          "The same idea works for the edges too: a turn, a fetch, and undo both. If you are curious, search for 3-style edges.",
         ],
       },
     },

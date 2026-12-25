@@ -12,19 +12,24 @@ import { countStages, getStagesOf } from "../lessons/stages.js";
 import { getBigStickers } from "./bigIcon.js";
 import { createStopwatch, formatTime } from "./stopwatch.js";
 import {
+  PAIR_CASES,
   TRAINER_CASES,
   TRAINER_GROUPS,
   TRAINER_SETS,
   TRAINER_SIZES,
+  findPairsToTrain,
   getDefaultCases,
   makeTrainerCube,
   pickCase,
 } from "./trainerCases.js";
 import {
+  addSavedTrainerState,
   chooseCases,
   chooseCubeSize,
+  chooseFirstLetters,
   clearTrainerResults,
   getChosenCases,
+  getFirstLetters,
   getTrainerState,
   saveCleanSolve,
   saveNeededHelp,
@@ -152,6 +157,53 @@ describe("pickCase", () => {
   });
 });
 
+describe("pairs of letters", () => {
+  const idsOf = (letters) =>
+    PAIR_CASES.filter((pair) => letters.includes(pair.letters[0])).map(
+      ({ id }) => id
+    );
+  const learned = { level: 2, best: 1000 };
+
+  it("are solved by their algorithm, with the cube held in one way", () => {
+    expect(PAIR_CASES).toHaveLength(378);
+    for (const pair of PAIR_CASES) {
+      const { setup, solution, parts } = makeTrainerCube(pair);
+      const { makeCube } = getMovesOfSize(3);
+      expect(isGoalReached(pair.stageId, makeCube(setup))).toBe(false);
+      const end = makeCube(`${setup} ${solution}`);
+      expect(isGoalReached(pair.stageId, end)).toBe(true);
+      expect(solution).toBe(pair.algorithm);
+      expect(parts).toHaveLength(1);
+    }
+    expect(pickCase(["corners/CG"], {}).letters).toBe("CG");
+  });
+
+  it("come a few at a time, the easy ones first", () => {
+    const first = findPairsToTrain("corners", "C", {});
+    expect(first).toEqual(idsOf("C").slice(0, 5));
+    const [one, two, three] = first;
+    // Known a little is still being learned.
+    const results = { [one]: { level: 1, best: null } };
+    expect(findPairsToTrain("corners", "C", results)).toHaveLength(5);
+    results[one] = learned;
+    results[two] = learned;
+    results[three] = { level: 0, best: null };
+    const next = findPairsToTrain("corners", "C", results);
+    expect(next).toEqual(idsOf("C").slice(0, 7));
+    const all = Object.fromEntries(idsOf("CG").map((id) => [id, learned]));
+    expect(findPairsToTrain("corners", "CG", all)).toHaveLength(36);
+  });
+
+  it("remember the first letters, also those from a file", () => {
+    expect(getFirstLetters("corners")).toBe("C");
+    addSavedTrainerState({ firstLetters: { corners: "GH" } });
+    expect(getFirstLetters("corners")).toBe("GH");
+    chooseFirstLetters("corners", "B");
+    addSavedTrainerState({ firstLetters: { corners: "GH" } });
+    expect(getFirstLetters("corners")).toBe("B");
+  });
+});
+
 describe("results", () => {
   const [id] = IDS;
 
@@ -173,6 +225,7 @@ describe("results", () => {
     expect(getTrainerState()).toEqual({
       cubeSize: 3,
       chosenCases: { 3: [id] },
+      firstLetters: {},
       results: {},
     });
   });
@@ -198,11 +251,13 @@ describe("results", () => {
     '{"chosenCases":3,"results":null}',
     '{"cubeSize":7,"chosenCases":{"2":5,"9":[]}}',
     '{"results":{"yellowFace/sune":{"level":99,"best":"x"}}}',
+    '{"firstLetters":{"corners":"12","centres":"A"}}',
   ])("ignore damaged data: %s", (text) => {
     window.localStorage.setItem("rubiks-cube-trainer", text);
     expect(getTrainerState()).toEqual({
       cubeSize: 3,
       chosenCases: {},
+      firstLetters: {},
       results: {},
     });
   });

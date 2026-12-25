@@ -1,7 +1,7 @@
 // Daily reviews: a case comes back just before it would be forgotten. Each time
 // it is solved without help, the time until the next review gets longer.
 import { createSavedState } from "../lessons/savedState.js";
-import { TRAINER_CASES, getLessonStep } from "./trainerCases.js";
+import { ALL_CASES, getLessonStep } from "./trainerCases.js";
 
 // The days until the next review.
 export const INTERVALS = [1, 3, 7, 14, 30, 60];
@@ -16,7 +16,7 @@ export const getDay = (date = new Date()) =>
   Math.floor((date.getTime() - date.getTimezoneOffset() * 60 * 1000) / DAY);
 
 const EMPTY = { reviews: {} };
-const CASE_IDS = TRAINER_CASES.map(({ id }) => id);
+const CASE_IDS = ALL_CASES.map(({ id }) => id);
 
 // step: the place in the intervals, or -1 if it has to be learned again.
 const isReview = ([id, review]) =>

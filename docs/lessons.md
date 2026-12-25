@@ -36,12 +36,13 @@ The 2×2 blindfolded has two levels:
 - **Letters** — every sticker has a letter, from A to X, like cubers use everywhere (Speffz). They stay the same in all languages. The learner finds out where a sticker belongs, and follows the letters through a mixed cube until they are back at the start.
 - **A 2×2** — one algorithm swaps two corners and leaves the others alone (the Old Pochmann method). Each letter needs a turn or two, the swap, and the same turns back. Then come loops that end too early, a simple way to remember letters (two of them make a word, and the words a story), and the first solves with a covered cube.
 
-The 3×3 blindfolded has three, and one more for who wants to be faster:
+The 3×3 blindfolded has three, and two more for who wants to be faster:
 
 - **The edges** — the edges of a 3×3 in the same way. Their swap is an algorithm of Level 2 (the T perm), which also swaps two corners. So the corners are grey here, as every second letter puts them back. Most letters need one or two turns, and each of the others becomes one of those after a first turn.
 - **The surprises** — the corners of a 3×3, where also the corner below at the back left can be wrong. Then an odd number of letters: each swap takes two other pieces along, and after an odd number that is left over. One algorithm repairs it (an R perm of Level 3), after the edges and before the corners.
 - **The whole 3×3** — the corners go into the head first and the edges second, and they are solved the other way round. The learner writes both lists with the cube covered, then turns the covered cube, and then tries a real one. The last step says what can come next (M2 and 3-style).
 - **Faster edges** — an optional level about M2, which does not count for the percentage. The swap is half a turn of the middle layer, with another start (U) and another swap spot (A). Three rules cover sixteen letters, and one letter is the swap spot itself. The four letters in the middle layer have moves of their own, and trade them when they are the second letter of a word. The repair after an odd number has seven moves.
+- **Two corners at once** — an optional level about 3-style. The learner does not get a list of 378 algorithms, but the idea behind them: a turn takes one corner to its place, a fetch of three moves brings the next one, and then both are undone. It starts with one of the letters on top, then the same the other way round, then the left side and the back, and at last the pairs that need a move before. A step gives the moves for any two letters. A letter that is left over, and two letters of the same corner, are solved the old way.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -68,6 +69,8 @@ A step with `letters` shows those letters on the stickers. A step with `task` as
 `solveBlindWhole` solves the edges, makes the repair if they had an odd number of letters, and solves the corners. When the edges are done, nothing on the cube says that their number was odd. So it also gets the cube of the start, and "Show me" does not forget the repair.
 
 With M2, `letterKind` is `m2` or `bothM2`. The letters are the same, and only the start of `LETTER_SETS.m2` is another one. After an odd number of letters, the middle layer is turned over, so `getLetterMoves` also needs to know how many letters came before. The exercises for the edges alone always have an even number. When the learner asks for help between two letters, the solver finds out from the corners how the cube is held, as the centres can be turned over then.
+
+The pairs of 3-style are in `cornerPairs.js`, written like cubers do: `[U2, R' D R]` is the turn and the fetch, and `F: […]` has a move before. `blindPairs.js` makes the moves from that, and the other way round of a pair is the same with its parts exchanged. `blindPairLessons.js` has the lessons, and `blindPairs.test.js` checks that every pair works and that the texts are true. Unlike the others, the solver can go on in the middle of an algorithm: from the cube of the start it finds out how far the learner is.
 
 ## Keeping the progress safe
 

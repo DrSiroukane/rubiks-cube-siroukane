@@ -60,6 +60,12 @@ const makeNotes = (id) =>
               isTurned: is,
               isFirst: is,
               isUp: isOther,
+              letters: "CG",
+              before: isOther ? "F" : "",
+              turn: "U2",
+              fetch: "R' D R",
+              isTurnFirst: is,
+              reason: [undefined, "alone", "sameCorner"][count % 3],
             }))
           )
         )

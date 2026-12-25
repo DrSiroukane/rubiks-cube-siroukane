@@ -21,6 +21,8 @@ import {
   YELLOW_FACE,
 } from "../lessons/algorithms.js";
 import { solveBig } from "../lessons/bigSolver.js";
+import { getAllPairs, getPairMoves } from "../lessons/blindPairs.js";
+import { solveBlindPairs } from "../lessons/blindSolver.js";
 import {
   solveFast,
   solveFully,
@@ -105,6 +107,23 @@ export const TRAINER_SETS = Object.entries(SETS).map(([stageId, cases]) => ({
 }));
 
 export const TRAINER_CASES = TRAINER_SETS.flatMap(({ cases }) => cases);
+
+// Two letters at once, for solving blindfolded. There are too many for a list, so they
+// are chosen by their first letter.
+const PAIR_KINDS = ["corners"];
+
+export const PAIR_CASES = PAIR_KINDS.flatMap((letterKind) =>
+  getAllPairs(letterKind).map((letters) => ({
+    id: `${letterKind}/${letters}`,
+    stageId: "blindOdd",
+    cubeSize: 3,
+    letterKind,
+    letters,
+    algorithm: getPairMoves(letters, letterKind),
+  }))
+);
+
+export const ALL_CASES = [...TRAINER_CASES, ...PAIR_CASES];
 
 // The sets that are split into the packs of the lessons.
 const SET_PACKS = {
@@ -193,7 +212,26 @@ export const pickCase = (ids, results, previousId, random = Math.random) => {
       rest -= getWeight(id);
       return rest < 0;
     }) ?? candidates.at(-1);
-  return TRAINER_CASES.find(({ id }) => id === pickedId);
+  return ALL_CASES.find(({ id }) => id === pickedId);
+};
+
+// More new ones at a time would only get mixed up.
+const MAX_NEW_PAIRS = 5;
+const LEARNED_LEVEL = 2;
+
+export const isPairLearned = (result) => result?.level >= LEARNED_LEVEL;
+
+// The pairs of these first letters that come up now: those that were trained before, and
+// a few new ones as soon as others are learned.
+export const findPairsToTrain = (letterKind, firstLetters, results) => {
+  const ids = PAIR_CASES.filter(
+    (pair) =>
+      pair.letterKind === letterKind && firstLetters.includes(pair.letters[0])
+  ).map(({ id }) => id);
+  const started = ids.filter((id) => results[id]);
+  const learning = started.filter((id) => !isPairLearned(results[id]));
+  const numNew = Math.max(0, MAX_NEW_PAIRS - learning.length);
+  return [...started, ...ids.filter((id) => !results[id]).slice(0, numNew)];
 };
 
 const SOLVERS = {
@@ -209,6 +247,7 @@ const SOLVERS = {
   hugeLast: solveHuge,
   hugeYauSides: solveHugeYau,
   hugeYauRest: solveHugeYau,
+  blindOdd: solveBlindPairs,
 };
 
 // Everywhere else, the case is the same however the top is turned.
@@ -221,6 +260,8 @@ const TURNS = {
   // From the other two sides, the moves would be mirrored.
   hugeSides: ["", "x'"],
   hugeYauSides: ["", "x", "x'", "x2"],
+  // The letters are only right when the cube is held like this.
+  blindOdd: [""],
 };
 
 // The other four centres are built with white on the left.

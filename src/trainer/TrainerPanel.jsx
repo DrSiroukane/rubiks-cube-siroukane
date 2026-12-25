@@ -17,6 +17,7 @@ import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
 import TurnKeysButton from "../TurnKeysButton";
 import { PracticeTurnMode } from "../TurnMode";
+import LetterMap from "../blind/LetterMap";
 import { useThreeAppActions } from "../context";
 import { markPracticeDay } from "../home/practiceDays";
 import { review, trainer, ui } from "../lessons/words";
@@ -30,14 +31,22 @@ import { countQuarterTurns } from "../lessons/solverTools";
 import { getStage, makeStickerFilter } from "../lessons/stages";
 import { usePieceFocus } from "../pieceFocus";
 import { usePracticeKeys } from "../turnKeys";
+import { useFrontLabel } from "../useFrontLabel";
 import { usePlayer } from "../usePlayer";
 import { getWatchingSpeed } from "../watching";
 import ReviewDone from "./ReviewDone";
 import { saveForgotten, saveReviewed } from "./reviews";
 import { createStopwatch, formatTime } from "./stopwatch";
-import { MAX_LEVEL, isOfSize, makeTrainerCube, pickCase } from "./trainerCases";
+import {
+  MAX_LEVEL,
+  findPairsToTrain,
+  isOfSize,
+  makeTrainerCube,
+  pickCase,
+} from "./trainerCases";
 import {
   getChosenCases,
+  getFirstLetters,
   getTrainerState,
   saveCleanSolve,
   saveNeededHelp,
@@ -58,12 +67,33 @@ const preferSameCube = (ids, previousCase) => {
   return sameCube.some((id) => id !== previousCase.id) ? sameCube : ids;
 };
 
+const FIND_CASES = {
+  chosen: () => getChosenCases(getProgress().doneSteps),
+  review: readDueCases,
+  pairs: () =>
+    findPairsToTrain(
+      "corners",
+      getFirstLetters("corners"),
+      getTrainerState().results
+    ),
+};
+
+const getTitle = (source) =>
+  ({
+    chosen: trainer.title,
+    review: review.title,
+    pairs: trainer.pairs.title,
+  })[source];
+
+const getTexts = ({ id, stageId, letters }) =>
+  letters
+    ? { name: trainer.pairs.name(...letters), goal: trainer.pairs.goal }
+    : { name: trainer.cases[id], goal: trainer.goals[stageId] };
+
 // Gives null when every review of today is done.
-const makeView = (isReview, previousCase) => {
+const makeView = (source, previousCase) => {
   const { results } = getTrainerState();
-  const ids = isReview
-    ? readDueCases()
-    : getChosenCases(getProgress().doneSteps);
+  const ids = FIND_CASES[source]();
   if (ids.length === 0) return null;
   const trainerCase = pickCase(
     preferSameCube(ids, previousCase),
@@ -92,7 +122,7 @@ const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
   return { time, message: isBest ? trainer.newBest : null };
 };
 
-const CasePanel = ({ view, setView, isReview, onBack }) => {
+const CasePanel = ({ view, setView, source, onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const keys = usePracticeKeys();
@@ -100,8 +130,12 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
   const [clock, setClock] = useState({ time: 0 });
   const [result, setResult] = useState(null);
   const { trainerCase, isShowingMoves, hadHelp } = view;
-  const { id, stageId, cubeSize } = trainerCase;
+  const { id, stageId, cubeSize, letterKind } = trainerCase;
   const isBig = cubeSize > 3;
+  const isReview = source === "review";
+  const texts = getTexts(trainerCase);
+  // Letters only fit when the cube is held in one way.
+  useFrontLabel(Boolean(letterKind));
 
   useEffect(() => {
     const { cube } = view;
@@ -177,9 +211,14 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
   return (
     <>
       <TopBar
-        title={isReview ? review.title : trainer.title}
+        title={getTitle(source)}
         onBack={onBack}
-        actions={isShowingMoves && <FocusButton />}
+        actions={
+          <>
+            {letterKind && <LetterMap letterKind={letterKind} />}
+            {isShowingMoves && <FocusButton />}
+          </>
+        }
       >
         {isReview && (
           <Typography variant="body2">{review.left(due.length)}</Typography>
@@ -188,7 +227,11 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
       <PracticeTurnMode
         key={stageId}
         cubeSize={cubeSize}
-        startMode={isBig || needsMiddle({ id: stageId }) ? "layers" : "faces"}
+        startMode={
+          isBig || (!letterKind && needsMiddle({ id: stageId }))
+            ? "layers"
+            : "faces"
+        }
         canChoose={!isShowingMoves}
       />
       <CaseFigure
@@ -210,12 +253,10 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
             </Typography>
           )}
           <Typography variant="h6" component="h2" sx={{ textAlign: "center" }}>
-            {isDone || hadHelp ? trainer.cases[id] : trainer.goals[stageId]}
+            {isDone || hadHelp ? texts.name : texts.goal}
           </Typography>
           {hadHelp && !isDone && (
-            <Typography sx={{ textAlign: "center" }}>
-              {trainer.goals[stageId]}
-            </Typography>
+            <Typography sx={{ textAlign: "center" }}>{texts.goal}</Typography>
           )}
           {isDone && (
             <>
@@ -239,7 +280,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
           {!isShowingMoves && !isDone && keys.isOpen && (
             <TurnButtons
               isNarrow
-              hasFastLayers
+              hasFastLayers={!letterKind}
               turnMode={settings.turnMode}
               cubeSize={cubeSize}
               layers={isBig ? getLayersOfStage(stageId) : undefined}
@@ -273,7 +314,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
               )}
               <Button
                 variant="contained"
-                onClick={() => setView(makeView(isReview, trainerCase))}
+                onClick={() => setView(makeView(source, trainerCase))}
               >
                 {ui.next}
               </Button>
@@ -285,15 +326,12 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
   );
 };
 
-const TrainerPanel = ({ isReview = false, onBack }) => {
-  const [view, setView] = useState(() => makeView(isReview));
+// source: "chosen" for the cases that the learner chose, "review" for those of today, or
+// "pairs" for two letters at once.
+const TrainerPanel = ({ source = "chosen", onBack }) => {
+  const [view, setView] = useState(() => makeView(source));
   return view ? (
-    <CasePanel
-      view={view}
-      setView={setView}
-      isReview={isReview}
-      onBack={onBack}
-    />
+    <CasePanel view={view} setView={setView} source={source} onBack={onBack} />
   ) : (
     <ReviewDone onBack={onBack} />
   );

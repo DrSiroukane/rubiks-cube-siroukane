@@ -7,8 +7,10 @@ import {
   isOfSize,
 } from "./trainerCases.js";
 
-// The cube to train, and the chosen cases of each cube.
-const EMPTY = { cubeSize: 3, chosenCases: {}, results: {} };
+// The cube to train, and the chosen cases of each cube. Pairs of letters are chosen by
+// their first letters, for each kind of piece.
+const EMPTY = { cubeSize: 3, chosenCases: {}, firstLetters: {}, results: {} };
+const FIRST_LETTERS = { corners: "C" };
 
 const isObject = (value) => typeof value === "object" && value !== null;
 
@@ -32,12 +34,20 @@ const parseChosenCases = (chosenCases) =>
       .map(([size, ids]) => [size, ids.filter(isOfSize(Number(size)))])
   );
 
+const parseFirstLetters = (firstLetters) =>
+  Object.fromEntries(
+    Object.entries(isObject(firstLetters) ? firstLetters : {}).filter(
+      ([kind, letters]) => kind in FIRST_LETTERS && /^[A-X]*$/.test(letters)
+    )
+  );
+
 const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-trainer",
   EMPTY,
-  ({ cubeSize, chosenCases, results }) => ({
+  ({ cubeSize, chosenCases, firstLetters, results }) => ({
     cubeSize: TRAINER_SIZES.includes(cubeSize) ? cubeSize : EMPTY.cubeSize,
     chosenCases: parseChosenCases(chosenCases),
+    firstLetters: parseFirstLetters(firstLetters),
     results: Object.fromEntries(
       Object.entries(isObject(results) ? results : {}).filter(([, result]) =>
         isResult(result)
@@ -63,6 +73,16 @@ export const chooseCases = (ids) => {
   save({ ...get(), chosenCases: { ...chosenCases, [cubeSize]: ids } });
 };
 
+// The lessons begin with the pairs that start with C.
+export const getFirstLetters = (letterKind) =>
+  get().firstLetters[letterKind] ?? FIRST_LETTERS[letterKind];
+
+export const chooseFirstLetters = (letterKind, letters) =>
+  save({
+    ...get(),
+    firstLetters: { ...get().firstLetters, [letterKind]: letters },
+  });
+
 const saveResult = (id, result) =>
   save({ ...get(), results: { ...get().results, [id]: result } });
 
@@ -85,7 +105,7 @@ export const saveNeededHelp = (id) =>
 // From a file. The better level and the better time count.
 export const addSavedTrainerState = (value) => {
   const saved = clean(value);
-  const { chosenCases, results, ...current } = get();
+  const { chosenCases, firstLetters, results, ...current } = get();
   const joined = { ...results };
   for (const [id, { level, best }] of Object.entries(saved.results)) {
     const old = getResult(id);
@@ -98,6 +118,7 @@ export const addSavedTrainerState = (value) => {
   save({
     ...current,
     chosenCases: { ...saved.chosenCases, ...chosenCases },
+    firstLetters: { ...saved.firstLetters, ...firstLetters },
     results: joined,
   });
 };

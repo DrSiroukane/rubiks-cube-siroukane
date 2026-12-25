@@ -55,15 +55,14 @@ const CubeScreen = ({
   showSettings,
   showLessons,
   puzzle,
-  showTrainer,
-  showReview,
+  trainerSource,
   ownSetup,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(ownSetup);
-  const hasSidePanel = showLessons || showTrainer || showReview;
+  const hasSidePanel = showLessons || Boolean(trainerSource);
   // Only the free cubes have a choice.
   const [initialMethod] = useState(
     options.playerEnabled && !hasSidePanel
@@ -132,8 +131,9 @@ const CubeScreen = ({
           {showLessons && (
             <LessonPanel puzzle={puzzle} onBack={backToMainMenu} />
           )}
-          {showTrainer && <TrainerPanel onBack={backToMainMenu} />}
-          {showReview && <TrainerPanel isReview onBack={backToMainMenu} />}
+          {trainerSource && (
+            <TrainerPanel source={trainerSource} onBack={backToMainMenu} />
+          )}
           {!hasSidePanel && (
             <CubeControls
               title={title}

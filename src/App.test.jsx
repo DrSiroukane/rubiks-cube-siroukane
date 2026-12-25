@@ -2275,7 +2275,7 @@ describe("blindfolded course", () => {
     const normal = getSection("3x3 blindfolded");
     expect(small.getByText("Show all 8 lessons")).toBeInTheDocument();
     expect(small.queryByText(hint)).toBeNull();
-    expect(normal.getByText("Show all 14 lessons")).toBeInTheDocument();
+    expect(normal.getByText("Show all 21 lessons")).toBeInTheDocument();
     expect(normal.getByText(hint)).toBeInTheDocument();
     act(() =>
       LESSONS.filter(({ level }) => PUZZLE_LEVELS.blind2.includes(level))
@@ -2418,6 +2418,66 @@ describe("blindfolded course", () => {
     expect(screen.getByText("Repair")).toBeInTheDocument();
     expect(screen.getByText("Swap corners")).toBeInTheDocument();
     expect(screen.queryByText("Swap edges")).toBeNull();
+  });
+
+  it("solves two letters with one algorithm", async () => {
+    await openStep("blindPairMeet", 4);
+    const { solution } = fake.cases.at(-1);
+    typeMoves(solution);
+    await waitFor(() => expect(isTicked("blindPairMeet/first")).toBe(true), {
+      timeout: TURNING_TIME,
+    });
+  });
+
+  it("shows the moves for any two letters", async () => {
+    await openStep("blindPairPrepare", 4);
+    expect(getGreyPieces()).toHaveLength(0);
+    expect(getMessage()).toBe("Write the two letters of a word.");
+    write(["C"]);
+    expect(screen.queryByText("Watch it on the cube")).toBeNull();
+    write(["J"]);
+    expect(getMessage()).toMatch(/^Both letters belong to the same corner/);
+    expect(isTicked("blindPairPrepare/find")).toBe(false);
+    click("Other letters");
+    write(["G", "C"]);
+    expect(getMessage()).toBe(
+      "G and C: the fetch R' D R, the turn U2, and undo both."
+    );
+    expect(screen.getByText("R' D' R")).toBeInTheDocument();
+    expect(isTicked("blindPairPrepare/find")).toBe(true);
+    click("Watch it on the cube");
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+    click("Other letters");
+    expect(getMessage()).toBe("Write the two letters of a word.");
+  });
+
+  it("trains the pairs on a card of their own", async () => {
+    openApp("?animationSpeed=100");
+    openTab("Practise");
+    expect(screen.queryByText("Pairs of letters")).not.toBeInTheDocument();
+    act(() => markStepDone("blindPairMeet/why"));
+    expect(screen.getByText("0 of 18 pairs learned")).toBeInTheDocument();
+    const keys = within(screen.getByLabelText("First letters"));
+    expect(keys.getByText("C")).toHaveAttribute("aria-pressed", "true");
+    expect(keys.getByText("G")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(keys.getByText("G"));
+    expect(screen.getByText("0 of 36 pairs learned")).toBeInTheDocument();
+    fireEvent.click(keys.getByText("C"));
+    fireEvent.click(keys.getByText("G"));
+    expect(screen.getByText("Train the pairs")).toBeDisabled();
+    fireEvent.click(keys.getByText("C"));
+    click("Train the pairs");
+    await wait(300);
+    expect(
+      screen.getByText(/^Read the two letters from A/)
+    ).toBeInTheDocument();
+    click("Show me");
+    await wait(100);
+    expect(
+      screen.getByRole("heading", { name: /^C and [A-X]$/ })
+    ).toBeVisible();
+    expect(screen.getByText(/, and undo both/)).toBeInTheDocument();
   });
 
   it("ends with a 2x2 where the section of the 3x3 begins", async () => {

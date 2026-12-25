@@ -95,6 +95,24 @@ export const StyledWrittenRow = styled.div`
   gap: 0.25rem;
 `;
 
+// The moves for two letters. Each part stays together, to remember it as one.
+export const StyledPairMoves = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+
+  code {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--soft);
+    font-size: 1.125rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+`;
+
 export const StyledKindOfLetters = styled.span`
   flex: none;
   min-width: 4rem;
@@ -117,6 +135,11 @@ export const StyledLetterKeys = styled(StyledTurnButtons)`
       min-height: 2.5rem;
       border-radius: 1.25rem;
       font-weight: 700;
+    }
+    /* Where several of them can be chosen. */
+    button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--on-accent);
     }
   }
 

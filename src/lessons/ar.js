@@ -46,6 +46,7 @@ export const ui = {
     "دون نظر: المفاجآت",
     "دون نظر: مكعب 3x3 كامل",
     "دون نظر: الحوافّ أسرع",
+    "دون نظر: زاويتان معًا",
   ],
   language: "اللغة",
   step: (number, total) => `الخطوة ${number} من ${total}`,
@@ -386,6 +387,7 @@ export const app = {
     learnblind3: { title: "تعلّم" },
     trainer: { title: "مدرّب الخوارزميات" },
     review: { title: "المراجعة اليومية" },
+    pairs: { title: "أزواج الأحرف" },
     own: {
       title: "مكعبي أنا",
       details: "أدخل ألوانه، وشاهد كيف يُحلّ خطوة بخطوة",
@@ -441,6 +443,17 @@ export const trainer = {
   tooManyMoves: (count, needed) =>
     `عدد لفّات حلّك: ${count}. الخوارزمية تحتاج إلى ${needed} فقط، فحاول أن تتذكرها في المرة القادمة.`,
   solvedAfterHelp: "جيد. ستعود هذه الحالة قريبًا.",
+
+  pairs: {
+    title: "أزواج الأحرف",
+    intro:
+      "زاويتان بخوارزمية واحدة، للحل دون نظر. اختر الأحرف الأولى. لا يكون الجديد أكثر من خمسة أزواج في كل مرة.",
+    firstLetters: "الأحرف الأولى",
+    learned: (count, total) => `الأزواج التي تعلّمتها: ${count} من ${total}`,
+    start: "تدرّب على الأزواج",
+    name: (one, other) => `${one} و ${other}`,
+    goal: "اقرأ الحرفين بدءًا من A، وحلّهما معًا.",
+  },
 
   goals: {
     fastYellowCross: "اصنع علامة الزائد الصفراء.",

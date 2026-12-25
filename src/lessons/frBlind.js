@@ -56,6 +56,12 @@ export const blindUi = {
   lookAndTurn:
     "Retiens tes lettres. Puis couvre le cube, et tourne-le sans le voir.",
 
+  writeTwo: "Écris les deux lettres d'un mot.",
+  samePiece:
+    "Les deux lettres sont celles du même coin. Résous-les à l'ancienne façon, l'une après l'autre.",
+  watchPair: "Le voir sur le cube",
+  otherPair: "D'autres lettres",
+
   edges: {
     mapText:
       "Chaque côté commence au milieu de son haut et tourne comme une horloge. Le jaune est en haut et le vert est devant.",
@@ -114,8 +120,24 @@ export const blindExplanations = {
     "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
   lostTurn: () =>
     "Un de tes tours n'est pas revenu en arrière, il faut donc un échange de plus. Ces mouvements remettent les dernières arêtes.",
-  blindLetter: ({ kind, letter, moves, move, isFirst }) =>
+  letterPair: ({ letters: [one, other], before, turn, fetch, isTurnFirst }) =>
     [
+      `{${one}} et {${other}} :`,
+      before ? `\`${before}\` prépare. Puis` : "",
+      isTurnFirst
+        ? `le tour \`${turn}\`, la pêche \`${fetch}\`,`
+        : `la pêche \`${fetch}\`, le tour \`${turn}\`,`,
+      before ? "et défais les trois." : "et défais les deux.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  blindLetter: ({ kind, letter, moves, move, isFirst, reason }) =>
+    [
+      {
+        alone: "Il reste une lettre, donc elle se résout à l'ancienne façon.",
+        sameCorner:
+          "Les deux lettres sont celles du même coin, donc on les résout à l'ancienne façon.",
+      }[reason],
       isFirst
         ? `${kind === "corners" ? "Le coin de départ est chez lui" : "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
         : "",
@@ -882,7 +904,7 @@ export const blindLessons = {
         text: [
           "Tu as résolu un vrai 3x3 sans regarder ? Bravo ! Très peu de gens savent le faire.",
           "Deviens maintenant plus rapide avec ce que tu connais. Un cube par jour aide plus qu'une nouvelle méthode. Si deux lettres donnent toujours le même mot pour toi, tu les retiens beaucoup plus vite.",
-          "Tu es curieux ? Le niveau suivant, « les arêtes plus vite », enseigne M2, où les arêtes demandent moins de mouvements. Ensuite vient 3-style, qui résout deux pièces à la fois. Tu n'en as pas besoin, mais beaucoup de cubeurs les adorent.",
+          "Tu es curieux ? Le niveau suivant, « les arêtes plus vite », enseigne M2, où les arêtes demandent moins de mouvements. Ensuite vient 3-style, au niveau « deux coins à la fois » : là, un seul algorithme résout deux lettres. Tu n'en as pas besoin, mais beaucoup de cubeurs les adorent.",
         ],
       },
     },
@@ -1158,7 +1180,336 @@ export const blindLessons = {
         title: "Et après ?",
         text: [
           "Tu connais maintenant la façon que beaucoup de cubeurs utilisent pendant des années. Sers-t'en jusqu'à ne plus devoir penser aux mouvements.",
-          "Tu es encore curieux ? L'étape suivante s'appelle 3-style : un seul algorithme court résout deux pièces à la fois. C'est le mot à chercher.",
+          "Tu es encore curieux ? Le niveau suivant, « deux coins à la fois », enseigne 3-style : un seul algorithme court résout deux lettres des coins.",
+        ],
+      },
+    },
+  },
+  blindPairMeet: {
+    title: "Deux lettres à la fois",
+    steps: {
+      why: {
+        title: "Neuf mouvements pour deux lettres",
+        text: [
+          "L'ancienne façon demande jusqu'à 21 mouvements pour chaque lettre des coins. Il y a une façon bien plus courte : un petit algorithme d'environ 9 mouvements résout deux lettres à la fois. Les cubeurs l'appellent 3-style.",
+          "Tu n'en as pas besoin pour résoudre un cube sans regarder. Mais presque tous ses algorithmes viennent d'une seule idée. Tu ne les apprends donc pas par cœur : tu apprends à les trouver.",
+          "Les lettres, les histoires et le coin de départ restent les mêmes. Prends ton temps avec ce niveau. C'est le dernier grand pas pour les coins.",
+        ],
+      },
+      cycle: {
+        title: "Trois coins changent de place",
+        text: [
+          "Regarde l'autocollant en {A} : il doit aller en {C}. L'autocollant en {C} doit aller en {G}, et celui en {G} doit aller en {A}. Les lettres sont donc {C} et {G}.",
+          "Avec l'ancienne façon, tu échanges deux coins pour chaque lettre. Maintenant, les trois coins avancent d'une place en même temps, et tout le reste du cube ne bouge pas.",
+        ],
+      },
+      watch: {
+        title: "Le tour et la pêche",
+        text: [
+          "L'algorithme pour {C} et {G} n'a que deux parties. Le tour est un seul mouvement : il amène le coin de départ de {A} à {C}. La pêche, c'est trois mouvements : elle va chercher le coin en {G} et le monte en {C}.",
+          "Fais les deux parties, puis défais-les toutes les deux, dans le même ordre. Tout revient, sauf nos trois coins.",
+        ],
+        notes: [
+          "Le tour : `U2` amène le coin de départ en {C}, là où il doit aller.",
+          "La pêche : `R' D R` monte le coin de {G} en {C}. Le coin de départ attend en bas.",
+          "Défais le tour : `U2` amène le coin pêché en {A}, là où il doit aller.",
+          "Défais la pêche : `R' D' R` remet le coin de départ en {C}, et le dernier coin en {G}. Résolu !",
+        ],
+      },
+      first: {
+        title: "Essaie toi-même",
+        text: [
+          "Fais les mouvements écrits ci-dessous. Après chaque partie, arrête-toi et regarde : quel coin a bougé, et vers où ?",
+          "Fais-le plusieurs fois. Seul le mouvement au milieu de la pêche change.",
+        ],
+      },
+    },
+  },
+  blindPairTop: {
+    title: "La première lettre est en haut",
+    steps: {
+      right: {
+        title: "Pêcher par la droite",
+        text: [
+          "La première lettre est {C}, donc le tour est `U2`. La deuxième lettre te dit quoi pêcher. Par le côté droit, la pêche est `R'`, puis le bas, puis `R`.",
+          "C'est le bas qui fait la différence : `D` apporte {G}, `D'` apporte {P}, et `D2` apporte {S}. Ici, c'est {S}.",
+        ],
+        notes: [
+          "Le tour : `U2` amène le coin de départ en {C}.",
+          "La pêche : `R' D2 R` monte le coin de {S} en {C}.",
+          "Défais le tour.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      front: {
+        title: "Pêcher par devant",
+        text: [
+          "Tu peux aussi passer par le côté de devant : `F`, puis le bas, puis `F'`. `D` apporte {K}, `D'` apporte {T}, et `D2` apporte {H}. Ici, c'est {K}.",
+        ],
+        notes: [
+          "Le tour : `U2` amène le coin de départ en {C}.",
+          "La pêche : `F D F'` monte le coin de {K} en {C}.",
+          "Défais le tour.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      corner: {
+        title: "Entraînement : d'abord C",
+        text: [
+          "Ici, la première lettre est toujours {C}. Lis la deuxième sur l'autocollant à la place {C}. Fais le tour, puis demande-toi : je pêche par la droite ou par devant ?",
+          "Pas besoin de retenir une liste. Essaie, et regarde : est-ce le bon coin qui est monté ? Sinon, défais la pêche et essaies-en une autre.",
+        ],
+      },
+      others: {
+        title: "D'abord B ou D",
+        text: [
+          "Pour {B}, le tour est `U`, et pour {D}, c'est `U'` : toujours celui qui y amène le coin de départ. Puis pêche vers cette place, par un de ses deux côtés.",
+          "Vers {B}, tu pêches avec `R` par la droite ou avec `B'` par derrière. Vers {D}, tu pêches avec `L` par la gauche ou avec `F'` par devant. Voici {B} et {O}.",
+        ],
+        notes: [
+          "Le tour : `U` amène le coin de départ en {B}.",
+          "La pêche : `R D R'` monte le coin de {O} en {B}.",
+          "Défais le tour : `U'`.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      home: {
+        title: "Pêcher vers A",
+        text: [
+          "Deux coins ne peuvent pas monter en {C} en trois mouvements : {L} et {O}. Pêche-les donc vers {A}. Alors la pêche vient en premier, et le tour en deuxième.",
+          "Le tour va maintenant de la première lettre vers {A} : `U'` pour {B}, `U2` pour {C}, et `U` pour {D}. Tu en as besoin pour {B} avec {P} ou {S}, et pour {D} avec {H} ou {K}.",
+        ],
+        notes: [
+          "La pêche : `B D' B'` monte le coin de {L} en {A}. Le coin de départ attend en bas.",
+          "Le tour : `U2` amène le coin de {C} en {A}.",
+          "Défais la pêche : `B D B'` descend ce coin en {L}, là où il doit aller.",
+          "Défais le tour : `U2` amène le coin de départ en {C}. Résolu !",
+        ],
+      },
+      practice: {
+        title: "Entraînement : 24 paires",
+        text: [
+          "Maintenant, la première lettre peut être {B}, {C} ou {D}. Lis les deux lettres avant de tourner quoi que ce soit. Si le deuxième coin ne peut pas venir à la première lettre, pêche-le vers {A}.",
+        ],
+      },
+    },
+  },
+  blindPairBack: {
+    title: "Dans l'autre sens",
+    steps: {
+      turned: {
+        title: "D'abord G, puis C",
+        text: [
+          "Maintenant, les lettres sont {G} et {C}. Les trois mêmes coins changent de place, mais dans l'autre sens. Fais donc les deux mêmes parties dans l'autre ordre : ici, d'abord la pêche, puis le tour.",
+          "Ça marche pour toutes les paires. Si tu connais {C} et {G}, tu connais aussi {G} et {C}.",
+        ],
+        notes: [
+          "La pêche que tu connais : `R' D R`.",
+          "Le tour que tu connais : `U2`.",
+          "Défais la pêche.",
+          "Défais le tour, et les trois sont résolus.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : le haut en deuxième",
+        text: [
+          "Ici, la deuxième lettre est {B}, {C} ou {D}. Pense à la paire dans le sens que tu connais. Quelle partie y vient en premier ? Maintenant, elle vient en deuxième.",
+        ],
+      },
+      both: {
+        title: "Entraînement : les deux sens",
+        text: [
+          "Maintenant, la lettre du haut peut être la première ou la deuxième. C'est parti dans le mauvais sens ? Recommence, avec l'autre partie d'abord.",
+        ],
+      },
+    },
+  },
+  blindPairSides: {
+    title: "Le côté gauche et l'arrière",
+    steps: {
+      nine: {
+        title: "Neuf lettres près de A",
+        text: [
+          "Le haut peut amener le coin de départ en {B}, {C} et {D}. Mais le côté gauche et l'arrière peuvent aussi l'emmener. Le côté gauche l'amène en {I} avec `L`, en {U} avec `L2`, et en {S} avec `L'`.",
+          "L'arrière l'amène en {H} avec `B`, en {W} avec `B2`, et en {N} avec `B'`. Neuf lettres sont donc à un seul tour de {A}.",
+          "Une de tes deux lettres est parmi ces neuf ? Alors tu connais le tour, et le reste est une pêche.",
+        ],
+      },
+      left: {
+        title: "Le tour est à gauche",
+        text: [
+          "Avant, le tour était en haut, et le milieu de la pêche était en bas. Ils sont toujours sur des côtés opposés. Si le tour est à gauche, le milieu de la pêche est donc à droite.",
+          "Voici {I} et {J}. Le tour est `L`, et la pêche est `U' R' U`.",
+        ],
+        notes: [
+          "Le tour : `L` amène le coin de départ en {I}.",
+          "La pêche : `U' R' U` amène le coin de {J} en {I}.",
+          "Défais le tour : `L'`.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      back: {
+        title: "Le tour est derrière",
+        text: [
+          "Si le tour est derrière, le milieu de la pêche est devant. Voici {N} et {D}. Le tour est `B'`, et la pêche est `R' F R`.",
+          "On voit mal ce qui se passe derrière. Fais un peu glisser le cube pendant que tu l'apprends.",
+        ],
+        notes: [
+          "Le tour : `B'` amène le coin de départ en {N}.",
+          "La pêche : `R' F R` amène le coin de {D} en {N}.",
+          "Défais le tour : `B`.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : gauche et arrière",
+        text: [
+          "Lis les deux lettres. Laquelle est près de {A} ? Prends le tour qui y amène le coin de départ. Puis cherche la pêche, avec son milieu du côté opposé.",
+          "Si la lettre proche est la deuxième, échange les deux parties. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
+        ],
+      },
+    },
+  },
+  blindPairPrepare: {
+    title: "Quand aucune lettre n'est près de A",
+    steps: {
+      between: {
+        title: "D'une lettre à l'autre",
+        text: [
+          "{G} et {K} sont toutes les deux loin de {A}. Mais un seul tour amène {G} en {K} : c'est `D`. C'est donc lui le tour, et cette fois tu pêches le coin de départ.",
+          "Regarde donc toujours les trois places : {A}, la première lettre et la deuxième lettre. Y a-t-il un seul tour entre deux d'entre elles ?",
+        ],
+        notes: [
+          "Le tour : `D` amène le coin de {G} en {K}, là où il doit aller.",
+          "La pêche : `R U2 R'` descend le coin de départ en {K}.",
+          "Défais le tour : `D'` amène le coin de départ en {G}, là où il doit aller.",
+          "Défais la pêche, et les trois sont résolus.",
+        ],
+      },
+      before: {
+        title: "Un mouvement pour préparer",
+        text: [
+          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `R`, `F` et `D` sont les meilleurs, car ils ne bougent jamais le coin de départ.",
+          "Ici, les lettres sont {F} et {V}. `F` amène {F} en {C}, et {V} en {G}. Résous donc {C} et {G}, et défais le premier mouvement à la fin.",
+        ],
+        notes: [
+          "`F` prépare : maintenant, les lettres sont {C} et {G}.",
+          "Le tour : `U2`.",
+          "La pêche : `R' D R`.",
+          "Défais le tour.",
+          "Défais la pêche.",
+          "`F'` défait le premier mouvement, et tout est résolu.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : prépare d'abord",
+        text: [
+          "Ici, un tour de `R`, `F` ou `D` te donne toujours une paire avec le haut. Regarde où il amène les deux lettres. À la fin, n'oublie pas de le défaire.",
+        ],
+      },
+      find: {
+        title: "Les mouvements pour deux lettres",
+        text: [
+          "Écris deux lettres, et tu obtiens leurs mouvements. Reviens ici quand tu résous un vrai cube et que tu ne trouves pas.",
+          "Quelques paires demandent deux ou trois mouvements pour préparer. Garde-les pour la fin, et résous-les à l'ancienne façon en attendant.",
+        ],
+      },
+    },
+  },
+  blindPairSolve: {
+    title: "Tous les coins, deux par deux",
+    steps: {
+      alone: {
+        title: "Quand il reste une lettre",
+        text: [
+          "Tu résous les coins mot par mot : deux lettres, un algorithme. Si leur nombre est impair, il reste une lettre à la fin. Résous celle-là à l'ancienne façon, avec l'échange.",
+          "Le cube en a même besoin. Avec un nombre impair, deux arêtes du haut sont échangées, et l'ancien échange les remet en place. Ici, les lettres sont {C}, {G} et {M}.",
+        ],
+        notes: [
+          "{C} et {G} ensemble, comme tu les connais.",
+          "{M} est seule, donc à l'ancienne façon : aller, échanger, revenir. Les deux arêtes sont bonnes aussi.",
+        ],
+      },
+      same: {
+        title: "Deux lettres du même coin",
+        text: [
+          "Parfois, les deux lettres d'un mot sont celles du même coin. Voici {C} et {J} : le coin est à sa place, mais mal tourné. Ce ne sont pas trois coins, donc il n'y a ni tour ni pêche.",
+          "Résous les deux lettres à l'ancienne façon, l'une après l'autre.",
+        ],
+        notes: [
+          "{C} à l'ancienne façon : aller, échanger, revenir.",
+          "{J} à l'ancienne façon, et le coin est bon.",
+        ],
+      },
+      short: {
+        title: "Un court : quatre lettres",
+        text: [
+          "Suis les coins à partir de {A}, retiens les lettres, et couvre le cube. Puis écris-les de mémoire, et regarde deux algorithmes les résoudre.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, les coins sont mélangés n'importe comment. Suis-les, retiens les lettres, et écris-les de mémoire. Puis regarde : comment chaque mot est-il résolu ?",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Regarde les quatre lettres, et trouve le tour et la pêche des deux mots avant de couvrir le cube. Puis fais-les de mémoire.",
+          "Si tu ne trouves pas une paire, résous ses lettres à l'ancienne façon. Les deux façons vont ensemble.",
+        ],
+      },
+    },
+  },
+  blindPairWhole: {
+    title: "Un 3x3 entier par paires",
+    steps: {
+      watch: {
+        title: "Tout ensemble",
+        text: [
+          "D'abord les arêtes avec `M2`, et la réparation si leur nombre est impair. Puis les coins, deux par deux. S'il reste une lettre, elle se résout à l'ancienne façon.",
+        ],
+        notes: [
+          "{J} : la seule lettre des arêtes.",
+          "La réparation, car un est un nombre impair.",
+          "{C} et {G} avec un seul algorithme.",
+          "Il reste {M}, à l'ancienne façon. Les deux dernières arêtes sont bonnes aussi.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Suis les coins à partir de {A}, puis les arêtes à partir de {U}. Écris les deux listes de mémoire. Puis regarde comme la partie des coins est courte maintenant.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les lettres, et couvre le cube. D'abord les arêtes, puis la réparation si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "N'attends pas de connaître toutes les paires. Résous les mots que tu connais à la nouvelle façon, et les autres à l'ancienne, lettre par lettre. Les deux vont ensemble dans une même résolution.",
+          "Pendant que tu retiens les coins, pense déjà au tour et à la pêche de chaque mot. Tes mains sauront alors quoi faire quand tes yeux seront fermés.",
+          "Ça n'a pas marché ? Si exactement trois coins sont faux, une paire est partie dans le mauvais sens. Si presque tout est mélangé, une partie n'a pas été défaite.",
+        ],
+      },
+      daily: {
+        title: "Cinq nouvelles paires à la fois",
+        text: [
+          "Il y a 378 paires. Apprends-les doucement, par leur première lettre. Dans l'onglet Pratiquer, il y a maintenant une nouvelle carte : Paires de lettres. Choisis-y une ou deux premières lettres, et commence.",
+          "Cinq paires au plus sont nouvelles à la fois. Les plus dures reviennent plus souvent, et la révision du jour te rappelle les autres avant que tu les oublies.",
+          "Tu n'es pas obligé d'apprendre ce que l'application montre. Si tu trouves pour une paire une autre façon qui te plaît plus, prends-la, et garde toujours la même.",
+        ],
+      },
+      next: {
+        title: "Et après ?",
+        text: [
+          "Très peu de cubeurs savent ce que tu sais maintenant. Donne-toi des mois pour les paires, pas des jours.",
+          "La même idée marche aussi pour les arêtes : un tour, une pêche, et défaire les deux. Si tu es curieux, cherche « 3-style edges ».",
         ],
       },
     },

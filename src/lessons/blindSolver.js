@@ -1,6 +1,6 @@
 // Solves the corners or the edges like somebody with a blindfold: one letter after the
 // other, always with the same algorithm (by Stefan Pochmann).
-import { makeCube } from "../logic/moves3x3.js";
+import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import {
   CORNER_SWAP,
   M2_REPAIR,
@@ -8,6 +8,7 @@ import {
   SWAP_RIGHT_CORNERS,
 } from "./algorithms.js";
 import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
+import { getPair, getPairMoves, hasPair } from "./blindPairs.js";
 import { HOLDS, findTurns, join } from "./solverTools.js";
 import { viewStickers } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
@@ -265,15 +266,72 @@ const solveM2 = (view, letters) => {
   return [...parts, { ...makeM2Repair(CORNER_SWAP), stage: "blindEdges" }];
 };
 
-const solveWholeM2 = (view, letters) => {
+const makePairPart = (letters, kind = "corners") => ({
+  stage: BLIND_WAYS[kind].stage,
+  lesson: "blindPairMeet",
+  note: { id: "letterPair", ...getPair(letters, kind) },
+  moves: getPairMoves(letters, kind),
+});
+
+// What comes after the edges, two letters at a time. A last one alone, and two letters of
+// the same corner, are solved one by one.
+const solveInPairs = (view, letters) => {
+  const parts = solveKind("corners", view, letters);
+  const twos = parts.flatMap((part, index) =>
+    index % 2 === 0 ? [parts.slice(index, index + 2)] : []
+  );
+  return twos.flatMap((two) => {
+    const both = two.map(({ note }) => note.letter).join("");
+    if (two.length === 1 || !hasPair(both)) {
+      const reason = two.length === 1 ? "alone" : "sameCorner";
+      return two.map((part) => ({ ...part, note: { ...part.note, reason } }));
+    }
+    return [makePairPart(both)];
+  });
+};
+
+// A cube for watching how two letters are solved.
+export const makePairCase = (letters, kind) => {
+  const part = makePairPart(letters, kind);
+  return {
+    setup: invertAlgorithm(part.moves),
+    solution: part.moves,
+    parts: [part],
+  };
+};
+
+const solveCornersAlone = (view, letters) =>
+  solveKind("corners", view, letters);
+
+const solveWholeM2 = (view, letters, solveCorners = solveCornersAlone) => {
   const parts =
     !letters && !isTurnedOver(view) && areEdgesRepaired(view)
       ? []
       : solveKind("m2", view, letters?.edges);
   if (isMiddleOdd(view, parts)) parts.push(makeM2Repair());
   const next = turnStickers(view, getMoves(parts));
-  return [...parts, ...solveKind("corners", next, letters?.corners)];
+  return [...parts, ...solveCorners(next, letters?.corners)];
 };
+
+// In the middle of an algorithm, the pieces are not where any letters lead. If the learner
+// is still on the way from the start, only the rest of that way is needed.
+const findRest = (view, startView, parts) => {
+  let current = startView;
+  for (const [index, part] of parts.entries()) {
+    const moves = part.moves.split(" ");
+    for (let made = 0; made < moves.length; made++) {
+      if (areSame(view, current)) {
+        const rest = { ...part, moves: moves.slice(made).join(" ") };
+        return [rest, ...parts.slice(index + 1)];
+      }
+      current = turnStickers(current, moves[made]);
+    }
+  }
+  return null;
+};
+
+const solveWholeInPairs = (view, letters) =>
+  solveWholeM2(view, letters, solveInPairs);
 
 const pickCorners = (view) =>
   Object.fromEntries(
@@ -315,4 +373,31 @@ export const solveBlindEdges = makeSolver((view, letters) =>
 export const solveBlindWhole = makeSolver(solveWhole);
 
 export const solveBlindM2 = makeSolver(solveM2, findM2Hold);
-export const solveBlindWholeM2 = makeSolver(solveWholeM2, findM2Hold);
+export const solveBlindWholeM2 = makeSolver(
+  (view, letters) => solveWholeM2(view, letters),
+  findM2Hold
+);
+
+const makePairSolver = (solve) => {
+  const solveFromHere = makeSolver(solve, findM2Hold);
+  return (cube, lastStage, letters, startCube) => {
+    const startView = !letters && startCube && viewStickers(startCube);
+    return (
+      (startView &&
+        findRest(viewStickers(cube), startView, solve(startView))) ||
+      solveFromHere(cube, lastStage, letters, startCube)
+    );
+  };
+};
+
+export const solveBlindWholePairs = makePairSolver(solveWholeInPairs);
+
+const solveOnlyCorners = makePairSolver(solveInPairs);
+
+// Only the corners, if nothing else counts or if the learner wrote their letters. For a
+// single pair, the rest of the cube has to stay right too.
+export const solveBlindPairs = (cube, lastStage, letters, startCube) => {
+  const isOnlyCorners = letters || lastStage === BLIND_WAYS.corners.stage;
+  const solve = isOnlyCorners ? solveOnlyCorners : solveBlindWholePairs;
+  return solve(cube, lastStage, letters, startCube);
+};

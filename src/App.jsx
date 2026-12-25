@@ -19,8 +19,9 @@ const SCREENS = [
     hasPlayer: true,
     hasLessons: true,
   })),
-  { id: "trainer", cubeSize: 3, hasPlayer: true, hasTrainer: true },
-  { id: "review", cubeSize: 3, hasPlayer: true, hasReview: true },
+  { id: "trainer", cubeSize: 3, hasPlayer: true, trainerSource: "chosen" },
+  { id: "review", cubeSize: 3, hasPlayer: true, trainerSource: "review" },
+  { id: "pairs", cubeSize: 3, hasPlayer: true, trainerSource: "pairs" },
   { id: "timer" },
   { id: "cube2", cubeSize: 2, hasPlayer: true },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
@@ -89,8 +90,7 @@ const Screens = () => {
       showSettings={Boolean(screen.isExample)}
       showLessons={Boolean(screen.hasLessons)}
       puzzle={screen.puzzle}
-      showTrainer={Boolean(screen.hasTrainer)}
-      showReview={Boolean(screen.hasReview)}
+      trainerSource={screen.trainerSource}
       ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
       backToMainMenu={closeScreen}
     />

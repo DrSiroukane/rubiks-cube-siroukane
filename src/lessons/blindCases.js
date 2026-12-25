@@ -111,6 +111,8 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   if (task === "remember") {
     return { setup: "", solution: "", letters: pickAnyLetters(used, count) };
   }
+  // Solved until the learner wants to see the moves for two letters.
+  if (task === "find") return { setup: "", solution: "" };
   if (isWhole(letterKind)) return makeWholeCase(kind, count);
   if (count) {
     const letters = pickLetters(kind, count, used);

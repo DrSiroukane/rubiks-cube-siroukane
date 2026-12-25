@@ -12,6 +12,7 @@ import { app, lessons as lessonTexts, ui } from "../lessons/words";
 import { LEVELS, STEPS, isExercise } from "../lessons/lessons";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import TimerCard from "../timer/TimerCard";
+import PairCard from "../trainer/PairCard";
 import TrainerCard from "../trainer/TrainerCard";
 import { chooseCubeSize } from "../trainer/trainerResults";
 import ShowAllButton from "./ShowAllButton";
@@ -67,6 +68,9 @@ const findNextExercise = (lastLevel, doneSteps) => {
   );
 };
 
+// Before that, nobody would know what the card with the pairs is about.
+const isAboutPairs = (key) => key.startsWith("blindPair");
+
 // Every exercise of the lessons, to go straight to one of them.
 const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   const { lastStep, doneSteps } = useSyncExternalStore(
@@ -80,6 +84,9 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <TrainerCard onStart={() => onOpenScreen("trainer")} />
+      {doneSteps.some(isAboutPairs) && (
+        <PairCard onStart={() => onOpenScreen("pairs")} />
+      )}
       <TimerCard
         onStart={() => onOpenScreen("timer")}
         onTrain={(cubeSize) => {

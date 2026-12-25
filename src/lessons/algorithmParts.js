@@ -1,6 +1,7 @@
 // Splits algorithms into parts that are easy to remember, the way cubers write them:
 // F (R U R' U') F'. Some have a name, and what is made several times is only shown
 // once, with the number of times.
+import { invertAlgorithm } from "../logic/moves3x3.js";
 import {
   CORNER_CYCLE,
   CORNER_SWAP,
@@ -138,9 +139,37 @@ const splitGroups = (groups, offset = 0) => {
   });
 };
 
+// Two parts that are made and then undone, one with one move and one with three. What
+// prepares them is undone at the end.
+const PAIR_LENGTH = 8;
+const MAX_BEFORE = 3;
+
+const splitPair = (notations) => {
+  const numBefore = (notations.length - PAIR_LENGTH) / 2;
+  if (!Number.isInteger(numBefore) || numBefore < 0 || numBefore > MAX_BEFORE) {
+    return null;
+  }
+  const before = notations.slice(0, numBefore);
+  const both = notations.slice(numBefore, numBefore + PAIR_LENGTH / 2);
+  const undo = (moves) => invertAlgorithm(moves.join(" "));
+  for (const length of [1, 3]) {
+    const parts = [both.slice(0, length), both.slice(length)];
+    const groups = [
+      ...before,
+      ...parts.map((part) => part.join(" ")),
+      ...parts.map(undo),
+      ...split(before.length > 0 ? undo(before) : ""),
+    ];
+    if (groups.join(" ") === notations.join(" ")) return splitGroups(groups);
+  }
+  return null;
+};
+
 // The parts of one algorithm: [{ start, notations, times, colour }]. A single move is
 // a part too.
 export const splitAlgorithm = (moves) => {
+  const pair = splitPair(split(moves));
+  if (pair) return pair;
   const known = getKnown().filter((each) => split(each.moves).length > 4);
   const items = splitWith(known, split(moves), 0, (found, start) =>
     splitGroups(found.parts, start)

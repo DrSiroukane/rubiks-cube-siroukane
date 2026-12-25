@@ -44,6 +44,7 @@ export const ui = {
     "Blindfolded: The surprises",
     "Blindfolded: The whole 3x3",
     "Blindfolded: Faster edges",
+    "Blindfolded: Two corners at once",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
@@ -396,6 +397,7 @@ export const app = {
     learnblind3: { title: "Learn" },
     trainer: { title: "Algorithm trainer" },
     review: { title: "Daily review" },
+    pairs: { title: "Pairs of letters" },
     own: {
       title: "My own cube",
       details: "Type in its colours, and see how to solve it step by step",
@@ -452,6 +454,18 @@ export const trainer = {
   tooManyMoves: (count, needed) =>
     `Solved in ${count} turns. The algorithm needs ${needed}, so try to remember it for next time.`,
   solvedAfterHelp: "Good. This case will come back soon.",
+
+  // Two letters at once, for solving blindfolded.
+  pairs: {
+    title: "Pairs of letters",
+    intro:
+      "Two corners with one algorithm, for solving blindfolded. Choose the first letters. At most five pairs are new at a time.",
+    firstLetters: "First letters",
+    learned: (count, total) => `${count} of ${total} pairs learned`,
+    start: "Train the pairs",
+    name: (one, other) => `${one} and ${other}`,
+    goal: "Read the two letters from A, and solve both at once.",
+  },
 
   goals: {
     fastYellowCross: "Make the yellow cross.",

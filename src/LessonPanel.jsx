@@ -6,6 +6,7 @@ import {
   StyledNote,
   StyledStages,
 } from "./LessonPanel.styles";
+import FindPair from "./blind/FindPair";
 import LetterMap from "./blind/LetterMap";
 import LetterTask from "./blind/LetterTask";
 import SwapButtons from "./blind/SwapButtons";
@@ -58,6 +59,7 @@ import {
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
 import { ALL_LETTERS, hasEdges, isWhole } from "./lessons/blindLetters";
+import { makePairCase } from "./lessons/blindSolver";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
@@ -424,6 +426,13 @@ const LessonPanel = ({ puzzle, onBack }) => {
     });
   };
 
+  const watchPair = (pair) =>
+    setView({
+      ...view,
+      currentCase: makePairCase(pair, letterKind),
+      isShowingMoves: true,
+    });
+
   // A random cube has no moves of its own, so solve it from where the user is.
   const showMoves = () =>
     setView({
@@ -459,8 +468,12 @@ const LessonPanel = ({ puzzle, onBack }) => {
 
   // A new one for each cube, also if it is mixed in the same way.
   const taskKey = `${hintKey} ${JSON.stringify(currentCase.letters)}`;
-  const TaskOfStep =
-    step.task === "blind" && isWhole(letterKind) ? WholeTask : LetterTask;
+  const isSearch = step.task === "find";
+  const TaskOfStep = isSearch
+    ? FindPair
+    : step.task === "blind" && isWhole(letterKind)
+      ? WholeTask
+      : LetterTask;
 
   return (
     <>
@@ -570,6 +583,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
               onDone={() => setTaskDoneView(view)}
               onTryAnother={tryAnother}
               onWatch={watchLetters}
+              onWatchPair={watchPair}
             />
           )}
           {isBeforeCover && (
@@ -683,7 +697,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
                   task={getTask()}
                 />
               )}
-              {isTask && (
+              {isTask && !isSearch && (
                 <PracticeStatus isDone={isTaskDone} task={getTask()} />
               )}
               {question && (
@@ -705,7 +719,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
               )}
               {isShowingMoves && (
                 <Button variant="outlined" onClick={tryMyself}>
-                  {ui.tryMyself}
+                  {isSearch ? ui.blind.otherPair : ui.tryMyself}
                 </Button>
               )}
               <Button
