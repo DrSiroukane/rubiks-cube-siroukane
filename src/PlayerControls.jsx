@@ -46,6 +46,7 @@ const PlayerControls = ({
   isYourTurn = false,
   isDemo = false,
   onUse,
+  children,
 }) => {
   const threeAppActions = useThreeAppActions();
   const isRunning = isPlaying || isDemo;
@@ -85,6 +86,7 @@ const PlayerControls = ({
         >
           <SkipNextIcon />
         </IconButton>
+        {children}
       </div>
       {!isYourTurn && (
         <SpeedButton

@@ -26,11 +26,16 @@ import { SignOfButton } from "../signs/Sign";
 import { SIGNS } from "../signs/shapes";
 import { playTurnSound } from "../turnSound";
 import {
-  chooseArrows,
   chooseDimColours,
   getWatching,
   subscribeToWatching,
 } from "../watching";
+import {
+  WIDE_LETTERS,
+  chooseWideLetters,
+  getWideLetters,
+  subscribeToWideLetters,
+} from "../wideLetters";
 import { StyledSettings, StyledSignSample } from "./Home.styles";
 
 const Choice = ({ title, options, names, value, onChange }) => (
@@ -67,9 +72,13 @@ const AppearanceButton = () => {
     subscribeToAppearance,
     getAppearance
   );
-  const { hasArrows, hasDimColours } = useSyncExternalStore(
+  const { hasDimColours } = useSyncExternalStore(
     subscribeToWatching,
     getWatching
+  );
+  const wideLetters = useSyncExternalStore(
+    subscribeToWideLetters,
+    getWideLetters
   );
   const words = app.settings;
 
@@ -156,11 +165,11 @@ const AppearanceButton = () => {
             }}
           />
           <Choice
-            title={words.light}
-            options={["arrows", "pieces"]}
-            names={words.lights}
-            value={hasArrows ? "arrows" : "pieces"}
-            onChange={(option) => chooseArrows(option === "arrows")}
+            title={words.wideLetters}
+            options={Object.keys(WIDE_LETTERS)}
+            names={WIDE_LETTERS}
+            value={wideLetters}
+            onChange={chooseWideLetters}
           />
           <Choice
             title={words.others}

@@ -66,14 +66,14 @@ export const ui = {
     wide: "Swipe on an outer layer to turn two.",
   },
   otherSide: "Look from the other side",
+  // The light bulb while the app makes the moves.
   focus: {
-    label: "Show the pieces and the next turn",
-    on: "The pieces of each step light up, and arrows show the next turn.",
-    off: "No lights and no arrows.",
-    // For those who do not want the arrows.
-    onlyPieces: {
-      label: "Show the pieces",
-      on: "The pieces of each step light up.",
+    title: "While the app turns the cube, show",
+    lights: {
+      all: "Pieces and arrows",
+      pieces: "Only the pieces",
+      arrows: "Only the arrows",
+      off: "Nothing",
     },
   },
   hint: {
@@ -163,6 +163,13 @@ export const ui = {
     yourMoves: (total) => `Your moves: ${total}`,
   },
   turnTheCube: "Turn the cube",
+  // They open and close like the keyboard of a phone.
+  turnKeys: {
+    show: "Show the keys that turn the cube",
+    hide: "Hide the keys",
+    wrong: (notation) =>
+      `The next move is ${notation}. To go another way, swipe on the cube.`,
+  },
   turn: (notation) => `Turn ${notation}`,
   layers: {
     U: "Top face",
@@ -257,8 +264,7 @@ export const app = {
     sound: "A soft click with each turn",
     signs: "Signs on the stickers",
     offOn: { off: "Off", on: "On" },
-    light: "While the app turns the cube, show",
-    lights: { arrows: "Pieces and arrows", pieces: "Only the pieces" },
+    wideLetters: "Turns of two layers are written as",
     others: "Stickers that do not matter yet",
     othersLooks: { grey: "Grey in the lessons", dim: "Always dim colours" },
     othersWhileSolving:
@@ -1774,7 +1780,7 @@ export const lessons = {
       wide: {
         title: "Turn two layers",
         text: [
-          "A small letter means: turn the face together with the middle layer behind it. `f` turns the two layers in front.",
+          "A small letter, or a w after a big one, means: turn the face together with the middle layer behind it. `f` turns the two layers in front.",
           "When you practise, you will find buttons for `r`, `f` and `M` too.",
         ],
         notes: ["`f` is `F` with two layers.", "`f'` turns them back."],
@@ -1809,7 +1815,7 @@ export const lessons = {
         title: "From memory: the big sandwich",
         text: [
           "Make the big sandwich without reading its moves, and the L becomes the yellow cross.",
-          "This helps: it is the sandwich that you know, but with thicker bread. The bread is the front face together with the middle layer behind it. Its button has a small letter.",
+          "This helps: it is the sandwich that you know, but with thicker bread. The bread is the front face together with the middle layer behind it. Its button is `f`.",
           MEMORY_HELP,
         ],
       },

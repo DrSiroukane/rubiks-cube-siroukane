@@ -15,6 +15,7 @@ import {
 } from "./lessons/algorithmParts";
 import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { ui } from "./lessons/words";
+import { writeMoves } from "./wideLetters";
 
 // Only the current part, as a beginner solution has too many moves to show.
 const getShown = (playerState, groups) => {
@@ -47,6 +48,7 @@ const MoveList = ({
   groups,
   names = [],
   isOneRow = false,
+  isTall = false,
   onUse,
 }) => {
   const { notations, currentIndex } = playerState;
@@ -81,12 +83,12 @@ const MoveList = ({
       key={index}
       type="button"
       ref={index === currentIndex ? currentMoveRef : null}
-      aria-label={ui.goToMove(index + 1, notations[index])}
+      aria-label={ui.goToMove(index + 1, writeMoves(notations[index]))}
       aria-current={index === currentIndex ? "step" : undefined}
       data-done={index < currentIndex}
       onClick={() => threeAppActions.seek(index)}
     >
-      {notations[index]}
+      {writeMoves(notations[index])}
     </StyledMove>
   );
 
@@ -158,7 +160,7 @@ const MoveList = ({
         <StyledMove
           type="button"
           data-name
-          title={ui.goToMove(lastStart + 1, notations[lastStart])}
+          title={ui.goToMove(lastStart + 1, writeMoves(notations[lastStart]))}
           onClick={() => threeAppActions.seek(lastStart)}
         >
           <bdi>{ui.algorithms[id]}</bdi>{" "}
@@ -191,6 +193,7 @@ const MoveList = ({
       dir="ltr"
       aria-label={ui.moves}
       data-one-row={isOneRow}
+      data-tall={isTall}
       data-in-parts={Boolean(items)}
       data-has-names={hasNames}
       onClickCapture={onUse}

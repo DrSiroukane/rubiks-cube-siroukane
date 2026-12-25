@@ -134,12 +134,6 @@ const findWatchedFocus = (cubeSize, playerState, step) => {
   return step ? findFocusOfStep(cubeSize, playerState, step) : null;
 };
 
-// Without them there are only arrows, so those stay even if the user does not want them.
-const hasPiecesToShow = (playerState, step) =>
-  step
-    ? canFocus(step)
-    : playerState.solutionParts.length > 0 && !isWayBack(playerState);
-
 // The first lessons are about the pieces themselves, and say which ones are grey.
 const isAboutPieces = (step) => step?.lesson.level === 0;
 
@@ -170,16 +164,16 @@ export const usePieceFocus = ({
   isTimed = false,
 }) => {
   const threeAppActions = useThreeAppActions();
-  const { hasFocus, hasArrows, hasDimColours } = useSyncExternalStore(
+  const { light, hasDimColours } = useSyncExternalStore(
     subscribeToWatching,
     getWatching
   );
-  const isOn = hasFocus && !isPlain;
+  const isLit = (kind) => !isPlain && ["all", kind].includes(light);
   const { shownCase } = playerState;
   // Until the new cube is shown, the player is still about the previous one.
   const watched =
     shownCase === view ? findWatchedFocus(cubeSize, playerState, step) : null;
-  const focus = hint ?? (isOn ? watched : null);
+  const focus = hint ?? (isLit("pieces") ? watched : null);
   const key = focus?.ids.join();
   const shownKey = focus?.shownIds.join();
   const usualSide =
@@ -189,8 +183,7 @@ export const usePieceFocus = ({
       : null);
   const side = isPlain ? startSide : usualSide;
 
-  const areArrowsOn =
-    isOn && (hasArrows || !hasPiecesToShow(playerState, step));
+  const areArrowsOn = isLit("arrows");
   useEffect(
     () => threeAppActions.setArrowsEnabled(areArrowsOn),
     [threeAppActions, areArrowsOn]

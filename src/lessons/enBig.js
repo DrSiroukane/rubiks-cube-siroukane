@@ -47,7 +47,7 @@ export const bigLessons = {
       wide: {
         title: "Turn two layers",
         text: [
-          "A small letter turns two layers together: `r` is the right two layers, and `u` the upper two. It is often written as `Rw` and `Uw`.",
+          "Some turns take two layers together: `r` is the right two layers, and `u` the upper two. They have two names, r or Rw, and u or Uw. Choose the one that you like in the settings.",
           "To swipe, touch an inner layer: it takes the outer one along. Touch an outer layer to turn only that one.",
         ],
         notes: [

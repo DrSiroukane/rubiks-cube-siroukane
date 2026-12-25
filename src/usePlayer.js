@@ -27,7 +27,7 @@ export const usePlayer = () => {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target.closest?.("select")) return;
+      if (e.target.closest?.("select, [role=menu]")) return;
       const layer = LAYERS_BY_KEY[e.key.toLowerCase()];
       if (layer) {
         const notation = `${layer}${e.shiftKey ? "'" : ""}`;

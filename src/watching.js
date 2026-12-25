@@ -7,27 +7,33 @@ export const SPEEDS = [
   { id: "fast", value: 150 },
 ];
 
+// What the light bulb shows.
+export const LIGHTS = ["all", "pieces", "arrows", "off"];
+
 // Slow enough to follow the pieces.
-// hasFocus: the light bulb. It shows the pieces, and also arrows with hasArrows.
 // hasDimColours: what does not matter yet is dim instead of grey, also in the lessons.
 const DEFAULT = {
   speed: "slow",
-  hasFocus: true,
-  hasArrows: true,
+  light: "all",
   hasDimColours: false,
 };
 
 const isSpeed = (speed) => SPEEDS.some(({ id }) => id === speed);
 
+// Before there was a choice of four, it was saved in two parts.
+const parseLight = ({ light, hasFocus, hasArrows }) => {
+  if (LIGHTS.includes(light)) return light;
+  if (hasFocus === false) return "off";
+  return hasArrows === false ? "pieces" : "all";
+};
+
 const { get, save, subscribe } = createSavedState(
   "rubiks-cube-watching",
   DEFAULT,
-  ({ speed, hasFocus, hasArrows, hasDimColours }) => ({
-    speed: isSpeed(speed) ? speed : DEFAULT.speed,
-    hasFocus: hasFocus !== false,
-    // These were not there for those who saved something before.
-    hasArrows: hasArrows !== false,
-    hasDimColours: hasDimColours === true,
+  (saved) => ({
+    speed: isSpeed(saved.speed) ? saved.speed : DEFAULT.speed,
+    light: parseLight(saved),
+    hasDimColours: saved.hasDimColours === true,
   })
 );
 
@@ -37,11 +43,9 @@ export const getWatchingSpeed = () =>
 export const saveWatchingSpeed = (value) =>
   save({ ...get(), speed: SPEEDS.find((speed) => speed.value === value).id });
 
-export const toggleFocus = () => save({ ...get(), hasFocus: !get().hasFocus });
-
 export const getWatching = get;
 
-export const chooseArrows = (hasArrows) => save({ ...get(), hasArrows });
+export const chooseLight = (light) => save({ ...get(), light });
 
 export const chooseDimColours = (hasDimColours) =>
   save({ ...get(), hasDimColours });

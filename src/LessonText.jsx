@@ -3,13 +3,16 @@ import { StyledPartOfText } from "./LessonPanel.styles";
 import { splitAlgorithm } from "./lessons/algorithmParts";
 import { markParagraphs, markWords } from "./lessons/markWords";
 import { marks } from "./lessons/words";
+import { writeMoves } from "./wideLetters";
 
 // Longer algorithms get brackets, to be easier to remember.
 const Moves = ({ children }) => {
   const parts = splitAlgorithm(children);
-  if (parts.every(({ notations }) => notations.length === 1)) return children;
+  if (parts.every(({ notations }) => notations.length === 1)) {
+    return writeMoves(children);
+  }
   return parts.map(({ start, notations, times, colour }, index) => {
-    const moves = notations.join(" ");
+    const moves = writeMoves(notations.join(" "));
     const isInBrackets = notations.length > 1 && parts.length > 1;
     return (
       <Fragment key={start}>

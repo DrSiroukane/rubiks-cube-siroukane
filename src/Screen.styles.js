@@ -300,6 +300,13 @@ export const StyledButtonRows = styled.div`
     flex-shrink: 0;
   }
 
+  /* So that the buttons of an exercise fit in one row on a small phone. */
+  ${NARROW} {
+    > :first-child {
+      column-gap: 0;
+    }
+  }
+
   > :last-child {
     ${AT_BOTTOM}
     flex-wrap: nowrap;

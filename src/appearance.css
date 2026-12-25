@@ -21,6 +21,11 @@
   --part-hammer: #f48fb1;
   --part-lift: #90caf9;
 
+  /* The keys that turn the cube, and what they lie in. */
+  --tray: #1a2636;
+  --key: #38506e;
+  --key-lip: #0a1019;
+
   /* Around the stickers of a picture. */
   --sticker-line: transparent;
 
@@ -75,6 +80,10 @@
   --part-left-hand: #00796b;
   --part-hammer: #c2185b;
   --part-lift: #1565c0;
+
+  --tray: #cbd7e6;
+  --key: #ffffff;
+  --key-lip: #92a5bf;
 
   --sticker-line: #6b7686;
 

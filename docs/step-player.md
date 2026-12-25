@@ -11,7 +11,7 @@ On every cube screen but the playground, **Scramble** mixes the cube and finds a
 
 The 2×2 has three of them: **Beginner** in about 85 moves, **Faster** in about 25, and **Computer**, which finds the shortest way and never needs more than 11. The 4×4 has **Beginner** in about 340, **Faster** in about 200 and **Computer** in about 60. The 5×5 has **Beginner** in about 430 and **Faster** in about 340. The browser remembers the method for each size of cube (`src/solveMethods.js`).
 
-You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you make another move, **Solve** finds a new solution from there.
+You can also turn the cube yourself. If you make the next move of the solution, it moves on. If you swipe another way, **Solve** finds a new solution from there.
 
 ## Swipe
 
@@ -25,11 +25,26 @@ On the 3×3, the button at the top chooses what a swipe turns, at any moment:
 | Open lock   | Any layer, also the middle                                 |
 | **Rw**      | Two layers together: a swipe that would do `R` does `Rw`   |
 
-With **Rw**, the turn buttons and the keyboard turn two layers too. The move list writes `Rw` as `r`, like the lessons. The keyboard and the **M** button always turn the middle. The browser remembers your choice. In the lessons and the trainer, the middle is locked by itself wherever it is not needed, which is everywhere before the last edges of Level 2.
+With **Rw**, the turn buttons and the keyboard turn two layers too. The keyboard and the **M** button always turn the middle. The browser remembers your choice. In the lessons and the trainer, the middle is locked by itself wherever it is not needed, which is everywhere before the last edges of Level 2.
 
 The 4×4 and the 5×5 have only the last two, as nobody can solve them with the faces alone. With the open lock, a swipe on the layer next to a face takes that face along: it does `r`, and not the inner layer alone. The middle layer of a 5×5 turns alone. The rules are in `src/turnModes.js`.
 
 In a lesson you can swipe when it is your turn. While you watch the moves, dragging only looks around.
+
+### `r` or `Rw`
+
+A turn of two layers has two names. The app writes `r`, and in the settings you can choose `Rw` instead, which is harder to mix up with `R`. That changes the moves, the keys and the texts of the lessons. The scrambles of the timer always have `Rw`, like in competitions. The app itself works with `r`, and `writeMoves` in `src/wideLetters.js` changes only what you read.
+
+## Keys that turn the cube
+
+The keys **U**, **U'**, **D**… open and close like the keyboard of a phone, with the button beside **Next move**:
+
+- On a cube that gets solved they start closed, and close again for each new solution. Next to its moves they are easily taken for those moves. If you open them, the key of the next move stands out, and pressing it goes on with the solution. For a half turn, press it twice. The other keys only say which move is next, as one wrong key would be the end of the solution. To go another way, swipe on the cube.
+- In the exercises and in the trainer they start open, as it is your turn. If you close them, the browser remembers that, and you have more room for the text.
+
+The two must not look alike. The moves of a solution are a flat line to read, and the keys are raised and lie in a tray of their own, below the play buttons.
+
+`src/turnKeys.js` knows when they are open, and `src/TurnButtons.jsx` draws them. You can always swipe instead.
 
 ## Controls
 
@@ -53,12 +68,9 @@ Each turn ends with a soft click, like a real cube. `src/turnSound.js` makes it,
 
 While the app makes the moves, the pieces that the current part is about get a bright rim. The centres and all the other pieces that matter keep a softer colour from the beginning to the end, as they show where the pieces belong. Everything else gets grey in the lessons and in the trainer. On a whole cube that gets solved it gets dim colours instead, as a real cube has nothing grey to compare with. Arrows on the cube show which layers turn next and in which direction, and an arrow with two heads is a half turn. They turn along with the layers. While playing, each move waits a little, so that you can see its arrow first.
 
-The light bulb at the top turns all this off and on, and the browser remembers it. It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only the arrows, as it is not about certain pieces.
+The light bulb at the top opens a menu to choose what you see of this: pieces and arrows, only the pieces, only the arrows, or nothing. The browser remembers it (`src/watching.js`). It works in the lessons, in the trainer after **Show me**, and for every solution. The one of the computer has only arrows, as it is not about certain pieces. So with “only the pieces” it shows nothing. In an exercise, the second tap on the light bulb still shows an arrow.
 
-The settings have two choices for this, which `src/watching.js` remembers:
-
-- **Only the pieces** leaves out the arrows while the app turns the cube. They stay where there are no pieces to light up, such as in the solution of the computer. In an exercise, the second tap on the light bulb still shows one.
-- **Always dim colours** uses the dim colours also in the lessons and in the trainer. Only Level 0 keeps its grey, as its texts are about it.
+**Always dim colours** in the settings uses the dim colours also in the lessons and in the trainer. Only Level 0 keeps its grey, as its texts are about it.
 
 In an exercise, the light bulb is a hint: it lights up the pieces to solve next, but does not say how. A second tap shows the arrow of the next move, until you turn. If you went another way, the arrow leads back or shows a shorter way from there. A third tap turns the hint off. When the pieces are in place, it goes on to the next ones. In the middle of an algorithm, or after a wrong turn, it stays with the same stage and leads back. The last corners can be twisted at any place on top, and it follows the way that you do it. The exercises of Level 1 start with the light on, so that beginners get used to what they have to look at. When they have solved an exercise once, its next cubes start without the light. In all other levels each new cube starts without it. An exercise that you solve with a hint counts. There is no hint while the clock of the trainer is running.
 

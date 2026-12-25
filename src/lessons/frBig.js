@@ -45,7 +45,7 @@ export const bigLessons = {
       wide: {
         title: "Tourner deux couches",
         text: [
-          "Une petite lettre tourne deux couches ensemble : `r`, ce sont les deux couches de droite, et `u` les deux du haut. On l'écrit souvent `Rw` et `Uw`.",
+          "Certains tours prennent deux couches ensemble : `r`, ce sont les deux couches de droite, et `u` les deux du haut. Ils ont deux noms, r ou Rw, et u ou Uw. Choisis celui que tu préfères dans les réglages.",
           "Avec le doigt, touche une couche intérieure : elle entraîne celle de l'extérieur. Touche une couche extérieure pour ne tourner que celle-là.",
         ],
         notes: [

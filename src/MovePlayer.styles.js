@@ -13,6 +13,15 @@ export const StyledMoveList = styled.ol`
   justify-content: center;
   gap: 0.25rem;
 
+  /* A line to read, which must not look like the keys that turn the cube. */
+  button:not([data-name]):not([aria-current]) {
+    background: none;
+  }
+  button[aria-current] {
+    border-radius: 1.5rem;
+    font-weight: 700;
+  }
+
   /* The brackets need some room too. */
   &[data-in-parts="true"] {
     align-items: flex-end;
@@ -31,6 +40,13 @@ export const StyledMoveList = styled.ol`
       min-height: 2.25rem;
       padding-inline: 0.35rem;
       white-space: nowrap;
+    }
+  }
+
+  /* Without the turn buttons there is room for one more row. */
+  @media (min-height: 601px) {
+    &[data-tall="true"] {
+      max-height: 8.75rem;
     }
   }
 
@@ -246,28 +262,48 @@ export const StyledMemory = styled.div`
   }
 `;
 
+// Like the keyboard of a phone: raised keys in a tray, which nothing else looks like.
 // One row of clockwise and counter-clockwise pairs, or two rows if it is narrow.
 export const StyledTurnButtons = styled.div`
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 2.25rem);
-  gap: 0.25rem;
+  gap: 0.375rem 0.25rem;
+  box-sizing: border-box;
   max-width: 100%;
+  padding: 0.375rem 0.375rem 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--tray);
 
   button {
     min-width: 0;
     padding: 0.25rem 0;
+    background: var(--key);
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 0 var(--key-lip);
+  }
+  button:active:enabled {
+    box-shadow: none;
+    transform: translateY(2px);
   }
 
   &[data-narrow="true"] {
     grid-template-rows: repeat(2, auto);
   }
+  /* The label of the method below it sticks out. */
+  &:not([data-narrow="true"]) {
+    margin-bottom: 0.5rem;
+  }
 
-  /* Leave room for the words about a solution on a small phone. */
-  @media (max-height: 680px) and (max-width: 950px) {
-    &[data-optional="true"] {
-      display: none;
-    }
+  /* Only one key goes on with a solution. */
+  &[data-has-next="true"] button {
+    opacity: 0.4;
+  }
+  &[data-has-next="true"] button[data-next="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    opacity: 1;
   }
 
   @media (max-width: 800px) {
@@ -276,7 +312,10 @@ export const StyledTurnButtons = styled.div`
 
   ${TOUCH} {
     grid-auto-columns: minmax(0, 3rem);
-    width: 100%;
+    /* Wider than what is around it, so that the keys are easy to hit. */
+    width: calc(100% + 1rem);
+    max-width: none;
+    margin-inline: -0.5rem;
     justify-content: center;
   }
 

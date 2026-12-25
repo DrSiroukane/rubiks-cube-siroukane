@@ -9,11 +9,13 @@ import {
 } from "./Screen.styles";
 import SolutionGuide from "./SolutionGuide";
 import TurnButtons from "./TurnButtons";
+import TurnKeysButton from "./TurnKeysButton";
 import { useThreeAppActions } from "./context";
 import { own, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
 import { METHODS, chooseSolveMethod } from "./solveMethods";
+import { useSolvingKeys } from "./turnKeys";
 import { usePlayer } from "./usePlayer";
 import { useFrontLabel } from "./useFrontLabel";
 import { useWakeLock } from "./useWakeLock";
@@ -49,6 +51,8 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
   const { cubeSize } = settings;
+  const { hasSolution, notations, currentIndex } = playerState;
+  const keys = useSolvingKeys(hasSolution);
   const realCube = useRealCube({ isOn: isOwnCube, cubeSize, playerState });
   usePieceFocus({
     cubeSize,
@@ -88,19 +92,25 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
         )}
       </StyledWords>
       <StyledControls>
-        <MoveList playerState={playerState} />
-        <TurnButtons
-          disabled={isSolving}
-          isOptional={playerState.hasSolution && playerState.canStepForward}
-          cubeSize={settings.cubeSize}
-          hasFastLayers={["fast", "full"].includes(settings.solveMethod)}
-          turnMode={settings.turnMode}
-        />
+        <MoveList playerState={playerState} isTall={!keys.isOpen} />
         <StyledRow>
           <PlayerControls
             playerState={playerState}
             animationSpeed={settings.animationSpeed}
-          />
+          >
+            <TurnKeysButton keys={keys} />
+          </PlayerControls>
+          {/* Away from the moves of the solution, to not take one for the other. */}
+          {keys.isOpen && (
+            <TurnButtons
+              disabled={isSolving}
+              cubeSize={settings.cubeSize}
+              hasFastLayers={["fast", "full"].includes(settings.solveMethod)}
+              isComputer={settings.solveMethod === "computer"}
+              turnMode={settings.turnMode}
+              nextMove={hasSolution ? notations[currentIndex] : undefined}
+            />
+          )}
           <StyledRow as="span" style={{ width: "auto", rowGap: "0.75rem" }}>
             {isOwnCube ? (
               <Button onClick={onChangeColours}>{own.changeColours}</Button>

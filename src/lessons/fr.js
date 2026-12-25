@@ -67,14 +67,14 @@ export const ui = {
     wide: "Glisse sur une couche extérieure pour en tourner deux.",
   },
   otherSide: "Regarder de l'autre côté",
+  // The light bulb while the app makes the moves.
   focus: {
-    label: "Montrer les pièces et le prochain mouvement",
-    on: "Les pièces de chaque étape s'éclairent, et des flèches montrent le prochain mouvement.",
-    off: "Plus de lumière ni de flèches.",
-    // For those who do not want the arrows.
-    onlyPieces: {
-      label: "Montrer les pièces",
-      on: "Les pièces de chaque étape s'éclairent.",
+    title: "Quand l'application tourne le cube, montrer",
+    lights: {
+      all: "Pièces et flèches",
+      pieces: "Pièces seulement",
+      arrows: "Flèches seulement",
+      off: "Rien",
     },
   },
   hint: {
@@ -161,6 +161,13 @@ export const ui = {
     yourMoves: (total) => `Tes mouvements : ${total}`,
   },
   turnTheCube: "Tourner le cube",
+  // They open and close like the keyboard of a phone.
+  turnKeys: {
+    show: "Afficher les touches qui tournent le cube",
+    hide: "Cacher les touches",
+    wrong: (notation) =>
+      `Le prochain mouvement est ${notation}. Pour faire autrement, glisse le doigt sur le cube.`,
+  },
   turn: (notation) => `Tourner ${notation}`,
   layers: {
     U: "Face du haut",
@@ -256,8 +263,7 @@ export const app = {
     sound: "Un petit clic à chaque mouvement",
     signs: "Signes sur les autocollants",
     offOn: { off: "Non", on: "Oui" },
-    light: "Quand l'application tourne le cube, montrer",
-    lights: { arrows: "Pièces et flèches", pieces: "Pièces seulement" },
+    wideLetters: "Un tour de deux couches s'écrit",
     others: "Autocollants qui ne comptent pas encore",
     othersLooks: {
       grey: "Gris dans les leçons",
@@ -1792,7 +1798,7 @@ export const lessons = {
       wide: {
         title: "Tourner deux couches",
         text: [
-          "Une petite lettre veut dire : tourne la face avec la tranche du milieu qui est derrière. `f` tourne les deux couches de devant.",
+          "Une petite lettre, ou un w après une grande, veut dire : tourne la face avec la tranche du milieu qui est derrière. `f` tourne les deux couches de devant.",
           "Dans les exercices, tu trouveras aussi des boutons pour `r`, `f` et `M`.",
         ],
         notes: ["`f`, c'est `F` avec deux couches.", "`f'` les ramène."],
@@ -1827,7 +1833,7 @@ export const lessons = {
         title: "De mémoire : le grand sandwich",
         text: [
           "Fais le grand sandwich sans lire ses mouvements, et le L devient la croix jaune.",
-          "Pour t'aider : c'est le sandwich que tu connais, mais avec du pain plus épais. Le pain est la face de devant avec la tranche du milieu qui est derrière. Son bouton a une petite lettre.",
+          "Pour t'aider : c'est le sandwich que tu connais, mais avec du pain plus épais. Le pain est la face de devant avec la tranche du milieu qui est derrière. Son bouton est `f`.",
           MEMORY_HELP,
         ],
       },

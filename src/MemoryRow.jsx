@@ -2,6 +2,7 @@ import { Typography } from "@mui/material";
 import { StyledMemory, StyledPart, StyledTimes } from "./MovePlayer.styles";
 import { getMemoryTask, recall } from "./lessons/memory";
 import { ui } from "./lessons/words";
+import { writeMoves } from "./wideLetters";
 
 // The places of the moves of an algorithm, which fill in as the learner makes them.
 // solution: all its moves. isInTitle: the title of the step already has its name.
@@ -20,7 +21,7 @@ const MemoryRow = ({ solution, playerState, isDone, isInTitle }) => {
           isFilled ? "filled" : isNext && isWrong ? "wrong" : isNext && "next"
         }
       >
-        {isFilled ? notation : isNext ? (isWrong ? "✗" : "?") : ""}
+        {isFilled ? writeMoves(notation) : isNext ? (isWrong ? "✗" : "?") : ""}
       </span>
     );
   };

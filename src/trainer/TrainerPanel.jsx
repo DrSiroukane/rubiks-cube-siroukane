@@ -15,6 +15,7 @@ import {
 import SolutionGuide from "../SolutionGuide";
 import TopBar from "../TopBar";
 import TurnButtons from "../TurnButtons";
+import TurnKeysButton from "../TurnKeysButton";
 import { TurnMode } from "../TurnMode";
 import { useThreeAppActions } from "../context";
 import { markPracticeDay } from "../home/practiceDays";
@@ -28,6 +29,7 @@ import { getProgress } from "../lessons/progress";
 import { countQuarterTurns } from "../lessons/solverTools";
 import { getStage, makeStickerFilter } from "../lessons/stages";
 import { usePieceFocus } from "../pieceFocus";
+import { usePracticeKeys } from "../turnKeys";
 import { usePlayer } from "../usePlayer";
 import { getWatchingSpeed } from "../watching";
 import ReviewDone from "./ReviewDone";
@@ -93,6 +95,7 @@ const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
 const CasePanel = ({ view, setView, isReview, onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
+  const keys = usePracticeKeys();
   const { due } = useReviews();
   const [clock, setClock] = useState({ time: 0 });
   const [result, setResult] = useState(null);
@@ -231,7 +234,7 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
             <SolutionGuide playerState={playerState} />
           )}
           <MoveList playerState={playerState} isOneRow={!isShowingMoves} />
-          {!isShowingMoves && !isDone && (
+          {!isShowingMoves && !isDone && keys.isOpen && (
             <TurnButtons
               isNarrow
               hasFastLayers
@@ -246,7 +249,11 @@ const CasePanel = ({ view, setView, isReview, onBack }) => {
                 animationSpeed={settings.animationSpeed}
                 onRestart={restart}
                 isYourTurn={!isShowingMoves}
-              />
+              >
+                {!isShowingMoves && (
+                  <TurnKeysButton keys={keys} disabled={isDone} />
+                )}
+              </PlayerControls>
               {!isShowingMoves && (
                 <Button size="small" disabled={isDone} onClick={showMoves}>
                   {ui.showMoves}

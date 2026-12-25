@@ -28,6 +28,7 @@ import {
 import SolutionGuide from "./SolutionGuide";
 import TopBar from "./TopBar";
 import TurnButtons from "./TurnButtons";
+import TurnKeysButton from "./TurnKeysButton";
 import { TurnMode } from "./TurnMode";
 import { useThreeAppActions } from "./context";
 import { markPracticeDay } from "./home/practiceDays";
@@ -74,11 +75,13 @@ import {
   makeStickerFilter,
 } from "./lessons/stages";
 import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
+import { usePracticeKeys } from "./turnKeys";
 import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
 import { useFrontLabel } from "./useFrontLabel";
 import { useWatched } from "./useWatched";
+import { writeMoves } from "./wideLetters";
 
 const STAGES_BY_LEVEL = {
   2: FAST_STAGES,
@@ -230,6 +233,7 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
 const LessonPanel = ({ onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
+  const keys = usePracticeKeys();
   const { doneSteps, aloneSteps } = useSyncExternalStore(
     subscribeToProgress,
     getProgress
@@ -510,10 +514,11 @@ const LessonPanel = ({ onBack }) => {
               {step.showCaseMoves && (
                 <StyledLessonText>
                   {ui.makeTheseMoves}{" "}
-                  <code dir="ltr">{currentCase.solution}</code>
+                  <code dir="ltr">{writeMoves(currentCase.solution)}</code>
                 </StyledLessonText>
               )}
               {isYourTurn &&
+                keys.isOpen &&
                 (settings.cubeSize > 3 ? (
                   <BigTurnButtons
                     isNarrow
@@ -539,7 +544,9 @@ const LessonPanel = ({ onBack }) => {
                   isYourTurn={isYourTurn}
                   isDemo={demo.isRunning}
                   onUse={demo.stop}
-                />
+                >
+                  {isYourTurn && <TurnKeysButton keys={keys} />}
+                </PlayerControls>
                 {isYourTurn && (
                   <div>
                     {/* With only one, "Restart" is enough until it is solved. */}

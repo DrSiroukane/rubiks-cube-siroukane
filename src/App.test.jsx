@@ -108,6 +108,8 @@ vi.mock("@mui/icons-material", async () => ({
   FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
   Fullscreen: (await import("@mui/icons-material/Fullscreen")).default,
   FullscreenExit: (await import("@mui/icons-material/FullscreenExit")).default,
+  Keyboard: (await import("@mui/icons-material/Keyboard")).default,
+  KeyboardHide: (await import("@mui/icons-material/KeyboardHide")).default,
   Lightbulb: (await import("@mui/icons-material/Lightbulb")).default,
   LightbulbOutlined: (await import("@mui/icons-material/LightbulbOutlined"))
     .default,
@@ -293,6 +295,19 @@ const swipe = async (x, y, dx, dy) => {
   fireEvent.pointerMove(document, { ...pointer, ...at });
   fireEvent.pointerUp(document, { ...pointer, ...at });
   await wait(300);
+};
+
+// They start closed on a cube that gets solved.
+const openKeys = () =>
+  fireEvent.click(screen.getByLabelText("Show the keys that turn the cube"));
+
+// What the light bulb shows while the app makes the moves.
+const chooseLight = async (name) => {
+  fireEvent.click(screen.getByLabelText("While the app turns the cube, show"));
+  fireEvent.click(screen.getByRole("menuitemradio", { name }));
+  await waitFor(() =>
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+  );
 };
 
 const waitForMenu = () =>
@@ -502,6 +517,7 @@ describe("move player", () => {
     const solved = getPieces();
     selectMethod("computer");
     expect(screen.getByText("Solve")).toBeDisabled();
+    openKeys();
     click("Turn R");
     fireEvent.keyDown(document, { key: "u" });
     fireEvent.keyDown(document, { key: "F", shiftKey: true });
@@ -530,8 +546,53 @@ describe("move player", () => {
     expect(screen.getByText(/^Solved in/)).toBeInTheDocument();
   }, 30_000);
 
+  it("opens the keys only for those who want them", async () => {
+    await scrambleCube();
+    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+    openKeys();
+    const keys = screen.getByLabelText("Turn the cube");
+    // The key of the next move stands out, and making that move goes on.
+    const getNextKey = () => keys.querySelector('[data-next="true"]');
+    const [first, second] = getNames();
+    expect(getNextKey().textContent).toBe(first.replace("2", ""));
+    // The others cannot spoil the solution by accident.
+    const count = getNames().length;
+    fireEvent.click(keys.querySelector('[data-next="false"]'));
+    expect(screen.getByText(/^The next move is/)).toHaveTextContent(first);
+    expect(getNames()).toHaveLength(count);
+    fireEvent.click(getNextKey());
+    if (first.endsWith("2")) fireEvent.click(getNextKey());
+    await wait(900);
+    expect(screen.getByText(/^Next move/)).toBeInTheDocument();
+    expect(getNextKey().textContent).toBe(second.replace("2", ""));
+
+    click("Hide the keys");
+    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+    // They close by themselves for a new solution.
+    openKeys();
+    fireEvent.click(screen.getByText("Scramble"));
+    await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
+    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+  }, 30_000);
+
+  it("writes a turn of two layers as r or as Rw", async () => {
+    openApp();
+    fireEvent.click(screen.getByLabelText("Settings"));
+    const choice = screen.getByLabelText("Turns of two layers are written as");
+    fireEvent.click(within(choice).getByText("Rw, Uw, Fw"));
+    cleanup();
+    await openScreen("4x4 cube", "?animationSpeed=100");
+    openKeys();
+    expect(screen.getByLabelText("Turn R").textContent).toBe("R");
+    expect(screen.queryByLabelText("Turn r")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Turn Rw'"));
+    await wait(300);
+    expect(getNames()).toEqual(["Rw'"]);
+  });
+
   it("notices when the user solves the cube", async () => {
     await openScreen("3x3 cube", "?animationSpeed=100");
+    openKeys();
     click("Turn R");
     click("Turn R'");
     await wait(500);
@@ -543,13 +604,14 @@ describe("move player", () => {
     const notations = getMoves().map((move) => move.textContent);
     const [layer, suffix] = notations[0];
     const isHalfTurn = suffix === "2";
+    openKeys();
     click(`Turn ${isHalfTurn ? layer : notations[0]}`);
     await wait(300);
     expect(getCurrentMove()).toBe(1);
     expect(getMoves()).toHaveLength(notations.length + (isHalfTurn ? 1 : 0));
 
     // The next move of a solution is never a rotation.
-    click("Turn y");
+    fireEvent.keyDown(document, { key: "y" });
     await wait(300);
     expect(getMoves()).toHaveLength(2);
     expect(screen.getByText("Solve")).toBeEnabled();
@@ -581,10 +643,9 @@ describe("move player", () => {
     // Also in the middle of a move, when some pieces are in another group.
     click("Next move");
     await wait(100);
-    click("Show the pieces and the next turn");
+    await chooseLight("Nothing");
     expect(getLitPieces()).toEqual([]);
-    expect(screen.getByText("No lights and no arrows.")).toBeInTheDocument();
-    click("Show the pieces and the next turn");
+    await chooseLight("Pieces and arrows");
     expect(getLitPieces().length).toBeGreaterThan(0);
 
     // A solution without words is not about certain pieces, but has arrows.
@@ -595,12 +656,13 @@ describe("move player", () => {
     expect(findArrows()).not.toEqual([]);
 
     // The user goes another way, so there is no next move.
-    click("Turn x");
+    fireEvent.keyDown(document, { key: "x" });
     expect(findArrows()).toEqual([]);
   }, 30_000);
 
   it("explains a faster solution and has its turns", async () => {
     await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=30");
+    openKeys();
     expect(screen.queryByLabelText("Turn r")).not.toBeInTheDocument();
     selectMethod("fast");
     fireEvent.click(screen.getByLabelText("Turn r"));
@@ -658,6 +720,7 @@ describe("move player", () => {
     await swipe(185, 210, 0, -50);
     expect(getNames()).toHaveLength(2);
     await swipe(255, 210, 0, -50);
+    openKeys();
     fireEvent.click(screen.getByLabelText("Turn u'"));
     fireEvent.keyDown(document.body, { key: "f" });
     await wait(800);
@@ -681,6 +744,7 @@ describe("move player", () => {
     expect(
       screen.getByRole("heading", { name: "1. White face" })
     ).toBeInTheDocument();
+    openKeys();
     expect(screen.queryByLabelText("Turn M")).not.toBeInTheDocument();
     selectMethod("computer");
     await wait(500);
@@ -711,6 +775,7 @@ describe("move player", () => {
     expect(
       screen.getByLabelText(/^What a swipe turns: Any layer/)
     ).toBeInTheDocument();
+    openKeys();
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(200);
     fireEvent.click(screen.getByText("Solve"));
@@ -727,6 +792,7 @@ describe("move player", () => {
 
   it("knows a faster way for a 4x4", async () => {
     await openScreen("4x4 cube", "?animationSpeed=100");
+    openKeys();
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "fast" },
     });
@@ -747,6 +813,7 @@ describe("move player", () => {
 
   it("solves a 4x4 like a computer", async () => {
     await openScreen("4x4 cube", "?animationSpeed=100");
+    openKeys();
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "computer" },
     });
@@ -773,6 +840,7 @@ describe("move player", () => {
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "fast" },
     });
+    openKeys();
     fireEvent.click(screen.getByLabelText("Turn r"));
     await wait(200);
     fireEvent.click(screen.getByText("Solve"));
@@ -1137,7 +1205,7 @@ describe("lessons", () => {
     fireEvent.click(screen.getByLabelText("Previous move"));
     await wait(300);
     expect(getLitPieces()).toHaveLength(2);
-    fireEvent.click(screen.getByLabelText("Show the pieces and the next turn"));
+    await chooseLight("Nothing");
     expect(getLitPieces()).toEqual([]);
     // It stays off.
     click("Next");
@@ -1222,10 +1290,9 @@ describe("lessons", () => {
     await wait(500);
     expect(getArrowDirections("z")).toEqual([up]);
 
-    const bulb = screen.getByLabelText("Show the pieces and the next turn");
-    fireEvent.click(bulb);
+    await chooseLight("Nothing");
     expect(findArrows()).toEqual([]);
-    fireEvent.click(bulb);
+    await chooseLight("Pieces and arrows");
     expect(findArrows()).not.toEqual([]);
 
     // Not when it is the turn of the learner.
@@ -2881,35 +2948,25 @@ describe("main menu", () => {
 
   it("can show the pieces without the arrows", async () => {
     await openScreen("3x3 cube", "?scrambleMoves=30&animationSpeed=300");
-    await goBack();
-    fireEvent.click(screen.getByLabelText("Settings"));
-    fireEvent.click(screen.getByRole("button", { name: "Only the pieces" }));
-    fireEvent.click(screen.getByLabelText("Close"));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    );
-
-    fireEvent.click(screen.getByText("3x3 cube"));
-    await wait(100);
+    await chooseLight("Only the pieces");
     fireEvent.click(screen.getByText("Scramble"));
     await screen.findByText("1. White cross", {}, { timeout: 15_000 });
     expect(getLitPieces().length).toBeGreaterThan(0);
     expect(findArrows()).toEqual([]);
     // On a whole cube nothing is grey, as on a real one.
     expect(getGreyPieces()).toEqual([]);
-    fireEvent.click(screen.getByLabelText("Show the pieces"));
+    await chooseLight("Only the arrows");
     expect(getLitPieces()).toEqual([]);
-    fireEvent.click(screen.getByLabelText("Show the pieces"));
-    expect(
-      screen.getByText("The pieces of each step light up.")
-    ).toBeInTheDocument();
+    expect(findArrows()).not.toEqual([]);
 
-    // This one has no pieces to show, so it would show nothing at all.
+    // This one has no pieces to show, but its arrows can go too.
     fireEvent.change(screen.getByLabelText("Method"), {
       target: { value: "computer" },
     });
     await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
     expect(findArrows()).not.toEqual([]);
+    await chooseLight("Only the pieces");
+    expect(findArrows()).toEqual([]);
   }, 40_000);
 
   it("changes the colours and the size of the text", async () => {
