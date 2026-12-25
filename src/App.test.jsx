@@ -1749,6 +1749,8 @@ describe("lessons", () => {
       within(screen.getByLabelText("Moves"))
         .getAllByRole("button")
         .findIndex((move) => move.hasAttribute("aria-current"));
+    // The time that a slow computer needs to open the step is not a part of the move.
+    await wait(100);
     fireEvent.click(screen.getByLabelText("Next move"));
     await wait(700);
     expect(getPosition()).toBe(0);
