@@ -1,28 +1,11 @@
-// Solves the half edges of a 4x4 with a blindfold: one letter after the other, like M2.
+// Solves the half edges or the centres of a 4x4 with a blindfold: one letter after the
+// other, like M2.
 import { big } from "./bigCube.js";
-import { solveKind } from "./blindSolver.js";
+import { BLIND_WAYS, isOdd, solveKind } from "./blindSolver.js";
 
 const { PLACES, invertAlgorithm, readColours, turnColours } = big;
 
-const CORNERS = PLACES.filter(({ piece }) => piece.length === 3);
-const CENTRES = PLACES.filter(({ piece }) => piece.length === 1);
-
-const SWAPPED = turnColours(PLACES.map(({ face }) => face).join(""), "2R2");
-
-// Whether the inner layer is turned over, as after an odd number of letters.
-const isInnerTurned = (colours) =>
-  CENTRES.every(({ index }) => colours[index] === SWAPPED[index]);
-
-const areCentresRight = (colours) =>
-  CENTRES.every(({ index, face }) => colours[index] === face);
-
-const solveLetters = (colours, letters) =>
-  solveKind("halves", { colours }, letters, isInnerTurned(colours) ? 1 : 0);
-
-// Between two letters, everything else is like at the start.
-const isBetweenLetters = (colours, startColours) =>
-  CORNERS.every(({ index }) => colours[index] === startColours[index]) &&
-  (areCentresRight(colours) || isInnerTurned(colours));
+const SOLVED = PLACES.map(({ face }) => face).join("");
 
 // A learner makes half a turn in two steps, and can stop between them.
 const splitHalfTurn = (move) =>
@@ -58,30 +41,53 @@ const findRest = (colours, startColours, parts) => {
   return rest;
 };
 
-// letters: what the learner wrote. startCube and movesMade: how the learner got here. After
-// a wrong turn, the letters do not fit any more, so the way back comes first.
-export const solveBlindHalves = (
-  cube,
-  _lastStage,
-  letters,
-  startCube,
-  movesMade = []
-) => {
-  const colours = readColours(cube);
-  if (letters || !startCube) return solveLetters(colours, letters);
-  const startColours = readColours(startCube);
-  const parts = solveLetters(startColours);
-  for (let numRight = movesMade.length; numRight >= 0; numRight--) {
-    const back = invertAlgorithm(movesMade.slice(numRight).join(" "));
-    const before = turnColours(colours, back);
-    const rest =
-      findRest(before, startColours, parts) ??
-      (isBetweenLetters(before, startColours) ? solveLetters(before) : null);
-    if (rest && !back) return rest;
-    if (rest?.length > 0) {
-      const { stage } = rest[0];
-      return [{ stage, note: { id: "goBack" }, moves: back }, ...rest];
+// numStickers: how many each of its pieces has.
+const makeBigSolver = (kind, numStickers) => {
+  const { stage, swap, last } = BLIND_WAYS[kind];
+  const others = PLACES.filter(({ piece }) => piece.length !== numStickers);
+
+  // Between two letters, everything else is like at the start. After an odd number of
+  // them, it is like after one swap.
+  const hasSameOthers = (colours, wanted) =>
+    others.every(({ index }) => colours[index] === wanted[index]);
+  const isSwapped = (colours, startColours) =>
+    hasSameOthers(colours, turnColours(startColours, swap));
+
+  const solveLetters = (colours, startColours, letters) => {
+    const numBefore = isSwapped(colours, startColours) ? 1 : 0;
+    const parts = solveKind(kind, { colours }, letters, numBefore);
+    const isLastNeeded = last && isOdd(parts) !== (numBefore === 1);
+    return isLastNeeded
+      ? [
+          ...parts,
+          { stage, note: { id: "lastTurn", pieces: ["U"] }, moves: last },
+        ]
+      : parts;
+  };
+
+  // letters: what the learner wrote. startCube and movesMade: how the learner got here.
+  // After a wrong turn, the letters do not fit any more, so the way back comes first.
+  return (cube, _lastStage, letters, startCube, movesMade = []) => {
+    const colours = readColours(cube);
+    if (letters || !startCube) return solveLetters(colours, SOLVED, letters);
+    const startColours = readColours(startCube);
+    const parts = solveLetters(startColours, SOLVED);
+    for (let numRight = movesMade.length; numRight >= 0; numRight--) {
+      const back = invertAlgorithm(movesMade.slice(numRight).join(" "));
+      const before = turnColours(colours, back);
+      const isBetweenLetters =
+        hasSameOthers(before, startColours) || isSwapped(before, startColours);
+      const rest =
+        findRest(before, startColours, parts) ??
+        (isBetweenLetters ? solveLetters(before, SOLVED) : null);
+      if (rest && !back) return rest;
+      if (rest?.length > 0) {
+        return [{ stage, note: { id: "goBack" }, moves: back }, ...rest];
+      }
     }
-  }
-  return solveLetters(colours);
+    return solveLetters(colours, SOLVED);
+  };
 };
+
+export const solveBlindHalves = makeBigSolver("halves", 2);
+export const solveBlindCentres = makeBigSolver("centres", 1);

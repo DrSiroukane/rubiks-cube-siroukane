@@ -2421,7 +2421,7 @@ describe("blindfolded course", () => {
           .getByRole("heading", { name: "4x4 blindfolded" })
           .closest(".MuiCard-root")
       );
-    expect(getSection().getByText("Show all 5 lessons")).toBeInTheDocument();
+    expect(getSection().getByText("Show all 10 lessons")).toBeInTheDocument();
     expect(getSection().getByText(/up to M2/)).toBeInTheDocument();
     // 3-style is not needed for it.
     act(() =>
@@ -2466,6 +2466,44 @@ describe("blindfolded course", () => {
       await waitFor(() => expect(isTicked("blindHalfSolve/turns")).toBe(true), {
         timeout: TURNING_TIME,
       });
+    },
+    2 * TURNING_TIME
+  );
+
+  it("follows the centres of a 4x4 by their colours", async () => {
+    const letters = await openStep("blindCentreFollow", 6);
+    // The corners keep their colours, and the edges are grey.
+    expect(getGreyPieces()).toHaveLength(24);
+    click("Write the letters");
+    expect(screen.queryByLabelText("Write A")).not.toBeInTheDocument();
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!.* centres/);
+    expect(isTicked("blindCentreFollow/write")).toBe(true);
+    click("Watch the centres get solved");
+    await wait(100);
+    expect(getLitPieces()).toHaveLength(2);
+  });
+
+  it(
+    "turns the inner layers for the centres",
+    async () => {
+      const letters = await openStep("blindCentreSolve", 3);
+      click("Cover the cube");
+      await wait(100);
+      // Only the keys that these letters need.
+      expect(screen.getAllByLabelText(/^Turn 2[UDRF]'?$/)).toHaveLength(8);
+      expect(screen.queryByLabelText("Turn R")).not.toBeInTheDocument();
+      for (const move of getMovesOfLetters(letters, "centres").split(" ")) {
+        const isHalfTurn = move.endsWith("2");
+        const key = isHalfTurn ? move.slice(0, -1) : move;
+        for (let i = 0; i < (isHalfTurn ? 2 : 1); i++) {
+          fireEvent.click(screen.getByLabelText(`Turn ${key}`));
+        }
+      }
+      await waitFor(
+        () => expect(isTicked("blindCentreSolve/turns")).toBe(true),
+        { timeout: TURNING_TIME }
+      );
     },
     2 * TURNING_TIME
   );

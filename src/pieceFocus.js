@@ -7,8 +7,8 @@ import { useThreeAppActions } from "./context";
 import {
   areInPlace,
   findGroupFocus,
-  findHalvesAt,
   findPartFocus,
+  findPartsAt,
   findShown,
   getDrawnPieces,
 } from "./lessons/focus";
@@ -62,7 +62,9 @@ const findFocusOfGroups = (cubeSize, cube, groups, step) => {
   const findFocus = () => {
     if (!canFocus(step)) return groups.map(() => []);
     if (step.places) {
-      return Array(groups.length).fill(findHalvesAt(drawn[0], step.places));
+      const { letterKind } = step.lesson;
+      const ids = findPartsAt(drawn[0], letterKind, step.places);
+      return Array(groups.length).fill(ids);
     }
     return findGroupFocus(groups, drawn, step.focus ?? step.shown);
   };

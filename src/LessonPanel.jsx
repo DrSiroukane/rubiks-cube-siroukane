@@ -44,6 +44,7 @@ import {
   BLIND_LEVELS,
   PUZZLE_LEVELS,
   getCubeSize,
+  getMovesOfSize,
   getPuzzleSteps,
   getStageLayers,
   isExercise,
@@ -59,7 +60,12 @@ import {
   findLookPositions,
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
-import { ALL_LETTERS, hasEdges, isWhole } from "./lessons/blindLetters";
+import {
+  ALL_LETTERS,
+  hasEdges,
+  isWhole,
+  writeOnCentres,
+} from "./lessons/blindLetters";
 import { makePairCase } from "./lessons/blindSolver";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
@@ -108,13 +114,17 @@ const STAGES_BY_LEVEL = {
 const LEVEL_WITH_HINTS = 1;
 
 // { A: "A", ... } for the letters of a step, which are a text or "all".
-const getLettersOfStep = ({ letters = "" }) =>
-  Object.fromEntries(
+const getLettersOfStep = ({ letters = "", lesson }, { setup }) => {
+  const shown = Object.fromEntries(
     (letters === "all" ? ALL_LETTERS : [...letters]).map((letter) => [
       letter,
       letter,
     ])
   );
+  if (lesson.letterKind !== "centres") return shown;
+  const { makeCube } = getMovesOfSize(getCubeSize(lesson));
+  return writeOnCentres(shown, makeCube(setup), makeCube(""));
+};
 
 // What the panel is about. Beginners start an exercise with the light on, to get used
 // to what they have to look at. When they have solved it once, they try without it.
@@ -234,11 +244,14 @@ const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
 
 // The turns that lead to the swap spot, and those of the swap.
 const BLIND_EDGE_LAYERS = "UDLRFBldMy";
-const HALF_LAYERS = [..."UDLRFB", "2R", "2L"];
+const INNER_LAYERS = {
+  halves: [..."UDLRFB", "2R", "2L"],
+  centres: ["U", "D", "2U", "2D", "2R", "2F"],
+};
 
 // Without them, there are the usual ones.
 const findBlindLayers = (lesson) => {
-  if (turnsInnerLayers(lesson)) return HALF_LAYERS;
+  if (turnsInnerLayers(lesson)) return INNER_LAYERS[lesson.letterKind];
   return hasEdges(lesson.letterKind) ? BLIND_EDGE_LAYERS : undefined;
 };
 
@@ -328,7 +341,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
       canSwipe: isYourTurn && !step.hasCover,
       canTap: Boolean(question),
       clock: getClockOfStep(step, question),
-      letters: getLettersOfStep(step),
+      letters: getLettersOfStep(step, currentCase),
       letterKind,
     });
   }, [

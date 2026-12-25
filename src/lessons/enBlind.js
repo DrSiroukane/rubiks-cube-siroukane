@@ -108,6 +108,33 @@ export const blindUi = {
     watch: "Watch the half edges get solved",
   },
 
+  // What is different for the centres of a 4x4.
+  centres: {
+    mapText:
+      "The four centre pieces of a side have the letters of its four corners. Each side starts at its top left and goes round like a clock. Yellow is on top and green is in front.",
+    first: (place) =>
+      `Look at the colour at {${place}}. On which side does it belong? Write the letter of a place there that has another colour.`,
+    next: (place) =>
+      `Right. Now look at the colour at {${place}}. Write a letter of that side where this colour is still missing.`,
+    notThere: (place) =>
+      `Not there. The colour at {${place}} tells you the side. On that side, choose a place that has another colour.`,
+    readAgain:
+      "Not that one. Look at the colour of the piece that lights up. It belongs on that side, at a place that has another colour.",
+    newLoop:
+      "The start is yellow, but other places are still wrong. Write the letter of any wrong place, first one on top.",
+    alreadyRight:
+      "Not that one. Choose a place that has a wrong colour, but not yellow.",
+    allRight: "All right! With these letters, the centres get solved.",
+    solved: "You did it! With your letters, the centres get solved.",
+    wrongLetter: (number, wrong, right) =>
+      `Letter ${number} is not right. You wrote {${wrong}}, but that piece could go to {${right}}, for example.`,
+    wrongLoop: (number) =>
+      `Letter ${number} is not right. The start was yellow there, so the letter of a wrong place had to come next, but not of one with yellow.`,
+    tooMany: (number) =>
+      `The centres were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the centres get solved",
+  },
+
   // What is different for the corners of a 3x3, which also has edges.
   corners: {
     allRight: "All right! With these letters, the corners get solved.",
@@ -144,7 +171,11 @@ const REASONS = {
   sameEdge: "Both letters belong to the same edge, so they go with M2.",
 };
 
-const PIECES = { corners: "corner", halves: "half edge" };
+const PIECES = {
+  corners: "corner",
+  halves: "half edge",
+  centres: "centre piece",
+};
 
 export const blindExplanations = {
   oddLetters: ({ count }) =>
@@ -166,6 +197,13 @@ export const blindExplanations = {
     moved
       ? `{${letter}} is the second letter of a word, so the inner layer is turned over. Make the moves of {${moved}}.`
       : `{${letter}} is in the right inner layer, so it has moves of its own.`,
+  // And for the two centre pieces next to the start.
+  topLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} is the second letter of a word, so the top is turned half around. Make the moves of {${moved}}.`
+      : `{${letter}} is on top next to the start, so it has moves of its own.`,
+  lastTurn: () =>
+    "The number of letters was odd, so the top is still turned half around. One more `U2` brings it back.",
   turnedMiddle: () =>
     "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
   lostTurn: () =>
@@ -238,6 +276,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `Right! It belongs at {${letter}}.`,
     wrong:
       "Not there. The colour of the sticker is the side, and the other colour is the edge. Going round that side like a clock, it is the second half of the edge.",
+  },
+  centreLetter: {
+    ask: ({ letter }) =>
+      `Tap the centre piece {${letter}}. If you cannot see it, drag the cube.`,
+    right: ({ letter }) => `Right! That is {${letter}}.`,
+    wrong:
+      "Not that one. Now you see which letter it is. The four centre pieces of a side start at the top left and go round like a clock.",
+  },
+  centreBelongs: {
+    ask: () =>
+      "A centre piece lights up. Tap a place where it can go: on the side of its colour, where another colour is now.",
+    right: () => "Right! That place still needs this colour.",
+    wrong:
+      "Not there. The corners show you which side has this colour. A place that already has it needs nothing more.",
   },
 });
 
@@ -2178,6 +2230,303 @@ export const blindLessons = {
           "Mix your cube, and solve the six centres with your eyes open, as you know it. Hold it with yellow on top and green in front until the end.",
           "Follow the half edges from {U}, and count the letters. Then close your eyes, and solve letter by letter. For `2R2`, make `r2 R2`: half a turn of the two right layers, and then of the right side alone.",
           "With an even number of letters, every half edge is right at the end. After an odd number, two half edges and four centre pieces are still wrong. That is no mistake: they need a repair, which belongs to a whole 4x4.",
+          "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
+        ],
+      },
+    },
+  },
+  blindCentreMeet: {
+    title: "Letters for the centres",
+    steps: {
+      plan: {
+        title: "The last new pieces",
+        text: [
+          "A 4x4 has four centre pieces on every side. They are the last new pieces that you need for a whole 4x4 without looking.",
+          "This level is only about them. The edges are grey, and the corners are solved. So the corners show you the colour of each side: yellow on top, green in front.",
+          "Centre pieces are the easiest ones. The four pieces of a side look the same, so it does not matter which of them goes where.",
+        ],
+      },
+      one: {
+        title: "The letters of the corners again",
+        text: [
+          "Look straight at a side. Its four centre pieces have the same letters as its four corners: they begin at the top left and go round like a clock.",
+          "So on top there are {A}, {B}, {C} and {D}, and in front {I}, {J}, {K} and {L}.",
+        ],
+      },
+      quiz: {
+        title: "Can you find the letter?",
+        text: [
+          "The letters are hidden. Tap the centre piece with the letter. Drag the cube to see the other sides.",
+        ],
+      },
+    },
+  },
+  blindCentreFollow: {
+    title: "Follow the centres",
+    steps: {
+      chain: {
+        title: "The start is A",
+        text: [
+          "{A} is on top, at the back on the left. The sticker there is red, so it belongs on the left side. There, only {E} is not red yet. That is your first letter.",
+          "At {E} there is a green one. In front, only {J} is not green. At {J} there is an orange one, and on the right only {O} is wrong. At {O} there is a blue one, and at the back only {S} is wrong.",
+          "At {S} you find a yellow one. It belongs on top, where the start is, and nothing else is wrong. So you stop. The letters are {E}, {J}, {O}, {S}.",
+        ],
+      },
+      choose: {
+        title: "You may choose",
+        text: [
+          "The sticker at {A} is red again. But now two places on the left are not red: {E} and {G}. Take the one that you like. Both ways lead to the end.",
+          "Only one thing counts: never go to a place that already has its own colour. Here {F} and {H} are red, so they are done.",
+        ],
+      },
+      yellow: {
+        title: "When the start is yellow",
+        text: [
+          "Here the sticker at {A} is yellow, so it is at home already. But not everything is right yet. Then begin at any wrong place, first at one on top: {C} is green. So the letters are {C} and then {J}.",
+          "At {J} there is a yellow one. The whole top is right now, but on the left {E} is still orange. So write {E}. The orange one belongs at {O}, and the red one there goes back to {E}. So you write {C}, {J}, {E}, {O}, {E}.",
+          "Never begin at a place with a yellow sticker. You would only exchange yellow with yellow.",
+        ],
+      },
+      quiz: {
+        title: "Where can it go?",
+        text: [
+          "The colour of the sticker tells you the side. Look there for a place that has another colour. If there are several, all of them are right.",
+        ],
+      },
+      guided: {
+        title: "Write them yourself",
+        text: [
+          "A centre piece lights up. Look at its colour, and write a letter of that side where this colour is still missing. Then the light goes to that place.",
+          "Only {A} is missing on the keys, as it is the start.",
+        ],
+      },
+      write: {
+        title: "Practise: two loops",
+        text: [
+          "Now only the colours help you. Here the start is yellow too early. Then begin again at any wrong place, first on top.",
+        ],
+      },
+    },
+  },
+  blindCentreSwap: {
+    title: "The swap is U2",
+    steps: {
+      layers: {
+        title: "More inner layers",
+        text: [
+          "You know `2R` and `2L` from the half edges. Here you need the inner layer next to the top, to the bottom and to the front: `2U`, `2D` and `2F`. Each of them turns like the side next to it.",
+          "On a real cube, turn two layers together, and then the outer one back. So `2U` is `u U'`.",
+        ],
+        notes: [
+          "`2U`: the inner layer below the top, like `U`.",
+          "`2U'` takes it back.",
+          "`2D`: the inner layer above the bottom, like `D`.",
+          "`2D'` takes it back.",
+          "`2F`: the inner layer behind the front, like `F`.",
+          "`2F'` takes it back.",
+        ],
+      },
+      move: {
+        title: "Half a turn of the top",
+        text: [
+          "The swap is as easy as it can be: `U2`. It exchanges {A} with {C}, on top in front on the right. So {C} is the swap spot.",
+          "The whole top goes along, and {B} and {D} change places too. The next `U2` brings that back. After an odd number of letters, make one more `U2` at the very end.",
+        ],
+        notes: [
+          "`U2`: {A} and {C} have changed places. The top is turned half around now, as you see at the corners.",
+        ],
+      },
+      first: {
+        title: "Three turns bring it up: E, I, M",
+        text: [
+          "This is {E}, the first letter of the left side. The swap spot goes down, takes the piece, and comes up again. Then comes `U2`, and everything goes back.",
+          "The first letters of the sides all do it with `2R` and `2R'`. Only the turn in the middle is different: `2U` for {E}, `2U2` for {I} in front, `2U'` for {M} on the right.",
+        ],
+        notes: [
+          "`2R`: the swap spot goes to the back, into the upper inner layer.",
+          "`2U`: this layer brings the piece of {E} there.",
+          "`2R'`: the swap spot comes up again, with the piece of {E} in it.",
+          "`U2` is the swap.",
+          "`2R 2U' 2R'` takes everything back.",
+          "Only one letter, so one more `U2` at the end.",
+        ],
+      },
+      third: {
+        title: "The same below: G, O, S",
+        text: [
+          "The third letters are in the lower inner layer. So the swap spot goes down to the front with `2R'`, and the lower layer brings the piece: `2D` for {G}, `2D'` for {O}, `2D2` for {S}. This is {G}.",
+        ],
+        notes: [
+          "`2R' 2D 2R`: the swap spot goes down, takes the piece of {G}, and comes up.",
+          "`U2` is the swap.",
+          "`2R' 2D' 2R` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      easy: {
+        title: "Practise: six letters",
+        text: [
+          "Look at {A}. Its colour is the side. Find the wrong place there, bring it up, make `U2`, and go back.",
+          "Every cube here has one letter, so end with one more `U2`.",
+        ],
+      },
+      second: {
+        title: "By way of the left: J, N, R",
+        text: [
+          "For the second letters, the swap spot goes to the left side with `2F'`. The upper layer brings the piece: `2U` for {J}, `2U2` for {N}, `2U'` for {R}. This is {J}.",
+        ],
+        notes: [
+          "`2F' 2U 2F`: the swap spot goes to the left, takes the piece of {J}, and comes up.",
+          "`U2` is the swap.",
+          "`2F' 2U' 2F` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      fourth: {
+        title: "By way of the right: H, L, T",
+        text: [
+          "For the fourth letters, the swap spot goes to the right side with `2F`. The lower layer brings the piece: `2D` for {L}, `2D2` for {H}, `2D'` for {T}. This is {L}.",
+          "You do not have to learn a list. Look at the piece and ask: which turn takes the swap spot to its layer, and which turn brings the piece there?",
+        ],
+        notes: [
+          "`2F 2D 2F'`: the swap spot goes to the right, takes the piece of {L}, and comes up.",
+          "`U2` is the swap.",
+          "`2F 2D' 2F'` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      practice: {
+        title: "Practise: twelve letters",
+        text: [
+          "Now {J}, {N}, {R}, {H}, {L} and {T} come too, and more often than the others.",
+        ],
+      },
+    },
+  },
+  blindCentreRest: {
+    title: "The other letters",
+    steps: {
+      doors: {
+        title: "Already in the way: Q, F, K, P",
+        text: [
+          "These four are exactly where the swap spot arrives. So there is one more turn: first the piece steps aside, then the swap spot goes there, the piece comes back into it, and both go up. This is {Q}.",
+          "{Q} is `2U 2R 2U' 2R'`, {F} is `2U 2F' 2U' 2F`, {K} is `2D 2R' 2D' 2R`, and {P} is `2D 2F 2D' 2F'`. It is always the same rhythm: aside, down, back, up.",
+        ],
+        notes: [
+          "`2U`: the piece of {Q} steps aside.",
+          "`2R`: the swap spot goes to the back.",
+          "`2U'`: the piece comes back, into the swap spot.",
+          "`2R'`: both come up.",
+          "`U2` is the swap.",
+          "`2R 2U 2R' 2U'` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      doorPractice: {
+        title: "Practise: aside, down, back, up",
+        text: ["Only {Q}, {F}, {K} and {P}."],
+      },
+      below: {
+        title: "The bottom: V, U, W, X",
+        text: [
+          "{V} is right below the swap spot. `2R2 D' 2R2 D 2R2` brings it up without touching the other yellow pieces.",
+          "The others turn to the place of {V} first: `D` for {U}, `D'` for {W}, `D2` for {X}. Then make the same moves, and at the very end turn the bottom back.",
+        ],
+        notes: [
+          "`2R2 D' 2R2 D 2R2` brings the piece of {V} to the swap spot.",
+          "`U2` is the swap.",
+          "`2R2 D' 2R2 D 2R2` takes everything back. They are the same moves again.",
+          "One more `U2` at the end.",
+        ],
+      },
+      belowPractice: {
+        title: "Practise: the bottom",
+        text: [
+          "Only {V}, {U}, {W} and {X}. The piece of the start is white here. Which turn of the bottom brings the wrong place to {V}?",
+        ],
+      },
+      top: {
+        title: "The last two: B and D",
+        text: [
+          "{B} and {D} are on top, next to the start, so they have moves of their own. You only need them when the start is yellow and one of these two places is wrong. This is {B}, and then {J}.",
+          "Learn {B} in pieces: in with `2F'`, then `U`, three turns, `U'`, the same three turns backwards, out with `2F`, and `U2`. For {D}, begin with `2R`: `2R U' 2F 2U 2F' U 2F 2U' 2F' 2R' U2`.",
+        ],
+        notes: [
+          "`2F'`: the beginning.",
+          "`U`: the top turns once.",
+          "`2R' 2U' 2R`: three turns.",
+          "`U'`: the top turns back.",
+          "`2R' 2U 2R`: the three turns backwards.",
+          "`2F` undoes the beginning.",
+          "`U2`, and {B} is right.",
+          "The next letter is {J}: `2F' 2U 2F`.",
+          "`U2` is the swap.",
+          "`2F' 2U' 2F` takes everything back. With two letters, the top is right at the end.",
+        ],
+      },
+      topPractice: {
+        title: "Practise: B or D first",
+        text: [
+          "The start is yellow. Look which place on top is wrong: {B} on the right at the back, or {D} on the left in front? After that comes one more letter that you know.",
+        ],
+      },
+      trade: {
+        title: "B and D trade",
+        text: [
+          "After one letter, the top is turned half around. So if {B} is the second letter of a word, make the moves of {D}. If {D} is the second letter, make the moves of {B}.",
+          "It is the same rule as with {I} and {S} of the half edges. Here the letters are {E}, {B}, {J}.",
+        ],
+        notes: [
+          "{E} is the first letter, as always.",
+          "{B} is the second letter. So these are the moves of {D}: `2R`.",
+          "`U'`: the top turns once.",
+          "`2F 2U 2F'`: three turns.",
+          "`U`: the top turns back.",
+          "`2F 2U' 2F'`: the three turns backwards.",
+          "`2R'` undoes the beginning.",
+          "`U2`, and {B} is right.",
+          "{J} is the third letter, as always.",
+          "Three letters are an odd number, so one more `U2`.",
+        ],
+      },
+      practice: {
+        title: "Practise: the other letters",
+        text: [
+          "One, two or three letters. Follow them first, before you turn anything. Is the second one {B} or {D}? Then trade. Is the number odd? Then end with `U2`.",
+        ],
+      },
+    },
+  },
+  blindCentreSolve: {
+    title: "All the centres",
+    steps: {
+      short: {
+        title: "A short one: six letters",
+        text: [
+          "Follow the letters from {A}, make a word from every two of them, and cover the cube. Then write them from memory.",
+          "You may have more than one good way. The app accepts all of them.",
+        ],
+      },
+      full: {
+        title: "All 24 centre pieces",
+        text: [
+          "Now all the centres are mixed. Expect about 18 letters. Take your walk with you, with four letters at each place.",
+          "Before you begin, look for places that already have the right colour. They need no letter.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember your letters, cover the cube, and make the moves for each letter yourself. Tap a key twice for half a turn.",
+          "Count along. Is {B} or {D} the second letter of a word? Then trade. After an odd number, make one more `U2` at the end.",
+        ],
+      },
+      real: {
+        title: "With a real 4x4",
+        text: [
+          "A 4x4 has no fixed centres, so a corner tells you how to hold it. Mix your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. Now yellow belongs on top and green in front.",
+          "Follow the centres from {A}, and count the letters. Then close your eyes, and solve letter by letter. For an inner layer, turn two layers, and then the outer one back.",
+          "At the end every side has one colour in the middle. The edges and corners are still mixed. They do not matter here.",
           "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
         ],
       },

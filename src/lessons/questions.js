@@ -19,10 +19,11 @@
 // - letterKind: whether these letters are those of the corners or of the edges.
 // - words: the words to use, if they are not under the id of the question.
 import { DAISY } from "./algorithms.js";
-import { LETTER_SETS, describeHalf, findLetter } from "./blindLetters.js";
+import { LETTER_SETS, describePart, findLetter } from "./blindLetters.js";
 import { getHour, getSideOfHour } from "./clock.js";
 import {
   CENTRES,
+  CENTRES_AND_CORNERS,
   CENTRES_AND_EDGES,
   WHITE_EDGES,
   YELLOW_EDGES,
@@ -104,6 +105,9 @@ const makePlaceQuestion = (letterKind, isAsked) => ({
   },
 });
 
+const isPartAt = (part, kind, letter) =>
+  part?.kind === kind && part.at === letter;
+
 // The same for the half edges of a 4x4. Both halves of an edge have the same place, so
 // here it is the letter of the place that counts.
 const makeHalfQuestion = (side) => ({
@@ -111,8 +115,17 @@ const makeHalfQuestion = (side) => ({
   letterKind: "halves",
   stickers: LETTER_SETS.halves.getLettersOfSide(side),
   shown: CENTRES_AND_EDGES,
-  isAnswer: ({ half, face }, { sticker }) =>
-    half?.at === sticker && half.side === face,
+  isAnswer: ({ part, face }, { sticker }) =>
+    isPartAt(part, "halves", sticker) && part.side === face,
+});
+
+// Its centre pieces have only one sticker, and there can be several right places.
+const makeCentreQuestion = (side) => ({
+  words: "centreLetter",
+  letterKind: "centres",
+  stickers: LETTER_SETS.centres.getLettersOfSide(side),
+  shown: CENTRES_AND_CORNERS,
+  isAnswer: ({ part }, { sticker }) => isPartAt(part, "centres", sticker),
 });
 
 const FLIPPED_PETAL = `${DAISY} R' F'`;
@@ -243,27 +256,48 @@ export const QUESTIONS = {
     mixedStage: "blindHalfSolve",
     shown: CENTRES_AND_EDGES,
     // Its letter is in front or on the right, where it can be seen best.
-    canAsk: ({ half }) =>
-      half && half.at !== half.own && /[FR]/.test(half.side),
-    pickSticker: ({ half }) => half.own,
-    isAnswer: ({ half }, { sticker }) => half?.at === sticker,
+    canAsk: ({ part }) =>
+      part?.kind === "halves" && part.at !== part.own && /[FR]/.test(part.side),
+    pickSticker: ({ part }) => part.own,
+    isAnswer: ({ part }, { sticker }) => isPartAt(part, "halves", sticker),
+  },
+  centreOnTop: makeCentreQuestion("U"),
+  centreInFront: makeCentreQuestion("F"),
+  centreRight: makeCentreQuestion("R"),
+  centreLeft: makeCentreQuestion("L"),
+  centreBack: makeCentreQuestion("B"),
+  centreBelow: makeCentreQuestion("D"),
+  centreBelongs: {
+    letterKind: "centres",
+    mixedStage: "blindCentreSolve",
+    shown: CENTRES_AND_CORNERS,
+    canAsk: ({ part }) =>
+      part?.kind === "centres" &&
+      part.side !== part.own &&
+      /[FR]/.test(part.side),
+    // The place itself is what changes, so it is the one that is tapped.
+    isAnswer: ({ part }, { part: asked }) =>
+      part?.kind === "centres" &&
+      part.side === asked.own &&
+      part.own !== asked.own,
   },
 };
 
 // With all the pieces of a 3x3, every edge is only one.
 const NUM_PIECES_3X3 = 26;
 
-// Where each piece of a cube is, and what is on it. A half edge also has letters.
+// Where each piece of a cube is, and what is on it. The half edges and the centres of a big
+// cube also have letters.
 export const viewPlaces = (cube) =>
   cube.map((piece) => {
     const faces = getStickerFaces(piece);
-    const half = cube.length > NUM_PIECES_3X3 && describeHalf(piece);
+    const part = cube.length > NUM_PIECES_3X3 && describePart(piece);
     return {
       id: piece.id,
       name: getPieceName(piece),
       place: sortLetters(Object.values(faces)),
       faces,
-      ...(half && { half }),
+      ...(part && { part }),
     };
   });
 
@@ -276,8 +310,8 @@ export const isAnswer = ({ id, asked, ...question }, tapped) =>
 export const findAnswers = (question, places) =>
   places.filter((piece) => {
     if (question.sticker) {
-      return piece.half
-        ? piece.half.at === question.sticker
+      return piece.part
+        ? isPartAt(piece.part, question.letterKind, question.sticker)
         : piece.place === findSticker(question).place;
     }
     return question.letter

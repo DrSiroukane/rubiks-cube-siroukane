@@ -48,6 +48,7 @@ export const ui = {
     "À l'aveugle : deux coins à la fois",
     "À l'aveugle : deux arêtes à la fois",
     "À l'aveugle : les demi-arêtes d'un 4x4",
+    "À l'aveugle : les centres d'un 4x4",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -209,6 +210,9 @@ export const ui = {
     b: "Les deux couches de derrière",
     "2R": "La deuxième couche en partant de la droite",
     "2L": "La deuxième couche en partant de la gauche",
+    "2U": "La deuxième couche en partant du haut",
+    "2D": "La deuxième couche en partant du bas",
+    "2F": "La deuxième couche en partant du devant",
   },
   clockwise: (layer) => `${layer}, sens des aiguilles d'une montre`,
   counterClockwise: (layer) =>

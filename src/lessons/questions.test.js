@@ -61,9 +61,12 @@ describe("questions", () => {
         expect(answers.length).toBeGreaterThan(0);
         expect(answers.length).toBeLessThan(places.length / 2 + 1);
         if (question.asked) {
-          expect(answers).toHaveLength(1);
+          // A centre piece can go to several places of its side.
+          const isCentre = question.asked.part?.kind === "centres";
+          expect(answers.length).toBeLessThanOrEqual(isCentre ? 4 : 1);
           // It would be odd if the lit piece were the answer.
-          expect(answers[0].id).not.toBe(question.asked.id);
+          const answerIds = answers.map(({ id }) => id);
+          expect(answerIds).not.toContain(question.asked.id);
           expect(shown).toContain(question.asked.name);
         }
       }

@@ -144,6 +144,49 @@ export const BLIND_WAYS = {
     },
     partners: { I: "S", S: "I" },
   },
+  // Half a turn of the top exchanges two centre pieces of a 4x4, and the whole top goes
+  // along. The swap spot goes to the layer of a letter, takes its piece, and comes back.
+  centres: {
+    stage: "blindCentreSolve",
+    swap: "U2",
+    turns: {
+      C: "",
+      E: "2R 2U 2R'",
+      F: "2U 2F' 2U' 2F",
+      G: "2R' 2D 2R",
+      H: "2F 2D2 2F'",
+      I: "2R 2U2 2R'",
+      J: "2F' 2U 2F",
+      K: "2D 2R' 2D' 2R",
+      L: "2F 2D 2F'",
+      M: "2R 2U' 2R'",
+      N: "2F' 2U2 2F",
+      O: "2R' 2D' 2R",
+      P: "2D 2F 2D' 2F'",
+      Q: "2U 2R 2U' 2R'",
+      R: "2F' 2U' 2F",
+      S: "2R' 2D2 2R",
+      T: "2F 2D' 2F'",
+      U: "D 2R2 D' 2R2 D 2R2",
+      V: "2R2 D' 2R2 D 2R2",
+      W: "D' 2R2 D' 2R2 D 2R2",
+      X: "D2 2R2 D' 2R2 D 2R2",
+    },
+    ownMoves: {
+      B: ["2F'", "U", "2R' 2U' 2R", "U'", "2R' 2U 2R", "2F", "U2"],
+      D: ["2R", "U'", "2F 2U 2F'", "U", "2F 2U' 2F'", "2R'", "U2"],
+    },
+    partners: { B: "D", D: "B" },
+    // After an odd number of letters, the top has to be turned back.
+    last: "U2",
+  },
+};
+
+// Why some letters have moves of their own.
+const OWN_NOTES = {
+  m2: "middleLetter",
+  halves: "innerLetter",
+  centres: "topLetter",
 };
 
 // The letter whose moves are needed. numBefore: how many letters came before this one.
@@ -163,8 +206,13 @@ export const getLetterGroups = (letter, kind = "corners", numBefore = 0) => {
 export const getLetterMoves = (letter, kind, numBefore) =>
   getLetterGroups(letter, kind, numBefore).join(" ");
 
-export const getMovesOfLetters = (letters, kind) =>
-  letters.map((letter, index) => getLetterMoves(letter, kind, index)).join(" ");
+export const isOdd = (letters) => letters.length % 2 === 1;
+
+export const getMovesOfLetters = (letters, kind = "corners") =>
+  join(
+    ...letters.map((letter, index) => getLetterMoves(letter, kind, index)),
+    isOdd(letters) && BLIND_WAYS[kind].last
+  );
 
 const ALL_HOLDS = ["", "x", "x'", "x2", "z", "z'"].flatMap((first) =>
   HOLDS.map((hold) => join(first, hold))
@@ -194,7 +242,7 @@ const describeLetter = (letter, kind, numBefore) => {
   const moved = findMoved(letter, kind, numBefore);
   if (ownMoves?.[moved]) {
     return {
-      id: kind === "halves" ? "innerLetter" : "middleLetter",
+      id: OWN_NOTES[kind],
       moved: moved === letter ? null : moved,
     };
   }
@@ -233,8 +281,6 @@ export const solveKind = (
       };
     });
 };
-
-export const isOdd = (letters) => letters.length % 2 === 1;
 
 // After an odd number of letters for the edges. The corners have an odd number too.
 const makeRepair = (count) => ({

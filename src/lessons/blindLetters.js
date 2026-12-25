@@ -4,6 +4,7 @@
 //
 // The cube is always held with yellow on top and green in front. The names of the places
 // are those of the faces: "UBL" is on top, at the back, on the left.
+import { findNearCorner, readCentres } from "./centrePieces.js";
 import { findLetterSide, readHalves } from "./halfEdges.js";
 import { getStickerFaces, sortLetters, viewStickers } from "./stages.js";
 
@@ -19,7 +20,15 @@ export const ALL_LETTERS = Array.from({ length: 24 }, (_, index) =>
 // leads from one sticker to another on all of them.
 // start: every piece passes through this place on its way.
 // readView: for the pieces of a big cube, where several of them have the same colours.
-const makeLetters = ({ sides, pieces, start, readView }) => {
+// hasOnlyColours: the pieces of a side look the same, so what is at a place is only a colour.
+// Then there can be several places to go to.
+const makeLetters = ({
+  sides,
+  pieces,
+  start,
+  readView,
+  hasOnlyColours = false,
+}) => {
   // { A: { face: "U", place: "UBL" }, ... }
   const LETTERS = Object.fromEntries(
     Object.entries(sides).flatMap(([face, places], side) =>
@@ -75,22 +84,36 @@ const makeLetters = ({ sides, pieces, start, readView }) => {
     return next;
   };
 
+  // What belongs at the place of a letter.
+  const getOwn = (letter) => (hasOnlyColours ? LETTERS[letter].face : letter);
+
+  const SOLVED = Object.fromEntries(
+    ALL_LETTERS.map((letter) => [letter, getOwn(letter)])
+  );
+
+  const isRight = (state, letter) => state[letter] === getOwn(letter);
+
   const isAllRight = (state) =>
-    ALL_LETTERS.every((letter) => state[letter] === letter);
+    ALL_LETTERS.every((letter) => isRight(state, letter));
+
+  const isNewLoop = (state) =>
+    hasOnlyColours ? isRight(state, start) : isOfStart(state[start]);
 
   // The letters that can come next. While another piece is at the start, that is only
-  // the one where it belongs. With the start piece itself, it is any letter of a piece
-  // that is still wrong.
+  // the one where it belongs, or any wrong place of its colour. With the start piece itself,
+  // it is any letter of a piece that is still wrong. But a colour is not exchanged with itself.
   const findNextLetters = (state) => {
     if (isAllRight(state)) return [];
-    const letter = state[start];
-    if (!isOfStart(letter)) return [letter];
-    return ALL_LETTERS.filter(
-      (other) => !isOfStart(other) && state[other] !== other
+    const wrong = ALL_LETTERS.filter(
+      (letter) => !isOfStart(letter) && !isRight(state, letter)
     );
+    if (hasOnlyColours) {
+      return isNewLoop(state)
+        ? wrong.filter((letter) => state[letter] !== state[start])
+        : wrong.filter((letter) => getOwn(letter) === state[start]);
+    }
+    return isNewLoop(state) ? wrong : [state[start]];
   };
-
-  const isNewLoop = (state) => isOfStart(state[start]);
 
   // Follows the pieces from one to the next, until all of them are right.
   const findLetters = (state) => {
@@ -125,6 +148,7 @@ const makeLetters = ({ sides, pieces, start, readView }) => {
   return {
     LETTERS,
     START_LETTER: start,
+    SOLVED,
     numStickers,
     getLettersOfSide,
     getPieceLetters,
@@ -155,16 +179,18 @@ const EDGES = {
   ],
 };
 
+const CORNER_SIDES = {
+  U: ["UBL", "URB", "UFR", "ULF"],
+  L: ["UBL", "ULF", "DLF", "DBL"],
+  F: ["ULF", "UFR", "DFR", "DLF"],
+  R: ["UFR", "URB", "DRB", "DFR"],
+  B: ["URB", "UBL", "DBL", "DRB"],
+  D: ["DLF", "DFR", "DRB", "DBL"],
+};
+
 export const LETTER_SETS = {
   corners: makeLetters({
-    sides: {
-      U: ["UBL", "URB", "UFR", "ULF"],
-      L: ["UBL", "ULF", "DLF", "DBL"],
-      F: ["ULF", "UFR", "DFR", "DLF"],
-      R: ["UFR", "URB", "DRB", "DFR"],
-      B: ["URB", "UBL", "DBL", "DRB"],
-      D: ["DLF", "DFR", "DRB", "DBL"],
-    },
+    sides: CORNER_SIDES,
     pieces: ["AER", "BQN", "CMJ", "DIF", "GLU", "HXS", "KPV", "OTW"],
     start: "A",
   }),
@@ -177,6 +203,14 @@ export const LETTER_SETS = {
     pieces: ALL_LETTERS,
     start: "U",
     readView: readHalves,
+  }),
+  // Its centre pieces have the letters of the corners next to them.
+  centres: makeLetters({
+    sides: CORNER_SIDES,
+    pieces: ALL_LETTERS,
+    start: "A",
+    readView: readCentres,
+    hasOnlyColours: true,
   }),
 };
 
@@ -201,7 +235,7 @@ const LETTERS_BY_STICKER = Object.fromEntries(
   )
 );
 
-// The letter of a sticker, by its place and its face. Centres have none.
+// The letter of a sticker, by its place and its face. The centres of a 3x3 have none.
 export function findLetter(place, face) {
   return LETTERS_BY_STICKER[sortLetters(place) + face];
 }
@@ -216,7 +250,8 @@ const findLettersOnSides = (letterKind, position, faces) => {
   if (sides.length !== (isHalf ? 2 : LETTER_SETS[letterKind].numStickers)) {
     return {};
   }
-  const place = sides.join("");
+  const place =
+    letterKind === "centres" ? findNearCorner(position) : sides.join("");
   return Object.fromEntries(
     (isHalf ? [findLetterSide(position, sides)] : sides).map((side) => [
       side,
@@ -229,14 +264,35 @@ const findLettersOnSides = (letterKind, position, faces) => {
 export const findLettersOfPiece = (letterKind, { x, y, z, faces }) =>
   findLettersOnSides(letterKind, [x, y, z], faces);
 
-// A half edge has the letter of its place and its own letter, which belongs to the sticker
-// on that side: { at: "J", own: "T", side: "F" }.
-export const describeHalf = (piece) => {
-  const faces = getStickerFaces(piece);
-  const [[side, at] = []] = Object.entries(
-    findLettersOnSides("halves", [piece.x, piece.y, piece.z], faces)
+// Nobody can tell the centre pieces of one colour apart. So there the letters are not those
+// of the pieces, but of the places where they are on this cube. They go along with the turns.
+export const writeOnCentres = (letters, cube, solvedCube) => {
+  const findOwn = ({ id }) =>
+    describePart(solvedCube.find((piece) => piece.id === id)).at;
+  return Object.fromEntries(
+    cube.flatMap((piece) => {
+      const { kind, at } = describePart(piece) ?? {};
+      return kind === "centres" && letters[at]
+        ? [[findOwn(piece), letters[at]]]
+        : [];
+    })
   );
-  if (!side) return null;
+};
+
+const KINDS_OF_PARTS = { 1: "centres", 2: "halves" };
+
+// A half edge of a 4x4 has the letter of its place and its own letter, which belongs to the
+// sticker on that side: { kind: "halves", at: "J", own: "T", side: "F" }. What a centre piece
+// has of its own is only its colour. A corner gives null.
+export const describePart = (piece) => {
+  const faces = getStickerFaces(piece);
+  const name = Object.keys(faces).join("");
+  const kind = KINDS_OF_PARTS[name.length];
+  if (!kind) return null;
+  const [[side, at]] = Object.entries(
+    findLettersOnSides(kind, [piece.x, piece.y, piece.z], faces)
+  );
   const colour = Object.keys(faces).find((key) => faces[key] === side);
-  return { at, side, own: findLetter(Object.keys(faces).join(""), colour) };
+  const own = kind === "centres" ? colour : findLetter(name, colour);
+  return { kind, at, side, own };
 };

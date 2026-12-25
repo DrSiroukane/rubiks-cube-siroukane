@@ -4,7 +4,7 @@ import { solveBlindHalves } from "./blindBigSolver.js";
 import {
   ALL_LETTERS,
   LETTER_SETS,
-  describeHalf,
+  describePart,
   findLettersOfPiece,
 } from "./blindLetters.js";
 import {
@@ -22,6 +22,7 @@ const { PLACES, invertAlgorithm, makeCube, readColours, turnColours } = big;
 const USED = ALL_LETTERS.filter((letter) => letter !== "U");
 const SOLVED = readColours(makeCube(""));
 
+const isHalf = (piece) => describePart(piece)?.kind === "halves";
 const read = (algorithm) => halves.readLetters(makeCube(algorithm));
 const getMoves = (parts) => parts.map(({ moves }) => moves).join(" ");
 const findStep = (key) => STEPS.find((step) => step.key === key);
@@ -36,10 +37,10 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
 describe("the letters of the half edges", () => {
   it("are 24, one for each of them", () => {
-    const pieces = makeCube("").filter(describeHalf);
+    const pieces = makeCube("").filter(isHalf);
     expect(pieces).toHaveLength(24);
     const letters = pieces.map((piece) => {
-      const { at, own, side } = describeHalf(piece);
+      const { at, own, side } = describePart(piece);
       expect(at).toBe(own);
       expect(findLettersOfPiece("halves", piece)).toEqual({ [side]: at });
       expect(halves.LETTERS[at].face).toBe(side);
@@ -51,7 +52,9 @@ describe("the letters of the half edges", () => {
 
   it("are on the second half, as the lessons say", () => {
     const findPlace = (letter) =>
-      makeCube("").find((piece) => describeHalf(piece)?.at === letter);
+      makeCube("").find(
+        (piece) => isHalf(piece) && describePart(piece).at === letter
+      );
     // On top at the back: A on the right, and Q on the left.
     expect(findPlace("A").x).toBeGreaterThan(0);
     expect(findPlace("Q").x).toBeLessThan(0);
@@ -66,7 +69,7 @@ describe("the letters of the half edges", () => {
   it("stay on the side of their place, wherever a half edge goes", () => {
     const cube = makeCube("R 2U F' 2R2 D 2L B2 2F U'");
     const state = halves.readLetters(cube);
-    const seen = cube.map(describeHalf).filter(Boolean);
+    const seen = cube.filter(isHalf).map(describePart);
     expect(seen).toHaveLength(24);
     for (const { at, own } of seen) expect(state[at]).toBe(own);
     expect(Object.values(state).sort()).toEqual(ALL_LETTERS);

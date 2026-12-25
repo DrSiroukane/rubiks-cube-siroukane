@@ -1,7 +1,7 @@
 // Finds the pieces that a part of a solution is about, so that they can stand out
 // on the cube. It compares the cube before and after the part, so it works for
 // every method and every size.
-import { LETTER_SETS, describeHalf } from "./blindLetters.js";
+import { LETTER_SETS, describePart } from "./blindLetters.js";
 import { turnStickers } from "./stickerMoves.js";
 import {
   YELLOW_CORNERS,
@@ -145,19 +145,23 @@ const getNames = ({ id, piece, pieces, joined }) => {
   return pieces ?? joined?.map((edge) => edge.piece) ?? (piece ? [piece] : []);
 };
 
-// The half edges at the places of these letters.
-export const findHalvesAt = (cube, letters) =>
+// The half edges or the centre pieces of a 4x4 at the places of these letters.
+export const findPartsAt = (cube, letterKind, letters) =>
   cube
-    .filter((piece) => letters.includes(describeHalf(piece)?.at))
+    .filter((piece) => {
+      const part = describePart(piece);
+      return part?.kind === letterKind && letters.includes(part.at);
+    })
     .map(({ id }) => id);
 
 // Gives the ids of the pieces for a part of a solver: { stage, note, moves }. The
 // cubes are before and after its moves.
 export const findPartFocus = ({ stage, note, moves }, cube, endCube) => {
-  // Two other halves go along with every swap, and they come back with the next one.
-  if (note.kind === "halves") {
-    const { START_LETTER } = LETTER_SETS.halves;
-    return findHalvesAt(cube, [START_LETTER, note.moved ?? note.letter]);
+  // Other pieces go along with every swap, and they come back with the next one.
+  if (["halves", "centres"].includes(note.kind)) {
+    const { START_LETTER } = LETTER_SETS[note.kind];
+    const letters = [START_LETTER, note.moved ?? note.letter];
+    return findPartsAt(cube, note.kind, letters);
   }
   const names = getNames(note).map(sortLetters);
   const named = cube.filter((piece) => names.includes(getPieceName(piece)));

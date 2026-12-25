@@ -26,11 +26,12 @@ export const USED_LETTERS = {
   edges: findUsedLetters("edges"),
   m2: findUsedLetters("m2"),
   halves: findUsedLetters("halves"),
+  centres: findUsedLetters("centres"),
 };
 
 const MIXED_LENGTH = 20;
 // With more, there is too much to remember.
-const MAX_LETTERS = { corners: 8, edges: 12, m2: 12, halves: 22 };
+const MAX_LETTERS = { corners: 8, edges: 12, m2: 12, halves: 22, centres: 20 };
 
 const REPAIRS = { edges: ODD_REPAIR, m2: M2_REPAIR };
 
@@ -110,28 +111,27 @@ const shuffle = (list) => {
   );
 };
 
-// The half edges of a 4x4, where the number of letters is always even. All the other
-// pieces are solved.
-const makeHalvesCase = (count, minLoops) => {
-  const { findLetters, isNewLoop } = LETTER_SETS.halves;
-  // Every loop after the first one has its first letter twice.
-  const moved = count
-    ? ["U", ...pickLetters("halves", count + 1 - minLoops)]
-    : ALL_LETTERS;
+// The half edges or the centres of a 4x4. All the other pieces are solved.
+const makePartsCase = (kind, count, minLoops) => {
+  const { SOLVED, START_LETTER, findLetters, isNewLoop } = LETTER_SETS[kind];
+  // Without a last turn, something is still wrong after an odd number of letters.
+  const canBeOdd = "last" in BLIND_WAYS[kind];
   for (;;) {
-    const own = shuffle(moved);
-    const state = Object.fromEntries(
-      ALL_LETTERS.map((letter) => [letter, letter])
-    );
+    // Every loop after the first one has its first letter twice.
+    const moved = count
+      ? [START_LETTER, ...pickLetters(kind, count + 1 - minLoops)]
+      : ALL_LETTERS;
+    const own = shuffle(moved.map((letter) => SOLVED[letter]));
+    const state = { ...SOLVED };
     moved.forEach((letter, index) => (state[letter] = own[index]));
     const letters = findLetters(state);
     const isWanted = count
       ? letters.length === count &&
         !isNewLoop(state) &&
-        countLoops("halves", state, letters) === minLoops
-      : isGoodLength("halves", letters) && !isOdd(letters);
+        countLoops(kind, state, letters) === minLoops
+      : isGoodLength(kind, letters) && (canBeOdd || !isOdd(letters));
     if (isWanted) {
-      const moves = getMovesOfLetters(letters, "halves");
+      const moves = getMovesOfLetters(letters, kind);
       return { setup: big.invertAlgorithm(moves), solution: "", letters };
     }
   }
@@ -150,7 +150,9 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   // Solved until the learner wants to see the moves for two letters.
   if (task === "find") return { setup: "", solution: "" };
   if (isWhole(letterKind)) return makeWholeCase(kind, count);
-  if (kind === "halves") return makeHalvesCase(count, minLoops);
+  if (["halves", "centres"].includes(kind)) {
+    return makePartsCase(kind, count, minLoops);
+  }
   if (count) {
     const letters = pickLetters(kind, count, used);
     const setup = invertAlgorithm(getMovesOfLetters(letters, kind));

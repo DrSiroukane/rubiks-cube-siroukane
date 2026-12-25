@@ -104,6 +104,32 @@ export const blindUi = {
     watch: "Voir les demi-arêtes se résoudre",
   },
 
+  centres: {
+    mapText:
+      "Les quatre pièces de centre d'un côté ont les lettres de ses quatre coins. Chaque côté commence en haut à gauche et tourne comme une horloge. Le jaune est en haut et le vert est devant.",
+    first: (place) =>
+      `Regarde la couleur en {${place}}. Sur quel côté doit-elle aller ? Écris la lettre d'une place de ce côté qui a une autre couleur.`,
+    next: (place) =>
+      `Juste. Regarde maintenant la couleur en {${place}}. Écris une lettre de ce côté où cette couleur manque encore.`,
+    notThere: (place) =>
+      `Pas là. La couleur en {${place}} te dit le côté. Choisis-y une place qui a une autre couleur.`,
+    readAgain:
+      "Pas celle-là. Regarde la couleur de la pièce qui s'allume. Elle doit aller de ce côté, à une place qui a une autre couleur.",
+    newLoop:
+      "Le départ est jaune, mais d'autres places sont encore fausses. Écris la lettre de n'importe quelle place fausse, d'abord en haut.",
+    alreadyRight:
+      "Pas celle-là. Choisis une place qui a une mauvaise couleur, mais pas du jaune.",
+    allRight: "Tout est juste ! Avec ces lettres, les centres sont résolus.",
+    solved: "Tu as réussi ! Avec tes lettres, les centres sont résolus.",
+    wrongLetter: (number, wrong, right) =>
+      `La lettre ${number} n'est pas juste. Tu as écrit {${wrong}}, mais cette pièce pouvait aller en {${right}}, par exemple.`,
+    wrongLoop: (number) =>
+      `La lettre ${number} n'est pas juste. Le départ était jaune à ce moment, il fallait donc la lettre d'une place fausse, mais pas d'une avec du jaune.`,
+    tooMany: (number) =>
+      `Les centres étaient déjà résolus avant la lettre ${number}. Enlève ce qui vient après.`,
+    watch: "Voir les centres se résoudre",
+  },
+
   corners: {
     allRight: "Tout est juste ! Avec ces lettres, les coins sont résolus.",
     solved: "Tu as réussi ! Avec tes lettres, les coins sont résolus.",
@@ -143,6 +169,7 @@ const REASONS = {
 const STARTS = {
   corners: "Le coin de départ est chez lui",
   halves: "La demi-arête de départ est chez elle",
+  centres: "La pièce de départ est déjà jaune",
 };
 
 export const blindExplanations = {
@@ -163,6 +190,12 @@ export const blindExplanations = {
     moved
       ? `{${letter}} est la deuxième lettre d'un mot, donc la couche intérieure est retournée. Fais les mouvements de {${moved}}.`
       : `{${letter}} est dans la couche intérieure droite, elle a donc ses propres mouvements.`,
+  topLetter: ({ letter, moved }) =>
+    moved
+      ? `{${letter}} est la deuxième lettre d'un mot, donc le haut est tourné d'un demi-tour. Fais les mouvements de {${moved}}.`
+      : `{${letter}} est en haut à côté du départ, elle a donc ses propres mouvements.`,
+  lastTurn: () =>
+    "Le nombre de lettres était impair, donc le haut est encore tourné d'un demi-tour. Un `U2` de plus le ramène.",
   turnedMiddle: () =>
     "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
   lostTurn: () =>
@@ -234,6 +267,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: ({ letter }) => `C'est ça ! Sa place est {${letter}}.`,
     wrong:
       "Pas là. La couleur de l'autocollant est le côté, et l'autre couleur est l'arête. En tournant autour de ce côté comme une horloge, c'est la deuxième moitié de l'arête.",
+  },
+  centreLetter: {
+    ask: ({ letter }) =>
+      `Touche la pièce de centre {${letter}}. Si tu ne la vois pas, fais glisser le cube.`,
+    right: ({ letter }) => `C'est ça ! Voilà {${letter}}.`,
+    wrong:
+      "Pas celle-là. Tu vois maintenant quelle lettre elle a. Les quatre pièces de centre d'un côté commencent en haut à gauche et tournent comme une horloge.",
+  },
+  centreBelongs: {
+    ask: () =>
+      "Une pièce de centre s'allume. Touche une place où elle peut aller : sur le côté de sa couleur, là où il y a une autre couleur.",
+    right: () => "C'est ça ! Cette place attend encore cette couleur.",
+    wrong:
+      "Pas là. Les coins te montrent quel côté a cette couleur. Une place qui l'a déjà n'a besoin de rien.",
   },
 });
 
@@ -2178,6 +2225,303 @@ export const blindLessons = {
           "Mélange ton cube, et résous les six centres les yeux ouverts, comme tu sais le faire. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin.",
           "Suis les demi-arêtes à partir de {U}, et compte les lettres. Puis ferme les yeux, et résous lettre par lettre. Pour `2R2`, fais `r2 R2` : un demi-tour des deux couches de droite, puis du côté droit seul.",
           "Avec un nombre pair de lettres, toutes les demi-arêtes sont bonnes à la fin. Après un nombre impair, deux demi-arêtes et quatre pièces de centre sont encore fausses. Ce n'est pas une erreur : il leur faut une réparation, qui fait partie d'un 4x4 entier.",
+          "Ça n'a pas marché ? Refais d'abord la même chose les yeux ouverts. Le plus souvent, c'est un tour qui n'est pas revenu en arrière.",
+        ],
+      },
+    },
+  },
+  blindCentreMeet: {
+    title: "Des lettres pour les centres",
+    steps: {
+      plan: {
+        title: "Les dernières pièces nouvelles",
+        text: [
+          "Un 4x4 a quatre pièces de centre sur chaque côté. Ce sont les dernières pièces nouvelles qu'il te faut pour un 4x4 entier sans regarder.",
+          "Ce niveau ne parle que d'elles. Les arêtes sont grises, et les coins sont résolus. Les coins te montrent donc la couleur de chaque côté : jaune en haut, vert devant.",
+          "Les pièces de centre sont les plus faciles. Les quatre pièces d'un côté se ressemblent, peu importe donc laquelle va où.",
+        ],
+      },
+      one: {
+        title: "Encore les lettres des coins",
+        text: [
+          "Regarde un côté bien en face. Ses quatre pièces de centre ont les mêmes lettres que ses quatre coins : elles commencent en haut à gauche et tournent comme une horloge.",
+          "En haut, il y a donc {A}, {B}, {C} et {D}, et devant {I}, {J}, {K} et {L}.",
+        ],
+      },
+      quiz: {
+        title: "Tu trouves la lettre ?",
+        text: [
+          "Les lettres sont cachées. Touche la pièce de centre qui a la lettre. Fais glisser le cube pour voir les autres côtés.",
+        ],
+      },
+    },
+  },
+  blindCentreFollow: {
+    title: "Suivre les centres",
+    steps: {
+      chain: {
+        title: "Le départ est A",
+        text: [
+          "{A} est en haut, derrière à gauche. L'autocollant qui est là est rouge, il doit donc aller sur le côté gauche. Là, seule {E} n'est pas encore rouge. C'est ta première lettre.",
+          "En {E}, il y en a un vert. Devant, seule {J} n'est pas verte. En {J}, il y en a un orange, et à droite seule {O} est fausse. En {O}, il y en a un bleu, et derrière seule {S} est fausse.",
+          "En {S}, tu en trouves un jaune. Il doit aller en haut, là où est le départ, et rien d'autre n'est faux. Tu t'arrêtes donc. Les lettres sont {E}, {J}, {O}, {S}.",
+        ],
+      },
+      choose: {
+        title: "Tu peux choisir",
+        text: [
+          "L'autocollant en {A} est encore rouge. Mais maintenant, deux places à gauche ne sont pas rouges : {E} et {G}. Prends celle que tu veux. Les deux chemins mènent à la fin.",
+          "Une seule chose compte : ne va jamais à une place qui a déjà sa propre couleur. Ici, {F} et {H} sont rouges, elles sont donc finies.",
+        ],
+      },
+      yellow: {
+        title: "Quand le départ est jaune",
+        text: [
+          "Ici, l'autocollant en {A} est jaune, il est donc déjà chez lui. Mais tout n'est pas encore bon. Commence alors à n'importe quelle place fausse, d'abord à une du haut : {C} est verte. Les lettres sont donc {C}, puis {J}.",
+          "En {J}, il y en a un jaune. Tout le haut est bon maintenant, mais à gauche {E} est encore orange. Écris donc {E}. L'orange doit aller en {O}, et le rouge qui s'y trouve revient en {E}. Tu écris donc {C}, {J}, {E}, {O}, {E}.",
+          "Ne commence jamais à une place avec un autocollant jaune. Tu échangerais seulement du jaune avec du jaune.",
+        ],
+      },
+      quiz: {
+        title: "Où peut-elle aller ?",
+        text: [
+          "La couleur de l'autocollant te dit le côté. Cherches-y une place qui a une autre couleur. S'il y en a plusieurs, toutes sont justes.",
+        ],
+      },
+      guided: {
+        title: "Écris-les toi-même",
+        text: [
+          "Une pièce de centre s'allume. Regarde sa couleur, et écris une lettre de ce côté où cette couleur manque encore. Puis la lumière va à cette place.",
+          "Seule {A} manque sur les touches, car c'est le départ.",
+        ],
+      },
+      write: {
+        title: "Entraînement : deux boucles",
+        text: [
+          "Maintenant, seules les couleurs t'aident. Ici, le départ est jaune trop tôt. Recommence alors à n'importe quelle place fausse, d'abord en haut.",
+        ],
+      },
+    },
+  },
+  blindCentreSwap: {
+    title: "L'échange est U2",
+    steps: {
+      layers: {
+        title: "D'autres couches intérieures",
+        text: [
+          "Tu connais `2R` et `2L` des demi-arêtes. Ici, il te faut la couche intérieure à côté du haut, du bas et du devant : `2U`, `2D` et `2F`. Chacune tourne comme le côté qu'elle touche.",
+          "Sur un vrai cube, tourne deux couches ensemble, puis ramène celle de l'extérieur. `2U`, c'est donc `u U'`.",
+        ],
+        notes: [
+          "`2U` : la couche intérieure sous le haut, comme `U`.",
+          "`2U'` la ramène.",
+          "`2D` : la couche intérieure au-dessus du bas, comme `D`.",
+          "`2D'` la ramène.",
+          "`2F` : la couche intérieure derrière le devant, comme `F`.",
+          "`2F'` la ramène.",
+        ],
+      },
+      move: {
+        title: "Un demi-tour du haut",
+        text: [
+          "L'échange est aussi facile que possible : `U2`. Il échange {A} avec {C}, en haut devant à droite. {C} est donc le point d'échange.",
+          "Tout le haut part avec, et {B} et {D} changent aussi de place. Le `U2` suivant les ramène. Après un nombre impair de lettres, fais un `U2` de plus tout à la fin.",
+        ],
+        notes: [
+          "`U2` : {A} et {C} ont échangé leurs places. Le haut est maintenant tourné d'un demi-tour, comme tu le vois aux coins.",
+        ],
+      },
+      first: {
+        title: "Trois tours la font monter : E, I, M",
+        text: [
+          "Voici {E}, la première lettre du côté gauche. Le point d'échange descend, prend la pièce, et remonte. Puis vient `U2`, et tout revient en arrière.",
+          "Les premières lettres des côtés font toutes ça avec `2R` et `2R'`. Seul le tour du milieu change : `2U` pour {E}, `2U2` pour {I} devant, `2U'` pour {M} à droite.",
+        ],
+        notes: [
+          "`2R` : le point d'échange va derrière, dans la couche intérieure du haut.",
+          "`2U` : cette couche y amène la pièce de {E}.",
+          "`2R'` : le point d'échange remonte, avec la pièce de {E} dedans.",
+          "`U2` est l'échange.",
+          "`2R 2U' 2R'` remet tout en place.",
+          "Une seule lettre, donc un `U2` de plus à la fin.",
+        ],
+      },
+      third: {
+        title: "Pareil en bas : G, O, S",
+        text: [
+          "Les troisièmes lettres sont dans la couche intérieure du bas. Le point d'échange descend donc devant avec `2R'`, et la couche du bas amène la pièce : `2D` pour {G}, `2D'` pour {O}, `2D2` pour {S}. Voici {G}.",
+        ],
+        notes: [
+          "`2R' 2D 2R` : le point d'échange descend, prend la pièce de {G}, et remonte.",
+          "`U2` est l'échange.",
+          "`2R' 2D' 2R` remet tout en place.",
+          "Un `U2` de plus à la fin.",
+        ],
+      },
+      easy: {
+        title: "Entraînement : six lettres",
+        text: [
+          "Regarde {A}. Sa couleur est le côté. Trouves-y la place fausse, fais-la monter, fais `U2`, et reviens.",
+          "Chaque cube a une seule lettre ici, termine donc par un `U2` de plus.",
+        ],
+      },
+      second: {
+        title: "Par la gauche : J, N, R",
+        text: [
+          "Pour les deuxièmes lettres, le point d'échange va sur le côté gauche avec `2F'`. La couche du haut amène la pièce : `2U` pour {J}, `2U2` pour {N}, `2U'` pour {R}. Voici {J}.",
+        ],
+        notes: [
+          "`2F' 2U 2F` : le point d'échange va à gauche, prend la pièce de {J}, et remonte.",
+          "`U2` est l'échange.",
+          "`2F' 2U' 2F` remet tout en place.",
+          "Un `U2` de plus à la fin.",
+        ],
+      },
+      fourth: {
+        title: "Par la droite : H, L, T",
+        text: [
+          "Pour les quatrièmes lettres, le point d'échange va sur le côté droit avec `2F`. La couche du bas amène la pièce : `2D` pour {L}, `2D2` pour {H}, `2D'` pour {T}. Voici {L}.",
+          "Tu n'as pas de liste à apprendre. Regarde la pièce et demande-toi : quel tour amène le point d'échange dans sa couche, et quel tour y amène la pièce ?",
+        ],
+        notes: [
+          "`2F 2D 2F'` : le point d'échange va à droite, prend la pièce de {L}, et remonte.",
+          "`U2` est l'échange.",
+          "`2F 2D' 2F'` remet tout en place.",
+          "Un `U2` de plus à la fin.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : douze lettres",
+        text: [
+          "Maintenant, {J}, {N}, {R}, {H}, {L} et {T} viennent aussi, et plus souvent que les autres.",
+        ],
+      },
+    },
+  },
+  blindCentreRest: {
+    title: "Les autres lettres",
+    steps: {
+      doors: {
+        title: "Déjà sur le chemin : Q, F, K, P",
+        text: [
+          "Ces quatre-là sont exactement là où arrive le point d'échange. Il y a donc un tour de plus : la pièce s'écarte d'abord, puis le point d'échange y va, la pièce revient dedans, et les deux remontent. Voici {Q}.",
+          "{Q}, c'est `2U 2R 2U' 2R'`, {F}, c'est `2U 2F' 2U' 2F`, {K}, c'est `2D 2R' 2D' 2R`, et {P}, c'est `2D 2F 2D' 2F'`. C'est toujours le même rythme : écarter, descendre, revenir, monter.",
+        ],
+        notes: [
+          "`2U` : la pièce de {Q} s'écarte.",
+          "`2R` : le point d'échange va derrière.",
+          "`2U'` : la pièce revient, dans le point d'échange.",
+          "`2R'` : les deux remontent.",
+          "`U2` est l'échange.",
+          "`2R 2U 2R' 2U'` remet tout en place.",
+          "Un `U2` de plus à la fin.",
+        ],
+      },
+      doorPractice: {
+        title: "Entraînement : écarter, descendre, revenir, monter",
+        text: ["Seulement {Q}, {F}, {K} et {P}."],
+      },
+      below: {
+        title: "Le bas : V, U, W, X",
+        text: [
+          "{V} est juste en dessous du point d'échange. `2R2 D' 2R2 D 2R2` la fait monter sans toucher aux autres pièces jaunes.",
+          "Les autres tournent d'abord à la place de {V} : `D` pour {U}, `D'` pour {W}, `D2` pour {X}. Puis fais les mêmes mouvements, et tout à la fin ramène le bas.",
+        ],
+        notes: [
+          "`2R2 D' 2R2 D 2R2` amène la pièce de {V} au point d'échange.",
+          "`U2` est l'échange.",
+          "`2R2 D' 2R2 D 2R2` remet tout en place. Ce sont encore les mêmes mouvements.",
+          "Un `U2` de plus à la fin.",
+        ],
+      },
+      belowPractice: {
+        title: "Entraînement : le bas",
+        text: [
+          "Seulement {V}, {U}, {W} et {X}. La pièce du départ est blanche ici. Quel tour du bas amène la place fausse en {V} ?",
+        ],
+      },
+      top: {
+        title: "Les deux dernières : B et D",
+        text: [
+          "{B} et {D} sont en haut, à côté du départ, elles ont donc leurs propres mouvements. Tu n'en as besoin que si le départ est jaune et qu'une de ces deux places est fausse. Voici {B}, puis {J}.",
+          "Apprends {B} par morceaux : entrer avec `2F'`, puis `U`, trois tours, `U'`, les mêmes trois tours à l'envers, sortir avec `2F`, et `U2`. Pour {D}, commence par `2R` : `2R U' 2F 2U 2F' U 2F 2U' 2F' 2R' U2`.",
+        ],
+        notes: [
+          "`2F'` : le début.",
+          "`U` : le haut tourne une fois.",
+          "`2R' 2U' 2R` : trois tours.",
+          "`U'` : le haut revient.",
+          "`2R' 2U 2R` : les trois tours à l'envers.",
+          "`2F` défait le début.",
+          "`U2`, et {B} est bonne.",
+          "La lettre suivante est {J} : `2F' 2U 2F`.",
+          "`U2` est l'échange.",
+          "`2F' 2U' 2F` remet tout en place. Avec deux lettres, le haut est bon à la fin.",
+        ],
+      },
+      topPractice: {
+        title: "Entraînement : B ou D d'abord",
+        text: [
+          "Le départ est jaune. Regarde quelle place du haut est fausse : {B} à droite derrière, ou {D} à gauche devant ? Ensuite vient encore une lettre que tu connais.",
+        ],
+      },
+      trade: {
+        title: "B et D s'échangent",
+        text: [
+          "Après une lettre, le haut est tourné d'un demi-tour. Si {B} est la deuxième lettre d'un mot, fais donc les mouvements de {D}. Si {D} est la deuxième lettre, fais les mouvements de {B}.",
+          "C'est la même règle qu'avec {I} et {S} des demi-arêtes. Ici, les lettres sont {E}, {B}, {J}.",
+        ],
+        notes: [
+          "{E} est la première lettre, comme toujours.",
+          "{B} est la deuxième lettre. Ce sont donc les mouvements de {D} : `2R`.",
+          "`U'` : le haut tourne une fois.",
+          "`2F 2U 2F'` : trois tours.",
+          "`U` : le haut revient.",
+          "`2F 2U' 2F'` : les trois tours à l'envers.",
+          "`2R'` défait le début.",
+          "`U2`, et {B} est bonne.",
+          "{J} est la troisième lettre, comme toujours.",
+          "Trois lettres, c'est un nombre impair, donc un `U2` de plus.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : les autres lettres",
+        text: [
+          "Une, deux ou trois lettres. Suis-les d'abord, avant de tourner quoi que ce soit. La deuxième est {B} ou {D} ? Alors prends les mouvements de l'autre. Le nombre est impair ? Alors termine par `U2`.",
+        ],
+      },
+    },
+  },
+  blindCentreSolve: {
+    title: "Tous les centres",
+    steps: {
+      short: {
+        title: "Un court : six lettres",
+        text: [
+          "Suis les lettres à partir de {A}, fais un mot avec deux lettres à la fois, et couvre le cube. Puis écris-les de mémoire.",
+          "Il peut y avoir plusieurs bons chemins. L'application les accepte tous.",
+        ],
+      },
+      full: {
+        title: "Les 24 pièces de centre",
+        text: [
+          "Maintenant, tous les centres sont mélangés. Attends-toi à environ 18 lettres. Prends ta promenade avec toi, avec quatre lettres à chaque endroit.",
+          "Avant de commencer, cherche les places qui ont déjà la bonne couleur. Elles n'ont pas besoin de lettre.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens tes lettres, couvre le cube, et fais toi-même les mouvements de chaque lettre. Touche deux fois une touche pour un demi-tour.",
+          "Compte en même temps. Est-ce que {B} ou {D} est la deuxième lettre d'un mot ? Alors prends les mouvements de l'autre. Après un nombre impair, fais un `U2` de plus à la fin.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 4x4",
+        text: [
+          "Un 4x4 n'a pas de centres fixes, c'est donc un coin qui te dit comment le tenir. Mélange ton cube, et tourne-le jusqu'à ce que le coin blanc, bleu et rouge soit en bas, derrière à gauche, avec le blanc vers le bas. Le jaune va alors en haut et le vert devant.",
+          "Suis les centres à partir de {A}, et compte les lettres. Puis ferme les yeux, et résous lettre par lettre. Pour une couche intérieure, tourne deux couches, puis ramène celle de l'extérieur.",
+          "À la fin, chaque côté a une seule couleur au milieu. Les arêtes et les coins sont encore mélangés. Ils ne comptent pas ici.",
           "Ça n'a pas marché ? Refais d'abord la même chose les yeux ouverts. Le plus souvent, c'est un tour qui n'est pas revenu en arrière.",
         ],
       },

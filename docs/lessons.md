@@ -45,9 +45,10 @@ The 3×3 blindfolded has three, and two more for who wants to be faster:
 - **Two corners at once** — an optional level about 3-style. The learner does not get a list of 378 algorithms, but the idea behind them: a turn takes one corner to its place, a fetch of three moves brings the next one, and then both are undone. It starts with one of the letters on top, then the same the other way round, then the left side and the back, and at last the pairs that need a move before. A step gives the moves for any two letters. A letter that is left over, and two letters of the same corner, are solved the old way.
 - **Two edges at once** — an optional level about 3-style for the edges. It starts with what the learner knows already: with A as the first letter, the fetch is what M2 has taught. Then the middle layer turns to I and S, then the front or the bottom turns and the middle layer is in the fetch, and at last the pairs that need a move before. A letter that is left over goes with M2. A whole 3×3 in pairs takes about 110 moves.
 
-The 4×4 blindfolded has one level so far:
+The 4×4 blindfolded has two levels so far:
 
 - **The half edges** — a 4×4 has 24 half edges, and each of them needs only one letter. They are solved like the edges with M2, but the swap is half a turn of the right inner layer alone (`2R2`). Most letters have the same moves as with M2. The four in the left inner layer all go by way of Q, and only I and S have moves of their own. The centres are solved here already. For about 22 letters, the learner makes a walk through their own home in the head, and puts a small story at each place.
+- **The centres** — the four centre pieces of a side have the letters of its corners. They look the same, so there is often a choice, and any wrong place of the right side will do. The swap is `U2`. For most letters, one inner layer takes the swap spot down, another one brings the piece, and the first one goes back up. After an odd number of letters, one more `U2` ends it. Here the corners and the edges are solved already, and the corners show the colour of each side.
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -75,7 +76,7 @@ A step with `letters` shows those letters on the stickers. A step with `task` as
 
 With M2, `letterKind` is `m2` or `bothM2`. The letters are the same, and only the start of `LETTER_SETS.m2` is another one. After an odd number of letters, the middle layer is turned over, so `getLetterMoves` also needs to know how many letters came before. The exercises for the edges alone always have an even number. When the learner asks for help between two letters, the solver finds out from the corners how the cube is held, as the centres can be turned over then.
 
-For a 4×4, `letterKind` is `halves`. A half edge can never be turned over in its place, so only one of its stickers has a letter: the one on the second half of the edge, going round the side like a clock. `halfEdges.js` finds it, and reads all of them from the colours. `blindBigSolver.js` solves them. After a wrong turn, it leads back to where the learner was still right. These lessons have keys for one inner layer alone, such as `2R`, and a swipe turns only the layer under the finger. In a step with moves, `places` has the letters whose half edges light up.
+For a 4×4, `letterKind` is `halves` or `centres`. A half edge can never be turned over in its place, so only one of its stickers has a letter: the one on the second half of the edge, going round the side like a clock. `halfEdges.js` finds it, and reads all of them from the colours. `blindBigSolver.js` solves them. After a wrong turn, it leads back to where the learner was still right. These lessons have keys for one inner layer alone, such as `2R`, and a swipe turns only the layer under the finger. In a step with moves, `places` has the letters whose pieces light up. For the centres, `LETTER_SETS.centres` only knows which colour is at each place (`hasOnlyColours`), so several letters can be right.
 
 The pairs of 3-style are in `cornerPairs.js` and `edgePairs.js`, written like cubers do: `[U2, R' D R]` is the turn and the fetch, and `F: […]` has a move before. `blindPairs.js` makes the moves from that, and the other way round of a pair is the same with its parts exchanged. `blindPairLessons.js` and `blindEdgePairLessons.js` have the lessons, with what they share in `pairSteps.js`. `blindPairs.test.js` and `blindEdgePairs.test.js` check that every pair works and that the texts are true. Unlike the others, the solver can go on in the middle of an algorithm: from the cube of the start it finds out how far the learner is.
 
@@ -128,7 +129,8 @@ An exercise, moves that were watched to the end, a case of the trainer or a solv
 | `src/lessons/blindLetters.js`   | The letters of the stickers, and how to follow them             |
 | `src/lessons/blindSolver.js`    | Solves corners, edges or a whole 3×3, letter by letter          |
 | `src/lessons/halfEdges.js`      | Which half edges of a 4×4 have which letter                     |
-| `src/lessons/blindBigSolver.js` | Solves the half edges of a 4×4, letter by letter                |
+| `src/lessons/centrePieces.js`   | Which colour is at the place of each centre letter of a 4×4     |
+| `src/lessons/blindBigSolver.js` | Solves the half edges or the centres of a 4×4, letter by letter |
 | `src/lessons/blindCases.js`     | Makes the cubes for the exercises with letters                  |
 | `src/blind/LetterTask.jsx`      | The exercises where the learner writes letters                  |
 | `src/blind/blindWords.js`       | The words that are different for the edges or a whole 3×3       |

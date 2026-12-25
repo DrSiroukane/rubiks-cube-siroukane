@@ -90,6 +90,7 @@ And with a 4×4, which needs M2:
 | Level | Goal           | What you learn                                                                                               |
 | ----- | -------------- | ------------------------------------------------------------------------------------------------------------ |
 | **1** | The half edges | One letter for each of the 24 half edges, moves that you mostly know from M2, and how to remember 22 letters |
+| **2** | The centres    | The letters of the corners again, with `U2` as the swap, and a free choice between places of the same colour |
 
 ## Run it yourself
 

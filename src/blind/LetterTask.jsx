@@ -14,23 +14,29 @@ import { checkAnswer, getTaskKind } from "./checkAnswer";
 import { getMessage } from "./letterMessages";
 
 // Shows the letter that the learner has to read now, and lights up its piece.
-const useGuide = ({ isOn, letterSet, cube, letter }) => {
+const useGuide = ({ isOn, letterKind, cube, letter }) => {
   const threeAppActions = useThreeAppActions();
   useEffect(() => {
     if (!isOn) return;
+    const letterSet = LETTER_SETS[letterKind];
     const { place, face } = letterSet.LETTERS[letter];
-    const piece = viewPlaces(cube).find(({ half, ...other }) =>
-      half ? half.at === letter : other.place === place
+    const piece = viewPlaces(cube).find(({ part, ...other }) =>
+      part
+        ? part.kind === letterKind && part.at === letter
+        : other.place === place
     );
     threeAppActions.setMarks({ [piece.id]: "asked" });
+    // A centre piece has only its colour.
     const sticker = letterSet.readLetters(cube)[letter];
-    threeAppActions.setLetters({ [sticker]: sticker });
+    if (letterKind !== "centres") {
+      threeAppActions.setLetters({ [sticker]: sticker });
+    }
     threeAppActions.setSide(face, { isAgain: true });
     return () => {
       threeAppActions.setMarks({});
       threeAppActions.setLetters({});
     };
-  }, [threeAppActions, isOn, letterSet, cube, letter]);
+  }, [threeAppActions, isOn, letterKind, cube, letter]);
 };
 
 // Writing letters: along the cube, from memory with the cube covered, or only from memory.
@@ -64,7 +70,7 @@ const LetterTask = ({
 
   useGuide({
     isOn: isGuided && isWriting,
-    letterSet,
+    letterKind,
     cube,
     letter: letters.at(-1) ?? letterSet.START_LETTER,
   });

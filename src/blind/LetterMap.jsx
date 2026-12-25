@@ -46,6 +46,12 @@ const PLACES = {
     [null, null, null, 1],
     [null, 2, null, null],
   ],
+  centres: [
+    [null, null, null, null],
+    [null, 0, 1, null],
+    [null, 3, 2, null],
+    [null, null, null, null],
+  ],
   both: [
     [0, 0, 1],
     [3, null, 1],
