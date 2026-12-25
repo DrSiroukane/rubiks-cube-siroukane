@@ -29,11 +29,13 @@ The 5×5 has two as well:
 - **Your first solve** — the same plan. The centres get two moves for single pieces, which only differ in one layer. Nine edges are joined with one short move, and the last three with the algorithms of the 4×4.
 - **Solve faster** — the Yau method again. New are a move for single centre pieces that leaves the white edges alone, joins from the left, what to do when two parts are swapped at the end, and the last edges of Level 2 without the middle layer.
 
-**Blindfolded** is a course of its own, with its own progress. It is for people who can already solve a cube. So far it has three levels, the first two with a 2×2:
+**Blindfolded** is a course of its own, with its own progress. It is for people who can already solve a cube. It has five levels, the first two with a 2×2:
 
 - **Letters** — every sticker has a letter, from A to X, like cubers use everywhere (Speffz). They stay the same in all languages. The learner finds out where a sticker belongs, and follows the letters through a mixed cube until they are back at the start.
 - **A 2×2** — one algorithm swaps two corners and leaves the others alone (the Old Pochmann method). Each letter needs a turn or two, the swap, and the same turns back. Then come loops that end too early, a simple way to remember letters (two of them make a word, and the words a story), and the first solves with a covered cube.
 - **The edges** — the edges of a 3×3 in the same way. Their swap is an algorithm of Level 2 (the T perm), which also swaps two corners. So the corners are grey here, as every second letter puts them back. Most letters need one or two turns, and each of the others becomes one of those after a first turn.
+- **The surprises** — the corners of a 3×3, where also the corner below at the back left can be wrong. Then an odd number of letters: each swap takes two other pieces along, and after an odd number that is left over. One algorithm repairs it (an R perm of Level 3), after the edges and before the corners.
+- **The whole 3×3** — the corners go into the head first and the edges second, and they are solved the other way round. The learner writes both lists with the cube covered, then turns the covered cube, and then tries a real one. The last step names what to search for next (M2 and 3-style).
 
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
@@ -49,11 +51,13 @@ Your progress is saved in the browser. A step with moves gets a tick when you ha
 
 ## How the blindfolded course works
 
-`src/lessons/blindLetters.js` knows which letter belongs to which sticker, and follows them. The corners and the edges have the same letters, so each of them has its own set in `LETTER_SETS`. For the corners, the start is the one with A, E and R, and the swap spot is P. For the edges, the start has B and M, and the swap spot is D. `letterKind` of a lesson says which ones it is about, and `BLIND_WAYS` in `blindSolver.js` has the swap and the turns of each letter. There are many right orders of letters, because a learner chooses where a new loop begins. So `checkLetters` does what the letters say, and looks at how many corners come right. It accepts every way that solves the cube, and it can name the first wrong letter.
+`src/lessons/blindLetters.js` knows which letter belongs to which sticker, and follows them. The corners and the edges have the same letters, so each of them has its own set in `LETTER_SETS`. For the corners, the start is the one with A, E and R, and the swap spot is P. For the edges, the start has B and M, and the swap spot is D. `letterKind` of a lesson says which ones it is about. It can also be `both`, and the lessons with a 2×2 do not have it. `BLIND_WAYS` in `blindSolver.js` has the swap and the turns of each letter. There are many right orders of letters, because a learner chooses where a new loop begins. So `checkLetters` does what the letters say, and looks at how many corners come right. It accepts every way that solves the cube, and it can name the first wrong letter.
 
 The mixes of a 2×2 only turn the right, the top and the front side. So the white, blue and red corner stays where it is, which is also how a learner holds a real 2×2.
 
-A step with `letters` shows those letters on the stickers. A step with `task` asks for letters: `write` along the cube, `blind` from memory with the cube covered, and `remember` without a cube. `count` is how many letters it takes, `minLoops` how many loops there are at least, and `isGuided` lights up the corner to look at. In a step with `hasCover`, the learner makes the turns while the cube is covered, and `hasSwap` gives a button for the whole swap. In the texts, `{A}` is the sign of a letter, and a move stays between backticks.
+A step with `letters` shows those letters on the stickers. A step with `task` asks for letters: `write` along the cube, `blind` from memory with the cube covered, and `remember` without a cube. `count` is how many letters it takes, `minLoops` how many loops there are at least, and `isGuided` lights up the corner to look at. In a step with `hasCover`, the learner makes the turns while the cube is covered, and `hasSwap` gives a button for the whole swap. For a whole 3×3, `count` is `{ edges, corners }` or a list of those. In the texts, `{A}` is the sign of a letter, and a move stays between backticks.
+
+`solveBlindWhole` solves the edges, makes the repair if they had an odd number of letters, and solves the corners. When the edges are done, nothing on the cube says that their number was odd. So it also gets the cube of the start, and "Show me" does not forget the repair.
 
 ## Keeping the progress safe
 
@@ -102,10 +106,12 @@ An exercise, moves that were watched to the end, a case of the trainer or a solv
 | `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`            |
 | `src/lessons/enBlind.js`        | The words of the blindfolded course, which belong to `en.js`    |
 | `src/lessons/blindLetters.js`   | The letters of the stickers, and how to follow them             |
-| `src/lessons/blindSolver.js`    | Solves corners or edges, letter by letter                       |
+| `src/lessons/blindSolver.js`    | Solves corners, edges or a whole 3×3, letter by letter          |
 | `src/lessons/blindCases.js`     | Makes the cubes for the exercises with letters                  |
 | `src/blind/LetterTask.jsx`      | The exercises where the learner writes letters                  |
-| `src/blind/blindWords.js`       | The words that are different for the edges                      |
+| `src/blind/blindWords.js`       | The words that are different for the edges or a whole 3×3       |
+| `src/blind/WholeTask.jsx`       | Both lists of letters of a whole 3×3, from memory               |
+| `src/blind/SwapButtons.jsx`     | The buttons that make a whole algorithm                         |
 | `src/blind/LetterMap.jsx`       | The button "Letters", which shows all of them                   |
 | `src/blind/stickerLetters.js`   | Puts the letters on the stickers of the 3D cube                 |
 | `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube          |

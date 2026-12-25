@@ -334,6 +334,8 @@ const addNextMove = (hint, step, currentCase, movesMade) => {
 // is only shown when the user asks for it, and until they turn.
 export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
   const [hint, setHint] = useState(null);
+  // The view in which the user asked for the next move.
+  const [askedView, setAskedView] = useState(null);
   const current = hint?.view === view ? hint : null;
 
   useEffect(() => {
@@ -360,17 +362,25 @@ export const useHint = ({ isOn, view, step, currentCase, playerState }) => {
     return () => clearTimeout(timeoutId);
   }, [isOn, view, step, currentCase, playerState, current]);
 
-  const { position, direction, notations } = playerState;
-  const movesMade = notations.slice(0, position);
-
-  const showNextMove = () => {
-    if (direction !== 0) return;
-    setTimeout(() => {
+  // Asked while the cube still turns: the next move comes when it stands still.
+  useEffect(() => {
+    const { position, direction, notations, shownCase } = playerState;
+    if (!isOn || askedView !== view) return;
+    if (direction !== 0 || shownCase !== view) return;
+    const movesMade = notations.slice(0, position);
+    const timeoutId = setTimeout(() => {
+      setAskedView(null);
       const shown = current ?? findHint(step, currentCase, movesMade);
       if (!shown) return;
       setHint({ ...addNextMove(shown, step, currentCase, movesMade), view });
     }, 20);
-  };
+    return () => clearTimeout(timeoutId);
+  }, [isOn, askedView, view, step, currentCase, playerState, current]);
+
+  const { position, direction, notations } = playerState;
+  const movesMade = notations.slice(0, position);
+
+  const showNextMove = () => setAskedView(view);
 
   if (!isOn || !current) return { hint: null, showNextMove };
   const { nextMove } = current;

@@ -1,22 +1,24 @@
-// Cubes for the exercises with letters. On a 2x2, the corner below at the back left is
-// always right, as that is how a learner holds a real one.
+// Cubes for the exercises with letters.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
+import { ODD_REPAIR } from "./algorithms.js";
 import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
-import { BLIND_WAYS, getLetterMoves } from "./blindSolver.js";
+import { BLIND_WAYS, getLetterMoves, isOdd } from "./blindSolver.js";
 import { getStage } from "./stages.js";
 
+const findUsedLetters = (kind, unused = "") =>
+  ALL_LETTERS.filter(
+    (letter) => !LETTER_SETS[kind].isOfStart(letter) && !unused.includes(letter)
+  );
+
+// On a 2x2, the corner below at the back left is always right, as that is how a learner
+// holds a real one. A 3x3 has its centres for that.
 const STILL_CORNER = "HXS";
 
-export const USED_LETTERS = Object.fromEntries(
-  Object.entries(LETTER_SETS).map(([kind, { isOfStart }]) => [
-    kind,
-    ALL_LETTERS.filter(
-      (letter) =>
-        !isOfStart(letter) &&
-        !(kind === "corners" && STILL_CORNER.includes(letter))
-    ),
-  ])
-);
+export const USED_LETTERS = {
+  mini: findUsedLetters("corners", STILL_CORNER),
+  corners: findUsedLetters("corners"),
+  edges: findUsedLetters("edges"),
+};
 
 const MIXED_LENGTH = 20;
 // With more, there is too much to remember.
@@ -24,28 +26,25 @@ const MAX_LETTERS = { corners: 8, edges: 12 };
 
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
 
-// Every corner only once, so that following them never ends too early.
-const pickLetters = (kind, count) => {
+const isEdges = (used) => used === USED_LETTERS.edges;
+
+// Every piece only once, so that following them never ends too early.
+const pickLetters = (used, count) => {
+  const { getPieceLetters } = LETTER_SETS[isEdges(used) ? "edges" : "corners"];
   const letters = [];
   while (letters.length < count) {
-    const used = letters
-      .map((letter) => LETTER_SETS[kind].getPieceLetters(letter))
-      .join("");
-    letters.push(
-      pickRandom(USED_LETTERS[kind].filter((letter) => !used.includes(letter)))
-    );
+    const taken = letters.map(getPieceLetters).join("");
+    letters.push(pickRandom(used.filter((letter) => !taken.includes(letter))));
   }
   return letters;
 };
 
 // For a game without a cube, where the same letter only never comes twice in a row.
-const pickAnyLetters = (kind, count) =>
+const pickAnyLetters = (used, count) =>
   Array.from({ length: count }).reduce(
     (letters) => [
       ...letters,
-      pickRandom(
-        USED_LETTERS[kind].filter((letter) => letter !== letters.at(-1))
-      ),
+      pickRandom(used.filter((letter) => letter !== letters.at(-1))),
     ],
     []
   );
@@ -61,34 +60,69 @@ const countLoops = (kind, state, letters) => {
   return count;
 };
 
-const mix = (kind) => {
-  const { mixers } = getStage(BLIND_WAYS[kind].stage);
-  return Array.from({ length: MIXED_LENGTH }, () => pickRandom(mixers)).join(
-    " "
-  );
+const mix = (stage) =>
+  Array.from({ length: MIXED_LENGTH }, () =>
+    pickRandom(getStage(stage).mixers)
+  ).join(" ");
+
+const getMovesOf = (kind, letters) =>
+  letters.map((letter) => getLetterMoves(letter, kind)).join(" ");
+
+const isGoodLength = (kind, { length }) =>
+  length > 0 && length <= MAX_LETTERS[kind];
+
+// Both kinds of pieces, and so also both kinds of letters: { edges, corners }.
+const makeWholeCase = (count) => {
+  if (count) {
+    const counts = pickRandom([count].flat());
+    const edges = pickLetters(USED_LETTERS.edges, counts.edges);
+    const corners = pickLetters(USED_LETTERS.corners, counts.corners);
+    const moves = [
+      getMovesOf("edges", edges),
+      ...(isOdd(edges) ? [ODD_REPAIR] : []),
+      getMovesOf("corners", corners),
+    ];
+    const setup = invertAlgorithm(moves.join(" "));
+    return { setup, solution: "", letters: { edges, corners } };
+  }
+  for (;;) {
+    const setup = mix("blindOdd");
+    const cube = makeCube(setup);
+    const [edges, corners] = ["edges", "corners"].map((kind) => {
+      const { readLetters, findLetters } = LETTER_SETS[kind];
+      return findLetters(readLetters(cube));
+    });
+    if (isGoodLength("edges", edges) && isGoodLength("corners", corners)) {
+      return { setup, solution: "", letters: { edges, corners } };
+    }
+  }
 };
 
 // count: how many letters it takes, all in one loop. Without it the cube is mixed in
-// any way, and minLoops is how often a new loop has to begin.
+// any way, and minLoops is how often a new loop has to begin. For a whole cube, count is
+// one or more of { edges, corners }.
 export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
-  const { letterKind: kind = "corners" } = lesson;
+  const { letterKind = "mini" } = lesson;
+  const used = USED_LETTERS[letterKind] ?? USED_LETTERS.edges;
   if (task === "remember") {
-    return { setup: "", solution: "", letters: pickAnyLetters(kind, count) };
+    return { setup: "", solution: "", letters: pickAnyLetters(used, count) };
   }
+  if (letterKind === "both") return makeWholeCase(count);
+  const kind = isEdges(used) ? "edges" : "corners";
   if (count) {
-    const letters = pickLetters(kind, count);
-    const moves = letters.map((letter) => getLetterMoves(letter, kind));
-    const setup = invertAlgorithm(moves.join(" "));
+    const letters = pickLetters(used, count);
+    const setup = invertAlgorithm(getMovesOf(kind, letters));
     return { setup, solution: "", letters };
   }
   const { readLetters, findLetters } = LETTER_SETS[kind];
+  // The turns for a 2x2 leave its still corner alone.
+  const stage = letterKind === "mini" ? BLIND_WAYS[kind].stage : "blindEdges";
   for (;;) {
-    const setup = mix(kind);
+    const setup = mix(stage);
     const state = readLetters(makeCube(setup));
     const letters = findLetters(state);
     if (
-      letters.length > 0 &&
-      letters.length <= MAX_LETTERS[kind] &&
+      isGoodLength(kind, letters) &&
       countLoops(kind, state, letters) >= minLoops
     ) {
       return { setup, solution: "", letters };

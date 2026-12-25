@@ -236,6 +236,13 @@ export const StyledMemory = styled.div`
   > [data-is-long="true"] {
     flex-wrap: wrap;
   }
+  /* Two rows are enough for them, also on a narrow phone. */
+  @media (max-width: 380px) {
+    > [data-is-long="true"] [data-place] {
+      width: 1.85rem;
+      flex-basis: 1.85rem;
+    }
+  }
   /* They get narrower if there are many. */
   [data-place] {
     flex: 0 1 2.25rem;

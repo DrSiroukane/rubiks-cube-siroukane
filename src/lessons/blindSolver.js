@@ -1,7 +1,8 @@
 // Solves the corners or the edges like somebody with a blindfold: one letter after the
 // other, always with the same algorithm (by Stefan Pochmann).
-import { CORNER_SWAP, SWAP_RIGHT_CORNERS } from "./algorithms.js";
-import { LETTER_SETS } from "./blindLetters.js";
+import { makeCube } from "../logic/moves3x3.js";
+import { CORNER_SWAP, ODD_REPAIR, SWAP_RIGHT_CORNERS } from "./algorithms.js";
+import { ALL_LETTERS, LETTER_SETS } from "./blindLetters.js";
 import { HOLDS, findTurns, join } from "./solverTools.js";
 import { viewStickers } from "./stages.js";
 import { turnStickers } from "./stickerMoves.js";
@@ -98,15 +99,15 @@ const findHold = (view) =>
     ? findTurns(view, ALL_HOLDS, (held) => held.U.U === "U" && held.F.F === "F")
     : "";
 
+const getMoves = (parts) => join(...parts.map(({ moves }) => moves));
+
 // letters: what the learner wrote. Without them, it finds them itself.
-const makeSolver = (kind) => (cube, _lastStage, letters) => {
+const solveKind = (kind, view, letters) => {
   const { stage, turns } = BLIND_WAYS[kind];
   const { readLettersInView, findLetters, isOfStart, isNewLoop, swapWith } =
     LETTER_SETS[kind];
-  const view = viewStickers(cube);
-  const hold = findHold(view);
-  let state = readLettersInView(turnStickers(view, hold));
-  const parts = (letters ?? findLetters(state))
+  let state = readLettersInView(view);
+  return (letters ?? findLetters(state))
     .filter((letter) => !isOfStart(letter))
     .map((letter) => {
       const note = {
@@ -121,17 +122,76 @@ const makeSolver = (kind) => (cube, _lastStage, letters) => {
       state = swapWith(state, letter);
       return { stage, note, moves: getLetterMoves(letter, kind) };
     });
-  return hold && parts.length > 0
-    ? [
-        {
-          stage,
-          note: { id: "holdForLetters", pieces: ["U", "F"] },
-          moves: hold,
-        },
-        ...parts,
-      ]
-    : parts;
 };
 
-export const solveBlind = makeSolver("corners");
-export const solveBlindEdges = makeSolver("edges");
+export const isOdd = (letters) => letters.length % 2 === 1;
+
+// After an odd number of letters for the edges. The corners have an odd number too.
+const makeRepair = (count) => ({
+  stage: "blindOdd",
+  note: { id: "oddLetters", count, pieces: ["UFR", "URB", "UB", "UL"] },
+  moves: ODD_REPAIR,
+});
+
+// After the repair, two edges are exchanged until all the corners are done. So they do
+// not need any letters.
+const areEdgesRepaired = (view) => {
+  const { readLetters, readLettersInView } = LETTER_SETS.edges;
+  const expected = readLetters(makeCube(CORNER_SWAP));
+  const state = readLettersInView(view);
+  return ALL_LETTERS.every((letter) => state[letter] === expected[letter]);
+};
+
+const areSame = (view, other) =>
+  Object.entries(view).every(([name, stickers]) =>
+    Object.entries(stickers).every(
+      ([letter, face]) => other[name][letter] === face
+    )
+  );
+
+// When the edges are done, nothing on the cube says that they had an odd number. But the
+// learner remembers the corners as they were at the start, so the repair comes first.
+const findMissingRepair = (view, startView) => {
+  if (!startView) return [];
+  const parts = solveKind("edges", startView);
+  const isNext =
+    isOdd(parts) && areSame(view, turnStickers(startView, getMoves(parts)));
+  return isNext ? [makeRepair(parts.length)] : [];
+};
+
+// First the edges, and then the corners.
+const solveWhole = (view, letters, startView) => {
+  const edgeParts =
+    !letters && areEdgesRepaired(view)
+      ? []
+      : solveKind("edges", view, letters?.edges);
+  if (isOdd(edgeParts)) edgeParts.push(makeRepair(edgeParts.length));
+  if (edgeParts.length === 0) {
+    edgeParts.push(...findMissingRepair(view, startView));
+  }
+  const next = turnStickers(view, getMoves(edgeParts));
+  return [...edgeParts, ...solveKind("corners", next, letters?.corners)];
+};
+
+// startCube: what the learner has remembered, if some turns are made already.
+const makeSolver = (solve) => (cube, _lastStage, letters, startCube) => {
+  const view = viewStickers(cube);
+  const hold = findHold(view);
+  const parts = solve(
+    turnStickers(view, hold),
+    letters,
+    startCube && viewStickers(startCube)
+  );
+  if (!hold || parts.length === 0) return parts;
+  const note = { id: "holdForLetters", pieces: ["U", "F"] };
+  return [{ stage: parts[0].stage, note, moves: hold }, ...parts];
+};
+
+export const solveBlind = makeSolver((view, letters) =>
+  solveKind("corners", view, letters)
+);
+export const solveBlindEdges = makeSolver((view, letters) =>
+  solveKind("edges", view, letters)
+);
+// Here the letters are { edges, corners }.
+export const solveBlindWhole = makeSolver(solveWhole);

@@ -183,6 +183,11 @@ const SHOWN_TWO_LAYERS = [...SHOWN_FIRST_LAYER, ...MIDDLE_EDGES];
 const SHOWN_YELLOW_EDGES = [...SHOWN_TWO_LAYERS, ...YELLOW_EDGES];
 const NAMES_OF_EDGES = [...WHITE_EDGES, ...MIDDLE_EDGES, ...YELLOW_EDGES];
 export const CENTRES_AND_EDGES = [...CENTRES, ...NAMES_OF_EDGES];
+export const CENTRES_AND_CORNERS = [
+  ...CENTRES,
+  ...WHITE_CORNERS,
+  ...YELLOW_CORNERS,
+];
 export const ALL_STICKERS = [...SHOWN_YELLOW_EDGES, ...YELLOW_CORNERS];
 
 // From every side of the cube.
@@ -488,6 +493,24 @@ export const BLIND_EDGE_STAGES = [
   },
 ];
 
+// A whole 3x3 is one stage too, named after what is new about it.
+export const BLIND_WHOLE_STAGES = [
+  {
+    id: "blindOdd",
+    shown: ALL_STICKERS,
+    isReached: areSolved(ALL_STICKERS),
+    mixers: BLIND_EDGE_STAGES[0].mixers,
+  },
+];
+
+// The parts of its solution: the edges, what an odd number of letters leaves behind, and
+// the corners.
+const BLIND_WHOLE_PARTS = [
+  ...BLIND_EDGE_STAGES,
+  ...BLIND_WHOLE_STAGES,
+  ...BLIND_STAGES,
+];
+
 // Turning a face never takes the centres or the edges of a big cube apart.
 const MIXING_FACES = fromEachSide(["R", "U", "F'", "D2"]);
 
@@ -693,6 +716,7 @@ const ALL_STAGES = [
   ...FAST_MINI_STAGES,
   ...BLIND_STAGES,
   ...BLIND_EDGE_STAGES,
+  ...BLIND_WHOLE_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -714,6 +738,8 @@ export const getStagesOf = (ids) =>
     FAST_MINI_STAGES,
     BLIND_STAGES,
     BLIND_EDGE_STAGES,
+    BLIND_WHOLE_STAGES,
+    BLIND_WHOLE_PARTS,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

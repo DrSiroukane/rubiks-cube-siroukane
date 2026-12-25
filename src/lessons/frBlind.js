@@ -74,9 +74,36 @@ export const blindUi = {
       `Les arêtes étaient déjà résolues avant la lettre ${number}. Enlève ce qui vient après.`,
     watch: "Voir les arêtes se résoudre",
   },
+
+  corners: {
+    allRight: "Tout est juste ! Avec ces lettres, les coins sont résolus.",
+    solved: "Tu as réussi ! Avec tes lettres, les coins sont résolus.",
+    tooMany: (number) =>
+      `Les coins étaient déjà résolus avant la lettre ${number}. Enlève ce qui vient après.`,
+    watch: "Voir les coins se résoudre",
+  },
+
+  both: {
+    mapText:
+      "Les coins commencent en haut à gauche de chaque côté, et les arêtes au milieu de son haut. Les deux tournent comme une horloge.",
+    kinds: { edges: "Arêtes", corners: "Coins" },
+    look: "Suis d'abord les coins, puis les arêtes. Retiens les deux. Puis couvre le cube.",
+    edges: "Le cube est couvert. Écris d'abord les lettres des arêtes.",
+    corners: "Écris maintenant les lettres des coins.",
+    goToCorners: "Maintenant les coins",
+    solvedOdd: (count) =>
+      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre impair : il faut la réparation.`,
+    solvedEven: (count) =>
+      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre pair : rien à réparer.`,
+    swapEdges: "Échange arêtes",
+    repair: "Réparation",
+    swapCorners: "Échange coins",
+  },
 };
 
 export const blindExplanations = {
+  oddLetters: ({ count }) =>
+    `Lettres des arêtes : ${count}. C'est un nombre impair, donc la réparation vient maintenant, avant les coins.`,
   holdForLetters: () =>
     "Retourne d'abord tout le cube, avec le jaune en haut et le vert devant. Les lettres ne vont que si tu le tiens comme ça.",
   blindLetter: ({ kind, letter, moves, move, isFirst }) =>
@@ -656,6 +683,191 @@ export const blindLessons = {
           "Puis ferme les yeux, et résous lettre par lettre. Fais une petite pause après chaque mot, pour ne pas perdre le fil.",
           "Ouvre les yeux : chaque arête va maintenant avec les centres. Les coins sont encore mélangés, et c'est normal.",
           "Ça n'a pas marché ? Refais la même chose les yeux ouverts, et regarde les arêtes après chaque lettre : il doit y en avoir une bonne de plus.",
+        ],
+      },
+    },
+  },
+  blindBigCorners: {
+    title: "Les coins d'un 3x3",
+    steps: {
+      same: {
+        title: "Presque rien de nouveau",
+        text: [
+          "Les coins d'un 3x3 ont les lettres que tu connais du 2x2. Le départ est {A}, le point d'échange est {P}, et les tours de chaque lettre sont aussi les mêmes.",
+          "Maintenant, les arêtes sont grises. Tiens le cube avec le jaune en haut et le vert devant. Les centres te disent toujours où va une couleur.",
+        ],
+      },
+      far: {
+        title: "Le coin du fond, en bas",
+        text: [
+          "Sur le 2x2, le coin en bas derrière à gauche était toujours bon. Sur un 3x3, il peut être faux comme les autres. Trois lettres sont donc nouvelles : {H}, {S} et {X}.",
+          "Voici {X} : `D F'` amène sa place au point d'échange. {H} demande `D2`, et {S} demande `D' R`.",
+        ],
+        notes: [
+          "`D` et `F'` amènent la place {X} au point d'échange.",
+          "L'échange, comme toujours.",
+          "`F` et `D'` remettent tout en place.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : les nouvelles lettres",
+        text: [
+          "Lis la lettre de l'autocollant qui est à la place {A}. Amène cette place en {P}, fais l'échange, et reviens.",
+        ],
+      },
+      write: {
+        title: "Entraînement : tous les coins",
+        text: [
+          "Maintenant, les coins d'un 3x3 sont mélangés n'importe comment. Commence en {A}, et suis-les jusqu'à ce qu'ils soient tous bons. Il faut souvent 7 ou 8 lettres.",
+        ],
+      },
+      edges: {
+        title: "Deux arêtes bougent aussi",
+        text: [
+          "Ce cube était résolu, puis l'échange a été fait une fois. {A} et {P} ont changé de place, comme tu le sais. Mais regarde le haut : l'arête de derrière et celle de gauche ont changé de place aussi.",
+          "Un 2x2 n'a pas d'arêtes, tu n'as donc jamais vu ça. La lettre suivante remet ces deux arêtes. Mais s'il n'y a pas de lettre suivante ? C'est la surprise de la prochaine leçon.",
+        ],
+      },
+    },
+  },
+  blindOdd: {
+    title: "Un nombre impair de lettres",
+    steps: {
+      why: {
+        title: "Ce qui reste à la fin",
+        text: [
+          "Chaque échange emmène deux autres pièces avec lui. L'échange des arêtes échange aussi deux coins, et celui des coins échange aussi deux arêtes. La lettre suivante les remet.",
+          "Après 2, 4 ou 6 lettres, tout va donc bien. Après 1, 3 ou 5 lettres, il reste un échange de trop. Sur un cube résolu, les deux ensemble donnent ceci : deux coins et deux arêtes sont faux.",
+          "Ça t'aide aussi : les arêtes et les coins ont tous les deux un nombre impair, ou tous les deux un nombre pair. Si ce n'est pas le cas, il y a une erreur dans tes lettres.",
+        ],
+      },
+      moves: {
+        title: "La réparation",
+        text: [
+          "Un seul algorithme remet ces quatre pièces. Nous l'appelons la réparation. Les cubeurs appellent tout ce problème la parité.",
+          "Tu as fait le niveau 3 du 3x3 ? Alors tu connais ces mouvements sous le nom de R perm. Seuls les tours du haut, au début et à la fin, sont différents.",
+        ],
+        notes: [
+          "`U'` : un tour du haut, pour commencer.",
+          "`L U2 L' U2` : le côté gauche fait l'aller et le retour, avec un demi-tour du haut après chacun.",
+          "`L F'` : le devant s'y met aussi.",
+          "`L' U' L U` : la main gauche, que tu connais.",
+          "`L F L2` : le devant revient, entre deux tours du côté gauche.",
+          "`U2` : un demi-tour du haut, pour finir.",
+        ],
+      },
+      memory: {
+        title: "De mémoire : la réparation",
+        text: [
+          "Environ un cube sur deux en a besoin, et tu auras les yeux fermés. Alors fais-la maintenant sans lire les mouvements. Bloqué ? L'ampoule montre le suivant.",
+        ],
+      },
+      watch: {
+        title: "Quand vient-elle ?",
+        text: [
+          "Toujours au même moment : après la dernière arête, et avant le premier coin. Compte donc les lettres des arêtes. Si le nombre est impair, fais la réparation. S'il est pair, passe directement aux coins.",
+          "Ici, les arêtes demandent une lettre, {L}, et les coins une lettre, {M}.",
+        ],
+        notes: [
+          "{L} : la dernière arête va à sa place. Mais deux coins, à droite, ont changé de place.",
+          "La réparation : ces deux coins sont revenus, et maintenant deux arêtes du haut sont échangées.",
+          "{M} : le coin va à sa place, et son échange remet les deux arêtes. Résolu !",
+        ],
+      },
+      practice: {
+        title: "Entraînement : arête, réparation, coin",
+        text: [
+          "Une seule lettre pour les arêtes, et une pour les coins. Lis la première sur l'autocollant à la place d'arête {B}, et la deuxième sur l'autocollant à la place de coin {A}.",
+          "Avec l'arête : aller, échanger, revenir. Puis vient la réparation, et ensuite le coin. Les boutons font les longs algorithmes pour toi.",
+        ],
+      },
+    },
+  },
+  blindPlan: {
+    title: "Le plan",
+    steps: {
+      order: {
+        title: "Qu'est-ce qui vient d'abord ?",
+        text: [
+          "Tu retiens d'abord les coins, puis les arêtes. Mais tu les résous dans l'autre sens : d'abord les arêtes, puis les coins.",
+          "Pourquoi ? Tu as regardé les arêtes en dernier, elles sont donc encore fraîches dans ta tête quand tu fermes les yeux. Les coins ont moins de lettres, et ils peuvent attendre.",
+          "Tout le plan : retiens les coins, retiens les arêtes, ferme les yeux. Résous les arêtes, fais la réparation si leur nombre est impair, et résous les coins.",
+        ],
+      },
+      watch: {
+        title: "Un cube entier avec quatre lettres",
+        text: [
+          "Ici, les arêtes demandent {L} et {V}. C'est un nombre pair, il n'y a donc pas de réparation. Les coins demandent {M} et {O}.",
+        ],
+        notes: [
+          "{L} : la première arête va à sa place.",
+          "{V} : la deuxième aussi. Toutes les arêtes sont bonnes maintenant.",
+          "{M} : au tour des coins. Le premier va à sa place.",
+          "{O} : le dernier coin va à sa place, et le cube est résolu.",
+        ],
+      },
+      stories: {
+        title: "Deux histoires",
+        text: [
+          "Un 3x3 entier demande environ 20 lettres. Ce ne sont que dix mots : quatre pour les coins, et six pour les arêtes.",
+          "Fais vivre les deux histoires dans deux endroits que tu connais bien, comme ta cuisine et ta rue. Ainsi, elles ne se mélangent pas.",
+          "Répète les mots des arêtes dans ta tête, encore et encore, jusqu'à ce que tu fermes les yeux. Au début, tu peux encore tout écrire sur du papier. Personne n'apprend ça en un jour.",
+        ],
+      },
+      sixteen: {
+        title: "Entraînement : seize lettres",
+        text: [
+          "Huit mots, ou deux histoires de quatre mots. Regarde les lettres aussi longtemps que tu veux. Puis cache-les, et écris-les de mémoire.",
+          "C'est trop pour l'instant ? Continue avec la leçon suivante, et reviens plus tard. Ça devient plus facile à chaque fois.",
+        ],
+      },
+    },
+  },
+  blindWhole: {
+    title: "Ton premier 3x3 à l'aveugle",
+    steps: {
+      short: {
+        title: "Un court",
+        text: [
+          "Ce cube demande 2 lettres pour les coins et 4 pour les arêtes. Suis les coins à partir de {A}, puis les arêtes à partir de {B}.",
+          "Couvre le cube, et écris les deux listes de mémoire. Les arêtes viennent d'abord, comme quand tu résous.",
+        ],
+      },
+      odd: {
+        title: "Avec un nombre impair",
+        text: [
+          "Maintenant, les coins demandent 3 lettres, et les arêtes 5. Une réparation vient donc après les arêtes. Tu ne l'écris pas : tu dois seulement compter.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, le cube est mélangé n'importe comment. Ça fait environ 20 lettres, alors prends ton temps. Si tu reviens trop tôt à la pièce de départ, recommence avec une lettre d'une pièce fausse.",
+          "Si tes lettres sont justes ici, tu sais tout ce qu'il faut pour résoudre à l'aveugle.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes, fais la réparation si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Les boutons font les longs algorithmes pour toi. Avec un vrai cube, ce sont tes mains qui les font.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 3x3",
+        text: [
+          "Mélange ton cube. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les coins, puis les arêtes, et compte les lettres des arêtes.",
+          "Répète les deux histoires deux fois dans ta tête, et ferme les yeux. Les arêtes, la réparation si leur nombre est impair, les coins. Respire après chaque lettre.",
+          "Ça n'a pas marché ? Regarde ce qui reste. Si seulement deux coins et deux arêtes sont faux, il manquait la réparation. Si presque tout est mélangé, un de tes tours n'est pas revenu.",
+          "La plupart des premiers essais ratent, et c'est normal. Mais un jour, tu ouvres les yeux, et le cube est résolu. Tu n'oublieras pas ce moment.",
+        ],
+      },
+      next: {
+        title: "Et après ?",
+        text: [
+          "Tu as résolu un vrai 3x3 sans regarder ? Bravo ! Très peu de gens savent le faire.",
+          "Deviens maintenant plus rapide avec ce que tu connais. Un cube par jour aide plus qu'une nouvelle méthode. Si deux lettres donnent toujours le même mot pour toi, tu les retiens beaucoup plus vite.",
+          "Tu es curieux ? Avec M2, les arêtes demandent moins de mouvements, et avec 3-style, tu résous deux pièces à la fois. Ce sont les mots à chercher. Tu n'en as pas besoin, mais beaucoup de cubeurs les adorent.",
         ],
       },
     },

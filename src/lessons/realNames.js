@@ -17,6 +17,8 @@ const LEVEL_NAMES = {
   13: "Speffz",
   14: "Old Pochmann",
   15: "Old Pochmann",
+  16: "Old Pochmann",
+  17: "3BLD",
 };
 
 // Only where it says more than the name of the level.
@@ -34,6 +36,7 @@ const LESSON_NAMES = {
   firstGs: "PLL: G, N",
   lastGs: "PLL: G, N",
   solveFully: "CFOP",
+  blindOdd: "Parity",
 };
 
 export const getLevelName = (level) => LEVEL_NAMES[level];

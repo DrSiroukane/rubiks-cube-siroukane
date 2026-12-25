@@ -77,9 +77,38 @@ export const blindUi = {
       `The edges were already solved before letter ${number}. Leave out what comes after that.`,
     watch: "Watch the edges get solved",
   },
+
+  // What is different for the corners of a 3x3, which also has edges.
+  corners: {
+    allRight: "All right! With these letters, the corners get solved.",
+    solved: "You did it! With your letters, the corners get solved.",
+    tooMany: (number) =>
+      `The corners were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the corners get solved",
+  },
+
+  // For a whole 3x3.
+  both: {
+    mapText:
+      "The corners start at the top left of each side, and the edges in the middle of its top. Both go round like a clock.",
+    kinds: { edges: "Edges", corners: "Corners" },
+    look: "Follow the corners first, and then the edges. Remember both. Then cover the cube.",
+    edges: "The cube is covered. First write the letters of the edges.",
+    corners: "Now write the letters of the corners.",
+    goToCorners: "Now the corners",
+    solvedOdd: (count) =>
+      `You did it! Letters for the edges: ${count}. An odd number, so the repair comes too.`,
+    solvedEven: (count) =>
+      `You did it! Letters for the edges: ${count}. An even number needs no repair.`,
+    swapEdges: "Swap edges",
+    repair: "Repair",
+    swapCorners: "Swap corners",
+  },
 };
 
 export const blindExplanations = {
+  oddLetters: ({ count }) =>
+    `Letters for the edges: ${count}. That is an odd number, so the repair comes now, before the corners.`,
   holdForLetters: () =>
     "Turn the whole cube back first, with yellow on top and green in front. The letters only fit when you hold it like that.",
   blindLetter: ({ kind, letter, moves, move, isFirst }) =>
@@ -655,6 +684,191 @@ export const blindLessons = {
           "Then close your eyes, and solve letter by letter. Take a short break after each word, so that you do not lose your place.",
           "Open your eyes: every edge now fits the centres. The corners are still mixed, and that is right.",
           "Did it go wrong? Try the same with your eyes open, and look at the edges after each letter: one more has to be right.",
+        ],
+      },
+    },
+  },
+  blindBigCorners: {
+    title: "Corners on a 3x3",
+    steps: {
+      same: {
+        title: "Almost nothing new",
+        text: [
+          "The corners of a 3x3 have the letters that you know from the 2x2. The start is {A}, the swap spot is {P}, and the turns for each letter are the same too.",
+          "Now the edges are grey. Hold the cube with yellow on top and green in front. The centres always tell you where a colour belongs.",
+        ],
+      },
+      far: {
+        title: "The corner at the back below",
+        text: [
+          "On the 2x2, the corner below at the back on the left was always right. On a 3x3 it can be wrong like any other. So three letters are new: {H}, {S} and {X}.",
+          "This is {X}: `D F'` brings its place to the swap spot. {H} needs `D2`, and {S} needs `D' R`.",
+        ],
+        notes: [
+          "`D` and `F'` bring the place of {X} to the swap spot.",
+          "The swap, as always.",
+          "`F` and `D'` take everything back.",
+        ],
+      },
+      practice: {
+        title: "Practise: the new letters",
+        text: [
+          "Read the letter on the sticker in the place of {A}. Bring that place to {P}, make the swap, and go back.",
+        ],
+      },
+      write: {
+        title: "Practise: all the corners",
+        text: [
+          "Now the corners of a 3x3 are mixed in any way. Begin at {A}, and follow them until all of them are right. That often takes 7 or 8 letters.",
+        ],
+      },
+      edges: {
+        title: "Two edges move too",
+        text: [
+          "This cube was solved, and then the swap was made once. {A} and {P} have changed places, as you know. But look at the top: the edge at the back and the one on the left have changed places too.",
+          "A 2x2 has no edges, so you never saw that. The next letter puts these two edges back. But what if there is no next letter? That is the surprise of the next lesson.",
+        ],
+      },
+    },
+  },
+  blindOdd: {
+    title: "An odd number of letters",
+    steps: {
+      why: {
+        title: "What is left over",
+        text: [
+          "Every swap takes two other pieces along. The swap for edges also exchanges two corners, and the swap for corners also exchanges two edges. The next letter puts them back.",
+          "So after 2, 4 or 6 letters, all is well. After 1, 3 or 5 letters, one exchange is left over. On a solved cube, both of them together look like this: two corners and two edges are wrong.",
+          "It helps you too: the edges and the corners have an odd number both, or an even number both. If yours do not, there is a mistake in your letters.",
+        ],
+      },
+      moves: {
+        title: "The repair",
+        text: [
+          "One algorithm puts these four pieces right. We call it the repair. Cubers call the whole problem parity.",
+          "Did you do Level 3 of the 3x3? Then you know these moves as an R perm. Only the turns of the top at the beginning and at the end are different.",
+        ],
+        notes: [
+          "`U'`: one turn of the top, to begin.",
+          "`L U2 L' U2`: the left side goes there and back, with a half turn of the top after each.",
+          "`L F'`: now the front joins in.",
+          "`L' U' L U`: the left hand, which you know.",
+          "`L F L2`: the front comes back between two turns of the left side.",
+          "`U2`: a half turn of the top, to end.",
+        ],
+      },
+      memory: {
+        title: "From memory: the repair",
+        text: [
+          "About every second cube needs it, and your eyes will be closed. So make it now without reading the moves. Stuck? The light bulb shows the next one.",
+        ],
+      },
+      watch: {
+        title: "When does it come?",
+        text: [
+          "Always at the same moment: after the last edge, and before the first corner. So count the letters of the edges. With an odd number, make the repair. With an even number, go straight on to the corners.",
+          "Here the edges need one letter, {L}, and the corners need one letter, {M}.",
+        ],
+        notes: [
+          "{L}: the last edge goes to its place. But two corners on the right have changed places.",
+          "The repair: these two corners are back, and now two edges on top are exchanged.",
+          "{M}: the corner goes to its place, and its swap puts the two edges back. Solved!",
+        ],
+      },
+      practice: {
+        title: "Practise: edge, repair, corner",
+        text: [
+          "Only one letter for the edges, and one for the corners. Read the first on the sticker in the edge place {B}, and the second on the sticker in the corner place {A}.",
+          "Go there, swap and go back with the edge. Then comes the repair, and then the corner. The buttons make the long algorithms for you.",
+        ],
+      },
+    },
+  },
+  blindPlan: {
+    title: "The plan",
+    steps: {
+      order: {
+        title: "Which comes first?",
+        text: [
+          "You remember the corners first, and then the edges. But you solve them the other way round: first the edges, and then the corners.",
+          "Why? You looked at the edges last, so they are still fresh in your head when you close your eyes. The corners have fewer letters, and they can wait.",
+          "The whole plan: remember the corners, remember the edges, close your eyes. Solve the edges, make the repair if their number is odd, and solve the corners.",
+        ],
+      },
+      watch: {
+        title: "A whole cube with four letters",
+        text: [
+          "Here the edges need {L} and {V}. That is an even number, so there is no repair. The corners need {M} and {O}.",
+        ],
+        notes: [
+          "{L}: the first edge goes to its place.",
+          "{V}: the second one too. Now all the edges are right.",
+          "{M}: now the corners. The first one goes to its place.",
+          "{O}: the last corner goes to its place, and the cube is solved.",
+        ],
+      },
+      stories: {
+        title: "Two stories",
+        text: [
+          "A whole 3x3 needs about 20 letters. That is only ten words: four for the corners, and six for the edges.",
+          "Let the two stories happen in two places that you know well, such as your kitchen and your street. Then they do not get mixed up.",
+          "Say the words of the edges in your head again and again, until you close your eyes. In the beginning, you can still write everything on paper. Nobody learns this in one day.",
+        ],
+      },
+      sixteen: {
+        title: "Practise: sixteen letters",
+        text: [
+          "Eight words, or two stories of four words. Look at the letters as long as you like. Then hide them, and write them from memory.",
+          "Is that too much for now? Go on with the next lesson, and come back later. It gets easier every time.",
+        ],
+      },
+    },
+  },
+  blindWhole: {
+    title: "Your first blindfolded 3x3",
+    steps: {
+      short: {
+        title: "A short one",
+        text: [
+          "This cube needs 2 letters for the corners and 4 for the edges. Follow the corners from {A}, and then the edges from {B}.",
+          "Cover the cube, and write both lists from memory. The edges come first, as when you solve.",
+        ],
+      },
+      odd: {
+        title: "With an odd number",
+        text: [
+          "Now the corners need 3 letters, and the edges need 5. So a repair comes after the edges. You do not write it: you only have to count.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now the cube is mixed in any way. That is about 20 letters, so take your time. If you come back to the start piece too early, begin again with a letter of a wrong one.",
+          "If your letters are right here, you know all that a blindfolded solve needs.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember the four letters, and cover the cube. Then solve the edges, make the repair if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
+          "The buttons make the long algorithms for you. With a real cube, your hands do that.",
+        ],
+      },
+      real: {
+        title: "With a real 3x3",
+        text: [
+          "Mix your cube. Hold it with yellow on top and green in front until the end. Follow the corners, then the edges, and count the letters of the edges.",
+          "Say both stories twice in your head, and close your eyes. The edges, the repair if their number is odd, the corners. Take a breath after each letter.",
+          "Did it go wrong? Look at what is left. If only two corners and two edges are wrong, the repair was missing. If almost everything is mixed, one of your turns did not go back.",
+          "Most first tries go wrong, and that is normal. But one day you open your eyes, and the cube is solved. You will not forget that moment.",
+        ],
+      },
+      next: {
+        title: "What comes next",
+        text: [
+          "Have you solved a real 3x3 without looking? Well done! Very few people can do that.",
+          "Now get quicker with what you know. One cube every day helps more than a new method. If two letters always make the same word for you, you remember them much faster.",
+          "Are you curious? With M2 the edges need fewer moves, and with 3-style you solve two pieces at once. Those are the words to search for. You do not need them, but many cubers love them.",
         ],
       },
     },

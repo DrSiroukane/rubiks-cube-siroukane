@@ -24,16 +24,26 @@ const SIDES = [
 const SPACE = 0.12;
 
 // The stickers of a side, row by row: the places of its letters, which go round like a
-// clock. The corners have no letters while it is about the edges.
+// clock. A 3x3 only shows the letters that the lesson is about.
 const PLACES = {
-  corners: [
+  mini: [
     [0, 1],
     [3, 2],
+  ],
+  corners: [
+    [0, null, 1],
+    [null, null, null],
+    [3, null, 2],
   ],
   edges: [
     [null, 0, null],
     [3, null, 1],
     [null, 2, null],
+  ],
+  both: [
+    [0, 0, 1],
+    [3, null, 1],
+    [3, 2, 2],
   ],
 };
 
@@ -48,12 +58,14 @@ const Net = ({ letterKind, title }) => {
       aria-label={title}
     >
       {SIDES.map(({ face, x, y, fill, ink }) => {
-        const letters = LETTER_SETS[letterKind].getLettersOfSide(face);
+        // They are the same for the corners and for the edges.
+        const letters = LETTER_SETS.corners.getLettersOfSide(face);
         return (
           <g key={face} transform={`translate(${x * step} ${y * step})`}>
             {rows.flatMap((row, top) =>
               row.map((index, left) => {
-                const isCorner = size === 3 && top !== 1 && left !== 1;
+                const isCentre = top === 1 && left === 1;
+                const isUnused = index === null && !isCentre;
                 return (
                   <g
                     key={`${top} ${left}`}
@@ -64,7 +76,7 @@ const Net = ({ letterKind, title }) => {
                       height="0.94"
                       rx="0.12"
                       fill={fill}
-                      opacity={isCorner ? 0.3 : 1}
+                      opacity={isUnused ? 0.3 : 1}
                     />
                     {index !== null && (
                       <text x="0.47" y="0.7" fill={ink}>
@@ -83,7 +95,7 @@ const Net = ({ letterKind, title }) => {
 };
 
 // All the letters on a solved cube, for who cannot remember one of them.
-const LetterMap = ({ letterKind = "corners" }) => {
+const LetterMap = ({ letterKind = "mini" }) => {
   const [isOpen, setIsOpen] = useState(false);
   const words = getBlindWords(letterKind);
   const close = () => setIsOpen(false);

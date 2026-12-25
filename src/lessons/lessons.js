@@ -32,6 +32,7 @@ import {
   YELLOW_CROSS,
   YELLOW_EDGE,
   YELLOW_FACE,
+  ODD_REPAIR,
 } from "./algorithms.js";
 import { solveLikeBeginner } from "./beginnerSolver.js";
 import { USED_LETTERS, makeBlindCase } from "./blindCases.js";
@@ -40,6 +41,7 @@ import {
   getLetterMoves,
   solveBlind,
   solveBlindEdges,
+  solveBlindWhole,
 } from "./blindSolver.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
@@ -65,6 +67,7 @@ import { WINTER_PACKS, WINTER_TOP } from "./winterTop.js";
 import {
   ALL_STICKERS,
   CENTRES,
+  CENTRES_AND_CORNERS,
   CENTRES_AND_EDGES,
   MIDDLE_EDGES,
   STAGES,
@@ -107,7 +110,8 @@ import {
 //
 // showPauses tells the user how long they stopped between two moves.
 //
-// letterKind: whether the letters of a lesson are those of the corners or of the edges.
+// letterKind: whether the letters of a lesson are those of the "corners" or of the "edges"
+// of a 3x3, or "both". The lessons about a 2x2 do not have it.
 // letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
@@ -241,7 +245,7 @@ export const PUZZLE_LEVELS = {
   3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
-  blind: [13, 14, 15],
+  blind: [13, 14, 15, 16, 17],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -258,7 +262,7 @@ export const getPuzzle = ({ level }) =>
   PUZZLES.find((puzzle) => PUZZLE_LEVELS[puzzle].includes(level));
 
 // Blindfolded, the first lessons are only about corners.
-const BLIND_SIZES = { 13: 2, 14: 2, 15: 3 };
+const BLIND_SIZES = { 13: 2, 14: 2, 15: 3, 16: 3, 17: 3 };
 
 export const getCubeSize = (lesson) =>
   BLIND_SIZES[lesson.level] ?? getPuzzle(lesson);
@@ -1087,7 +1091,7 @@ const BLIND_LESSONS = [
         goal: "blindCorners",
         letters: "all",
         hasSwap: true,
-        cases: USED_LETTERS.corners.map((letter) => getLetterMoves(letter)),
+        cases: USED_LETTERS.mini.map((letter) => getLetterMoves(letter)),
       },
     ],
   },
@@ -1270,6 +1274,114 @@ const BLIND_EDGE_LESSONS = [
   letterKind: "edges",
   solve: solveBlindEdges,
   steps: lesson.steps.map((step) => ({ shown: CENTRES_AND_EDGES, ...step })),
+}));
+
+// What is different when a 3x3 has both kinds of pieces.
+const BLIND_SURPRISES = [
+  {
+    id: "blindBigCorners",
+    level: 16,
+    letterKind: "corners",
+    solve: solveBlind,
+    steps: [
+      { id: "same", letters: "all", tour: "around" },
+      { id: "far", letters: "AXP", moves: getLetterGroups("X") },
+      {
+        id: "practice",
+        goal: "blindCorners",
+        letters: "all",
+        hasSwap: true,
+        cases: ["H", "S", "X"].map((letter) => getLetterMoves(letter)),
+      },
+      { id: "write", task: "write" },
+      {
+        id: "edges",
+        shown: ALL_STICKERS,
+        letters: "AP",
+        setup: invertAlgorithm(CORNER_SWAP),
+      },
+    ].map((step) => ({ shown: CENTRES_AND_CORNERS, ...step })),
+  },
+  {
+    id: "blindOdd",
+    level: 16,
+    letterKind: "both",
+    solve: solveBlindWhole,
+    steps: [
+      { id: "why", setup: invertAlgorithm(ODD_REPAIR) },
+      {
+        id: "moves",
+        moves: ["U'", "L U2 L' U2", "L F'", "L' U' L U", "L F L2", "U2"],
+      },
+      {
+        id: "memory",
+        goal: "blindOdd",
+        isMemory: true,
+        cases: [ODD_REPAIR],
+      },
+      {
+        id: "watch",
+        moves: [
+          getLetterMoves("L", "edges"),
+          ODD_REPAIR,
+          getLetterMoves("M", "corners"),
+        ],
+      },
+      {
+        id: "practice",
+        goal: "blindOdd",
+        mixedStage: "blindOdd",
+        count: { edges: 1, corners: 1 },
+        hasSwap: true,
+      },
+    ],
+  },
+];
+
+const BLIND_WHOLE_LESSONS = [
+  {
+    id: "blindPlan",
+    steps: [
+      { id: "order", tour: "around", setup: "R U' F2 L D' B R2 U F' L2" },
+      {
+        id: "watch",
+        moves: [
+          getLetterMoves("L", "edges"),
+          getLetterMoves("V", "edges"),
+          getLetterMoves("M", "corners"),
+          getLetterMoves("O", "corners"),
+        ],
+      },
+      { id: "stories" },
+      { id: "sixteen", task: "remember", count: 16 },
+    ],
+  },
+  {
+    id: "blindWhole",
+    steps: [
+      { id: "short", task: "blind", count: { edges: 4, corners: 2 } },
+      { id: "odd", task: "blind", count: { edges: 5, corners: 3 } },
+      { id: "full", task: "blind" },
+      {
+        id: "turns",
+        goal: "blindOdd",
+        mixedStage: "blindOdd",
+        count: [
+          { edges: 2, corners: 2 },
+          { edges: 3, corners: 1 },
+        ],
+        hasCover: true,
+        hasSwap: true,
+      },
+      { id: "real", tour: "around", setup: "R U' F2 L D' B R2 U F' L2" },
+      { id: "next" },
+    ],
+  },
+].map((lesson) => ({
+  ...lesson,
+  level: 17,
+  letterKind: "both",
+  solve: solveBlindWhole,
 }));
 
 export const LESSONS = [
@@ -1934,6 +2046,8 @@ export const LESSONS = [
   ...HUGE_YAU_LESSONS,
   ...BLIND_LESSONS,
   ...BLIND_EDGE_LESSONS,
+  ...BLIND_SURPRISES,
+  ...BLIND_WHOLE_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -1962,6 +2076,9 @@ const LESSONS_WITH_MIDDLE = [
   // With the two lower or the two left layers together.
   "blindEdges",
   "blindEdgeSolve",
+  "blindOdd",
+  "blindPlan",
+  "blindWhole",
   ...Object.keys(TOP_PACKS).slice(
     Object.values(TOP_PACKS).findIndex((pack) =>
       Object.values(pack).flat().join().includes("M")
@@ -2093,7 +2210,9 @@ export const solveFrom = ({ goal, lesson }, { setup }, movesMade) => {
   const currentSetup = [setup, ...movesMade].join(" ");
   const lastStage = goal === SOLVED ? undefined : goal;
   const solve = lesson.solve ?? SOLVERS[lesson.level] ?? solveLikeBeginner;
-  const parts = solve(getMoves(lesson).makeCube(currentSetup), lastStage);
+  const { makeCube } = getMoves(lesson);
+  const cubes = [makeCube(currentSetup), makeCube(setup)];
+  const parts = solve(cubes[0], lastStage, undefined, cubes[1]);
   return {
     setup: currentSetup,
     solution: parts.map(({ moves }) => moves).join(" "),

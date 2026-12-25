@@ -8,6 +8,8 @@ import {
 } from "./LessonPanel.styles";
 import LetterMap from "./blind/LetterMap";
 import LetterTask from "./blind/LetterTask";
+import SwapButtons from "./blind/SwapButtons";
+import WholeTask from "./blind/WholeTask";
 import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
@@ -55,7 +57,6 @@ import {
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
 import { ALL_LETTERS } from "./lessons/blindLetters";
-import { BLIND_WAYS } from "./lessons/blindSolver";
 import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
@@ -424,11 +425,6 @@ const LessonPanel = ({ puzzle, onBack }) => {
     });
   };
 
-  const makeSwap = () =>
-    BLIND_WAYS[letterKind ?? "corners"].swap
-      .split(" ")
-      .forEach((move) => threeAppActions.turn(move));
-
   // A random cube has no moves of its own, so solve it from where the user is.
   const showMoves = () =>
     setView({
@@ -463,7 +459,9 @@ const LessonPanel = ({ puzzle, onBack }) => {
   const [readKey, setReadKey] = useState(null);
 
   // A new one for each cube, also if it is mixed in the same way.
-  const taskKey = `${hintKey} ${currentCase.letters?.join("")}`;
+  const taskKey = `${hintKey} ${JSON.stringify(currentCase.letters)}`;
+  const TaskOfStep =
+    step.task === "blind" && letterKind === "both" ? WholeTask : LetterTask;
 
   return (
     <>
@@ -565,7 +563,7 @@ const LessonPanel = ({ puzzle, onBack }) => {
             />
           )}
           {isTask && playerState.shownCase === view && (
-            <LetterTask
+            <TaskOfStep
               key={taskKey}
               step={step}
               currentCase={currentCase}
@@ -632,19 +630,14 @@ const LessonPanel = ({ puzzle, onBack }) => {
                     cubeSize={cubeSize}
                     hasFastLayers={lesson.level >= 2}
                     layers={
-                      letterKind === "edges" ? BLIND_EDGE_LAYERS : undefined
+                      ["edges", "both"].includes(letterKind)
+                        ? BLIND_EDGE_LAYERS
+                        : undefined
                     }
                   />
                 ))}
               {isYourTurn && step.hasSwap && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  disabled={isDone}
-                  onClick={makeSwap}
-                >
-                  {ui.blind.swap}
-                </Button>
+                <SwapButtons letterKind={letterKind} disabled={isDone} />
               )}
             </>
           )}

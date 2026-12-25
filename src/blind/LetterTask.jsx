@@ -1,49 +1,17 @@
 import { useEffect, useState } from "react";
-import { Button, IconButton } from "@mui/material";
+import { Button } from "@mui/material";
 import { StyledLessonText, StyledNote } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
-import { StyledMove } from "../MovePlayer.styles";
 import { StyledRow } from "../Screen.styles";
 import { useThreeAppActions } from "../context";
-import { ALL_LETTERS, LETTER_SETS } from "../lessons/blindLetters";
+import { LETTER_SETS } from "../lessons/blindLetters";
 import { viewPlaces } from "../lessons/questions";
 import { ui } from "../lessons/words";
 import { getBlindWords } from "./blindWords";
-import {
-  StyledLetterKeys,
-  StyledWritten,
-  StyledWrittenRow,
-} from "./Blind.styles";
-import { checkAnswer } from "./checkAnswer";
-
-const inPairs = (items) =>
-  items.flatMap((item, index) =>
-    index % 2 === 0 ? [items.slice(index, index + 2)] : []
-  );
-
-const Written = ({ letters, isOpen, markOf }) => {
-  const places = [
-    ...letters.map((letter, index) => ({ letter, mark: markOf(index) })),
-    ...(isOpen ? [{ letter: "?", mark: "next" }] : []),
-  ];
-  return (
-    <StyledWritten
-      dir="ltr"
-      role="img"
-      aria-label={ui.blind.written(letters.join(" "))}
-    >
-      {inPairs(places).map((pair, index) => (
-        <span key={index}>
-          {pair.map(({ letter, mark }, place) => (
-            <span key={place} data-letter={mark}>
-              {letter}
-            </span>
-          ))}
-        </span>
-      ))}
-    </StyledWritten>
-  );
-};
+import { StyledWrittenRow } from "./Blind.styles";
+import { LetterKeys, RemoveButton, Written } from "./Letters";
+import { checkAnswer, getTaskKind } from "./checkAnswer";
+import { getMessage } from "./letterMessages";
 
 // Shows the letter that the learner has to read now, and lights up its piece.
 const useGuide = ({ isOn, letterSet, cube, letter }) => {
@@ -63,48 +31,6 @@ const useGuide = ({ isOn, letterSet, cube, letter }) => {
   }, [threeAppActions, isOn, letterSet, cube, letter]);
 };
 
-// What the learner has to do now, or what was wrong.
-const getMessage = ({
-  words,
-  letterSet: { START_LETTER, isNewLoop },
-  task,
-  stage,
-  letters,
-  result,
-  isGuided,
-  isWrong,
-  hadHelp,
-}) => {
-  const { numRight, nextLetters, state } = result;
-  if (stage === "look") {
-    return { blind: words.look, remember: words.lookAtLetters }[task];
-  }
-  if (stage === "write" && task !== "write") {
-    return task === "blind" ? words.fromMemory : words.remembered;
-  }
-  if (result.isDone) {
-    if (task === "remember") return words.allRemembered;
-    if (task === "blind") return words.solved;
-    return hadHelp ? words.withHelp : words.allRight;
-  }
-  if (task === "remember") {
-    return numRight < letters.length
-      ? words.wrongMemory(numRight + 1)
-      : words.missingMemory;
-  }
-  if (task === "blind") {
-    if (numRight === letters.length) return words.missing;
-    if (nextLetters.length === 0) return words.tooMany(numRight + 1);
-    return isNewLoop(state)
-      ? words.wrongLoop(numRight + 1)
-      : words.wrongLetter(numRight + 1, letters[numRight], nextLetters[0]);
-  }
-  if (isNewLoop(state)) return isWrong ? words.alreadyRight : words.newLoop;
-  const place = letters.at(-1) ?? START_LETTER;
-  if (isWrong) return isGuided ? words.readAgain : words.notThere(place);
-  return letters.length > 0 ? words.next(place) : words.first(place);
-};
-
 // Writing letters: along the cube, from memory with the cube covered, or only from memory.
 // It is made anew for each cube. onDone: all the letters are right, without help.
 // onWatch: to see how these letters solve the cube.
@@ -118,9 +44,10 @@ const LetterTask = ({
 }) => {
   const threeAppActions = useThreeAppActions();
   const { task, isGuided = false, lesson } = step;
-  const { letterKind = "corners" } = lesson;
+  const letterKind = getTaskKind(lesson);
   const letterSet = LETTER_SETS[letterKind];
-  const words = getBlindWords(letterKind);
+  // The corners of a 2x2 are all of it, so there the texts are about the cube.
+  const words = getBlindWords(lesson.letterKind && letterKind);
   // While writing, there is no room for the words of the step, so they come first.
   const [stage, setStage] = useState("look");
   const [letters, setLetters] = useState([]);
@@ -219,39 +146,14 @@ const LetterTask = ({
             markOf={isLookingAtLetters ? () => "written" : getMark}
           />
           {isWriting && !isAlong && (
-            <IconButton
-              aria-label={words.remove}
-              title={words.remove}
+            <RemoveButton
               disabled={letters.length === 0}
               onClick={removeLetter}
-            >
-              ⌫
-            </IconButton>
+            />
           )}
         </StyledWrittenRow>
       )}
-      {isWriting && (
-        <StyledLetterKeys
-          role="group"
-          dir="ltr"
-          aria-label={words.keys}
-          data-columns={letterKind === "edges" ? 8 : 7}
-          data-instead-of-words
-        >
-          {ALL_LETTERS.filter((letter) => !letterSet.isOfStart(letter)).map(
-            (letter) => (
-              <StyledMove
-                key={letter}
-                type="button"
-                aria-label={words.key(letter)}
-                onClick={() => write(letter)}
-              >
-                {letter}
-              </StyledMove>
-            )
-          )}
-        </StyledLetterKeys>
-      )}
+      {isWriting && <LetterKeys letterKind={letterKind} onWrite={write} />}
       <StyledRow>
         {isAlong && isWriting && (
           <Button size="small" onClick={showLetter}>

@@ -69,11 +69,13 @@ The 5×5 cube:
 
 Blindfolded, for people who can already solve a cube:
 
-| Level | Goal      | What you learn                                                                                           |
-| ----- | --------- | -------------------------------------------------------------------------------------------------------- |
-| **1** | Letters   | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
-| **2** | A 2×2     | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
-| **3** | The edges | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters               |
+| Level | Goal          | What you learn                                                                                           |
+| ----- | ------------- | -------------------------------------------------------------------------------------------------------- |
+| **1** | Letters       | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
+| **2** | A 2×2         | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
+| **3** | The edges     | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters               |
+| **4** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                                  |
+| **5** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                                       |
 
 ## Run it yourself
 

@@ -41,6 +41,8 @@ export const ui = {
     "Blindfolded: Letters",
     "Blindfolded: A 2x2",
     "Blindfolded: The edges",
+    "Blindfolded: The surprises",
+    "Blindfolded: The whole 3x3",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,

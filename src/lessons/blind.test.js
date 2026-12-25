@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { invertAlgorithm, isMiniSolved, makeCube } from "../logic/moves3x3.js";
-import { CORNER_SWAP, SWAP_RIGHT_CORNERS } from "./algorithms.js";
+import { CORNER_SWAP, ODD_REPAIR, SWAP_RIGHT_CORNERS } from "./algorithms.js";
 import { ALL_LETTERS, LETTER_SETS, findLetter } from "./blindLetters.js";
 import { STEPS, makeCase } from "./lessons.js";
 import {
   BLIND_WAYS,
   getLetterGroups,
   getLetterMoves,
+  isOdd,
   solveBlind,
   solveBlindEdges,
+  solveBlindWhole,
 } from "./blindSolver.js";
 import { getStage, isStageReached } from "./stages.js";
 
@@ -104,7 +106,10 @@ describe("the exercises with letters", () => {
     Boolean(task || (count && lesson.level > 12))
   );
   const isOfEdges = ({ lesson }) => lesson.letterKind === "edges";
-  const tasks = allTasks.filter((step) => !isOfEdges(step));
+  const tasks = allTasks.filter(({ lesson }) => !lesson.letterKind);
+  const wholeTasks = allTasks.filter(
+    ({ lesson, task }) => lesson.letterKind === "both" && task !== "remember"
+  );
   const edgeTasks = allTasks.filter(isOfEdges);
 
   it("start with mixed edges, which are not too many", () => {
@@ -160,6 +165,43 @@ describe("the exercises with letters", () => {
         }
       }
     }
+  });
+
+  it("mix all the corners of a 3x3, also the one that is still on a 2x2", () => {
+    const step = STEPS.find(({ key }) => key === "blindBigCorners/write");
+    const used = new Set();
+    for (let i = 0; i < 40; i++) {
+      const { setup, letters } = makeCase(step);
+      expect(checkLetters(read(setup), letters).isDone).toBe(true);
+      expect(letters.length).toBeLessThanOrEqual(8);
+      letters.forEach((letter) => used.add(letter));
+    }
+    expect(["H", "S", "X"].some((letter) => used.has(letter))).toBe(true);
+  });
+
+  it("have both lists for a whole cube, which are both odd or both even", () => {
+    expect(wholeTasks).toHaveLength(5);
+    for (const step of wholeTasks) {
+      for (let i = 0; i < 20; i++) {
+        const { setup, letters } = makeCase(step);
+        const cube = makeCube(setup);
+        for (const [kind, set] of Object.entries(LETTER_SETS)) {
+          const state = set.readLetters(cube);
+          expect(set.checkLetters(state, letters[kind]).isDone).toBe(true);
+          if (step.count) expect(set.findLetters(state)).toEqual(letters[kind]);
+        }
+        const { edges: ofEdges, corners } = letters;
+        expect(isOdd(ofEdges), step.key).toBe(isOdd(corners));
+        if (step.count) {
+          expect([step.count].flat()).toContainEqual({
+            edges: ofEdges.length,
+            corners: corners.length,
+          });
+        }
+      }
+    }
+    const [, odd] = wholeTasks.filter(({ task }) => task === "blind");
+    expect(isOdd(makeCase(odd).letters.edges)).toBe(true);
   });
 
   it("have as many letters to remember as they say", () => {
@@ -456,5 +498,117 @@ describe("the edges", () => {
       SWAP_RIGHT_CORNERS
     );
     expect(getLetterGroups("D", "edges")).toEqual([SWAP_RIGHT_CORNERS]);
+  });
+});
+
+describe("a whole 3x3", () => {
+  const getMoves = (parts) => parts.map(({ moves }) => moves).join(" ");
+  const isSolved = (algorithm) =>
+    isStageReached("blindOdd", makeCube(algorithm));
+  // The stages of the parts, without repeating them.
+  const getOrder = (parts) => [...new Set(parts.map(({ stage }) => stage))];
+
+  // Where the pieces are that are not at home: { UL: "UB", ... }
+  const findMoved = (algorithm) => {
+    const { edges: ofEdges, corners } = LETTER_SETS;
+    return [ofEdges, corners].flatMap(
+      ({ readLetters: readAll, LETTERS: all }) =>
+        Object.entries(readAll(makeCube(algorithm)))
+          .filter(([place, letter]) => place !== letter)
+          .map(([place, letter]) => `${all[letter].place}>${all[place].place}`)
+    );
+  };
+
+  it("is solved from any mix: edges, repair, corners", () => {
+    let numRepairs = 0;
+    for (let i = 0; i < 100; i++) {
+      const setup = mix([...FACE_MOVES, ...OTHER_MOVES, "l", "d'", "M"]);
+      const parts = solveBlindWhole(makeCube(setup));
+      expect(isSolved(`${setup} ${getMoves(parts)}`), setup).toBe(true);
+      const count = parts.filter(({ stage }) => stage === "blindEdges").length;
+      const isHeld = parts[0].note.id === "holdForLetters";
+      const hasRepair = parts.some(({ stage }) => stage === "blindOdd");
+      if (hasRepair) numRepairs++;
+      expect(hasRepair, setup).toBe((count - (isHeld ? 1 : 0)) % 2 === 1);
+      const order = ["blindEdges", "blindOdd", "blindCorners"];
+      expect(getOrder(parts)).toEqual(
+        order.filter((stage) => parts.some((part) => part.stage === stage))
+      );
+    }
+    expect(numRepairs).toBeGreaterThan(20);
+    expect(numRepairs).toBeLessThan(80);
+  });
+
+  it("goes on in the same way after each part", () => {
+    const { setup } = makeCase(
+      STEPS.find(({ key }) => key === "blindWhole/odd")
+    );
+    const parts = solveBlindWhole(makeCube(setup));
+    expect(parts).toHaveLength(9);
+    parts.forEach((_, index) => {
+      const made = `${setup} ${getMoves(parts.slice(0, index))}`;
+      const next = solveBlindWhole(
+        makeCube(made),
+        undefined,
+        undefined,
+        makeCube(setup)
+      );
+      expect(next[0].moves).toBe(parts[index].moves);
+      expect(isSolved(`${made} ${getMoves(next)}`)).toBe(true);
+    });
+  });
+
+  it("uses the letters that the learner wrote", () => {
+    const { setup, letters } = makeCase(
+      STEPS.find(({ key }) => key === "blindWhole/short")
+    );
+    const parts = solveBlindWhole(makeCube(setup), undefined, letters);
+    expect(parts.map(({ note }) => note.letter)).toEqual([
+      ...letters.edges,
+      ...letters.corners,
+    ]);
+    expect(isSolved(`${setup} ${getMoves(parts)}`)).toBe(true);
+  });
+
+  it("each swap takes two others along, and the repair is both of them", () => {
+    const pairs = (algorithm) =>
+      new Set(
+        findMoved(algorithm).map((each) => each.split(">").sort().join())
+      );
+    const cornerExtra = pairs(CORNER_SWAP);
+    const edgeExtra = pairs(SWAP_RIGHT_CORNERS);
+    const repair = pairs(ODD_REPAIR);
+    expect(repair.size).toBe(2);
+    for (const pair of repair) {
+      expect(cornerExtra.has(pair) || edgeExtra.has(pair)).toBe(true);
+    }
+    // Two edges on top at the back and on the left, and two corners on the right.
+    expect([...repair].map((pair) => pair.length).sort()).toEqual([5, 7]);
+    expect(pairs(`${ODD_REPAIR} ${ODD_REPAIR}`).size).toBe(0);
+  });
+
+  it("has moves that the lessons tell the truth about", () => {
+    const find = (key) => STEPS.find((step) => step.key === key);
+    expect(find("blindOdd/moves").moves.join(" ")).toBe(ODD_REPAIR);
+    const { setup } = makeCase(find("blindOdd/watch"));
+    const [edge, repair, corner] = find("blindOdd/watch").moves;
+    const count = (algorithm) =>
+      [2, 3].map(
+        (size) =>
+          new Set(
+            findMoved(algorithm)
+              .map((each) => each.split(">")[1])
+              .filter(({ length }) => length === size)
+          ).size
+      );
+    // After the edge, no edge is wrong, and after the repair two of them are.
+    expect(count(`${setup} ${edge}`)[0]).toBe(0);
+    expect(count(`${setup} ${edge} ${repair}`)).toEqual([2, 2]);
+    expect(count(`${setup} ${edge} ${repair} ${corner}`)).toEqual([0, 0]);
+    const watch = find("blindPlan/watch");
+    const [first, second] = watch.moves;
+    const start = makeCase(watch).setup;
+    expect(count(`${start} ${first}`)[0]).toBe(2);
+    expect(count(`${start} ${first} ${second}`)[0]).toBe(0);
   });
 });

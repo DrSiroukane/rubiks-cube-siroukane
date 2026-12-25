@@ -108,6 +108,10 @@ export const BIG_YELLOW_FACE = {
   bowTie: "F' L F R' F' L' F R",
 };
 
+// Blindfolded, after an odd number of letters. It exchanges what the two swaps leave
+// behind: two corners on the right, and two edges on top. An R perm of Level 3.
+export const ODD_REPAIR = `U' ${LAST_PIECES.rLeft} U2`;
+
 // 4x4: r and u turn two layers.
 export const TURN_EDGE_OVER = "R U R' F R' F' R";
 export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;

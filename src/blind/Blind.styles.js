@@ -61,12 +61,45 @@ export const StyledWritten = styled.div`
   }
 `;
 
+// Two lists, or three buttons more, only fit on a phone held sideways if they are small.
+export const StyledSmallRows = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  ${LOW} {
+    gap: 0;
+
+    [data-letter] {
+      width: 1.5rem;
+      height: 1.5rem;
+      font-size: 0.875rem;
+    }
+    [role="img"] {
+      min-height: 1.75rem;
+      gap: 0.125rem 0.375rem;
+    }
+    &&& .MuiButton-root {
+      min-height: 2.125rem;
+      padding-block: 0;
+    }
+  }
+`;
+
 // The key that removes a letter stays beside them.
 export const StyledWrittenRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
+`;
+
+export const StyledKindOfLetters = styled.span`
+  flex: none;
+  min-width: 4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
 `;
 
 // Like the keys that turn the cube, but round, as the letters are something else.
