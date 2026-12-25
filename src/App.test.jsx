@@ -12,6 +12,7 @@ import {
 import { Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { installFakeDrive } from "./drive/fakeDrive";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
 import { getBigMoves } from "./logic/bigMoves";
 import { makeCube } from "./logic/moves3x3";
@@ -3435,5 +3436,102 @@ describe("solve timer", () => {
     fireEvent.blur(window);
     fireEvent.keyUp(document.body, { code: "Space" });
     expect(screen.getByText(/^Hold here/)).toBeInTheDocument();
+  });
+});
+
+describe("backups in Google Drive", () => {
+  let google;
+
+  beforeEach(() => {
+    vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "app");
+    google = installFakeDrive();
+  });
+
+  afterEach(() => {
+    google.remove();
+    vi.unstubAllEnvs();
+  });
+
+  const learn = (numSteps) =>
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({
+        doneSteps: Array.from({ length: numSteps }, (_, i) => `a/${i}`),
+      })
+    );
+
+  const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
+
+  it("are connected, made after one tap, and brought to a new phone", async () => {
+    learn(3);
+    openApp();
+    openTab("Me");
+    press("Connect Google Drive");
+    press("Choose my Google account");
+    expect(
+      await screen.findByText(/^Done! Your progress is safe/)
+    ).toBeInTheDocument();
+    press("Got it");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("learner@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/^Last backup: /)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Weekly" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    cleanup();
+
+    // A week later, there is more to keep.
+    learn(4);
+    const drive = JSON.parse(window.localStorage.getItem("rubiks-cube-drive"));
+    drive.lastTime -= 8 * 24 * 60 * 60 * 1000;
+    window.localStorage.setItem("rubiks-cube-drive", JSON.stringify(drive));
+    openApp();
+    expect(screen.getByText("Your weekly backup is ready.")).toBeVisible();
+    press("Back up now");
+    expect(
+      await screen.findByText(/^Done! Your progress is safe/)
+    ).toBeInTheDocument();
+    expect(google.files).toHaveLength(2);
+    cleanup();
+
+    window.localStorage.clear();
+    openApp();
+    press(/^Did you use the app before/);
+    press("Choose my Google account");
+    fireEvent.click(await screen.findByText(/^Steps done: 4/));
+    expect(
+      await screen.findByText(/^Your progress is back!/)
+    ).toBeInTheDocument();
+    expect(
+      JSON.parse(window.localStorage.getItem("rubiks-cube-lessons")).doneSteps
+    ).toHaveLength(4);
+    // The dialog has to be gone first.
+    fireEvent.click(await screen.findByRole("button", { name: "Got it" }));
+    await waitFor(() =>
+      expect(screen.queryByText(/^Your progress is back!/)).toBeNull()
+    );
+  });
+
+  it("say what went wrong", async () => {
+    openApp();
+    press(/^Did you use the app before/);
+    press("Choose my Google account");
+    expect(
+      await screen.findByText(/^There is no backup in this Google account/)
+    ).toBeInTheDocument();
+    google.windowError = "popup_closed";
+    press("Choose my Google account");
+    expect(
+      await screen.findByText(/^The window of Google was closed too early/)
+    ).toBeInTheDocument();
+  });
+
+  it("are not mentioned while Google does not know the app", () => {
+    vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "");
+    openApp();
+    expect(screen.queryByText(/^Did you use the app before/)).toBeNull();
+    openTab("Me");
+    expect(document.body).not.toHaveTextContent("Google");
   });
 });

@@ -7,6 +7,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { getDriveState, subscribeToDrive } from "../drive/driveBackup";
 import { hasUnsaved, subscribeToUnsaved } from "../lessons/savedState";
 import { app } from "../lessons/words";
 import { downloadBackup, readBackup } from "./backup";
@@ -16,6 +17,7 @@ const BackupCard = ({ isEmpty }) => {
   const inputRef = useRef(null);
   const [message, setMessage] = useState(null);
   const isUnsaved = useSyncExternalStore(subscribeToUnsaved, hasUnsaved);
+  const { isConnected } = useSyncExternalStore(subscribeToDrive, getDriveState);
   const words = app.backup;
 
   const save = () => {
@@ -49,7 +51,7 @@ const BackupCard = ({ isEmpty }) => {
           {words.title}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {words.why}
+          {isConnected ? words.orFile : words.why}
         </Typography>
         <Stack spacing={1}>
           {isUnsaved && <Alert severity="info">{words.unsaved}</Alert>}

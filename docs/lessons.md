@@ -48,6 +48,8 @@ A new phone or a cleared browser does not have your progress, and some browsers 
 - **Save my progress** puts it in a small file, such as `rubiks-cube-2026-12-24.json`. It has the ticks and trophies of the lessons, the algorithms and reviews of the trainer, the times of the timer, the days of practice and the colours of your own cube. The settings, such as the language, stay with the device. The file goes to your downloads and is not sent to anybody.
 - **Bring it back** adds a file to what is already there. Nothing gets lost: a step that is done in one of them is done, the better time counts, and the same file can be brought back twice.
 
+The settings are in the file too. A device that already has a choice of its own keeps it. The same backup can also go to the Google Drive of the user: see [Backups in Google Drive](drive.md).
+
 If the browser cannot save something, such as when the storage of the phone is full, everything stays in memory until the app is closed (`src/lessons/savedState.js`). A message says so, with a button to save the progress in a file. The app tries again with the next change, and when the user comes back to it.
 
 ## Days of practice

@@ -22,23 +22,17 @@ import {
   getProgress,
   subscribeToProgress,
 } from "../lessons/progress";
+import DriveCard from "../drive/DriveCard";
 import { clearReviews } from "../trainer/reviews";
-import {
-  clearTrainerResults,
-  getTrainerState,
-  subscribeToTrainer,
-} from "../trainer/trainerResults";
-import { clearSolves, hasSolves, subscribeToTimer } from "../timer/timerSolves";
+import { clearTrainerResults } from "../trainer/trainerResults";
+import { clearSolves } from "../timer/timerSolves";
 import BackupCard from "./BackupCard";
 import InstallCard from "./InstallCard";
 import OfflineCard from "./OfflineCard";
 import ShowAllButton from "./ShowAllButton";
 import { StyledLicense } from "./Home.styles";
-import {
-  clearPracticeDays,
-  getPracticeDays,
-  subscribeToPracticeDays,
-} from "./practiceDays";
+import { hasProgress, subscribeToAll } from "./backup";
+import { clearPracticeDays } from "./practiceDays";
 
 const SIZES = [3, 2, 4, 5];
 
@@ -72,17 +66,7 @@ const confirmAndClearProgress = () => {
 const MeTab = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
-  const { results } = useSyncExternalStore(subscribeToTrainer, getTrainerState);
-  const isTimed = useSyncExternalStore(subscribeToTimer, hasSolves);
-  const { count } = useSyncExternalStore(
-    subscribeToPracticeDays,
-    getPracticeDays
-  );
-  const isEmpty =
-    count === 0 &&
-    doneSteps.length === 0 &&
-    Object.keys(results).length === 0 &&
-    !isTimed;
+  const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
 
   return (
     <>
@@ -128,6 +112,7 @@ const MeTab = () => {
           </Button>
         </CardContent>
       </Card>
+      <DriveCard isEmpty={isEmpty} />
       <BackupCard isEmpty={isEmpty} />
       <OfflineCard />
       <InstallCard hasProgress={!isEmpty} />

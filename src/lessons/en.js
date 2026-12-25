@@ -230,10 +230,79 @@ export const app = {
     takeProgress:
       "The new app starts empty. To take your progress with you, tap “Save my progress” here and “Bring it back” there.",
   },
+  // The backup in the Google Drive of the user.
+  drive: {
+    title: "Backup in Google Drive",
+    why: "Keep your progress in your own Google Drive. With a new phone, choose the same Google account, and everything comes back.",
+    connect: "Connect Google Drive",
+    what: "The app saves your lessons, your times and records, your daily reviews, your days of practice, your own cube and your settings.",
+    hidden:
+      "They go in a hidden folder of your Google Drive that only this app can open. The app cannot see your other files.",
+    tap: "The app tells you when a backup is ready. Then you only tap once.",
+    privacy: "What happens with my data?",
+    choose: "Choose my Google account",
+    goOn: "Continue",
+    notNow: "Not now",
+    working: "One moment…",
+    account: "Account:",
+    none: "No backup yet",
+    last: (date) => `Last backup: ${date}`,
+    now: "Back up now",
+    saved: "Done! Your progress is safe in your Google Drive.",
+    nothing:
+      "Google Drive is connected. The first backup comes after your first exercise.",
+    howOften: "How often?",
+    every: {
+      daily: "Daily",
+      weekly: "Weekly",
+      monthly: "Monthly",
+      never: "Off",
+    },
+    due: {
+      daily: "Your backup of today is ready.",
+      weekly: "Your weekly backup is ready.",
+      monthly: "Your monthly backup is ready.",
+    },
+    later: "Later",
+    bringBack: "Bring back a backup",
+    usedBefore: "Did you use the app before? Bring your progress back",
+    sameAccount: "Choose the Google account that you used for your backup.",
+    found: "Your progress is here!",
+    pick: "Tap a backup to bring it back. It is added to what is already on this device, so nothing gets lost.",
+    thisDevice: "From this device",
+    otherDevice: "From another device",
+    contents: (numSteps, numSolves) =>
+      `Steps done: ${numSteps} · Timed solves: ${numSolves}`,
+    disconnect: "Disconnect Google Drive",
+    confirmDisconnect:
+      "Disconnect Google Drive? The app then makes no more backups. The ones that you have stay in your Google Drive.",
+    offer: {
+      text: "You have learned a lot already! Do you want to keep it safe, for when you get a new phone?",
+      yes: "Show me",
+      no: "No, thanks",
+    },
+    errors: {
+      offline:
+        "Google Drive does not answer. Look if you have internet, and try again.",
+      blocked:
+        "The browser did not let the window of Google open. Allow windows for this site, and try again.",
+      closed:
+        "The window of Google was closed too early. Nothing was changed. You can try again.",
+      refused:
+        "Google did not give the app access. Try again, and allow the app to use its own folder.",
+      full: "Your Google Drive is full. Make some space there, and try again. Your last backup is still safe.",
+      failed: "That did not work. Try again in a moment. Nothing was lost.",
+      noBackup:
+        "There is no backup in this Google account. Maybe you used another account? Then try again and choose that one.",
+    },
+  },
   // The progress in a file.
   backup: {
     title: "Keep your progress safe",
     why: "Your progress is only in this browser. A new phone or a cleared browser does not have it. So save it in a file from time to time, and keep that file.",
+    // When there is also a backup in Google Drive.
+    orFile:
+      "You can also keep your progress in a file. That works without an account and without internet.",
     save: "Save my progress",
     saved: "The file is with your downloads. You can also send it to yourself.",
     unsaved:

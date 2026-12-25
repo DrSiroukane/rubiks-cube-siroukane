@@ -24,6 +24,7 @@ import {
 } from "../lessons/lessons";
 import { getLessonName, getLevelName } from "../lessons/realNames";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
+import UsedBefore from "../drive/UsedBefore";
 import ReviewCard from "../trainer/ReviewCard";
 import { StyledCurrentLesson, StyledPuzzleHeader } from "./Home.styles";
 import LessonPath from "./LessonPath";
@@ -216,6 +217,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
+      <UsedBefore />
       <ReviewCard onStart={() => onOpenScreen("review")} />
       {SIZES.map((size) => (
         <PuzzleCard

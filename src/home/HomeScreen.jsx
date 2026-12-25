@@ -10,6 +10,7 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
+import DriveNotice from "../drive/DriveNotice";
 import { app } from "../lessons/words";
 import { StyledHeading, StyledHome } from "./Home.styles";
 import AppearanceButton from "./AppearanceButton";
@@ -53,6 +54,7 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
         <TabContent onOpenScreen={onOpenScreen} onOpenStep={onOpenStep} />
       </main>
       <NewVersionNotice />
+      <DriveNotice />
       <Paper component="nav" aria-label={app.mainMenu} elevation={4} square>
         <BottomNavigation
           showLabels

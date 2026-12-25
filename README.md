@@ -28,7 +28,7 @@ From your first look at a 3×3 cube to a fast solve, and then the 2×2, 4×4 and
 - **Choose your language** — English, French or Arabic, with the button at the top. The app starts in the language of your browser.
 - **Make it easy to read** — light or dark colours, or the same as your phone, larger text, and signs on the stickers for people who see some colours alike. The gear at the top has them all, and switches off the soft click of each turn.
 - **Use it without internet** — after the first visit, everything is on your device, so it also opens on a bus or on a plane. You can also install it from the Me tab, with its own icon and window.
-- **Keep your place** — your progress is saved in the browser. The Me tab can also put it in a file, to keep it safe or to take it to another phone. The app also counts your days of practice, and a day without the cube takes nothing away.
+- **Keep your place** — your progress is saved in the browser. The Me tab can also put it in a file, to keep it safe or to take it to another phone, and the app is ready for [backups in the user's own Google Drive](docs/drive.md). The app also counts your days of practice, and a day without the cube takes nothing away.
 
 It is made for phones first, and also works on a tablet or a computer. You do not have to install anything, and there is no account.
 
@@ -85,6 +85,7 @@ Then open the address that it shows.
 - [Lessons](docs/lessons.md) — how they are built, and how to add a step or a language
 - [Algorithm trainer](docs/trainer.md) — how it picks cases and measures time
 - [My own cube](docs/own-cube.md) — typing in the colours of a real cube, and what can be wrong with them
+- [Backups in Google Drive](docs/drive.md) — how they work, and how to turn them on
 - [Solve timer](docs/timer.md) — how it mixes, times and counts
 - [Step player](docs/step-player.md) — every control and keyboard shortcut
 - [Solving](docs/solving.md) — notation, and how each solver works

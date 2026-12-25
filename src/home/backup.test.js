@@ -50,7 +50,7 @@ const learn = () => {
 };
 
 describe("a backup", () => {
-  it("has everything for a new device, and no settings", () => {
+  it("has everything for a new device, also the settings", () => {
     learn();
     window.localStorage.setItem(
       "rubiks-cube-language",
@@ -62,12 +62,25 @@ describe("a backup", () => {
     expect(getProgress().doneSteps).toEqual([]);
 
     expect(readBackup(text)).toBe(true);
-    delete before["rubiks-cube-language"];
     const parse = (all) =>
       Object.fromEntries(
         Object.entries(all).map(([key, value]) => [key, JSON.parse(value)])
       );
     expect(parse({ ...window.localStorage })).toEqual(parse(before));
+  });
+
+  it("leaves the settings of a device that has its own", () => {
+    learn();
+    const setLanguage = (language) =>
+      window.localStorage.setItem(
+        "rubiks-cube-language",
+        JSON.stringify({ language })
+      );
+    setLanguage("fr");
+    const text = writeBackup();
+    setLanguage("ar");
+    readBackup(text);
+    expect(window.localStorage.getItem("rubiks-cube-language")).toContain("ar");
   });
 
   it("changes nothing when it is brought back again", () => {

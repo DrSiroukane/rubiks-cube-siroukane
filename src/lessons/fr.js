@@ -228,10 +228,80 @@ export const app = {
     takeProgress:
       "La nouvelle application commence vide. Pour emporter ta progression, touche « Enregistrer ma progression » ici et « La récupérer » là-bas.",
   },
+  // La sauvegarde dans le Google Drive de l'utilisateur.
+  drive: {
+    title: "Sauvegarde dans Google Drive",
+    why: "Garde ta progression dans ton propre Google Drive. Avec un nouveau téléphone, choisis le même compte Google, et tout revient.",
+    connect: "Connecter Google Drive",
+    what: "L'application enregistre tes leçons, tes temps et tes records, tes révisions du jour, tes jours d'entraînement, ton propre cube et tes réglages.",
+    hidden:
+      "Tout va dans un dossier caché de ton Google Drive, que seule cette application peut ouvrir. L'application ne voit pas tes autres fichiers.",
+    tap: "L'application te dit quand une sauvegarde est prête. Il suffit alors de toucher une fois.",
+    privacy: "Que deviennent mes données ?",
+    choose: "Choisir mon compte",
+    goOn: "Continuer",
+    notNow: "Plus tard",
+    working: "Un instant…",
+    account: "Compte :",
+    none: "Pas encore de sauvegarde",
+    last: (date) => `Dernière sauvegarde : ${date}`,
+    now: "Sauvegarder maintenant",
+    saved: "C'est fait ! Ta progression est à l'abri dans ton Google Drive.",
+    nothing:
+      "Google Drive est connecté. La première sauvegarde viendra après ton premier exercice.",
+    howOften: "À quel rythme ?",
+    every: {
+      daily: "Jour",
+      weekly: "Semaine",
+      monthly: "Mois",
+      never: "Jamais",
+    },
+    due: {
+      daily: "Ta sauvegarde du jour est prête.",
+      weekly: "Ta sauvegarde de la semaine est prête.",
+      monthly: "Ta sauvegarde du mois est prête.",
+    },
+    later: "Plus tard",
+    bringBack: "Récupérer une sauvegarde",
+    usedBefore: "Tu as déjà utilisé l'application ? Récupère ta progression",
+    sameAccount:
+      "Choisis le compte Google que tu as utilisé pour ta sauvegarde.",
+    found: "Ta progression est là !",
+    pick: "Touche une sauvegarde pour la récupérer. Elle s'ajoute à ce qui est déjà sur cet appareil, donc rien n'est perdu.",
+    thisDevice: "De cet appareil",
+    otherDevice: "D'un autre appareil",
+    contents: (numSteps, numSolves) =>
+      `Étapes finies : ${numSteps} · Cubes chronométrés : ${numSolves}`,
+    disconnect: "Déconnecter Google Drive",
+    confirmDisconnect:
+      "Déconnecter Google Drive ? L'application ne fera plus de sauvegardes. Celles que tu as restent dans ton Google Drive.",
+    offer: {
+      text: "Tu as déjà beaucoup appris ! Veux-tu mettre tout ça à l'abri, pour le jour où tu changes de téléphone ?",
+      yes: "Montre-moi",
+      no: "Non merci",
+    },
+    errors: {
+      offline:
+        "Google Drive ne répond pas. Regarde si tu as internet, puis réessaie.",
+      blocked:
+        "Le navigateur n'a pas laissé la fenêtre de Google s'ouvrir. Autorise les fenêtres pour ce site, puis réessaie.",
+      closed:
+        "La fenêtre de Google a été fermée trop tôt. Rien n'a changé. Tu peux réessayer.",
+      refused:
+        "Google n'a pas donné l'accès à l'application. Réessaie, et autorise-la à utiliser son propre dossier.",
+      full: "Ton Google Drive est plein. Libère un peu de place, puis réessaie. Ta dernière sauvegarde est toujours à l'abri.",
+      failed: "Ça n'a pas marché. Réessaie dans un moment. Rien n'est perdu.",
+      noBackup:
+        "Il n'y a pas de sauvegarde dans ce compte Google. Tu as peut-être utilisé un autre compte ? Alors réessaie et choisis celui-là.",
+    },
+  },
   // La progression dans un fichier.
   backup: {
     title: "Mets ta progression à l'abri",
     why: "Ta progression est seulement dans ce navigateur. Un nouveau téléphone ou un navigateur vidé ne l'a pas. Alors, enregistre-la de temps en temps dans un fichier, et garde ce fichier.",
+    // Quand il y a aussi une sauvegarde dans Google Drive.
+    orFile:
+      "Tu peux aussi garder ta progression dans un fichier. Ça marche sans compte et sans internet.",
     save: "Enregistrer ma progression",
     saved:
       "Le fichier est dans tes téléchargements. Tu peux aussi te l'envoyer.",
