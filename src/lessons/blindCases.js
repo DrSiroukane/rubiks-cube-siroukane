@@ -2,6 +2,7 @@
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { M2_REPAIR, ODD_REPAIR } from "./algorithms.js";
 import { big } from "./bigCube.js";
+import { getMovesOfWholeBig } from "./blindBigSolver.js";
 import {
   ALL_LETTERS,
   LETTER_SETS,
@@ -111,11 +112,9 @@ const shuffle = (list) => {
   );
 };
 
-// The half edges or the centres of a 4x4. All the other pieces are solved.
-const makePartsCase = (kind, count, minLoops) => {
+// Letters for the half edges or the centres of a 4x4.
+const pickLettersOfParts = (kind, count, { minLoops = 1, canBeOdd = true }) => {
   const { SOLVED, START_LETTER, findLetters, isNewLoop } = LETTER_SETS[kind];
-  // Without a last turn, something is still wrong after an odd number of letters.
-  const canBeOdd = "last" in BLIND_WAYS[kind];
   for (;;) {
     // Every loop after the first one has its first letter twice.
     const moved = count
@@ -130,16 +129,44 @@ const makePartsCase = (kind, count, minLoops) => {
         !isNewLoop(state) &&
         countLoops(kind, state, letters) === minLoops
       : isGoodLength(kind, letters) && (canBeOdd || !isOdd(letters));
-    if (isWanted) {
-      const moves = getMovesOfLetters(letters, kind);
-      return { setup: big.invertAlgorithm(moves), solution: "", letters };
-    }
+    if (isWanted) return letters;
   }
 };
 
+// All the other pieces are solved.
+const makePartsCase = (kind, count, minLoops) => {
+  // Without a last turn, something is still wrong after an odd number of letters.
+  const canBeOdd = "last" in BLIND_WAYS[kind];
+  const letters = pickLettersOfParts(kind, count, { minLoops, canBeOdd });
+  const moves = getMovesOfLetters(letters, kind);
+  return { setup: big.invertAlgorithm(moves), solution: "", letters };
+};
+
+// The corners are like those of a 2x2, where one corner shows how to hold the cube.
+const pickMixedCorners = () => {
+  const { readLetters, findLetters } = LETTER_SETS.corners;
+  for (;;) {
+    const letters = findLetters(readLetters(makeCube(mix("blindCorners"))));
+    if (isGoodLength("corners", letters)) return letters;
+  }
+};
+
+// Everything of a 4x4: { centres, halves, corners }.
+const makeWholeBigCase = (count) => {
+  const letters = {
+    centres: pickLettersOfParts("centres", count?.centres, {}),
+    halves: pickLettersOfParts("halves", count?.halves, {}),
+    corners: count
+      ? pickLetters("corners", count.corners, USED_LETTERS.mini)
+      : pickMixedCorners(),
+  };
+  const setup = big.invertAlgorithm(getMovesOfWholeBig(letters));
+  return { setup, solution: "", letters };
+};
+
 // count: how many letters it takes, all in one loop. Without it the cube is mixed in
-// any way, and minLoops is how often a new loop has to begin. For a whole cube, count is
-// one or more of { edges, corners }.
+// any way, and minLoops is how often a new loop has to begin. For a whole 3x3, count is
+// one or more of { edges, corners }, and for a 4x4 it is { centres, halves, corners }.
 export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   const { letterKind = "mini" } = lesson;
   const kind = letterKind === "mini" ? "corners" : getFirstKind(letterKind);
@@ -149,6 +176,7 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   }
   // Solved until the learner wants to see the moves for two letters.
   if (task === "find") return { setup: "", solution: "" };
+  if (letterKind === "big") return makeWholeBigCase(count);
   if (isWhole(letterKind)) return makeWholeCase(kind, count);
   if (["halves", "centres"].includes(kind)) {
     return makePartsCase(kind, count, minLoops);

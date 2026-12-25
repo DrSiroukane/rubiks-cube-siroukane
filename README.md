@@ -91,6 +91,7 @@ And with a 4×4, which needs M2:
 | ----- | -------------- | ------------------------------------------------------------------------------------------------------------ |
 | **1** | The half edges | One letter for each of the 24 half edges, moves that you mostly know from M2, and how to remember 22 letters |
 | **2** | The centres    | The letters of the corners again, with `U2` as the swap, and a free choice between places of the same colour |
+| **3** | The whole 4×4  | One after the other: centres, half edges and corners, with a repair for each odd number                      |
 
 ## Run it yourself
 

@@ -48,6 +48,7 @@ import {
   solveBlindWholeM2,
 } from "./blindSolver.js";
 import { BLIND_EDGE_PAIR_LESSONS } from "./blindEdgePairLessons.js";
+import { BLIND_BIG_LESSONS } from "./blindBigLessons.js";
 import { BLIND_CENTRE_LESSONS } from "./blindCentreLessons.js";
 import { BLIND_HALF_LESSONS } from "./blindHalfLessons.js";
 import { BLIND_PAIR_LESSONS } from "./blindPairLessons.js";
@@ -120,9 +121,9 @@ import {
 //
 // letterKind: whether the letters of a lesson are those of the "corners" or of the "edges"
 // of a 3x3, or "both". With "m2" and "bothM2", the edges begin at another place. "halves"
-// are the half edges of a 4x4, and "centres" its centres. The lessons about a 2x2 do not
-// have it. places: the letters of the pieces of a 4x4 that light up while their moves are watched.
-// letters: which letters are on their stickers, or "all" of them. hasCover: the learner
+// are the half edges of a 4x4, "centres" its centres, and "big" is all of it. The lessons
+// about a 2x2 do not have it. places: the letters of the pieces of a 4x4 that light up while
+// their moves are watched. letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
 //
 // shown lists the stickers that keep their colour. Practice ends at the goal.
@@ -258,7 +259,7 @@ export const PUZZLE_LEVELS = {
   5: [8, 11],
   blind2: [13, 14],
   blind3: [15, 16, 17, 18, 19, 20],
-  blind4: [21, 22],
+  blind4: [21, 22, 23],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -2211,6 +2212,7 @@ export const LESSONS = [
   ...BLIND_EDGE_PAIR_LESSONS,
   ...BLIND_HALF_LESSONS,
   ...BLIND_CENTRE_LESSONS,
+  ...BLIND_BIG_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -2229,7 +2231,7 @@ export const getPuzzleSteps = (puzzle) =>
 
 // Where one inner layer of a big cube turns alone.
 export const turnsInnerLayers = ({ letterKind }) =>
-  ["halves", "centres"].includes(letterKind);
+  ["halves", "centres", "big"].includes(letterKind);
 
 const LESSONS_WITH_MIDDLE = [
   "lastEdges",

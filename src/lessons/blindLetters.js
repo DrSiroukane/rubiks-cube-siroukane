@@ -5,6 +5,7 @@
 // The cube is always held with yellow on top and green in front. The names of the places
 // are those of the faces: "UBL" is on top, at the back, on the left.
 import { findNearCorner, readCentres } from "./centrePieces.js";
+import { viewCorners } from "./cornerPieces.js";
 import { findLetterSide, readHalves } from "./halfEdges.js";
 import { getStickerFaces, sortLetters, viewStickers } from "./stages.js";
 
@@ -56,15 +57,17 @@ const makeLetters = ({
   // Which sticker is at each letter: { A: "M", ... }, where a solved cube has { A: "A" }.
   const readLettersOfPieces = (view) =>
     Object.fromEntries(
-      Object.values(view).flatMap((faces) => {
-        const name = Object.keys(faces).join("");
-        if (name.length !== numStickers) return [];
-        const place = Object.values(faces).join("");
-        return Object.entries(faces).map(([letter, face]) => [
-          findLetter(place, face),
-          findLetter(name, letter),
-        ]);
-      })
+      Object.values(view.colours ? viewCorners(view.colours) : view).flatMap(
+        (faces) => {
+          const name = Object.keys(faces).join("");
+          if (name.length !== numStickers) return [];
+          const place = Object.values(faces).join("");
+          return Object.entries(faces).map(([letter, face]) => [
+            findLetter(place, face),
+            findLetter(name, letter),
+          ]);
+        }
+      )
     );
 
   const readLettersInView = (view) =>
@@ -214,14 +217,23 @@ export const LETTER_SETS = {
   }),
 };
 
-// The lessons about a whole cube have letters for the edges and for the corners.
-const EDGES_OF_WHOLE = { both: "edges", bothM2: "m2" };
+// The lessons about a whole cube have several lists of letters, in the order in which they
+// are solved. "big" is a 4x4.
+const KINDS_OF_WHOLE = {
+  both: { edges: "edges", corners: "corners" },
+  bothM2: { edges: "m2", corners: "corners" },
+  big: { centres: "centres", halves: "halves", corners: "corners" },
+};
 
-export const isWhole = (letterKind) => letterKind in EDGES_OF_WHOLE;
+export const isWhole = (letterKind) => letterKind in KINDS_OF_WHOLE;
 
-// Whose letters are written first: those of the edges, for a whole cube.
+export const getKindsOfWhole = (letterKind) => KINDS_OF_WHOLE[letterKind];
+
+// Whose letters are written first: those of the edges, for a whole 3x3.
 export const getFirstKind = (letterKind = "corners") =>
-  EDGES_OF_WHOLE[letterKind] ?? letterKind;
+  isWhole(letterKind)
+    ? Object.values(KINDS_OF_WHOLE[letterKind])[0]
+    : letterKind;
 
 export const hasEdges = (letterKind) =>
   LETTER_SETS[getFirstKind(letterKind)]?.numStickers === 2;

@@ -52,6 +52,12 @@ const PLACES = {
     [null, 3, 2, null],
     [null, null, null, null],
   ],
+  big: [
+    [0, null, 0, 1],
+    [3, 0, 1, null],
+    [null, 3, 2, 1],
+    [3, 2, null, 2],
+  ],
   both: [
     [0, 0, 1],
     [3, null, 1],
@@ -60,6 +66,7 @@ const PLACES = {
 };
 
 const findPlaces = (letterKind) => {
+  if (letterKind === "big") return PLACES.big;
   if (isWhole(letterKind)) return PLACES.both;
   return hasEdges(letterKind) ? PLACES.edges : PLACES[letterKind];
 };

@@ -530,7 +530,22 @@ export const BLIND_CENTRE_STAGES = [
   },
 ];
 
-// The parts of its solution: the edges, what an odd number of letters leaves behind, and
+const BLIND_BIG_STAGES = [
+  {
+    ...BLIND_CENTRE_STAGES[0],
+    id: "blindBigWhole",
+    shown: ALL_STICKERS,
+  },
+];
+
+const BLIND_BIG_PARTS = [
+  ...BLIND_CENTRE_STAGES,
+  ...BLIND_HALF_STAGES,
+  ...BLIND_BIG_STAGES,
+  ...BLIND_STAGES,
+];
+
+// The parts of the solution of a 3x3: the edges, what an odd number of letters leaves behind, and
 // the corners.
 const BLIND_WHOLE_PARTS = [
   ...BLIND_EDGE_STAGES,
@@ -746,6 +761,7 @@ const ALL_STAGES = [
   ...BLIND_WHOLE_STAGES,
   ...BLIND_HALF_STAGES,
   ...BLIND_CENTRE_STAGES,
+  ...BLIND_BIG_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -771,6 +787,7 @@ export const getStagesOf = (ids) =>
     BLIND_WHOLE_PARTS,
     BLIND_HALF_STAGES,
     BLIND_CENTRE_STAGES,
+    BLIND_BIG_PARTS,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

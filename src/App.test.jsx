@@ -2421,7 +2421,7 @@ describe("blindfolded course", () => {
           .getByRole("heading", { name: "4x4 blindfolded" })
           .closest(".MuiCard-root")
       );
-    expect(getSection().getByText("Show all 10 lessons")).toBeInTheDocument();
+    expect(getSection().getByText("Show all 13 lessons")).toBeInTheDocument();
     expect(getSection().getByText(/up to M2/)).toBeInTheDocument();
     // 3-style is not needed for it.
     act(() =>
@@ -2507,6 +2507,50 @@ describe("blindfolded course", () => {
     },
     2 * TURNING_TIME
   );
+
+  it("writes the three lists of a whole 4x4", async () => {
+    const { centres, halves, corners } = await openStep("blindBigWhole", 2);
+    click("Cover the cube");
+    await wait(100);
+    write(centres);
+    click("Now the half edges");
+    write(halves.slice(0, -1));
+    click("Now the corners");
+    write(corners);
+    click("Check my letters");
+    expect(getMessage()).toMatch(/^Right so far, but some letters are missing/);
+    expect(isTicked("blindBigWhole/odd")).toBe(false);
+
+    click("Look again");
+    click("Cover the cube");
+    write(centres);
+    click("Now the half edges");
+    write(halves);
+    click("Now the corners");
+    write(corners);
+    click("Check my letters");
+    expect(getMessage()).toMatch(
+      /^You did it! Letters for the half edges: 5\. Letters for the corners: 3\./
+    );
+    expect(isTicked("blindBigWhole/odd")).toBe(true);
+    click("Watch the cube get solved");
+    await wait(100);
+    expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+  });
+
+  it("has buttons for both repairs of a whole 4x4", async () => {
+    await openStep("blindBigPlan", 4);
+    for (const name of [
+      "Repair half edges",
+      "Swap corners",
+      "Repair corners",
+    ]) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    // Every layer can turn alone.
+    expect(screen.getByLabelText("Turn 2L")).toBeInTheDocument();
+    expect(screen.getByLabelText("Turn B")).toBeInTheDocument();
+  });
 
   it("begins the faster way for the edges below in front", async () => {
     const letters = await openStep("blindFastMeet", 4);

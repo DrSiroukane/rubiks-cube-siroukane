@@ -68,6 +68,17 @@ export const StyledSmallRows = styled.div`
   flex-direction: column;
   gap: 0.5rem;
 
+  /* All three beside each other, also on a small phone. */
+  &[data-buttons="3"] {
+    > div {
+      gap: 0.25rem;
+    }
+    .MuiButton-root {
+      padding-inline: 0.3125rem;
+      letter-spacing: 0;
+    }
+  }
+
   ${LOW} {
     gap: 0;
 

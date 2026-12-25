@@ -116,6 +116,14 @@ export const ODD_REPAIR = `U' ${LAST_PIECES.rLeft} U2`;
 // edges on top exchanged.
 export const M2_REPAIR = "D' L2 D M2 D' L2 D";
 
+// A 4x4 blindfolded, after an odd number of half edges. The first turn puts the inner layer
+// right, and the rest exchanges the last two half edges.
+export const BIG_HALF_REPAIR =
+  "2R2 D' L' F 2L' U2 2L' U2 F2 2L' F2 2R U2 2R' U2 2L2 F' L D";
+
+// After an odd number of corners: the two edges on top that their swap has exchanged.
+export const BIG_CORNER_REPAIR = "B U' B' 2R2 U2 2R2 U2 2U2 2R2 2U2 B U B'";
+
 // 4x4: r and u turn two layers.
 export const TURN_EDGE_OVER = "R U R' F R' F' R";
 export const PAIR_EDGES = `u' ${TURN_EDGE_OVER} u`;

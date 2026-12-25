@@ -1,7 +1,12 @@
 import { Button } from "@mui/material";
 import { StyledRow } from "../Screen.styles";
 import { useThreeAppActions } from "../context";
-import { M2_REPAIR, ODD_REPAIR } from "../lessons/algorithms";
+import {
+  BIG_CORNER_REPAIR,
+  BIG_HALF_REPAIR,
+  M2_REPAIR,
+  ODD_REPAIR,
+} from "../lessons/algorithms";
 import { BLIND_WAYS } from "../lessons/blindSolver";
 import { StyledSmallRows } from "./Blind.styles";
 import { getBlindWords } from "./blindWords";
@@ -23,9 +28,14 @@ const SwapButtons = ({ letterKind = "corners", disabled }) => {
     ],
     // M2 is only one key.
     bothM2: [{ text: words.repair, moves: M2_REPAIR }, swapCorners],
+    big: [
+      { text: words.repairHalves, moves: BIG_HALF_REPAIR },
+      swapCorners,
+      { text: words.repairCorners, moves: BIG_CORNER_REPAIR },
+    ],
   }[letterKind] ?? [{ text: words.swap, moves: BLIND_WAYS[letterKind].swap }];
   return (
-    <StyledSmallRows>
+    <StyledSmallRows data-buttons={buttons.length}>
       <StyledRow>
         {buttons.map(({ text, moves }) => (
           <Button

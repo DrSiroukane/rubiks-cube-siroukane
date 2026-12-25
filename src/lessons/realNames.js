@@ -24,6 +24,7 @@ const LEVEL_NAMES = {
   20: "3-style",
   21: "r2",
   22: "U2",
+  23: "4BLD",
 };
 
 // Only where it says more than the name of the level.

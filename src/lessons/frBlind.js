@@ -145,7 +145,10 @@ export const blindUi = {
     look: "Suis d'abord les coins, puis les arêtes. Retiens les deux. Puis couvre le cube.",
     edges: "Le cube est couvert. Écris d'abord les lettres des arêtes.",
     corners: "Écris maintenant les lettres des coins.",
-    goToCorners: "Maintenant les coins",
+    goTo: {
+      halves: "Maintenant les demi-arêtes",
+      corners: "Maintenant les coins",
+    },
     solvedOdd: (count) =>
       `Tu as réussi ! Lettres des arêtes : ${count}. Nombre impair : il faut la réparation.`,
     solvedEven: (count) =>
@@ -153,6 +156,19 @@ export const blindUi = {
     swapEdges: "Échange arêtes",
     repair: "Réparation",
     swapCorners: "Échange coins",
+  },
+
+  big: {
+    mapText:
+      "Les coins, les demi-arêtes et les centres ont les mêmes lettres. Celles de chaque sorte tournent autour du côté comme une horloge.",
+    kinds: { centres: "Centres", halves: "Demi-arêtes", corners: "Coins" },
+    look: "Suis d'abord les coins, puis les demi-arêtes, puis les centres. Retiens les trois. Ensuite, couvre le cube.",
+    centres: "Le cube est couvert. Écris d'abord les lettres des centres.",
+    halves: "Écris maintenant les lettres des demi-arêtes.",
+    solvedCounts: (halves, corners) =>
+      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la réparation.`,
+    repairHalves: "Réparer demi-arêtes",
+    repairCorners: "Réparer coins",
   },
 };
 
@@ -196,6 +212,10 @@ export const blindExplanations = {
       : `{${letter}} est en haut à côté du départ, elle a donc ses propres mouvements.`,
   lastTurn: () =>
     "Le nombre de lettres était impair, donc le haut est encore tourné d'un demi-tour. Un `U2` de plus le ramène.",
+  halfRepair: () =>
+    "Les demi-arêtes avaient un nombre impair de lettres. `2R2` ramène donc la couche intérieure, et la suite de la réparation échange les deux dernières demi-arêtes.",
+  cornerRepair: () =>
+    "Les coins avaient un nombre impair de lettres, deux arêtes du haut sont donc encore échangées. Cette réparation les remet en place.",
   turnedMiddle: () =>
     "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
   lostTurn: () =>
@@ -2523,6 +2543,151 @@ export const blindLessons = {
           "Suis les centres à partir de {A}, et compte les lettres. Puis ferme les yeux, et résous lettre par lettre. Pour une couche intérieure, tourne deux couches, puis ramène celle de l'extérieur.",
           "À la fin, chaque côté a une seule couleur au milieu. Les arêtes et les coins sont encore mélangés. Ils ne comptent pas ici.",
           "Ça n'a pas marché ? Refais d'abord la même chose les yeux ouverts. Le plus souvent, c'est un tour qui n'est pas revenu en arrière.",
+        ],
+      },
+    },
+  },
+  blindBigRepairs: {
+    title: "Deux réparations",
+    steps: {
+      why: {
+        title: "Quand un nombre est impair",
+        text: [
+          "Tu sais maintenant résoudre les centres, les demi-arêtes et les coins, chaque sorte seule. Il ne manque que deux choses pour un 4x4 entier : ce qu'un nombre impair de lettres laisse derrière lui.",
+          "Pour les centres, tu le sais déjà : un `U2` de plus. Les demi-arêtes et les coins demandent une réparation plus longue. Sur un 3x3, les deux sont impairs ensemble, une seule réparation suffit donc. Sur un 4x4, chacun peut être impair tout seul, il y a donc deux réparations.",
+          "Il te faut chacune dans environ la moitié de tes cubes. Apprends-les bien, l'une après l'autre.",
+        ],
+      },
+      halves: {
+        title: "Après les demi-arêtes",
+        text: [
+          "Après un nombre impair de demi-arêtes, la couche intérieure droite est encore retournée. Ramène-la d'abord avec `2R2`. Il ne reste alors que {U} et {A} d'échangées, et la suite de la réparation les remet en place.",
+          "Trois tours les réunissent, douze mouvements les échangent, et trois tours reviennent en arrière. Apprends les douze en quatre parties. La couche intérieure gauche fait trois quarts de tour séparés, puis celle de droite monte et redescend, et la gauche termine par un demi-tour.",
+        ],
+        notes: [
+          "`2R2` : la couche intérieure est de nouveau bonne. Il ne reste que deux demi-arêtes échangées.",
+          "`D' L' F` les amène toutes les deux dans la couche intérieure droite, en haut.",
+          "Première partie : `2L' U2 2L' U2`.",
+          "Deuxième partie : `F2 2L' F2`.",
+          "Troisième partie : `2R U2 2R' U2`.",
+          "Quatrième partie : `2L2`. Les deux demi-arêtes ont échangé leurs places.",
+          "`F' L D` revient en arrière, et toutes les demi-arêtes sont bonnes.",
+        ],
+      },
+      halvesMemory: {
+        title: "De mémoire : les demi-arêtes",
+        text: [
+          "Fais la réparation sans lire les mouvements : `2R2`, trois tours, quatre parties, et trois tours de retour. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
+        ],
+      },
+      corners: {
+        title: "Après les coins",
+        text: [
+          "L'échange des coins échange aussi deux arêtes du haut : celle de derrière et celle de gauche. Après un nombre impair de coins, elles restent échangées. Les deux moitiés restent ensemble, elles ont donc l'air d'arêtes entières.",
+          "`B U' B'` met l'une devant et l'autre derrière. Sept mouvements les échangent, et `B U B'` revient en arrière.",
+        ],
+        notes: [
+          "`B U' B'` : les deux arêtes sont maintenant face à face, devant et derrière.",
+          "`2R2 U2 2R2` : le début des sept mouvements.",
+          "`U2 2U2` : sur un vrai cube, tourne ensemble les deux couches du haut.",
+          "`2R2 2U2` : la fin. Les deux arêtes ont échangé leurs places.",
+          "`B U B'` revient en arrière, et le cube est résolu.",
+        ],
+      },
+      cornersMemory: {
+        title: "De mémoire : les coins",
+        text: [
+          "Maintenant celle-ci, sans lire les mouvements. Trois tours, sept mouvements, et trois tours de retour.",
+        ],
+      },
+    },
+  },
+  blindBigPlan: {
+    title: "Le plan pour un 4x4",
+    steps: {
+      order: {
+        title: "Dans quel ordre ?",
+        text: [
+          "Tu résous d'abord les centres, puis les demi-arêtes, et les coins à la fin. Dans cet ordre, rien de ce qui est fait ne se perd : à la fin de chaque sorte, tout ce qui était bon l'est encore.",
+          "Tu les retiens dans l'autre sens : d'abord les coins, puis les demi-arêtes, et les centres en dernier. Les centres sont donc les plus frais dans ta tête quand tu fermes les yeux.",
+          "Le plan entier : les centres, et `U2` si leur nombre est impair. Les demi-arêtes, et leur réparation si leur nombre est impair. Les coins, et leur réparation si leur nombre est impair.",
+        ],
+      },
+      watch: {
+        title: "Un cube entier avec cinq lettres",
+        text: [
+          "Ici, les centres demandent {E}, les demi-arêtes {J} et {T}, et les coins {M} et {O}. Regarde ce qui reste pareil après chaque lettre.",
+        ],
+        notes: [
+          "{E} : la dernière pièce de centre va sur son côté.",
+          "Une lettre, c'est impair, donc `U2` ramène le haut. Tous les centres sont bons.",
+          "{J} : maintenant les demi-arêtes. La première va à sa place.",
+          "{T} : la deuxième aussi. Deux lettres, c'est pair, donc pas de réparation.",
+          "{M} : les coins, à la fin.",
+          "{O} : le dernier coin va à sa place, et le cube est résolu.",
+        ],
+      },
+      walks: {
+        title: "Deux promenades et une histoire",
+        text: [
+          "Un 4x4 entier demande environ 47 lettres : 18 pour les centres, 21 pour les demi-arêtes et 8 pour les coins. Ça a l'air énorme. Mais ce ne sont que deux promenades et une courte histoire.",
+          "Prends la promenade chez toi pour les demi-arêtes. Trouves-en une autre pour les centres, par exemple le chemin vers un ami ou à travers ton école. Les quatre mots des coins sont une histoire.",
+          "Prends toujours les deux mêmes promenades, pour savoir où commencer. Au début, écris les lettres sur du papier et résous les yeux ouverts. Puis fais une sorte de mémoire, puis deux, puis les trois.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : une lettre de chaque sorte",
+        text: [
+          "Tout est impair ici, tout vient donc une fois. Lis le centre en {A}, la demi-arête en {U}, en bas, et le coin en {A}, en haut, derrière à gauche.",
+          "Le centre et `U2`, la demi-arête et sa réparation, le coin et sa réparation. Les boutons font les longs algorithmes pour toi.",
+        ],
+      },
+    },
+  },
+  blindBigWhole: {
+    title: "Ton premier 4x4 à l'aveugle",
+    steps: {
+      short: {
+        title: "Un court : dix lettres",
+        text: [
+          "Ce cube demande 4 lettres pour les centres, 4 pour les demi-arêtes et 2 pour les coins. Suis d'abord les coins, puis les demi-arêtes, et enfin les centres.",
+          "Couvre le cube, et écris les trois listes. Les centres viennent en premier, comme quand tu résous.",
+        ],
+      },
+      odd: {
+        title: "Avec des nombres impairs",
+        text: [
+          "Maintenant, 5, 5 et 3 lettres. Il faut donc quelque chose de plus après chaque sorte. Tu ne l'écris pas : il te suffit de compter.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, tout est mélangé. Prends tes deux promenades et ton histoire, et tout le temps qu'il te faut. Au début, cela peut prendre une demi-heure.",
+          "Pour les centres, d'autres lettres que les nôtres peuvent être justes aussi. L'application suit ton chemin.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens deux lettres de chaque sorte, et couvre le cube. Puis résous les centres, les demi-arêtes et les coins. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Tous les nombres sont pairs ici, il ne faut donc aucune réparation. Les boutons font les longs algorithmes pour toi.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 4x4",
+        text: [
+          "Mélange ton cube, et tourne-le jusqu'à ce que le coin blanc, bleu et rouge soit en bas, derrière à gauche, avec le blanc vers le bas. Il y reste jusqu'à la fin. Le jaune va donc en haut et le vert devant.",
+          "Suis les coins, les demi-arêtes et les centres, et compte les lettres de chaque sorte. Refais les deux promenades deux fois dans ta tête, et ferme les yeux.",
+          "Prends ton temps avec les couches intérieures. Tourne deux couches ensemble, puis ramène celle de l'extérieur. C'est là qu'arrivent la plupart des erreurs, quand une couche de trop vient avec.",
+          "Ça n'a pas marché ? Regarde ce qui reste. S'il n'y a que deux arêtes ou deux demi-arêtes fausses, il manquait une réparation. Si presque tout est mélangé, c'est un tour qui n'est pas revenu en arrière.",
+        ],
+      },
+      next: {
+        title: "Et ensuite",
+        text: [
+          "Tu as résolu un vrai 4x4 sans regarder ? Alors tu sais faire une chose que très peu de gens savent faire.",
+          "Refais-le un autre jour, et profites-en. Les histoires viennent plus vite à chaque fois, et un jour, tu n'as plus besoin de penser aux mouvements.",
         ],
       },
     },

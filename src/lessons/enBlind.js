@@ -152,7 +152,7 @@ export const blindUi = {
     look: "Follow the corners first, and then the edges. Remember both. Then cover the cube.",
     edges: "The cube is covered. First write the letters of the edges.",
     corners: "Now write the letters of the corners.",
-    goToCorners: "Now the corners",
+    goTo: { halves: "Now the half edges", corners: "Now the corners" },
     solvedOdd: (count) =>
       `You did it! Letters for the edges: ${count}. An odd number, so the repair comes too.`,
     solvedEven: (count) =>
@@ -160,6 +160,20 @@ export const blindUi = {
     swapEdges: "Swap edges",
     repair: "Repair",
     swapCorners: "Swap corners",
+  },
+
+  // And for a whole 4x4.
+  big: {
+    mapText:
+      "Corners, half edges and centres have the same letters. Those of each kind go round the side like a clock.",
+    kinds: { centres: "Centres", halves: "Half edges", corners: "Corners" },
+    look: "Follow the corners first, then the half edges, and then the centres. Remember all three. Then cover the cube.",
+    centres: "The cube is covered. First write the letters of the centres.",
+    halves: "Now write the letters of the half edges.",
+    solvedCounts: (halves, corners) =>
+      `You did it! Letters for the half edges: ${halves}. Letters for the corners: ${corners}. After an odd number comes the repair.`,
+    repairHalves: "Repair half edges",
+    repairCorners: "Repair corners",
   },
 };
 
@@ -204,6 +218,10 @@ export const blindExplanations = {
       : `{${letter}} is on top next to the start, so it has moves of its own.`,
   lastTurn: () =>
     "The number of letters was odd, so the top is still turned half around. One more `U2` brings it back.",
+  halfRepair: () =>
+    "The half edges had an odd number of letters. So `2R2` turns the inner layer back, and the rest of the repair exchanges the last two half edges.",
+  cornerRepair: () =>
+    "The corners had an odd number of letters, so two edges on top are still exchanged. This repair puts them right.",
   turnedMiddle: () =>
     "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
   lostTurn: () =>
@@ -2528,6 +2546,151 @@ export const blindLessons = {
           "Follow the centres from {A}, and count the letters. Then close your eyes, and solve letter by letter. For an inner layer, turn two layers, and then the outer one back.",
           "At the end every side has one colour in the middle. The edges and corners are still mixed. They do not matter here.",
           "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
+        ],
+      },
+    },
+  },
+  blindBigRepairs: {
+    title: "Two repairs",
+    steps: {
+      why: {
+        title: "When a number is odd",
+        text: [
+          "You can solve the centres, the half edges and the corners now, each kind alone. Only two things are missing for a whole 4x4: what an odd number of letters leaves behind.",
+          "For the centres you know it already: one more `U2`. The half edges and the corners need a longer repair. On a 3x3 both are odd together, so one repair is enough. On a 4x4 each of them can be odd alone, so there are two repairs.",
+          "You need each of them in about half of your cubes. Learn them well, one after the other.",
+        ],
+      },
+      halves: {
+        title: "After the half edges",
+        text: [
+          "After an odd number of half edges, the right inner layer is still turned over. First turn it back with `2R2`. Then only {U} and {A} are exchanged, and the rest of the repair puts these two right.",
+          "Three turns bring them together, twelve moves exchange them, and three turns go back. Learn the twelve in four parts. The left inner layer makes a quarter turn three times, then the right one goes up and down, and the left one ends with half a turn.",
+        ],
+        notes: [
+          "`2R2`: the inner layer is right again. Now only two half edges are exchanged.",
+          "`D' L' F` brings both of them into the right inner layer on top.",
+          "Part one: `2L' U2 2L' U2`.",
+          "Part two: `F2 2L' F2`.",
+          "Part three: `2R U2 2R' U2`.",
+          "Part four: `2L2`. The two half edges have changed places.",
+          "`F' L D` goes back, and all the half edges are right.",
+        ],
+      },
+      halvesMemory: {
+        title: "From memory: the half edges",
+        text: [
+          "Make the repair without reading the moves: `2R2`, three turns, four parts, and three turns back. Stuck? The light bulb shows the next one.",
+        ],
+      },
+      corners: {
+        title: "After the corners",
+        text: [
+          "The swap for the corners also exchanges two edges on top: the one at the back and the one on the left. After an odd number of corners, they stay exchanged. The two halves stay together, so they look like whole edges.",
+          "`B U' B'` puts one of them in front and the other one at the back. Seven moves exchange them, and `B U B'` goes back.",
+        ],
+        notes: [
+          "`B U' B'`: now the two edges are opposite each other, in front and at the back.",
+          "`2R2 U2 2R2`: the beginning of the seven moves.",
+          "`U2 2U2`: on a real cube, turn both upper layers together.",
+          "`2R2 2U2`: the end. The two edges have changed places.",
+          "`B U B'` goes back, and the cube is solved.",
+        ],
+      },
+      cornersMemory: {
+        title: "From memory: the corners",
+        text: [
+          "Now this one without reading the moves. Three turns, seven moves, and three turns back.",
+        ],
+      },
+    },
+  },
+  blindBigPlan: {
+    title: "The plan for a 4x4",
+    steps: {
+      order: {
+        title: "Which comes first?",
+        text: [
+          "You solve the centres first, then the half edges, and at last the corners. In this order nothing that is done gets lost: at the end of each kind, all that was right is right again.",
+          "You remember them the other way round: first the corners, then the half edges, and the centres at last. So the centres are the freshest in your head when you close your eyes.",
+          "The whole plan: the centres, and `U2` if their number is odd. The half edges, and their repair if their number is odd. The corners, and their repair if their number is odd.",
+        ],
+      },
+      watch: {
+        title: "A whole cube with five letters",
+        text: [
+          "Here the centres need {E}, the half edges {J} and {T}, and the corners {M} and {O}. Watch what stays the same after each letter.",
+        ],
+        notes: [
+          "{E}: the last centre piece goes to its side.",
+          "One letter is odd, so `U2` turns the top back. All the centres are right.",
+          "{J}: now the half edges. The first one goes to its place.",
+          "{T}: the second one too. Two letters are even, so there is no repair.",
+          "{M}: at last the corners.",
+          "{O}: the last corner goes to its place, and the cube is solved.",
+        ],
+      },
+      walks: {
+        title: "Two walks and a story",
+        text: [
+          "A whole 4x4 needs about 47 letters: 18 for the centres, 21 for the half edges and 8 for the corners. That sounds like a lot. But it is only two walks and one short story.",
+          "Take the walk through your home for the half edges. Think of another one for the centres, such as the way to a friend or through your school. The four words of the corners are one story.",
+          "Always use the same two walks, so that you know where to begin. In the beginning, write the letters on paper while you solve with your eyes open. Then do one kind from memory, then two, and then all three.",
+        ],
+      },
+      practice: {
+        title: "Practise: one letter of each kind",
+        text: [
+          "Everything is odd here, so everything comes once. Read the centre at {A}, the half edge at {U} on the bottom, and the corner at {A}, on top at the back on the left.",
+          "The centre and `U2`, the half edge and its repair, the corner and its repair. The buttons make the long algorithms for you.",
+        ],
+      },
+    },
+  },
+  blindBigWhole: {
+    title: "Your first blindfolded 4x4",
+    steps: {
+      short: {
+        title: "A short one: ten letters",
+        text: [
+          "This cube needs 4 letters for the centres, 4 for the half edges and 2 for the corners. Follow the corners first, then the half edges, and then the centres.",
+          "Cover the cube, and write the three lists. The centres come first, as when you solve.",
+        ],
+      },
+      odd: {
+        title: "With odd numbers",
+        text: [
+          "Now 5, 5 and 3 letters. So after each kind something else is needed. You do not write it: you only have to count.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now everything is mixed. Take your two walks and your story, and all the time that you need. In the beginning, that can be half an hour.",
+          "For the centres, other letters than ours can be right too. The app follows your way.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember two letters of each kind, and cover the cube. Then solve the centres, the half edges and the corners. When the whole cube is solved, the colours come back.",
+          "All the numbers are even here, so no repair is needed. The buttons make the long algorithms for you.",
+        ],
+      },
+      real: {
+        title: "With a real 4x4",
+        text: [
+          "Mix your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. It stays there until the end. So yellow belongs on top and green in front.",
+          "Follow the corners, the half edges and the centres, and count the letters of each kind. Go through both walks twice in your head, and close your eyes.",
+          "Take your time with the inner layers. Turn two layers together, and then the outer one back. Most mistakes happen there, when one layer too many comes along.",
+          "Did it go wrong? Look at what is left. Are only two edges or two half edges wrong, a repair was missing. Is almost everything mixed, one of your turns did not go back.",
+        ],
+      },
+      next: {
+        title: "What comes next",
+        text: [
+          "Have you solved a real 4x4 without looking? Then you can do what very few people can do.",
+          "Do it again another day, and enjoy it. The stories come faster every time, and one day you no longer have to think about the moves.",
         ],
       },
     },

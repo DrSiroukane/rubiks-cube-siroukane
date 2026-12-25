@@ -247,6 +247,7 @@ const BLIND_EDGE_LAYERS = "UDLRFBldMy";
 const INNER_LAYERS = {
   halves: [..."UDLRFB", "2R", "2L"],
   centres: ["U", "D", "2U", "2D", "2R", "2F"],
+  big: [..."UDLRFB", "2U", "2D", "2R", "2L", "2F"],
 };
 
 // Without them, there are the usual ones.
