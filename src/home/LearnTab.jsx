@@ -153,6 +153,7 @@ const LEVELS_BEFORE = {
   blind3: PUZZLE_LEVELS.blind2,
   // Up to M2.
   blind4: [15, 16, 17, 18],
+  blind5: PUZZLE_LEVELS.blind4,
 };
 
 const areLevelsDone = (levels, doneSteps) =>

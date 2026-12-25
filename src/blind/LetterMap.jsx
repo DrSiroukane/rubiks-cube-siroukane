@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import { StyledLessonText } from "../LessonPanel.styles";
 import LessonText from "../LessonText";
-import { LETTER_SETS, hasEdges, isWhole } from "../lessons/blindLetters";
+import { LETTER_SETS, isWhole } from "../lessons/blindLetters";
 import { getBlindWords } from "./blindWords";
 import { StyledMap } from "./Blind.styles";
 
@@ -58,6 +58,20 @@ const PLACES = {
     [null, 3, 2, 1],
     [3, 2, null, 2],
   ],
+  edgeCentres: [
+    [null, null, null, null, null],
+    [null, null, 0, null, null],
+    [null, 3, null, 1, null],
+    [null, null, 2, null, null],
+    [null, null, null, null, null],
+  ],
+  huge: [
+    [0, null, 0, 0, 1],
+    [3, 0, 0, 1, null],
+    [3, 3, null, 1, 1],
+    [null, 3, 2, 2, 1],
+    [3, 2, 2, null, 2],
+  ],
   both: [
     [0, 0, 1],
     [3, null, 1],
@@ -66,9 +80,9 @@ const PLACES = {
 };
 
 const findPlaces = (letterKind) => {
-  if (letterKind === "big") return PLACES.big;
+  if (PLACES[letterKind]) return PLACES[letterKind];
   if (isWhole(letterKind)) return PLACES.both;
-  return hasEdges(letterKind) ? PLACES.edges : PLACES[letterKind];
+  return PLACES.edges;
 };
 
 const Net = ({ letterKind, title }) => {

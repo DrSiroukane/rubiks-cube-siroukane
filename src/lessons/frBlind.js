@@ -170,6 +170,47 @@ export const blindUi = {
     repairHalves: "Réparer demi-arêtes",
     repairCorners: "Réparer coins",
   },
+
+  edgeCentres: {
+    mapText:
+      "Les quatre centres d'arête d'un côté ont les lettres de ses quatre arêtes. Chaque côté commence en haut au milieu et tourne comme une horloge. Le jaune est en haut et le vert devant.",
+    allRight:
+      "Tout est juste ! Avec ces lettres, les centres d'arête sont résolus.",
+    solved:
+      "Tu as réussi ! Avec tes lettres, les centres d'arête sont résolus.",
+    tooMany: (number) =>
+      `Les centres d'arête étaient déjà résolus avant la lettre ${number}. Laisse de côté ce qui vient après.`,
+    watch: "Voir les centres d'arête se résoudre",
+  },
+
+  huge: {
+    mapText:
+      "Toutes les sortes de pièces ont les mêmes lettres : coins, arêtes du milieu, demi-arêtes, centres de coin et centres d'arête. Celles de chaque sorte tournent autour du côté comme une horloge.",
+    kinds: {
+      centres: "Centres de coin",
+      edgeCentres: "Centres d'arête",
+      halves: "Demi-arêtes",
+      edges: "Arêtes du milieu",
+      corners: "Coins",
+    },
+    look: "Suis les coins, les arêtes du milieu, les demi-arêtes, les centres d'arête et les centres de coin. Retiens les cinq. Ensuite, couvre le cube.",
+    centres:
+      "Le cube est couvert. Écris d'abord les lettres des centres de coin.",
+    edgeCentres: "Écris maintenant les lettres des centres d'arête.",
+    halves: "Écris maintenant les lettres des demi-arêtes.",
+    edges: "Écris maintenant les lettres des arêtes du milieu.",
+    goTo: {
+      edgeCentres: "Maintenant les centres d'arête",
+      halves: "Maintenant les demi-arêtes",
+      edges: "Maintenant les arêtes du milieu",
+      corners: "Maintenant les coins",
+    },
+    solvedCounts: (halves, corners) =>
+      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la réparation.`,
+    repairHalves: "Réparer demi-arêtes",
+    repairMiddle: "Réparer milieu",
+    repairCorners: "Réparer coins",
+  },
 };
 
 // Why a letter is not solved together with another one.
@@ -301,6 +342,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: () => "C'est ça ! Cette place attend encore cette couleur.",
     wrong:
       "Pas là. Les coins te montrent quel côté a cette couleur. Une place qui l'a déjà n'a besoin de rien.",
+  },
+  edgeCentreLetter: {
+    ask: ({ letter }) =>
+      `Touche le centre d'arête {${letter}}. Si tu ne le vois pas, fais glisser le cube.`,
+    right: ({ letter }) => `C'est ça ! Voilà {${letter}}.`,
+    wrong:
+      "Pas celui-là. Tu vois maintenant quelle lettre il a. Les quatre centres d'arête d'un côté commencent en haut au milieu et tournent comme une horloge.",
+  },
+  edgeCentreBelongs: {
+    ask: () =>
+      "Un centre d'arête s'allume. Touche une place où il peut aller : un centre d'arête sur le côté de sa couleur, là où il y a une autre couleur.",
+    right: () => "C'est ça ! Cette place attend encore cette couleur.",
+    wrong:
+      "Pas là. La pièce fixe au milieu te montre quel côté a cette couleur. Il faut une place à côté d'une arête, avec une autre couleur.",
   },
 });
 
@@ -2548,7 +2603,7 @@ export const blindLessons = {
     },
   },
   blindBigRepairs: {
-    title: "Deux réparations",
+    title: "Les réparations",
     steps: {
       why: {
         title: "Quand un nombre est impair",
@@ -2584,13 +2639,13 @@ export const blindLessons = {
         title: "Après les coins",
         text: [
           "L'échange des coins échange aussi deux arêtes du haut : celle de derrière et celle de gauche. Après un nombre impair de coins, elles restent échangées. Les deux moitiés restent ensemble, elles ont donc l'air d'arêtes entières.",
-          "`B U' B'` met l'une devant et l'autre derrière. Sept mouvements les échangent, et `B U B'` revient en arrière.",
+          "`B U' B'` met l'une devant et l'autre derrière. Sept mouvements les échangent, et `B U B'` revient en arrière. Les sept sont les mêmes à l'endroit et à l'envers, tu n'en apprends donc que quatre.",
         ],
         notes: [
           "`B U' B'` : les deux arêtes sont maintenant face à face, devant et derrière.",
-          "`2R2 U2 2R2` : le début des sept mouvements.",
-          "`U2 2U2` : sur un vrai cube, tourne ensemble les deux couches du haut.",
-          "`2R2 2U2` : la fin. Les deux arêtes ont échangé leurs places.",
+          "`2R2 F2 U2` : l'aller.",
+          "`2R2` est le milieu des sept mouvements.",
+          "`U2 F2 2R2` : le retour, avec les mêmes mouvements à l'envers. Les deux arêtes ont changé de place.",
           "`B U B'` revient en arrière, et le cube est résolu.",
         ],
       },
@@ -2671,7 +2726,7 @@ export const blindLessons = {
         title: "Tourne-le toi-même, sans le voir",
         text: [
           "Retiens deux lettres de chaque sorte, et couvre le cube. Puis résous les centres, les demi-arêtes et les coins. Quand tout le cube est résolu, les couleurs reviennent.",
-          "Tous les nombres sont pairs ici, il ne faut donc aucune réparation. Les boutons font les longs algorithmes pour toi.",
+          "Tous les nombres sont pairs ici, il ne faut donc aucune réparation. Le bouton fait l'échange des coins pour toi.",
         ],
       },
       real: {
@@ -2688,6 +2743,424 @@ export const blindLessons = {
         text: [
           "Tu as résolu un vrai 4x4 sans regarder ? Alors tu sais faire une chose que très peu de gens savent faire.",
           "Refais-le un autre jour, et profites-en. Les histoires viennent plus vite à chaque fois, et un jour, tu n'as plus besoin de penser aux mouvements.",
+        ],
+      },
+    },
+  },
+
+  blindEdgeCentreMeet: {
+    title: "Les centres d'arête",
+    steps: {
+      plan: {
+        title: "Une seule nouvelle sorte de pièce",
+        text: [
+          "Un 5x5 a cinq sortes de pièces à résoudre. Tu en connais déjà quatre, grâce au 3x3 et au 4x4. Une seule est nouvelle, et ce niveau lui est consacré.",
+          "Regarde le milieu d'un côté : neuf pièces. Celle du centre est fixe. Quatre des autres sont à côté d'un coin du côté, comme sur un 4x4 : nous les appelons centres de coin. Les quatre dernières sont à côté d'une arête : les centres d'arête.",
+          "Ces deux sortes n'échangent jamais leurs places. Tu les résous donc l'une après l'autre, chacune avec ses propres lettres.",
+        ],
+      },
+      one: {
+        title: "Les lettres des arêtes",
+        text: [
+          "Chaque centre d'arête a la lettre de l'arête d'à côté. On commence en haut au milieu et on tourne comme une horloge. En haut, il y a {A}, {B}, {C} et {D}, et devant {I}, {J}, {K} et {L}.",
+          "La pièce fixe au milieu te dit la couleur du côté. Elle ne quitte jamais sa place.",
+        ],
+      },
+      quiz: {
+        title: "Sauras-tu trouver la lettre ?",
+        text: [
+          "Les lettres sont cachées. Touche le centre d'arête qui a la lettre. Fais glisser le cube pour voir les autres côtés.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreFollow: {
+    title: "Suivre les centres d'arête",
+    steps: {
+      chain: {
+        title: "Le départ est encore A",
+        text: [
+          "{A} est en haut derrière, au milieu. L'autocollant y est rouge, il va donc sur le côté gauche. Là, seul {E} n'est pas encore rouge.",
+          "En {E}, il y en a un vert, et devant, seul {J} est faux. En {J}, il y en a un orange : {O}. En {O}, il y en a un bleu : {S}. En {S}, tu en trouves un jaune, et rien d'autre n'est faux. Les lettres sont {E}, {J}, {O}, {S}.",
+          "Toutes les règles sont celles du 4x4. S'il y a plusieurs places fausses sur un côté, prends celle que tu veux. Si le départ est jaune, commence à n'importe quelle place fausse, d'abord en haut.",
+        ],
+      },
+      quiz: {
+        title: "Où peut-il aller ?",
+        text: [
+          "La couleur de l'autocollant te dit le côté. Cherche là un centre d'arête qui a une autre couleur.",
+        ],
+      },
+      write: {
+        title: "Entraînement : deux boucles",
+        text: [
+          "Écris les lettres. Les centres de coin sont déjà bons, ils te montrent donc ce qui manque. Ici, le départ est jaune trop tôt : recommence alors à une place fausse.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreSwap: {
+    title: "Le même échange : U2",
+    steps: {
+      layers: {
+        title: "Les couches du milieu",
+        text: [
+          "Ici aussi, `U2` échange {A} avec {C}, donc {C} est le point d'échange. Les mouvements sont presque ceux du 4x4. Seules deux couches du milieu sont nouvelles : `M` et `E`.",
+          "`M` tourne comme le côté gauche, et `E` comme le dessous. Sur un vrai 5x5, tourne trois couches ensemble, puis deux en arrière : `3r r'` donne `M'`, et `3u u'` donne `E'`.",
+        ],
+        notes: [
+          "`M` : la couche du milieu, comme `L`.",
+          "`M'` la ramène.",
+          "`E` : la couche du milieu, comme `D`.",
+          "`E'` la ramène.",
+        ],
+      },
+      first: {
+        title: "En passant par le milieu : E, M, G, O",
+        text: [
+          "Voici {E}. Le point d'échange descend derrière avec `M'`, la couche intérieure du haut apporte la pièce, et `M` remonte les deux. Pour {M}, la couche tourne dans l'autre sens : `M' 2U' M`.",
+          "Tu la reconnais ? Pour les centres de coin, c'était `2R 2U 2R'`. Seule la première couche est une autre.",
+        ],
+        notes: [
+          "`M'` : le point d'échange va derrière, dans la couche intérieure du haut.",
+          "`2U` : cette couche y apporte la pièce de {E}.",
+          "`M` : le point d'échange remonte, avec la pièce de {E} dedans.",
+          "`U2` est l'échange.",
+          "`M' 2U' M` remet tout en place.",
+          "Une seule lettre, donc encore un `U2` à la fin.",
+        ],
+      },
+      third: {
+        title: "Et en descendant devant",
+        text: [
+          "{G} et {O} sont dans la couche intérieure du bas. Le point d'échange descend donc devant avec `M`, et `2D` apporte la pièce. Pour {O}, c'est `2D'`. Voici {G}.",
+        ],
+        notes: [
+          "`M 2D M'` : le point d'échange descend, prend la pièce de {G}, et remonte.",
+          "`U2` est l'échange.",
+          "`M 2D' M'` remet tout en place.",
+          "Encore un `U2` à la fin.",
+        ],
+      },
+      sides: {
+        title: "En passant par les côtés",
+        text: [
+          "Les deuxièmes et les quatrièmes lettres des côtés sont dans la couche du milieu, c'est donc `E` qui les apporte. Avec `2F'`, le point d'échange va à gauche : `E'` pour {J}, `E2` pour {N}, `E` pour {R}.",
+          "Avec `2F`, il va à droite : `E` pour {L}, `E2` pour {H}, `E'` pour {T}. Voici {J}.",
+        ],
+        notes: [
+          "`2F' E' 2F` : le point d'échange va à gauche, prend la pièce de {J}, et remonte.",
+          "`U2` est l'échange.",
+          "`2F' E 2F` remet tout en place.",
+          "Encore un `U2` à la fin.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : dix lettres",
+        text: [
+          "Regarde {A}. Sa couleur, c'est le côté. Trouve là la place fausse, fais-la monter, fais `U2`, et reviens. Une lettre, c'est impair : termine par un `U2` de plus.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreRest: {
+    title: "Les dix autres lettres",
+    steps: {
+      doors: {
+        title: "Déjà sur le chemin : Q, K, F, P",
+        text: [
+          "Tu connais ce rythme : à côté, descendre, revenir, monter. La pièce s'écarte, le point d'échange y va, la pièce revient dedans, et les deux montent. Voici {Q}.",
+          "{Q}, c'est `2U M' 2U' M`, {K}, c'est `2D M 2D' M'`, {F}, c'est `E' 2F' E 2F`, et {P}, c'est `E 2F E' 2F'`.",
+        ],
+        notes: [
+          "`2U` : la pièce de {Q} s'écarte.",
+          "`M'` : le point d'échange va derrière.",
+          "`2U'` : la pièce revient, dans le point d'échange.",
+          "`M` : les deux montent.",
+          "`U2` est l'échange.",
+          "`M' 2U M 2U'` remet tout en place.",
+          "Encore un `U2` à la fin.",
+        ],
+      },
+      on: {
+        title: "Continuer au lieu de revenir : I et S",
+        text: [
+          "{I} est en face de {Q}, dans la même couche. La pièce continue donc au lieu de revenir : `2U M' 2U M`. Elle est maintenant là où était {Q}, et le point d'échange la fait monter.",
+          "{S} est en face de {K}, c'est donc `2D M 2D M'`. Voici {I}.",
+        ],
+        notes: [
+          "`2U M' 2U M` : à côté, descendre, continuer, monter. La pièce de {I} est au point d'échange.",
+          "`U2` est l'échange.",
+          "`M' 2U' M 2U'` remet tout en place.",
+          "Encore un `U2` à la fin.",
+        ],
+      },
+      doorPractice: {
+        title: "Entraînement : revenir ou continuer ?",
+        text: [
+          "{Q}, {K}, {F} et {P} reviennent. {I} et {S} continuent. Avant de tourner, dis lequel des deux c'est.",
+        ],
+      },
+      below: {
+        title: "Le dessous : U, V, W, X",
+        text: [
+          "{U} est en dessous, devant, et ne demande que trois tours : `M 2D2 M'`. Les autres vont d'abord à la place de {U} : `D'` pour {V}, `D2` pour {W}, `D` pour {X}. Voici {V}.",
+        ],
+        notes: [
+          "`D' M 2D2 M'` : la pièce de {V} va à la place de {U}, puis au point d'échange.",
+          "`U2` est l'échange.",
+          "`M 2D2 M' D` remet tout en place.",
+          "Encore un `U2` à la fin.",
+        ],
+      },
+      belowPractice: {
+        title: "Entraînement : le dessous",
+        text: [
+          "Seulement {U}, {V}, {W} et {X}. Quel tour du dessous amène la place fausse devant ?",
+        ],
+      },
+      top: {
+        title: "Les deux dernières : B et D",
+        text: [
+          "{B} est presque comme sur un 4x4 : on entre avec `2F'`, puis `U`, trois tours, `U'`, les mêmes trois tours à l'envers, on sort avec `2F`, et `U2`. Ici, les trois tours sont `2R' E 2R`. Voici {B}, puis {J}.",
+          "{D} est son reflet dans un miroir : `2F' U' 2L' E' 2L U 2L' E 2L 2F U2`. Et comme toujours, {B} et {D} s'échangent quand elles sont la deuxième lettre d'un mot.",
+        ],
+        notes: [
+          "`2F'` : le début.",
+          "`U` : le dessus tourne une fois.",
+          "`2R' E 2R` : trois tours.",
+          "`U'` : le dessus revient.",
+          "`2R' E' 2R` : les trois tours à l'envers.",
+          "`2F` annule le début.",
+          "`U2`, et {B} est bonne.",
+          "La lettre suivante est {J} : `2F' E' 2F`.",
+          "`U2` est l'échange.",
+          "`2F' E 2F` remet tout en place. Avec deux lettres, le dessus est bon à la fin.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : les autres lettres",
+        text: [
+          "Une, deux ou trois lettres. Suis-les d'abord. La deuxième est {B} ou {D} ? Alors échange. Le nombre est impair ? Alors termine par `U2`.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreSolve: {
+    title: "Tous les centres d'arête",
+    steps: {
+      short: {
+        title: "Un court : six lettres",
+        text: [
+          "Suis les lettres à partir de {A}, fais-en des mots, et couvre le cube. Puis écris-les de mémoire. Si tu avais le choix, l'appli accepte toutes les bonnes façons.",
+        ],
+      },
+      full: {
+        title: "Les 24 centres d'arête",
+        text: [
+          "Maintenant, tous sont mélangés. Compte environ 18 lettres, autant que pour les centres d'un 4x4. Emporte ta promenade.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Retiens tes lettres, couvre le cube, et fais toi-même les mouvements de chaque lettre. Touche une touche deux fois pour un demi-tour. Quand tout est bon, les couleurs reviennent.",
+        ],
+      },
+    },
+  },
+  blindHugeCentres: {
+    title: "Les centres de coin",
+    steps: {
+      same: {
+        title: "Exactement comme sur un 4x4",
+        text: [
+          "À partir d'ici, il n'y a plus rien à apprendre par cœur. Tu regardes seulement ce que tes mouvements font sur un 5x5.",
+          "Les centres de coin ont les lettres et les mouvements des centres d'un 4x4. Les centres d'arête entre eux reviennent toujours, tu peux donc les oublier.",
+        ],
+      },
+      watch: {
+        title: "Deux lettres d'un 4x4",
+        text: [
+          "Voici {E} et {O}, avec les mêmes mouvements que sur un 4x4. Regarde aussi les centres d'arête : après chaque lettre, ils sont là où ils étaient.",
+        ],
+        notes: [
+          "`2R 2U 2R'` amène la pièce de {E} au point d'échange.",
+          "`U2` est l'échange.",
+          "`2R 2U' 2R'` remet tout en place.",
+          "`2R' 2D' 2R` amène la pièce de {O}.",
+          "Encore `U2`.",
+          "`2R' 2D 2R` revient, et tout est bon.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : deux lettres",
+        text: [
+          "Trouve les deux lettres, et résous-les. Ne regarde que les centres de coin : le départ est {A}, en haut derrière à gauche.",
+        ],
+      },
+    },
+  },
+  blindHugeHalves: {
+    title: "Les demi-arêtes d'un 5x5",
+    steps: {
+      same: {
+        title: "Les parties extérieures d'une arête",
+        text: [
+          "Une arête d'un 5x5 a trois parties. Les deux parties extérieures sont comme les demi-arêtes d'un 4x4, nous continuons donc à les appeler ainsi. Celle du milieu, c'est pour la leçon suivante.",
+          "Les lettres sont les mêmes aussi : en tournant autour d'un côté comme une horloge, la lettre est sur la dernière partie de l'arête. L'échange est `2R2`, et il laisse les parties du milieu tranquilles.",
+        ],
+      },
+      watch: {
+        title: "Deux lettres d'un 4x4",
+        text: [
+          "Voici {J} et {R}. Après la première lettre, la couche intérieure droite est retournée. Après la deuxième, elle est de nouveau bonne.",
+        ],
+        notes: [
+          "`U R U'` amène la place de {J} au point d'échange.",
+          "`2R2` est l'échange.",
+          "`U R' U'` remet tout en place.",
+          "`U' L U` amène la place de {R}.",
+          "`2R2` ramène la couche intérieure.",
+          "`U' L' U` revient, et tout est bon.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : deux lettres",
+        text: [
+          "Trouve les deux lettres, et résous-les. Le départ est {U}, en dessous, devant, sur la partie droite de l'arête.",
+        ],
+      },
+    },
+  },
+  blindHugeMiddle: {
+    title: "Les arêtes du milieu",
+    steps: {
+      same: {
+        title: "M2, comme sur un 3x3",
+        text: [
+          "Les parties du milieu des arêtes se comportent comme les arêtes d'un 3x3. Elles ont les mêmes lettres, deux sur chaque pièce, et tu les résous avec `M2`. Le départ est de nouveau {U}, et le point d'échange est {A}.",
+          "Mais une chose est différente. Tant que la couche du milieu est retournée, quelques centres d'arête sont du mauvais côté. Aucun côté ne doit donc tourner à ce moment-là, sauf s'il revient aussitôt.",
+          "C'est pourquoi {B}, {D}, {H} et {N} ont d'autres mouvements ici. Tu les connais : ce sont ceux des demi-arêtes. {B}, c'est donc `R U R' U'`.",
+        ],
+      },
+      watch: {
+        title: "Deux arêtes du milieu",
+        text: [
+          "Voici {B}, avec les mouvements des demi-arêtes, et {L}, avec les mouvements que tu connais de M2.",
+        ],
+        notes: [
+          "`R U R' U'` amène la place de {B} au point d'échange.",
+          "`M2` est l'échange. Une seule couche tourne.",
+          "`U R U' R'` remet tout en place.",
+          "`U' L' U` amène la place de {L}.",
+          "`M2` ramène la couche du milieu.",
+          "`U' L U` revient, et tout est bon.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : deux arêtes du milieu",
+        text: [
+          "Trouve les deux lettres, et résous-les. Ne regarde que le milieu des arêtes. Dans beaucoup de mots ici, une lettre a les mouvements des demi-arêtes.",
+        ],
+      },
+    },
+  },
+  blindHugePlan: {
+    title: "Le plan pour un 5x5",
+    steps: {
+      order: {
+        title: "Cinq sortes, l'une après l'autre",
+        text: [
+          "L'ordre est : centres de coin, centres d'arête, demi-arêtes, arêtes du milieu, coins. C'est donc le plan du 4x4, avec une nouvelle sorte de centres et les arêtes du milieu.",
+          "Dans cet ordre, rien de ce qui est fait ne se perd. Et tu les retiens dans l'autre sens, des coins jusqu'aux centres de coin.",
+        ],
+      },
+      odd: {
+        title: "Quand un nombre est impair",
+        text: [
+          "Tu connais déjà toutes les réparations. Les deux sortes de centres : un `U2` de plus. Les demi-arêtes : leur longue réparation, avec `2R2` au début.",
+          "Les arêtes du milieu et les coins sont toujours impairs ensemble, comme sur un 3x3. Après les arêtes du milieu vient la réparation de M2 : `D' L2 D M2 D' L2 D`. Après les coins vient celle du 4x4 : `B U' B'`, puis `2R2 F2 U2 2R2 U2 F2 2R2`, et `B U B'` à la fin.",
+          "Compte donc chaque sorte. Si les coins sont pairs, les arêtes du milieu le sont aussi, et tu n'as besoin d'aucune de ces deux-là.",
+        ],
+      },
+      watch: {
+        title: "Un cube entier avec six lettres",
+        text: [
+          "Les centres de coin demandent {E}, les centres d'arête {G}, les demi-arêtes {J} et {T}, les arêtes du milieu {B}, et les coins {M}. Regarde comment une sorte après l'autre devient bonne.",
+        ],
+        notes: [
+          "{E} : le dernier centre de coin va sur son côté.",
+          "Une lettre, c'est impair, donc `U2`.",
+          "{G} : le dernier centre d'arête va sur son côté.",
+          "Encore impair, donc `U2`. Tous les centres sont bons.",
+          "{J} : la première demi-arête.",
+          "{T} : la deuxième. Deux lettres, c'est pair, il n'y a donc pas de réparation.",
+          "{B} : la seule arête du milieu.",
+          "Une lettre, c'est impair, donc la réparation de M2. Deux arêtes du milieu, en haut, sont encore échangées. Les coins les remettront en place.",
+          "{M} : le seul coin. Les arêtes du milieu en haut sont bonnes maintenant, mais les demi-arêtes à côté d'elles sont échangées.",
+          "La dernière réparation, et le cube est résolu.",
+        ],
+      },
+      walks: {
+        title: "Trois promenades et deux histoires",
+        text: [
+          "Un 5x5 entier demande environ 76 lettres : 18 pour les centres de coin, 18 pour les centres d'arête, 21 pour les demi-arêtes, 11 pour les arêtes du milieu et 8 pour les coins.",
+          "Tu as deux promenades grâce au 4x4. Il t'en faut maintenant une troisième, pour les centres d'arête. Les arêtes du milieu et les coins sont deux histoires, comme sur un 3x3.",
+          "N'essaie pas tout d'un coup. Résous d'abord les yeux ouverts, avec les lettres sur papier. Puis fais une sorte de mémoire, et chaque semaine une de plus.",
+        ],
+      },
+      practice: {
+        title: "Entraînement : une lettre de chaque sorte",
+        text: [
+          "Tout est impair ici, chaque réparation vient donc une fois. Prends ton temps, et ne regarde qu'une sorte de pièce après l'autre.",
+          "Les boutons font les longs algorithmes pour toi.",
+        ],
+      },
+    },
+  },
+  blindHugeWhole: {
+    title: "Ton premier 5x5 à l'aveugle",
+    steps: {
+      short: {
+        title: "Un court : 18 lettres",
+        text: [
+          "Suis les coins, les arêtes du milieu, les demi-arêtes, les centres d'arête et les centres de coin. Puis couvre le cube, et écris les cinq listes dans l'autre sens, comme quand tu résous.",
+        ],
+      },
+      odd: {
+        title: "Avec des nombres impairs",
+        text: [
+          "Maintenant, tous les nombres sont impairs, il faut donc autre chose après chaque sorte. Tu ne l'écris pas : il suffit de compter.",
+        ],
+      },
+      full: {
+        title: "N'importe quel cube",
+        text: [
+          "Maintenant, tout est mélangé. Trois promenades, deux histoires, et tout le temps qu'il te faut. Beaucoup de gens ont besoin de plus d'une demi-heure pour leur premier.",
+          "Tu peux aussi le faire par morceaux : couvre le cube, écris une liste, regarde encore, et continue un autre jour avec une de plus.",
+        ],
+      },
+      turns: {
+        title: "Tourne-le toi-même, sans le voir",
+        text: [
+          "Deux lettres de chaque sorte, donc dix en tout. Retiens-les, couvre le cube, et résous une sorte après l'autre. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Tous les nombres sont pairs ici, aucune réparation n'est donc nécessaire. Le bouton fait l'échange des coins pour toi.",
+        ],
+      },
+      real: {
+        title: "Avec un vrai 5x5",
+        text: [
+          "Tiens ton cube avec le centre jaune en haut et le vert devant. Contrairement à un 4x4, un 5x5 a des centres fixes, tu sais donc toujours comment le tenir.",
+          "La couche du milieu est la partie la plus difficile pour les mains. Tourne trois couches, puis deux en arrière, et vérifie que toutes les couches sont droites avant le tour suivant.",
+          "Ça n'a pas marché ? Regarde ce qui reste. Quelques pièces d'une sorte : une lettre était fausse. Deux arêtes : il manquait une réparation. Presque tout : un tour n'est pas revenu.",
+        ],
+      },
+      next: {
+        title: "Tu es au bout",
+        text: [
+          "C'était la dernière leçon pour résoudre à l'aveugle. Tu sais résoudre un 2x2, un 3x3, un 4x4 et un 5x5 sans regarder. Très peu de gens sur terre en sont capables.",
+          "Apprends-le à quelqu'un. Rien ne te le fera mieux comprendre.",
         ],
       },
     },

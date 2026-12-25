@@ -101,7 +101,12 @@ describe("the letters of the centres", () => {
   it("are written on the places, whatever pieces are there", () => {
     const { setup } = makeCase(findStep("blindCentreFollow/chain"));
     const cube = makeCube(setup);
-    const letters = writeOnCentres({ A: "A", J: "J" }, cube, makeCube(""));
+    const letters = writeOnCentres(
+      "centres",
+      { A: "A", J: "J" },
+      cube,
+      makeCube("")
+    );
     expect(Object.values(letters).sort()).toEqual(["A", "J"]);
     for (const [own, shown] of Object.entries(letters)) {
       const { id } = makeCube("").find(

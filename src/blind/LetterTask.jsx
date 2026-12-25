@@ -28,7 +28,7 @@ const useGuide = ({ isOn, letterKind, cube, letter }) => {
     threeAppActions.setMarks({ [piece.id]: "asked" });
     // A centre piece has only its colour.
     const sticker = letterSet.readLetters(cube)[letter];
-    if (letterKind !== "centres") {
+    if (!letterSet.hasOnlyColours) {
       threeAppActions.setLetters({ [sticker]: sticker });
     }
     threeAppActions.setSide(face, { isAgain: true });

@@ -62,6 +62,7 @@ import {
 } from "./lessons/lookRound";
 import {
   ALL_LETTERS,
+  LETTER_SETS,
   hasEdges,
   isWhole,
   writeOnCentres,
@@ -121,9 +122,10 @@ const getLettersOfStep = ({ letters = "", lesson }, { setup }) => {
       letter,
     ])
   );
-  if (lesson.letterKind !== "centres") return shown;
+  const { letterKind } = lesson;
+  if (!LETTER_SETS[letterKind]?.hasOnlyColours) return shown;
   const { makeCube } = getMovesOfSize(getCubeSize(lesson));
-  return writeOnCentres(shown, makeCube(setup), makeCube(""));
+  return writeOnCentres(letterKind, shown, makeCube(setup), makeCube(""));
 };
 
 // What the panel is about. Beginners start an exercise with the light on, to get used
@@ -248,6 +250,9 @@ const INNER_LAYERS = {
   halves: [..."UDLRFB", "2R", "2L"],
   centres: ["U", "D", "2U", "2D", "2R", "2F"],
   big: [..."UDLRFB", "2U", "2D", "2R", "2L", "2F"],
+  middleEdges: [..."UDLRFBM"],
+  edgeCentres: [..."UDME", "2U", "2D", "2R", "2L", "2F"],
+  huge: [..."UDLRFBME", "2U", "2D", "2R", "2L", "2F"],
 };
 
 // Without them, there are the usual ones.
@@ -676,7 +681,11 @@ const LessonPanel = ({ puzzle, onBack }) => {
                   />
                 ))}
               {isYourTurn && step.hasSwap && (
-                <SwapButtons letterKind={letterKind} disabled={isDone} />
+                <SwapButtons
+                  letterKind={letterKind}
+                  count={step.count}
+                  disabled={isDone}
+                />
               )}
             </>
           )}

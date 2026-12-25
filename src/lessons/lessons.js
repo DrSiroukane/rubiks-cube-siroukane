@@ -47,10 +47,12 @@ import {
   solveBlindWhole,
   solveBlindWholeM2,
 } from "./blindSolver.js";
+import { BLIND_EDGE_CENTRE_LESSONS } from "./blindEdgeCentreLessons.js";
 import { BLIND_EDGE_PAIR_LESSONS } from "./blindEdgePairLessons.js";
 import { BLIND_BIG_LESSONS } from "./blindBigLessons.js";
 import { BLIND_CENTRE_LESSONS } from "./blindCentreLessons.js";
 import { BLIND_HALF_LESSONS } from "./blindHalfLessons.js";
+import { BLIND_HUGE_LESSONS } from "./blindHugeLessons.js";
 import { BLIND_PAIR_LESSONS } from "./blindPairLessons.js";
 import { big, getBigCube, huge } from "./bigCube.js";
 import { solveBig } from "./bigSolver.js";
@@ -121,7 +123,8 @@ import {
 //
 // letterKind: whether the letters of a lesson are those of the "corners" or of the "edges"
 // of a 3x3, or "both". With "m2" and "bothM2", the edges begin at another place. "halves"
-// are the half edges of a 4x4, "centres" its centres, and "big" is all of it. The lessons
+// are the half edges of a 4x4, "centres" its centres, and "big" is all of it. "edgeCentres" are the
+// centre pieces of a 5x5 next to an edge, "middleEdges" are the middle of its edges, and "huge" is all of a 5x5. The lessons
 // about a 2x2 do not have it. places: the letters of the pieces of a 4x4 that light up while
 // their moves are watched. letters: which letters are on their stickers, or "all" of them. hasCover: the learner
 // covers the cube before the first turn. hasSwap: one key makes the whole algorithm.
@@ -260,6 +263,7 @@ export const PUZZLE_LEVELS = {
   blind2: [13, 14],
   blind3: [15, 16, 17, 18, 19, 20],
   blind4: [21, 22, 23],
+  blind5: [24, 25],
 };
 
 // Nobody has to do these, so a cube is finished without them.
@@ -267,7 +271,7 @@ const EXTRA_LEVELS = [10, 12, 18, 19, 20];
 
 export const isExtra = ({ level }) => EXTRA_LEVELS.includes(level);
 
-const BLIND_SIZES = { blind2: 2, blind3: 3, blind4: 4 };
+const BLIND_SIZES = { blind2: 2, blind3: 3, blind4: 4, blind5: 5 };
 
 export const BLIND_PUZZLES = Object.keys(BLIND_SIZES);
 
@@ -2213,6 +2217,8 @@ export const LESSONS = [
   ...BLIND_HALF_LESSONS,
   ...BLIND_CENTRE_LESSONS,
   ...BLIND_BIG_LESSONS,
+  ...BLIND_EDGE_CENTRE_LESSONS,
+  ...BLIND_HUGE_LESSONS,
 ];
 
 // All the steps in order, so that the lessons follow each other.
@@ -2231,7 +2237,9 @@ export const getPuzzleSteps = (puzzle) =>
 
 // Where one inner layer of a big cube turns alone.
 export const turnsInnerLayers = ({ letterKind }) =>
-  ["halves", "centres", "big"].includes(letterKind);
+  ["halves", "centres", "big", "edgeCentres", "middleEdges", "huge"].includes(
+    letterKind
+  );
 
 const LESSONS_WITH_MIDDLE = [
   "lastEdges",

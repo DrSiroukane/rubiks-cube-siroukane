@@ -17,9 +17,9 @@ const HALF_REPAIR_GROUPS = [
 
 const CORNER_REPAIR_GROUPS = [
   "B U' B'",
-  "2R2 U2 2R2",
-  "U2 2U2",
-  "2R2 2U2",
+  "2R2 F2 U2",
+  "2R2",
+  "U2 F2 2R2",
   "B U B'",
 ];
 

@@ -30,6 +30,17 @@ const getFacesAt = (position) =>
     })
     .join("");
 
+// Pieces that never change places with each other. A 4x4 has no parts in the middle: neither
+// of an edge, nor next to an edge in a centre, nor the fixed one of a side.
+const KINDS_OF_PARTS = {
+  1: ["centres", "edgeCentres", "fixedCentres"],
+  2: ["halves", "middleEdges"],
+  3: ["corners"],
+};
+
+export const getKindOfPart = (numStickers, position) =>
+  KINDS_OF_PARTS[numStickers][position.filter((value) => value === 0).length];
+
 const OPPOSITE = { U: "D", D: "U", L: "R", R: "L", F: "B", B: "F" };
 
 // The three faces around a corner, in clockwise order.
@@ -42,12 +53,11 @@ const describeCube = (size) => {
   const numCentres = (size - 2) ** 2;
   const SIDES = size % 2 === 0 ? [-1, 1] : [-1, 0, 1];
 
-  const PLACES = moves.places.map(({ position, face }, index) => ({
-    index,
-    face,
-    position,
-    piece: getFacesAt(position),
-  }));
+  const PLACES = moves.places.map(({ position, face }, index) => {
+    const piece = getFacesAt(position);
+    const kind = getKindOfPart(piece.length, position);
+    return { index, face, position, piece, kind };
+  });
 
   // The indexes of the stickers in the middle of each face: 4 on a 4x4 and 9 on a
   // 5x5, from which the fifth one never leaves its face.
@@ -187,3 +197,6 @@ export const big = describeCube(BIG_SIZE);
 export const huge = describeCube(HUGE_SIZE);
 
 export const getBigCube = (size) => (size === HUGE_SIZE ? huge : big);
+
+export const getCubeOfColours = ({ length }) =>
+  length === huge.PLACES.length ? huge : big;

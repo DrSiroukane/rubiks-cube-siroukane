@@ -15,7 +15,7 @@ import { turnStickers } from "./stickerMoves.js";
 
 // All the parts of a solution belong to one stage. turns: what brings the place of each
 // letter to the one that the algorithm swaps with the start. They never move the start.
-export const BLIND_WAYS = {
+const WAYS = {
   corners: {
     stage: "blindCorners",
     swap: CORNER_SWAP,
@@ -180,6 +180,54 @@ export const BLIND_WAYS = {
     // After an odd number of letters, the top has to be turned back.
     last: "U2",
   },
+  // The centre pieces of a 5x5 that are next to an edge have nearly the same moves, with the
+  // layers in the middle.
+  edgeCentres: {
+    stage: "blindEdgeCentreSolve",
+    swap: "U2",
+    turns: {
+      C: "",
+      E: "M' 2U M",
+      F: "E' 2F' E 2F",
+      G: "M 2D M'",
+      H: "2F E2 2F'",
+      I: "2U M' 2U M",
+      J: "2F' E' 2F",
+      K: "2D M 2D' M'",
+      L: "2F E 2F'",
+      M: "M' 2U' M",
+      N: "2F' E2 2F",
+      O: "M 2D' M'",
+      P: "E 2F E' 2F'",
+      Q: "2U M' 2U' M",
+      R: "2F' E 2F",
+      S: "2D M 2D M'",
+      T: "2F E' 2F'",
+      U: "M 2D2 M'",
+      V: "D' M 2D2 M'",
+      W: "D2 M 2D2 M'",
+      X: "D M 2D2 M'",
+    },
+    ownMoves: {
+      B: ["2F'", "U", "2R' E 2R", "U'", "2R' E' 2R", "2F", "U2"],
+      D: ["2F'", "U'", "2L' E' 2L", "U", "2L' E 2L", "2F", "U2"],
+    },
+    partners: { B: "D", D: "B" },
+    last: "U2",
+  },
+};
+
+// The middle parts of the edges of a 5x5 are solved with M2 too. But no side may turn while
+// the middle layer is turned over, unless it turns back at once. So four letters have the
+// moves of the half edges.
+const { B, D, H, N } = WAYS.halves.turns;
+export const BLIND_WAYS = {
+  ...WAYS,
+  middleEdges: {
+    ...WAYS.m2,
+    stage: "blindHugeMiddle",
+    turns: { ...WAYS.m2.turns, B, D, H, N },
+  },
 };
 
 // Why some letters have moves of their own.
@@ -187,6 +235,8 @@ const OWN_NOTES = {
   m2: "middleLetter",
   halves: "innerLetter",
   centres: "topLetter",
+  edgeCentres: "topLetter",
+  middleEdges: "middleLetter",
 };
 
 // The letter whose moves are needed. numBefore: how many letters came before this one.

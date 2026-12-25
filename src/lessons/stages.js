@@ -29,7 +29,7 @@ import {
   YELLOW_EDGE,
   YELLOW_FACE,
 } from "./algorithms.js";
-import { big, huge } from "./bigCube.js";
+import { big, huge, getCubeOfColours } from "./bigCube.js";
 import { bigWhiteEdges, hugeWhiteEdges } from "./whiteEdges.js";
 import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
@@ -505,18 +505,16 @@ export const BLIND_WHOLE_STAGES = [
 
 // On a big cube, the half edges come before the corners. The centres are only right when the
 // inner layer is not turned over.
-const PLACES_WITHOUT_CORNERS = big.PLACES.filter(
-  ({ piece }) => piece.length < 3
-);
+const areAllRight = ({ colours }, isNeeded = () => true) =>
+  getCubeOfColours(colours)
+    .PLACES.filter(isNeeded)
+    .every(({ index, face }) => colours[index] === face);
 
 export const BLIND_HALF_STAGES = [
   {
     id: "blindHalfSolve",
     shown: CENTRES_AND_EDGES,
-    isReached: ({ colours }) =>
-      PLACES_WITHOUT_CORNERS.every(
-        ({ index, face }) => colours[index] === face
-      ),
+    isReached: (view) => areAllRight(view, ({ kind }) => kind !== "corners"),
   },
 ];
 
@@ -525,24 +523,63 @@ export const BLIND_CENTRE_STAGES = [
   {
     id: "blindCentreSolve",
     shown: CENTRES_AND_CORNERS,
-    isReached: ({ colours }) =>
-      big.PLACES.every(({ index, face }) => colours[index] === face),
+    isReached: (view) => areAllRight(view),
+  },
+];
+
+// The same pieces of a 5x5, which has other ones too.
+const BLIND_CORNER_CENTRE_STAGES = [
+  { ...BLIND_CENTRE_STAGES[0], id: "blindHugeCentres" },
+];
+
+// On a 5x5, the fixed centres show the colour of each side.
+const BLIND_EDGE_CENTRE_STAGES = [
+  {
+    id: "blindEdgeCentreSolve",
+    shown: CENTRES,
+    isReached: (view) => areAllRight(view),
   },
 ];
 
 const BLIND_BIG_STAGES = [
   {
-    ...BLIND_CENTRE_STAGES[0],
     id: "blindBigWhole",
     shown: ALL_STICKERS,
+    isReached: (view) => areAllRight(view),
   },
+];
+
+const BLIND_HUGE_STAGES = [
+  {
+    id: "blindHugeWhole",
+    shown: ALL_STICKERS,
+    isReached: (view) => areAllRight(view),
+  },
+];
+
+// The middle parts of the edges.
+const BLIND_MIDDLE_STAGES = [
+  {
+    id: "blindHugeMiddle",
+    shown: CENTRES_AND_EDGES,
+    isReached: (view) => areAllRight(view),
+  },
+];
+
+const BLIND_HUGE_PARTS = [
+  ...BLIND_CORNER_CENTRE_STAGES,
+  ...BLIND_EDGE_CENTRE_STAGES,
+  ...BLIND_HALF_STAGES,
+  ...BLIND_MIDDLE_STAGES,
+  ...BLIND_STAGES,
+  ...BLIND_HUGE_STAGES,
 ];
 
 const BLIND_BIG_PARTS = [
   ...BLIND_CENTRE_STAGES,
   ...BLIND_HALF_STAGES,
-  ...BLIND_BIG_STAGES,
   ...BLIND_STAGES,
+  ...BLIND_BIG_STAGES,
 ];
 
 // The parts of the solution of a 3x3: the edges, what an odd number of letters leaves behind, and
@@ -762,6 +799,10 @@ const ALL_STAGES = [
   ...BLIND_HALF_STAGES,
   ...BLIND_CENTRE_STAGES,
   ...BLIND_BIG_STAGES,
+  ...BLIND_CORNER_CENTRE_STAGES,
+  ...BLIND_EDGE_CENTRE_STAGES,
+  ...BLIND_MIDDLE_STAGES,
+  ...BLIND_HUGE_STAGES,
   ...BIG_STAGES,
   ...YAU_STAGES,
   ...HUGE_STAGES,
@@ -788,6 +829,7 @@ export const getStagesOf = (ids) =>
     BLIND_HALF_STAGES,
     BLIND_CENTRE_STAGES,
     BLIND_BIG_PARTS,
+    BLIND_HUGE_PARTS,
     BIG_STAGES,
     BIG_STAGES_IN_PARTS,
     YAU_STAGES,

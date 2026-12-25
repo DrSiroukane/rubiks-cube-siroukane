@@ -62,7 +62,7 @@ describe("questions", () => {
         expect(answers.length).toBeLessThan(places.length / 2 + 1);
         if (question.asked) {
           // A centre piece can go to several places of its side.
-          const isCentre = question.asked.part?.kind === "centres";
+          const isCentre = /centres$/i.test(question.asked.part?.kind);
           expect(answers.length).toBeLessThanOrEqual(isCentre ? 4 : 1);
           // It would be odd if the lit piece were the answer.
           const answerIds = answers.map(({ id }) => id);

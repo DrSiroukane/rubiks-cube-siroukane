@@ -1,8 +1,6 @@
-// The half edges of a 4x4. Each of them has two stickers, but it needs only one letter:
-// it can never be turned over in its place.
-import { getBigMoves } from "../logic/bigMoves.js";
-
-const BIG_SIZE = 4;
+// The half edges of a 4x4, and the two outer parts of the edges of a 5x5. Each of them has
+// two stickers, but it needs only one letter: it can never be turned over in its place.
+import { getCubeOfColours } from "./bigCube.js";
 
 const NORMALS = {
   U: [0, 1, 0],
@@ -29,28 +27,27 @@ export const findLetterSide = (position, [side, other]) =>
   multiply(position, cross(NORMALS[other], NORMALS[side])) > 0 ? side : other;
 
 // Both stickers of each half edge, first the one with the letter.
-const findHalves = () => {
+const findHalves = ({ PLACES }) => {
   const halves = new Map();
-  getBigMoves(BIG_SIZE).places.forEach(({ position, face }, index) => {
-    const key = position.join();
-    halves.set(key, [...(halves.get(key) ?? []), { position, face, index }]);
+  for (const place of PLACES.filter(({ kind }) => kind === "halves")) {
+    const key = place.position.join();
+    halves.set(key, [...(halves.get(key) ?? []), place]);
+  }
+  return [...halves.values()].map(([one, other]) => {
+    const side = findLetterSide(one.position, [one.face, other.face]);
+    return side === one.face ? [one, other] : [other, one];
   });
-  return [...halves.values()]
-    .filter(({ length }) => length === 2)
-    .map(([one, other]) => {
-      const side = findLetterSide(one.position, [one.face, other.face]);
-      return side === one.face ? [one, other] : [other, one];
-    });
 };
 
-let savedHalves = null;
+const savedHalves = new Map();
 
 // Which letter is at each place: { A: "M", ... }. findLetter gives that of a sticker, by
 // the two sides of its edge and by its own.
 export const readHalves = ({ colours }, findLetter) => {
-  savedHalves ??= findHalves();
+  const cube = getCubeOfColours(colours);
+  if (!savedHalves.has(cube)) savedHalves.set(cube, findHalves(cube));
   return Object.fromEntries(
-    savedHalves.map(([one, other]) => {
+    savedHalves.get(cube).map(([one, other]) => {
       const colour = colours[one.index];
       return [
         findLetter(one.face + other.face, one.face),

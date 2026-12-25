@@ -348,6 +348,17 @@ export const StyledTurnButtons = styled.div`
     }
   }
 
+  &[data-most="true"] {
+    @media (max-width: 500px) {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+
+      button {
+        padding-inline: 0;
+        font-size: 0.875rem;
+      }
+    }
+  }
+
   @media (max-height: 500px) and (orientation: landscape) {
     button {
       min-height: 2.5rem;

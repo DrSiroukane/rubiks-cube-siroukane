@@ -128,6 +128,28 @@ const makeCentreQuestion = (side) => ({
   isAnswer: ({ part }, { sticker }) => isPartAt(part, "centres", sticker),
 });
 
+// Next to an edge of a 5x5, where the fixed centres show the colour of each side.
+const makeEdgeCentreQuestion = (side) => ({
+  words: "edgeCentreLetter",
+  letterKind: "edgeCentres",
+  stickers: LETTER_SETS.edgeCentres.getLettersOfSide(side),
+  shown: CENTRES,
+  isAnswer: ({ part }, { sticker }) => isPartAt(part, "edgeCentres", sticker),
+});
+
+const makeColourQuestion = (letterKind) => ({
+  letterKind,
+  canAsk: ({ part }) =>
+    part?.kind === letterKind &&
+    part.side !== part.own &&
+    /[FR]/.test(part.side),
+  // The place itself is what changes, so it is the one that is tapped.
+  isAnswer: ({ part }, { part: asked }) =>
+    part?.kind === letterKind &&
+    part.side === asked.own &&
+    part.own !== asked.own,
+});
+
 const FLIPPED_PETAL = `${DAISY} R' F'`;
 
 export const QUESTIONS = {
@@ -268,18 +290,20 @@ export const QUESTIONS = {
   centreBack: makeCentreQuestion("B"),
   centreBelow: makeCentreQuestion("D"),
   centreBelongs: {
-    letterKind: "centres",
+    ...makeColourQuestion("centres"),
     mixedStage: "blindCentreSolve",
     shown: CENTRES_AND_CORNERS,
-    canAsk: ({ part }) =>
-      part?.kind === "centres" &&
-      part.side !== part.own &&
-      /[FR]/.test(part.side),
-    // The place itself is what changes, so it is the one that is tapped.
-    isAnswer: ({ part }, { part: asked }) =>
-      part?.kind === "centres" &&
-      part.side === asked.own &&
-      part.own !== asked.own,
+  },
+  edgeCentreOnTop: makeEdgeCentreQuestion("U"),
+  edgeCentreInFront: makeEdgeCentreQuestion("F"),
+  edgeCentreRight: makeEdgeCentreQuestion("R"),
+  edgeCentreLeft: makeEdgeCentreQuestion("L"),
+  edgeCentreBack: makeEdgeCentreQuestion("B"),
+  edgeCentreBelow: makeEdgeCentreQuestion("D"),
+  edgeCentreBelongs: {
+    ...makeColourQuestion("edgeCentres"),
+    mixedStage: "blindEdgeCentreSolve",
+    shown: CENTRES,
   },
 };
 

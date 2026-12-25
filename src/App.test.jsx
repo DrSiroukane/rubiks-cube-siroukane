@@ -2256,6 +2256,7 @@ describe("blindfolded course", () => {
       blind2: /^How can that work/,
       blind3: /^Letters for the edges/,
       blind4: /^A 4x4 without looking/,
+      blind5: /^The edge centres/,
     }[getPuzzle({ level })];
     fireEvent.click(screen.getByRole("button", { name: firstLesson }));
     await wait(100);
@@ -2537,6 +2538,60 @@ describe("blindfolded course", () => {
     await wait(100);
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
+
+  it("follows the edge centres of a 5x5", async () => {
+    const letters = await openStep("blindEdgeCentreFollow", 3);
+    expect(countPieces()).toBe(NUM_PIECES[5]);
+    // The edges and the corners.
+    expect(getGreyPieces()).toHaveLength(44);
+    click("Write the letters");
+    expect(screen.queryByLabelText("Write A")).not.toBeInTheDocument();
+    write(letters);
+    expect(getMessage()).toMatch(/^All right!.* edge centres/);
+    expect(isTicked("blindEdgeCentreFollow/write")).toBe(true);
+    click("Watch the edge centres get solved");
+    await wait(100);
+    // The start and the first letter.
+    expect(getLitPieces()).toHaveLength(2);
+  });
+
+  it("writes the five lists of a whole 5x5", async () => {
+    const letters = await openStep("blindHugeWhole", 2);
+    click("Cover the cube");
+    await wait(100);
+    write(letters.centres);
+    click("Now the edge centres");
+    write(letters.edgeCentres);
+    click("Now the half edges");
+    write(letters.halves);
+    click("Now the middle edges");
+    // The start is on one piece with two letters.
+    expect(screen.queryByLabelText("Write U")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Write K")).not.toBeInTheDocument();
+    write(letters.edges);
+    click("Now the corners");
+    write(letters.corners);
+    click("Check my letters");
+    expect(getMessage()).toMatch(
+      /^You did it! Letters for the half edges: 5\./
+    );
+    expect(isTicked("blindHugeWhole/odd")).toBe(true);
+  });
+
+  it(
+    "solves two middle edges of a 5x5 with keys for their layers",
+    async () => {
+      await openStep("blindHugeMiddle", 3);
+      expect(screen.getByLabelText("Turn M")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Turn 2R")).not.toBeInTheDocument();
+      typeMoves(fake.cases.at(-1).solution);
+      await waitFor(
+        () => expect(isTicked("blindHugeMiddle/practice")).toBe(true),
+        { timeout: TURNING_TIME }
+      );
+    },
+    2 * TURNING_TIME
+  );
 
   it("has buttons for both repairs of a whole 4x4", async () => {
     await openStep("blindBigPlan", 4);

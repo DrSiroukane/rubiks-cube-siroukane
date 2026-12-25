@@ -13,6 +13,8 @@ const BIG_LAYERS = "UDLRFBrxyz";
 const COMPUTER_LAYERS = { 4: "UDLRFBruf", 5: "UDLRFBudlrfb" };
 // More than these do not fit beside each other on a phone.
 const MAX_IN_ROW = 10;
+// More than these need narrower keys there, to have only three rows.
+const MAX_IN_THREE_ROWS = 12;
 
 const getLayers = (cubeSize, hasFastLayers, isComputer) => {
   if (cubeSize > 3) return isComputer ? COMPUTER_LAYERS[cubeSize] : BIG_LAYERS;
@@ -62,6 +64,7 @@ const TurnButtons = ({
         data-has-next={hasNext}
         data-narrow={isNarrow}
         data-many={layers.size > MAX_IN_ROW}
+        data-most={layers.size > MAX_IN_THREE_ROWS}
       >
         {notations.map((notation) => (
           <StyledMove

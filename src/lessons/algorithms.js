@@ -121,8 +121,9 @@ export const M2_REPAIR = "D' L2 D M2 D' L2 D";
 export const BIG_HALF_REPAIR =
   "2R2 D' L' F 2L' U2 2L' U2 F2 2L' F2 2R U2 2R' U2 2L2 F' L D";
 
-// After an odd number of corners: the two edges on top that their swap has exchanged.
-export const BIG_CORNER_REPAIR = "B U' B' 2R2 U2 2R2 U2 2U2 2R2 2U2 B U B'";
+// After an odd number of corners: the two edges on top that their swap has exchanged. On a
+// 5x5, it leaves the middle of them alone.
+export const BIG_CORNER_REPAIR = "B U' B' 2R2 F2 U2 2R2 U2 F2 2R2 B U B'";
 
 // 4x4: r and u turn two layers.
 export const TURN_EDGE_OVER = "R U R' F R' F' R";

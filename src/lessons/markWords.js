@@ -14,8 +14,8 @@ const WORDS = {
       red: "red",
     },
     keyWords: {
-      centre: "centres?",
-      edge: "(?:half )?edges?",
+      centre: "(?:edge |corner )?centres?",
+      edge: "(?:half |middle )?edges?",
       corner: "corners?",
       layer: "layers?",
       sticker: "stickers?",
@@ -32,8 +32,8 @@ const WORDS = {
       red: "rouges?",
     },
     keyWords: {
-      centre: "centres?",
-      edge: "(?:demi-)?arêtes?",
+      centre: "centres?(?: d['’]arête| de coin)?",
+      edge: "(?:demi-)?arêtes?(?: du milieu)?",
       corner: "coins?",
       layer: "(?:étage|couche)s?",
       sticker: "autocollants?",
@@ -52,8 +52,8 @@ const WORDS = {
       red: "أحمر|حمرا",
     },
     keyWords: {
-      centre: "مركز|مراكز",
-      edge: "نصف حافة|أنصاف الحواف|حافة|حافت|حواف",
+      centre: "مراكز الزوايا|مراكز الحواف|مركز زاوية|مركز حافة|مركز|مراكز",
+      edge: "نصف حافة|أنصاف الحواف|حوافّ الوسط|حافة|حافت|حواف",
       corner: "زاوية|زاويت|زوايا",
       layer: "طبقة|طبقت|طبقات",
       sticker: "ملصق",

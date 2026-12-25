@@ -38,6 +38,9 @@ const TWIST_NOTES = ["twist", "twistSameWay", "finishTwist"];
 // Here the whole cube turns, to bring the white centre to its place.
 const HOLD_NOTES = ["whiteBelow", "yauWhiteLeft"];
 
+// Where a letter is only one part of an edge or of a centre.
+const KINDS_WITH_PARTS = ["halves", "centres", "edgeCentres", "middleEdges"];
+
 // { id: { D: "U", F: "F" }, ... }
 const viewPieces = (cube) =>
   Object.fromEntries(cube.map((piece) => [piece.id, getStickerFaces(piece)]));
@@ -145,12 +148,13 @@ const getNames = ({ id, piece, pieces, joined }) => {
   return pieces ?? joined?.map((edge) => edge.piece) ?? (piece ? [piece] : []);
 };
 
-// The half edges or the centre pieces of a 4x4 at the places of these letters.
+// The parts of a big cube at the places of these letters.
 export const findPartsAt = (cube, letterKind, letters) =>
   cube
     .filter((piece) => {
       const part = describePart(piece);
-      return part?.kind === letterKind && letters.includes(part.at);
+      if (part?.kind !== letterKind) return false;
+      return [...part.at].some((letter) => letters.includes(letter));
     })
     .map(({ id }) => id);
 
@@ -158,7 +162,7 @@ export const findPartsAt = (cube, letterKind, letters) =>
 // cubes are before and after its moves.
 export const findPartFocus = ({ stage, note, moves }, cube, endCube) => {
   // Other pieces go along with every swap, and they come back with the next one.
-  if (["halves", "centres"].includes(note.kind)) {
+  if (KINDS_WITH_PARTS.includes(note.kind)) {
     const { START_LETTER } = LETTER_SETS[note.kind];
     const letters = [START_LETTER, note.moved ?? note.letter];
     return findPartsAt(cube, note.kind, letters);

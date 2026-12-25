@@ -50,6 +50,8 @@ export const ui = {
     "À l'aveugle : les demi-arêtes d'un 4x4",
     "À l'aveugle : les centres d'un 4x4",
     "À l'aveugle : le 4x4 entier",
+    "À l'aveugle : les centres d'arête d'un 5x5",
+    "À l'aveugle : le 5x5 entier",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -399,6 +401,8 @@ export const app = {
     blind3:
       "Commence par le 2x2 à l'aveugle. Il t'apprend les lettres et les coins.",
     blind4: "Commence par le 3x3 à l'aveugle, jusqu'à M2. Tu le retrouves ici.",
+    blind5:
+      "Commence par le 4x4 à l'aveugle. Tu en retrouves presque tout ici.",
   },
   lessonsDone: (count, total) =>
     `${count} ${count > 1 ? "leçons terminées" : "leçon terminée"} sur ${total}`,
@@ -420,6 +424,7 @@ export const app = {
     learnblind2: { title: "Apprendre" },
     learnblind3: { title: "Apprendre" },
     learnblind4: { title: "Apprendre" },
+    learnblind5: { title: "Apprendre" },
     trainer: { title: "Entraîneur d'algorithmes" },
     review: { title: "Révision du jour" },
     pairs: { title: "Paires de lettres : coins" },

@@ -51,6 +51,11 @@ The 4×4 blindfolded has two levels so far:
 - **The centres** — the four centre pieces of a side have the letters of its corners. They look the same, so there is often a choice, and any wrong place of the right side will do. The swap is `U2`. For most letters, one inner layer takes the swap spot down, another one brings the piece, and the first one goes back up. After an odd number of letters, one more `U2` ends it. Here the corners and the edges are solved already, and the corners show the colour of each side.
 - **The whole 4×4** — first the centres, then the half edges, and at last the corners, so that nothing gets lost on the way. Each of the three can be odd alone. The centres need one more `U2`, and the half edges and the corners each have a repair (`BIG_HALF_REPAIR` and `BIG_CORNER_REPAIR`). About 47 letters are remembered as two walks and a short story.
 
+And two about a 5×5:
+
+- **The edge centres** — a 5×5 has five kinds of pieces to solve, and only one is new: the centre pieces next to an edge. They have the letters of the edges. The swap is `U2` again, and the moves are those of the 4×4 with `E` and `M` instead of some inner layers.
+- **The whole 5×5** — first a short lesson about each kind that is known: the corner centres and the half edges from the 4×4, and the middle edges from M2. Four letters of M2 have other moves here (`BLIND_WAYS.middleEdges`), as no side may stay turned while the edge centres in the middle layer are on the wrong side. Then come the plan, with the repairs of M2 and of the 4×4, and the whole cube with about 76 letters.
+
 Each stage shows its goal, explains how to recognise each case, plays the moves with a short reason for each part, and then lets you practise. Stickers that do not matter yet are grey, and the app notices when you reach the goal.
 
 The cube shows what the words are about. While you read, the camera moves around it, and it looks from below if the step is about white. Short moves play over and over with a note for each part, until you touch the buttons of the player. The names of the colours have their own colour, and the words that a beginner has to learn are bold where a step uses them first. A blue glow under the text means that there is more to read. For people who ask their device for less motion, nothing moves by itself.
@@ -79,7 +84,7 @@ With M2, `letterKind` is `m2` or `bothM2`. The letters are the same, and only th
 
 For a 4×4, `letterKind` is `halves` or `centres`. A half edge can never be turned over in its place, so only one of its stickers has a letter: the one on the second half of the edge, going round the side like a clock. `halfEdges.js` finds it, and reads all of them from the colours. `blindBigSolver.js` solves them. After a wrong turn, it leads back to where the learner was still right. These lessons have keys for one inner layer alone, such as `2R`, and a swipe turns only the layer under the finger. In a step with moves, `places` has the letters whose pieces light up. For the centres, `LETTER_SETS.centres` only knows which colour is at each place (`hasOnlyColours`), so several letters can be right.
 
-For a whole 4×4, `letterKind` is `big`. `KINDS_OF_WHOLE` in `blindLetters.js` lists which letters each kind of whole cube has, in the order in which they are solved. The solver finds out what is already done from the colours: the corners only move at the end, and while they do, two edges can be exchanged.
+For a whole 4×4, `letterKind` is `big`, and for a whole 5×5 it is `huge`. `KINDS_OF_WHOLE` in `blindLetters.js` lists which letters each kind of whole cube has, in the order in which they are solved. Every place of a big cube has the kind of its piece (`getKindOfPart` in `bigCube.js`). While the letters of one kind are solved, all the other pieces stay as they were, and that is how the solver finds out where the learner is.
 
 The pairs of 3-style are in `cornerPairs.js` and `edgePairs.js`, written like cubers do: `[U2, R' D R]` is the turn and the fetch, and `F: […]` has a move before. `blindPairs.js` makes the moves from that, and the other way round of a pair is the same with its parts exchanged. `blindPairLessons.js` and `blindEdgePairLessons.js` have the lessons, with what they share in `pairSteps.js`. `blindPairs.test.js` and `blindEdgePairs.test.js` check that every pair works and that the texts are true. Unlike the others, the solver can go on in the middle of an algorithm: from the cube of the start it finds out how far the learner is.
 
@@ -100,69 +105,69 @@ An exercise, moves that were watched to the end, a case of the trainer or a solv
 
 ## Files
 
-| File                            | Contents                                                         |
-| ------------------------------- | ---------------------------------------------------------------- |
-| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                       |
-| `src/lessons/words.js`          | The languages, and the words of the one that is used             |
-| `src/lessons/en.js`             | All the English words                                            |
-| `src/lessons/fr.js`, `ar.js`    | The same in French and Arabic. Each has its own `Mini`, `Big` …  |
-| `src/lessons/frenchSigns.js`    | Puts the right spaces and apostrophes in the French words        |
-| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`                    |
-| `src/lessons/enCorners.js`      | The words of the first extra level, which belong to `en.js`      |
-| `src/lessons/enWinter.js`       | The words of the second extra level, which belong to `en.js`     |
-| `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`                    |
-| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts                |
-| `src/lessons/topCorners.js`     | The algorithms of the first extra level, split into their parts  |
-| `src/lessons/winterTop.js`      | The same for the second extra level                              |
-| `src/lessons/realNames.js`      | What cubers call the methods and their parts                     |
-| `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done        |
-| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use              |
-| `src/lessons/memory.js`         | How far a learner got with an algorithm from memory              |
-| `src/MemoryRow.jsx`             | Shows that, with an empty place for each move                    |
-| `src/lessons/progress.js`       | What the browser remembers                                       |
-| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part         |
-| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4 and the extra levels             |
-| `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                       |
-| `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                                   |
-| `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`                    |
-| `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`             |
-| `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`                    |
-| `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`             |
-| `src/lessons/enBlind.js`        | The words of the blindfolded course, which belong to `en.js`     |
-| `src/lessons/blindLetters.js`   | The letters of the stickers, and how to follow them              |
-| `src/lessons/blindSolver.js`    | Solves corners, edges or a whole 3×3, letter by letter           |
-| `src/lessons/halfEdges.js`      | Which half edges of a 4×4 have which letter                      |
-| `src/lessons/cornerPieces.js`   | Reads the corners of a 4×4 from its colours                      |
-| `src/lessons/centrePieces.js`   | Which colour is at the place of each centre letter of a 4×4      |
-| `src/lessons/blindBigSolver.js` | Solves a 4×4 letter by letter, or only its half edges or centres |
-| `src/lessons/blindCases.js`     | Makes the cubes for the exercises with letters                   |
-| `src/blind/LetterTask.jsx`      | The exercises where the learner writes letters                   |
-| `src/blind/blindWords.js`       | The words that are different for the edges or a whole 3×3        |
-| `src/blind/WholeTask.jsx`       | Both lists of letters of a whole 3×3, from memory                |
-| `src/blind/SwapButtons.jsx`     | The buttons that make a whole algorithm                          |
-| `src/blind/LetterMap.jsx`       | The button "Letters", which shows all of them                    |
-| `src/blind/stickerLetters.js`   | Puts the letters on the stickers of the 3D cube                  |
-| `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube           |
-| `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                             |
-| `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                                   |
-| `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                                   |
-| `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons                    |
-| `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons                    |
-| `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share                  |
-| `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together                   |
-| `src/lessons/focus.js`          | Finds the pieces that a part of a solution is about              |
-| `src/lessons/nextMove.js`       | Finds the next move for a hint, also after a wrong one           |
-| `src/lessons/viewSide.js`       | Picks the side from which the cube is seen best                  |
-| `src/lessons/shortCross.js`     | The white cross in the fewest moves                              |
-| `src/lessons/markWords.js`      | Finds the colours and the words to learn in a text               |
-| `src/lessons/questions.js`      | The questions: which cube they need, and what is right           |
-| `src/lessons/questionCase.js`   | Makes a cube for a question                                      |
-| `src/lessons/enQuestions.js`    | The words of the questions, which belong to `en.js`              |
-| `src/useDemo.js`                | Plays short moves over and over                                  |
-| `src/useQuestion.js`            | Remembers the answer, and lights up the pieces                   |
-| `src/QuestionBox.jsx`           | Shows the question and what to know about the answer             |
-| `src/taps.js`                   | Tells a tap on the cube from a drag                              |
-| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                  |
+| File                            | Contents                                                          |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `src/lessons/lessons.js`        | The steps: cubes, moves and practice cases                        |
+| `src/lessons/words.js`          | The languages, and the words of the one that is used              |
+| `src/lessons/en.js`             | All the English words                                             |
+| `src/lessons/fr.js`, `ar.js`    | The same in French and Arabic. Each has its own `Mini`, `Big` …   |
+| `src/lessons/frenchSigns.js`    | Puts the right spaces and apostrophes in the French words         |
+| `src/lessons/enWholeTop.js`     | The words of Level 4, which belong to `en.js`                     |
+| `src/lessons/enCorners.js`      | The words of the first extra level, which belong to `en.js`       |
+| `src/lessons/enWinter.js`       | The words of the second extra level, which belong to `en.js`      |
+| `src/lessons/enMini.js`         | The words of the 2×2, which belong to `en.js`                     |
+| `src/lessons/wholeTop.js`       | The algorithms of Level 4, split into their parts                 |
+| `src/lessons/topCorners.js`     | The algorithms of the first extra level, split into their parts   |
+| `src/lessons/winterTop.js`      | The same for the second extra level                               |
+| `src/lessons/realNames.js`      | What cubers call the methods and their parts                      |
+| `src/lessons/stages.js`         | The stages of each method, and how to tell if one is done         |
+| `src/lessons/algorithms.js`     | The algorithms that the lessons and the solvers use               |
+| `src/lessons/memory.js`         | How far a learner got with an algorithm from memory               |
+| `src/MemoryRow.jsx`             | Shows that, with an empty place for each move                     |
+| `src/lessons/progress.js`       | What the browser remembers                                        |
+| `src/lessons/beginnerSolver.js` | Solves any cube like Level 1, and says why for each part          |
+| `src/lessons/fastSolver.js`     | The same for Level 2 to Level 4 and the extra levels              |
+| `src/lessons/miniSolver.js`     | Both ways to solve a 2×2, with the reasons                        |
+| `src/lessons/miniShortest.js`   | The shortest solution of a 2×2                                    |
+| `src/lessons/enBig.js`          | The words of the 4×4, which belong to `en.js`                     |
+| `src/lessons/enYau.js`          | The words of the faster 4×4, which belong to `en.js`              |
+| `src/lessons/enHuge.js`         | The words of the 5×5, which belong to `en.js`                     |
+| `src/lessons/enHugeYau.js`      | The words of the faster 5×5, which belong to `en.js`              |
+| `src/lessons/enBlind.js`        | The words of the blindfolded course, which belong to `en.js`      |
+| `src/lessons/blindLetters.js`   | The letters of the stickers, and how to follow them               |
+| `src/lessons/blindSolver.js`    | Solves corners, edges or a whole 3×3, letter by letter            |
+| `src/lessons/halfEdges.js`      | Which half edges of a big cube have which letter                  |
+| `src/lessons/cornerPieces.js`   | Reads the corners of a big cube, and the middle edges of a 5×5    |
+| `src/lessons/centrePieces.js`   | Which colour is at the place of each centre letter                |
+| `src/lessons/blindBigSolver.js` | Solves a 4×4 or a 5×5 letter by letter, or only one kind of piece |
+| `src/lessons/blindCases.js`     | Makes the cubes for the exercises with letters                    |
+| `src/blind/LetterTask.jsx`      | The exercises where the learner writes letters                    |
+| `src/blind/blindWords.js`       | The words that are different for the edges or a whole 3×3         |
+| `src/blind/WholeTask.jsx`       | Both lists of letters of a whole 3×3, from memory                 |
+| `src/blind/SwapButtons.jsx`     | The buttons that make a whole algorithm                           |
+| `src/blind/LetterMap.jsx`       | The button "Letters", which shows all of them                     |
+| `src/blind/stickerLetters.js`   | Puts the letters on the stickers of the 3D cube                   |
+| `src/lessons/bigCube.js`        | What counts as a finished centre or edge on a big cube            |
+| `src/lessons/bigCentres.js`     | Builds the centres of both big cubes                              |
+| `src/lessons/hugeSolver.js`     | Solves a 5×5, with the reasons                                    |
+| `src/lessons/bigSolver.js`      | Solves a 4×4, with the reasons                                    |
+| `src/lessons/yauSolver.js`      | Solves a 4×4 the faster way, with the reasons                     |
+| `src/lessons/hugeYauSolver.js`  | Solves a 5×5 the faster way, with the reasons                     |
+| `src/lessons/yauTools.js`       | What both faster solvers of the big cubes share                   |
+| `src/lessons/whiteEdges.js`     | How the white edges of a big cube fit together                    |
+| `src/lessons/focus.js`          | Finds the pieces that a part of a solution is about               |
+| `src/lessons/nextMove.js`       | Finds the next move for a hint, also after a wrong one            |
+| `src/lessons/viewSide.js`       | Picks the side from which the cube is seen best                   |
+| `src/lessons/shortCross.js`     | The white cross in the fewest moves                               |
+| `src/lessons/markWords.js`      | Finds the colours and the words to learn in a text                |
+| `src/lessons/questions.js`      | The questions: which cube they need, and what is right            |
+| `src/lessons/questionCase.js`   | Makes a cube for a question                                       |
+| `src/lessons/enQuestions.js`    | The words of the questions, which belong to `en.js`               |
+| `src/useDemo.js`                | Plays short moves over and over                                   |
+| `src/useQuestion.js`            | Remembers the answer, and lights up the pieces                    |
+| `src/QuestionBox.jsx`           | Shows the question and what to know about the answer              |
+| `src/taps.js`                   | Tells a tap on the cube from a drag                               |
+| `src/PauseMeter.jsx`            | Counts the moves and measures the longest pause                   |
 
 ## Add a step
 

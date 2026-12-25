@@ -1,9 +1,12 @@
 import { hasEdges, isWhole } from "../lessons/blindLetters";
 import { ui } from "../lessons/words";
 
-// The words for a whole 4x4 are those for a 3x3, with a few of their own.
+// The words for these are those of another kind, with a few of their own.
+const WITH_OWN_WORDS = ["big", "huge", "edgeCentres"];
+
 const getWordsKind = (letterKind) => {
   if (isWhole(letterKind)) return "both";
+  if (letterKind === "edgeCentres") return "centres";
   return hasEdges(letterKind) ? "edges" : letterKind;
 };
 
@@ -11,5 +14,5 @@ const getWordsKind = (letterKind) => {
 export const getBlindWords = (letterKind) => ({
   ...ui.blind,
   ...ui.blind[getWordsKind(letterKind)],
-  ...(letterKind === "big" && ui.blind.big),
+  ...(WITH_OWN_WORDS.includes(letterKind) && ui.blind[letterKind]),
 });

@@ -175,6 +175,47 @@ export const blindUi = {
     repairHalves: "Repair half edges",
     repairCorners: "Repair corners",
   },
+
+  // For the edge centres of a 5x5, on top of the words for the centres.
+  edgeCentres: {
+    mapText:
+      "The four edge centres of a side have the letters of its four edges. Each side starts in the middle at its top and goes round like a clock. Yellow is on top and green is in front.",
+    allRight: "All right! With these letters, the edge centres get solved.",
+    solved: "You did it! With your letters, the edge centres get solved.",
+    tooMany: (number) =>
+      `The edge centres were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the edge centres get solved",
+  },
+
+  // And for a whole 5x5.
+  huge: {
+    mapText:
+      "Every kind of piece has the same letters: corners, middle edges, half edges, corner centres and edge centres. Those of each kind go round the side like a clock.",
+    kinds: {
+      centres: "Corner centres",
+      edgeCentres: "Edge centres",
+      halves: "Half edges",
+      edges: "Middle edges",
+      corners: "Corners",
+    },
+    look: "Follow the corners, the middle edges, the half edges, the edge centres and the corner centres. Remember all five. Then cover the cube.",
+    centres:
+      "The cube is covered. First write the letters of the corner centres.",
+    edgeCentres: "Now write the letters of the edge centres.",
+    halves: "Now write the letters of the half edges.",
+    edges: "Now write the letters of the middle edges.",
+    goTo: {
+      edgeCentres: "Now the edge centres",
+      halves: "Now the half edges",
+      edges: "Now the middle edges",
+      corners: "Now the corners",
+    },
+    solvedCounts: (halves, corners) =>
+      `You did it! Letters for the half edges: ${halves}. Letters for the corners: ${corners}. After an odd number comes the repair.`,
+    repairHalves: "Repair half edges",
+    repairMiddle: "Repair middle",
+    repairCorners: "Repair corners",
+  },
 };
 
 // Why a letter is not solved together with another one.
@@ -189,6 +230,7 @@ const PIECES = {
   corners: "corner",
   halves: "half edge",
   centres: "centre piece",
+  edgeCentres: "edge centre",
 };
 
 export const blindExplanations = {
@@ -308,6 +350,20 @@ export const makeBlindQuestions = (nameColours) => ({
     right: () => "Right! That place still needs this colour.",
     wrong:
       "Not there. The corners show you which side has this colour. A place that already has it needs nothing more.",
+  },
+  edgeCentreLetter: {
+    ask: ({ letter }) =>
+      `Tap the edge centre {${letter}}. If you cannot see it, drag the cube.`,
+    right: ({ letter }) => `Right! That is {${letter}}.`,
+    wrong:
+      "Not that one. Now you see which letter it is. The four edge centres of a side start in the middle at the top and go round like a clock.",
+  },
+  edgeCentreBelongs: {
+    ask: () =>
+      "An edge centre lights up. Tap a place where it can go: an edge centre on the side of its colour, where another colour is now.",
+    right: () => "Right! That place still needs this colour.",
+    wrong:
+      "Not there. The fixed piece in the middle shows you which side has this colour. It has to be a place next to an edge, with another colour.",
   },
 });
 
@@ -2551,7 +2607,7 @@ export const blindLessons = {
     },
   },
   blindBigRepairs: {
-    title: "Two repairs",
+    title: "The repairs",
     steps: {
       why: {
         title: "When a number is odd",
@@ -2587,13 +2643,13 @@ export const blindLessons = {
         title: "After the corners",
         text: [
           "The swap for the corners also exchanges two edges on top: the one at the back and the one on the left. After an odd number of corners, they stay exchanged. The two halves stay together, so they look like whole edges.",
-          "`B U' B'` puts one of them in front and the other one at the back. Seven moves exchange them, and `B U B'` goes back.",
+          "`B U' B'` puts one of them in front and the other one at the back. Seven moves exchange them, and `B U B'` goes back. The seven are the same forwards and backwards, so you only learn four of them.",
         ],
         notes: [
           "`B U' B'`: now the two edges are opposite each other, in front and at the back.",
-          "`2R2 U2 2R2`: the beginning of the seven moves.",
-          "`U2 2U2`: on a real cube, turn both upper layers together.",
-          "`2R2 2U2`: the end. The two edges have changed places.",
+          "`2R2 F2 U2`: the way in.",
+          "`2R2` is the middle of the seven moves.",
+          "`U2 F2 2R2`: the way out, with the same moves backwards. The two edges have changed places.",
           "`B U B'` goes back, and the cube is solved.",
         ],
       },
@@ -2674,7 +2730,7 @@ export const blindLessons = {
         title: "Turn it yourself, without seeing it",
         text: [
           "Remember two letters of each kind, and cover the cube. Then solve the centres, the half edges and the corners. When the whole cube is solved, the colours come back.",
-          "All the numbers are even here, so no repair is needed. The buttons make the long algorithms for you.",
+          "All the numbers are even here, so no repair is needed. The button makes the swap of the corners for you.",
         ],
       },
       real: {
@@ -2691,6 +2747,424 @@ export const blindLessons = {
         text: [
           "Have you solved a real 4x4 without looking? Then you can do what very few people can do.",
           "Do it again another day, and enjoy it. The stories come faster every time, and one day you no longer have to think about the moves.",
+        ],
+      },
+    },
+  },
+
+  blindEdgeCentreMeet: {
+    title: "The edge centres",
+    steps: {
+      plan: {
+        title: "One new kind of piece",
+        text: [
+          "A 5x5 has five kinds of pieces to solve. You know four of them already, from the 3x3 and the 4x4. Only one is new, and this level is about it.",
+          "Look at the middle of a side: nine pieces. The one in the centre is fixed. Four of the others are next to a corner of the side, like on a 4x4: we call them corner centres. The other four are next to an edge: the edge centres.",
+          "These two kinds never change places. So you solve them one after the other, each with its own letters.",
+        ],
+      },
+      one: {
+        title: "The letters of the edges",
+        text: [
+          "Each edge centre has the letter of the edge next to it. They begin in the middle at the top and go round like a clock. On top there are {A}, {B}, {C} and {D}, and in front {I}, {J}, {K} and {L}.",
+          "The fixed piece in the middle tells you the colour of the side. It never leaves its place.",
+        ],
+      },
+      quiz: {
+        title: "Can you find the letter?",
+        text: [
+          "The letters are hidden. Tap the edge centre with the letter. Drag the cube to see the other sides.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreFollow: {
+    title: "Follow the edge centres",
+    steps: {
+      chain: {
+        title: "The start is A again",
+        text: [
+          "{A} is on top at the back, in the middle. The sticker there is red, so it belongs on the left side. There, only {E} is not red yet.",
+          "At {E} there is a green one, and in front only {J} is wrong. At {J} there is an orange one: {O}. At {O} there is a blue one: {S}. At {S} you find a yellow one, and nothing else is wrong. The letters are {E}, {J}, {O}, {S}.",
+          "All the rules are those of the 4x4. If there are several wrong places on a side, take the one that you like. If the start is yellow, begin at any wrong place, first on top.",
+        ],
+      },
+      quiz: {
+        title: "Where can it go?",
+        text: [
+          "The colour of the sticker tells you the side. Look there for an edge centre that has another colour.",
+        ],
+      },
+      write: {
+        title: "Practise: two loops",
+        text: [
+          "Write the letters. The corner centres are right already, so they show you what is missing. The start is yellow too early here, so begin again at a wrong place.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreSwap: {
+    title: "The same swap: U2",
+    steps: {
+      layers: {
+        title: "The layers in the middle",
+        text: [
+          "`U2` exchanges {A} with {C} here too, so {C} is the swap spot. The moves are nearly those of the 4x4. New are only two layers in the middle: `M` and `E`.",
+          "`M` turns like the left side, and `E` like the bottom. On a real 5x5, turn three layers together, and then two back: `3r r'` is `M'`, and `3u u'` is `E'`.",
+        ],
+        notes: [
+          "`M`: the layer in the middle, like `L`.",
+          "`M'` takes it back.",
+          "`E`: the layer in the middle, like `D`.",
+          "`E'` takes it back.",
+        ],
+      },
+      first: {
+        title: "By way of the middle: E, M, G, O",
+        text: [
+          "This is {E}. The swap spot goes down to the back with `M'`, the upper inner layer brings the piece, and `M` takes both up. For {M}, the layer turns the other way: `M' 2U' M`.",
+          "Do you know it? For the corner centres it was `2R 2U 2R'`. Only the first layer is another one.",
+        ],
+        notes: [
+          "`M'`: the swap spot goes to the back, into the upper inner layer.",
+          "`2U`: this layer brings the piece of {E} there.",
+          "`M`: the swap spot comes up again, with the piece of {E} in it.",
+          "`U2` is the swap.",
+          "`M' 2U' M` takes everything back.",
+          "Only one letter, so one more `U2` at the end.",
+        ],
+      },
+      third: {
+        title: "And down to the front",
+        text: [
+          "{G} and {O} are in the lower inner layer. So the swap spot goes down to the front with `M`, and `2D` brings the piece. For {O}, it is `2D'`. This is {G}.",
+        ],
+        notes: [
+          "`M 2D M'`: the swap spot goes down, takes the piece of {G}, and comes up.",
+          "`U2` is the swap.",
+          "`M 2D' M'` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      sides: {
+        title: "By way of the sides",
+        text: [
+          "The second and the fourth letters of the sides are in the middle layer, so `E` brings them. With `2F'`, the swap spot goes to the left: `E'` for {J}, `E2` for {N}, `E` for {R}.",
+          "With `2F`, it goes to the right: `E` for {L}, `E2` for {H}, `E'` for {T}. This is {J}.",
+        ],
+        notes: [
+          "`2F' E' 2F`: the swap spot goes to the left, takes the piece of {J}, and comes up.",
+          "`U2` is the swap.",
+          "`2F' E 2F` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      practice: {
+        title: "Practise: ten letters",
+        text: [
+          "Look at {A}. Its colour is the side. Find the wrong place there, bring it up, make `U2`, and go back. One letter is odd, so end with one more `U2`.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreRest: {
+    title: "The other ten letters",
+    steps: {
+      doors: {
+        title: "Already in the way: Q, K, F, P",
+        text: [
+          "You know this rhythm: aside, down, back, up. The piece steps aside, the swap spot goes there, the piece comes back into it, and both go up. This is {Q}.",
+          "{Q} is `2U M' 2U' M`, {K} is `2D M 2D' M'`, {F} is `E' 2F' E 2F`, and {P} is `E 2F E' 2F'`.",
+        ],
+        notes: [
+          "`2U`: the piece of {Q} steps aside.",
+          "`M'`: the swap spot goes to the back.",
+          "`2U'`: the piece comes back, into the swap spot.",
+          "`M`: both come up.",
+          "`U2` is the swap.",
+          "`M' 2U M 2U'` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      on: {
+        title: "On instead of back: I and S",
+        text: [
+          "{I} is opposite {Q}, in the same layer. So the piece goes on instead of back: `2U M' 2U M`. Now it is where {Q} was, and the swap spot takes it up.",
+          "{S} is opposite {K}, so it is `2D M 2D M'`. This is {I}.",
+        ],
+        notes: [
+          "`2U M' 2U M`: aside, down, on, up. The piece of {I} is at the swap spot.",
+          "`U2` is the swap.",
+          "`M' 2U' M 2U'` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      doorPractice: {
+        title: "Practise: back or on?",
+        text: [
+          "{Q}, {K}, {F} and {P} go back. {I} and {S} go on. Before you turn, say which one it is.",
+        ],
+      },
+      below: {
+        title: "The bottom: U, V, W, X",
+        text: [
+          "{U} is below in front, and it only needs three turns: `M 2D2 M'`. The others turn to the place of {U} first: `D'` for {V}, `D2` for {W}, `D` for {X}. This is {V}.",
+        ],
+        notes: [
+          "`D' M 2D2 M'`: the piece of {V} goes to the place of {U}, and then to the swap spot.",
+          "`U2` is the swap.",
+          "`M 2D2 M' D` takes everything back.",
+          "One more `U2` at the end.",
+        ],
+      },
+      belowPractice: {
+        title: "Practise: the bottom",
+        text: [
+          "Only {U}, {V}, {W} and {X}. Which turn of the bottom brings the wrong place to the front?",
+        ],
+      },
+      top: {
+        title: "The last two: B and D",
+        text: [
+          "{B} is almost like on a 4x4: in with `2F'`, then `U`, three turns, `U'`, the same three turns backwards, out with `2F`, and `U2`. Here the three turns are `2R' E 2R`. This is {B}, and then {J}.",
+          "{D} is its mirror image: `2F' U' 2L' E' 2L U 2L' E 2L 2F U2`. And as always, {B} and {D} trade when they are the second letter of a word.",
+        ],
+        notes: [
+          "`2F'`: the beginning.",
+          "`U`: the top turns once.",
+          "`2R' E 2R`: three turns.",
+          "`U'`: the top turns back.",
+          "`2R' E' 2R`: the three turns backwards.",
+          "`2F` undoes the beginning.",
+          "`U2`, and {B} is right.",
+          "The next letter is {J}: `2F' E' 2F`.",
+          "`U2` is the swap.",
+          "`2F' E 2F` takes everything back. With two letters, the top is right at the end.",
+        ],
+      },
+      practice: {
+        title: "Practise: the other letters",
+        text: [
+          "One, two or three letters. Follow them first. Is the second one {B} or {D}? Then trade. Is the number odd? Then end with `U2`.",
+        ],
+      },
+    },
+  },
+  blindEdgeCentreSolve: {
+    title: "All the edge centres",
+    steps: {
+      short: {
+        title: "A short one: six letters",
+        text: [
+          "Follow the letters from {A}, make words from them, and cover the cube. Then write them from memory. If you had a choice, the app accepts every good way.",
+        ],
+      },
+      full: {
+        title: "All 24 edge centres",
+        text: [
+          "Now all of them are mixed. Expect about 18 letters, as many as for the centres of a 4x4. Take your walk with you.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Remember your letters, cover the cube, and make the moves for each letter yourself. Tap a key twice for half a turn. When everything is right, the colours come back.",
+        ],
+      },
+    },
+  },
+  blindHugeCentres: {
+    title: "The corner centres",
+    steps: {
+      same: {
+        title: "Exactly like on a 4x4",
+        text: [
+          "From here on, there is nothing new to learn by heart. You only see what your moves do on a 5x5.",
+          "The corner centres have the letters and the moves of the centres of a 4x4. The edge centres between them always come back, so you can forget about them.",
+        ],
+      },
+      watch: {
+        title: "Two letters of a 4x4",
+        text: [
+          "Here are {E} and {O}, with the same moves as on a 4x4. Watch the edge centres too: after each letter, they are where they were.",
+        ],
+        notes: [
+          "`2R 2U 2R'` brings the piece of {E} to the swap spot.",
+          "`U2` is the swap.",
+          "`2R 2U' 2R'` takes everything back.",
+          "`2R' 2D' 2R` brings the piece of {O}.",
+          "`U2` again.",
+          "`2R' 2D 2R` goes back, and everything is right.",
+        ],
+      },
+      practice: {
+        title: "Practise: two letters",
+        text: [
+          "Find the two letters, and solve them. Look only at the corner centres: the start is {A}, on top at the back on the left.",
+        ],
+      },
+    },
+  },
+  blindHugeHalves: {
+    title: "The half edges of a 5x5",
+    steps: {
+      same: {
+        title: "The outer parts of an edge",
+        text: [
+          "An edge of a 5x5 has three parts. The two outer ones are like the half edges of a 4x4, so we go on calling them that. The one in the middle is for the next lesson.",
+          "The letters are the same too: going round a side like a clock, the letter is on the last part of the edge. The swap is `2R2`, and it leaves the middle parts alone.",
+        ],
+      },
+      watch: {
+        title: "Two letters of a 4x4",
+        text: [
+          "These are {J} and {R}. After the first letter, the right inner layer is turned over. After the second one, it is right again.",
+        ],
+        notes: [
+          "`U R U'` brings the place of {J} to the swap spot.",
+          "`2R2` is the swap.",
+          "`U R' U'` takes everything back.",
+          "`U' L U` brings the place of {R}.",
+          "`2R2` turns the inner layer back.",
+          "`U' L' U` goes back, and everything is right.",
+        ],
+      },
+      practice: {
+        title: "Practise: two letters",
+        text: [
+          "Find the two letters, and solve them. The start is {U}, below in front, on the right part of the edge.",
+        ],
+      },
+    },
+  },
+  blindHugeMiddle: {
+    title: "The middle edges",
+    steps: {
+      same: {
+        title: "M2, as on a 3x3",
+        text: [
+          "The middle parts of the edges behave like the edges of a 3x3. They have the same letters, two on each piece, and you solve them with `M2`. The start is {U} again, and the swap spot is {A}.",
+          "But one thing is different. While the middle layer is turned over, some edge centres are on the wrong side. So no side may turn then, unless it goes back at once.",
+          "That is why {B}, {D}, {H} and {N} have other moves here. You know them: they are those of the half edges. So {B} is `R U R' U'`.",
+        ],
+      },
+      watch: {
+        title: "Two middle edges",
+        text: [
+          "These are {B}, with the moves of the half edges, and {L}, with the moves that you know from M2.",
+        ],
+        notes: [
+          "`R U R' U'` brings the place of {B} to the swap spot.",
+          "`M2` is the swap. Only one layer turns.",
+          "`U R U' R'` takes everything back.",
+          "`U' L' U` brings the place of {L}.",
+          "`M2` turns the middle layer back.",
+          "`U' L U` goes back, and everything is right.",
+        ],
+      },
+      practice: {
+        title: "Practise: two middle edges",
+        text: [
+          "Find the two letters, and solve them. Look only at the middle of the edges. In many words here, one letter has the moves of the half edges.",
+        ],
+      },
+    },
+  },
+  blindHugePlan: {
+    title: "The plan for a 5x5",
+    steps: {
+      order: {
+        title: "Five kinds, one after the other",
+        text: [
+          "The order is: corner centres, edge centres, half edges, middle edges, corners. So it is the plan of the 4x4, with one new kind of centres and the middle edges.",
+          "In this order nothing that is done gets lost. And you remember them the other way round, from the corners to the corner centres.",
+        ],
+      },
+      odd: {
+        title: "When a number is odd",
+        text: [
+          "You know all the repairs already. Both kinds of centres: one more `U2`. The half edges: their long repair, with `2R2` at the beginning.",
+          "The middle edges and the corners are always odd together, like on a 3x3. After the middle edges comes the repair of M2: `D' L2 D M2 D' L2 D`. After the corners comes the repair of the 4x4: `B U' B'`, then `2R2 F2 U2 2R2 U2 F2 2R2`, and `B U B'` at the end.",
+          "So count each kind. If the corners are even, the middle edges are even too, and you need neither of these two.",
+        ],
+      },
+      watch: {
+        title: "A whole cube with six letters",
+        text: [
+          "The corner centres need {E}, the edge centres {G}, the half edges {J} and {T}, the middle edges {B}, and the corners {M}. Watch how one kind after the other gets right.",
+        ],
+        notes: [
+          "{E}: the last corner centre goes to its side.",
+          "One letter is odd, so `U2`.",
+          "{G}: the last edge centre goes to its side.",
+          "Odd again, so `U2`. All the centres are right.",
+          "{J}: the first half edge.",
+          "{T}: the second one. Two letters are even, so there is no repair.",
+          "{B}: the only middle edge.",
+          "One letter is odd, so the repair of M2. Two middle edges on top are still exchanged. The corners will put them right.",
+          "{M}: the only corner. The middle edges on top are right now, but the half edges beside them are exchanged.",
+          "The last repair, and the cube is solved.",
+        ],
+      },
+      walks: {
+        title: "Three walks and two stories",
+        text: [
+          "A whole 5x5 needs about 76 letters: 18 for the corner centres, 18 for the edge centres, 21 for the half edges, 11 for the middle edges and 8 for the corners.",
+          "You have two walks from the 4x4. Now you need a third one, for the edge centres. The middle edges and the corners are two stories, as on a 3x3.",
+          "Do not try all of it at once. Solve with open eyes first, with the letters on paper. Then do one kind from memory, and every week one more.",
+        ],
+      },
+      practice: {
+        title: "Practise: one letter of each kind",
+        text: [
+          "Everything is odd here, so every repair comes once. Take your time, and look at only one kind of piece after the other.",
+          "The buttons make the long algorithms for you.",
+        ],
+      },
+    },
+  },
+  blindHugeWhole: {
+    title: "Your first blindfolded 5x5",
+    steps: {
+      short: {
+        title: "A short one: 18 letters",
+        text: [
+          "Follow the corners, the middle edges, the half edges, the edge centres and the corner centres. Then cover the cube, and write the five lists the other way round, as when you solve.",
+        ],
+      },
+      odd: {
+        title: "With odd numbers",
+        text: [
+          "Now every number is odd, so after each kind something else is needed. You do not write it: you only have to count.",
+        ],
+      },
+      full: {
+        title: "Any cube",
+        text: [
+          "Now everything is mixed. Three walks, two stories, and all the time that you need. Many people need more than half an hour for their first one.",
+          "You can also do it in parts: cover the cube, write one list, look again, and go on another day with one more.",
+        ],
+      },
+      turns: {
+        title: "Turn it yourself, without seeing it",
+        text: [
+          "Two letters of each kind, so ten in all. Remember them, cover the cube, and solve one kind after the other. When the whole cube is solved, the colours come back.",
+          "All the numbers are even here, so no repair is needed. The button makes the swap of the corners for you.",
+        ],
+      },
+      real: {
+        title: "With a real 5x5",
+        text: [
+          "Hold your cube with the yellow centre on top and the green one in front. Unlike a 4x4, a 5x5 has fixed centres, so you always know how to hold it.",
+          "The layer in the middle is the hardest part for the hands. Turn three layers, then two back, and make sure that all the layers are straight before the next turn.",
+          "Did it go wrong? Look at what is left. A few pieces of one kind: a letter was wrong. Two edges: a repair was missing. Almost everything: a turn did not go back.",
+        ],
+      },
+      next: {
+        title: "You are at the end",
+        text: [
+          "This was the last lesson about solving blindfolded. You can solve a 2x2, a 3x3, a 4x4 and a 5x5 without looking. Very few people on earth can do that.",
+          "Teach it to someone. Nothing makes you understand it better.",
         ],
       },
     },

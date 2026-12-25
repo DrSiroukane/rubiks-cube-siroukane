@@ -93,6 +93,13 @@ And with a 4×4, which needs M2:
 | **2** | The centres    | The letters of the corners again, with `U2` as the swap, and a free choice between places of the same colour |
 | **3** | The whole 4×4  | One after the other: centres, half edges and corners, with a repair for each odd number                      |
 
+And with a 5×5:
+
+| Level | Goal             | What you learn                                                                                      |
+| ----- | ---------------- | --------------------------------------------------------------------------------------------------- |
+| **1** | The edge centres | The only new kind of piece: the letters of the edges, with moves that are nearly those of the 4×4   |
+| **2** | The whole 5×5    | Five kinds of pieces, one after the other, with moves and repairs that you know from M2 and the 4×4 |
+
 ## Run it yourself
 
 You need [Node.js](https://nodejs.org/) 24.

@@ -1,7 +1,7 @@
 // Cubes for the exercises with letters.
 import { invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { M2_REPAIR, ODD_REPAIR } from "./algorithms.js";
-import { big } from "./bigCube.js";
+import { big, huge } from "./bigCube.js";
 import { getMovesOfWholeBig } from "./blindBigSolver.js";
 import {
   ALL_LETTERS,
@@ -28,11 +28,19 @@ export const USED_LETTERS = {
   m2: findUsedLetters("m2"),
   halves: findUsedLetters("halves"),
   centres: findUsedLetters("centres"),
+  edgeCentres: findUsedLetters("edgeCentres"),
 };
 
 const MIXED_LENGTH = 20;
 // With more, there is too much to remember.
-const MAX_LETTERS = { corners: 8, edges: 12, m2: 12, halves: 22, centres: 20 };
+const MAX_LETTERS = {
+  corners: 8,
+  edges: 12,
+  m2: 12,
+  halves: 22,
+  centres: 20,
+  edgeCentres: 20,
+};
 
 const REPAIRS = { edges: ODD_REPAIR, m2: M2_REPAIR };
 
@@ -112,7 +120,7 @@ const shuffle = (list) => {
   );
 };
 
-// Letters for the half edges or the centres of a 4x4.
+// Letters for the half edges or the centres of a big cube.
 const pickLettersOfParts = (kind, count, { minLoops = 1, canBeOdd = true }) => {
   const { SOLVED, START_LETTER, findLetters, isNewLoop } = LETTER_SETS[kind];
   for (;;) {
@@ -133,16 +141,17 @@ const pickLettersOfParts = (kind, count, { minLoops = 1, canBeOdd = true }) => {
   }
 };
 
-// All the other pieces are solved.
+// All the other pieces are solved. Only a 5x5 has centre pieces next to the edges.
 const makePartsCase = (kind, count, minLoops) => {
+  const { invertAlgorithm: invert } = kind === "edgeCentres" ? huge : big;
   // Without a last turn, something is still wrong after an odd number of letters.
   const canBeOdd = "last" in BLIND_WAYS[kind];
   const letters = pickLettersOfParts(kind, count, { minLoops, canBeOdd });
   const moves = getMovesOfLetters(letters, kind);
-  return { setup: big.invertAlgorithm(moves), solution: "", letters };
+  return { setup: invert(moves), solution: "", letters };
 };
 
-// The corners are like those of a 2x2, where one corner shows how to hold the cube.
+// On a 4x4 they are like those of a 2x2, where one corner shows how to hold the cube.
 const pickMixedCorners = () => {
   const { readLetters, findLetters } = LETTER_SETS.corners;
   for (;;) {
@@ -151,7 +160,6 @@ const pickMixedCorners = () => {
   }
 };
 
-// Everything of a 4x4: { centres, halves, corners }.
 const makeWholeBigCase = (count) => {
   const letters = {
     centres: pickLettersOfParts("centres", count?.centres, {}),
@@ -164,9 +172,22 @@ const makeWholeBigCase = (count) => {
   return { setup, solution: "", letters };
 };
 
+// The corners and the middle of the edges are like a 3x3.
+const makeWholeHugeCase = (count) => {
+  const letters = {
+    centres: pickLettersOfParts("centres", count?.centres, {}),
+    edgeCentres: pickLettersOfParts("edgeCentres", count?.edgeCentres, {}),
+    halves: pickLettersOfParts("halves", count?.halves, {}),
+    ...makeWholeCase("m2", count).letters,
+  };
+  const setup = huge.invertAlgorithm(getMovesOfWholeBig(letters, "huge"));
+  return { setup, solution: "", letters };
+};
+
 // count: how many letters it takes, all in one loop. Without it the cube is mixed in
 // any way, and minLoops is how often a new loop has to begin. For a whole 3x3, count is
-// one or more of { edges, corners }, and for a 4x4 it is { centres, halves, corners }.
+// one or more of { edges, corners }, for a 4x4 it is { centres, halves, corners }, and for a
+// 5x5 it also has edgeCentres and edges.
 export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   const { letterKind = "mini" } = lesson;
   const kind = letterKind === "mini" ? "corners" : getFirstKind(letterKind);
@@ -177,8 +198,9 @@ export const makeBlindCase = ({ task, count, minLoops = 1, lesson }) => {
   // Solved until the learner wants to see the moves for two letters.
   if (task === "find") return { setup: "", solution: "" };
   if (letterKind === "big") return makeWholeBigCase(count);
+  if (letterKind === "huge") return makeWholeHugeCase(count);
   if (isWhole(letterKind)) return makeWholeCase(kind, count);
-  if (["halves", "centres"].includes(kind)) {
+  if (["halves", "centres", "edgeCentres"].includes(kind)) {
     return makePartsCase(kind, count, minLoops);
   }
   if (count) {
