@@ -224,15 +224,14 @@ export const StyledResults = styled.table`
 
 export const StyledButtons = styled.div`
   grid-area: buttons;
-  position: relative;
 
-  /* The way out of the inspection, in the place of the other buttons. */
+  /* The way out of the inspection. On the screen even where the page scrolls. */
   > [data-leave] {
     visibility: visible;
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     margin: auto;
     width: fit-content;
-    height: fit-content;
   }
 `;
