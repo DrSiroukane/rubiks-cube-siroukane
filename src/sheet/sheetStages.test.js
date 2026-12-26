@@ -132,7 +132,7 @@ describe("the cheat sheet", () => {
 describe("the drawn cube", () => {
   it("shows three sides, with the colours of those that matter", () => {
     const { sides, stickers } = drawCube("R", ["U", "UFR:U"]);
-    expect(sides.map(({ key }) => key)).toEqual(["U", "F", "R"]);
+    expect(sides.map(({ key }) => key)).toEqual(["F", "U", "R"]);
     expect(stickers).toHaveLength(27);
     expect(
       stickers.filter(({ letter }) => letter).map(({ letter }) => letter)
@@ -141,26 +141,30 @@ describe("the drawn cube", () => {
 
   it("can be seen from the left", () => {
     const { sides, stickers } = drawCube("", ["L", "R"], { isLeft: true });
-    expect(sides.map(({ key }) => key)).toEqual(["U", "F", "L"]);
+    expect(sides.map(({ key }) => key)).toEqual(["F", "U", "L"]);
     const [left] = stickers.filter(({ letter }) => letter);
     expect(left.letter).toBe("L");
     expect(left.centre[0]).toBeLessThan(0);
   });
 
-  it("opens a hidden side next to the one that it touches", () => {
-    const { pages } = drawCube("", ["FL", "BL"], { open: { L: 1 } });
-    expect(pages.map(({ key }) => key)).toEqual(["L"]);
-    // Only the layer in front, and not the edge at the back.
-    const [{ stickers }] = pages;
-    expect(stickers).toHaveLength(3);
-    const [edge, ...others] = stickers.filter(({ letter }) => letter);
+  it("opens a hidden side only for the pieces that nobody can know", () => {
+    const open = (setup, shown, sides) =>
+      drawCube(setup, shown, { open: sides }).pages;
+    // The solved one at the back stays hidden, and so does the centre.
+    const shown = ["L", "FL", "BL", "UR"];
+    expect(open("", shown, "L")).toEqual([]);
+    const [page, ...others] = open("F2 U2", shown, "LB");
     expect(others).toEqual([]);
-    expect(edge.letter).toBe("L");
-    const { sides } = drawCube("", []);
-    const left = Math.min(
-      ...sides.flatMap(({ points }) => points.map(([x]) => x))
-    );
-    expect(edge.centre[0]).toBeLessThan(left);
+    expect(page.face).toBe("L");
+    // It opens at the top, right beside its piece.
+    expect(page.stickers.map(({ letter }) => letter)).toEqual(["R"]);
+    const { stickers } = drawCube("F2 U2", ["UR"]);
+    const [top] = stickers.filter(({ letter }) => letter);
+    const [{ centre }] = page.stickers;
+    expect(centre[0]).toBeLessThan(top.centre[0]);
+    expect(
+      Math.hypot(centre[0] - top.centre[0], centre[1] - top.centre[1])
+    ).toBeLessThan(1);
   });
 
   it("keeps all stickers inside of the picture", () => {

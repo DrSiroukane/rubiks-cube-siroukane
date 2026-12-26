@@ -121,13 +121,13 @@ const EXAMPLES = {
     lessonId: "blindPairMeet",
     shown: ["UBL", "UFR", "DFL"],
     // The places G and U are on hidden sides.
-    open: { L: 1 },
+    open: "L",
   },
   edges: {
     letters: ["AJ", "JA", "HJ"],
     lessonId: "blindEdgePairMeet",
     shown: ["DF", "UB", "FR"],
-    open: { D: 1 },
+    open: "D",
   },
 };
 

@@ -103,7 +103,7 @@ export const sheet = {
     repair: "Après un nombre impair de lettres :",
   },
   openSide:
-    "Une bande claire à côté d'un cube est un morceau d'un côté caché, ouvert comme la page d'un livre.",
+    "Un autocollant à côté d'un cube est sur un côté caché, déplié comme la page d'un livre.",
   tick: "Coche la case quand tu sais le faire sans regarder.",
   lists: {
     lastLayer: [

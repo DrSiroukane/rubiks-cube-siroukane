@@ -622,7 +622,13 @@ const YAU_LESSONS = [
     "yauThree",
     [
       { id: "pair", end: WHITE_LEFT, moves: ["r", "F'"] },
-      { id: "turnFirst", end: WHITE_LEFT, moves: ["U'", "r2", "F"] },
+      // U' also brings a finished edge back, but the green one is what counts.
+      {
+        id: "turnFirst",
+        focus: ["DF"],
+        end: WHITE_LEFT,
+        moves: ["U'", "r2", "F"],
+      },
       { id: "order", end: WHITE_LEFT, moves: ["r'", "L", "F'", "L'"] },
       {
         id: "practice",
@@ -869,7 +875,13 @@ const HUGE_YAU_LESSONS = [
     "hugeYauThree",
     [
       { id: "middle", end: WHITE_LEFT, moves: ["M'", "r", "F'"] },
-      { id: "turnFirst", end: WHITE_LEFT, moves: ["U'", "M2 r2", "F"] },
+      // U' also brings a finished edge back, but the green one is what counts.
+      {
+        id: "turnFirst",
+        focus: ["DF"],
+        end: WHITE_LEFT,
+        moves: ["U'", "M2 r2", "F"],
+      },
       {
         id: "practice",
         end: WHITE_LEFT,

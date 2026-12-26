@@ -36,7 +36,7 @@ describe("the sheets with instructions", () => {
     }
   });
 
-  it("open a hidden side only as far as it has something to show", () => {
+  it("open a hidden side only for a sticker that matters", () => {
     const opened = stages.flatMap(({ id, size, cases }) =>
       cases
         .filter(({ open }) => open)
@@ -46,19 +46,15 @@ describe("the sheets with instructions", () => {
       Object.keys(OPEN_SIDES).sort()
     );
     for (const { name, setup, shown, isLeft, size, open } of opened) {
-      for (const [side, numLayers] of Object.entries(open)) {
-        const countColours = (layers) =>
-          drawCube(setup, shown, {
-            isLeft,
-            size,
-            open: { [side]: layers },
-          }).pages[0].stickers.filter(({ letter }) => letter).length;
-        expect([
-          name,
-          side,
-          countColours(numLayers) > countColours(numLayers - 1),
-        ]).toEqual([name, side, true]);
-      }
+      const { pages } = drawCube(setup, shown, { isLeft, size, open });
+      const sides = new Set(pages.map(({ face }) => face));
+      expect([name, [...sides].sort()]).toEqual([name, [...open].sort()]);
+      // As few as possible, or the picture gets harder instead of easier.
+      expect([name, pages.length <= 6]).toEqual([name, true]);
+      // Beside their pieces, without a way that leads there.
+      for (const { stickers } of pages) expect(stickers).toHaveLength(1);
+      // Grey would only say that it does not matter.
+      expect(pages.every(({ stickers }) => stickers[0].letter)).toBe(true);
     }
   });
 

@@ -3,6 +3,7 @@
 import { getBigCube } from "../lessons/bigCube.js";
 import { parseSticker, sortLetters, viewStickers } from "../lessons/stages.js";
 import { makeCube } from "../logic/moves3x3.js";
+import { SEEN, VECTORS, findEdge, getAxis, getOpenAngle } from "./pageEdges.js";
 
 // How far the cube is turned, and how far it is tilted.
 const TURN = (34 * Math.PI) / 180;
@@ -12,65 +13,15 @@ const TILT = (28 * Math.PI) / 180;
 const HALF = 1.5;
 const GAP = 0.07;
 
-const PLACES = {
-  U: [0, 1, 0],
-  D: [0, -1, 0],
-  F: [0, 0, 1],
-  B: [0, 0, -1],
-  R: [1, 0, 0],
-  L: [-1, 0, 0],
-};
-
 const project = ([x, y, z], turn) => {
   const right = x * Math.cos(turn) - z * Math.sin(turn);
   const near = x * Math.sin(turn) + z * Math.cos(turn);
   return [right, near * Math.sin(TILT) - y * Math.cos(TILT)];
 };
 
-// A side that cannot be seen opens like the page of a book. L and R stay joined to the
-// front, D too, and B to the top. depth: how far a place is from there. open: where it goes.
-const PAGES = {
-  L: {
-    depth: ([, , z]) => HALF - z,
-    open: ([, y], depth) => [
-      -HALF - depth * Math.sin(1.25),
-      y,
-      HALF - depth * Math.cos(1.25),
-    ],
-  },
-  R: {
-    depth: ([, , z]) => HALF - z,
-    open: ([, y], depth) => [
-      HALF + depth * Math.sin(1.25),
-      y,
-      HALF - depth * Math.cos(1.25),
-    ],
-  },
-  D: {
-    depth: ([, , z]) => HALF - z,
-    open: ([x], depth) => [
-      x,
-      -HALF - depth * Math.sin(1.35),
-      HALF - depth * Math.cos(1.35),
-    ],
-  },
-  B: {
-    depth: ([, y]) => HALF - y,
-    open: ([x], depth) => [
-      x,
-      HALF + depth * Math.cos(0.35),
-      -HALF - depth * Math.sin(0.35),
-    ],
-  },
-};
-
-const openPage = (face, place) =>
-  PAGES[face].open(place, PAGES[face].depth(place));
-
 // The corners of a square on a side of the cube. size: half of its width.
-// change: what happens to each corner before it is drawn.
-const makeSquare = (face, centre, size, turn, change = (corner) => corner) => {
-  const [first, second] = [0, 1, 2].filter((axis) => PLACES[face][axis] === 0);
+const makeSquare = (face, centre, size, turn) => {
+  const [first, second] = [0, 1, 2].filter((axis) => VECTORS[face][axis] === 0);
   return [
     [-1, -1],
     [1, -1],
@@ -80,7 +31,7 @@ const makeSquare = (face, centre, size, turn, change = (corner) => corner) => {
     const corner = [...centre];
     corner[first] += a * size;
     corner[second] += b * size;
-    return project(change(corner), turn);
+    return project(corner, turn);
   });
 };
 
@@ -91,13 +42,13 @@ export const getRightArrow = (size) =>
 // Where the letter of a side is: in its middle.
 export const findMiddle = (face) =>
   project(
-    PLACES[face].map((value) => value * HALF),
+    VECTORS[face].map((value) => value * HALF),
     TURN
   );
 
 const findPlace = (faces) =>
   [0, 1, 2].map((axis) =>
-    faces.reduce((sum, face) => sum + PLACES[face][axis], 0)
+    faces.reduce((sum, face) => sum + VECTORS[face][axis], 0)
   );
 
 // The stickers of a cube with single pieces: { key, letter, face, centre }. A 2x2 is a 3x3
@@ -143,60 +94,147 @@ const findBigStickers = (setup, isShown, size) => {
 
 const putOnSide = ({ face, centre }) =>
   centre.map((value, axis) =>
-    PLACES[face][axis] === 0 ? value : PLACES[face][axis] * HALF
+    VECTORS[face][axis] === 0 ? value : VECTORS[face][axis] * HALF
   );
 
-// Only the part that matters. numLayers: how many layers of it are open.
-const makePage = (face, numLayers, stickers, size, turn) => {
-  const end = (numLayers * 2 * HALF) / size;
-  const own = stickers
-    .filter((sticker) => sticker.face === face)
-    .map((sticker) => {
-      const place = putOnSide(sticker);
-      return { ...sticker, place, depth: PAGES[face].depth(place) };
-    });
-  const change = (place) => openPage(face, place);
-  const side = PLACES[face].map((value) => value * HALF);
+const groupPieces = (stickers) => {
+  const pieces = {};
+  stickers.forEach((sticker) => {
+    (pieces[sticker.centre.join()] ??= []).push(sticker);
+  });
+  return Object.values(pieces);
+};
+
+// Where each colour belongs: beside its centre, if that one is shown. The cube can be
+// held in another way, and then nobody knows it of the other colours yet.
+const makeIsHome = (pieces) => {
+  const homes = Object.fromEntries(
+    pieces
+      .filter((all) => all.length === 1 && all[0].letter)
+      .map(([{ letter, face }]) => [letter, face])
+  );
+  const isUsual = Object.entries(homes).every(
+    ([letter, face]) => letter === face
+  );
+  return ({ letter, face }) =>
+    (homes[letter] ?? (isUsual ? letter : face)) === face;
+};
+
+// The pieces that nobody can know from the sides in sight, as fewer than two of their
+// colours are there. Centres and solved pieces are known.
+const findUnknown = (stickers, sides) => {
+  const pieces = groupPieces(stickers);
+  const isHome = makeIsHome(pieces);
+  return pieces
+    .filter((all) => all.length > 1)
+    .map((all) => all.filter(({ letter }) => letter))
+    .filter((all) => !all.every(isHome))
+    .filter((all) => all.filter(({ face }) => sides.includes(face)).length < 2)
+    .flat();
+};
+
+const isOnEdge = (piece, faces) =>
+  piece.length === faces.length &&
+  piece.every(({ face }) => faces.includes(face));
+
+// An edge of a big cube has several parts. Those with a colour fold out together, even
+// if they are known, as it is easier to see what belongs together. Grey means that a
+// sticker does not matter, so it stays hidden.
+const addNeighbours = (unknown, stickers, sides) => {
+  const pieces = groupPieces(stickers);
+  const findNeighbours = ({ key, face }) => {
+    const faces = pieces
+      .find((piece) => piece.some((sticker) => sticker.key === key))
+      .map((sticker) => sticker.face);
+    if (faces.length !== 2 || !faces.some((each) => sides.includes(each))) {
+      return [];
+    }
+    return pieces
+      .filter((piece) => isOnEdge(piece, faces))
+      .map((piece) => piece.find((sticker) => sticker.face === face))
+      .filter(({ letter }) => letter);
+  };
+  return [...new Set(unknown.flatMap((one) => [one, ...findNeighbours(one)]))];
+};
+
+// A strip of a hidden side that opens like the page of a book for a single sticker: from
+// the nearest edge in sight up to there. What is on the way stays empty.
+const makePage = ({ key, face, letter, centre }, size, turn, seen) => {
+  const width = (2 * HALF) / size;
+  const place = putOnSide({ face, centre });
+  const getDepth = (edge) =>
+    HALF -
+    place.reduce((sum, value, axis) => sum + value * VECTORS[edge][axis], 0);
+  const edge = findEdge(face, seen, getDepth);
+  const middle = getDepth(edge);
+  const angle = getOpenAngle(face, edge);
+  // far: the distance from the edge.
+  const open = (aside, far) =>
+    project(
+      place.map((value, axis) => {
+        const [out, up] = [VECTORS[face][axis], VECTORS[edge][axis]];
+        return (
+          value +
+          up * middle +
+          far * (out * Math.sin(angle) - up * Math.cos(angle)) +
+          (axis === getAxis(face, edge) ? aside : 0)
+        );
+      }),
+      turn
+    );
+  const makeCell = (from, to, half) => [
+    open(-half, from),
+    open(-half, to),
+    open(half, to),
+    open(half, from),
+  ];
+  const half = (0.5 - GAP) * width;
+  const cells = Array.from({ length: Math.round(middle / width + 0.5) });
   return {
-    key: face,
-    points: makeSquare(face, side, HALF, turn, (corner) =>
-      PAGES[face].open(corner, Math.min(PAGES[face].depth(corner), end))
-    ),
-    stickers: own
-      .filter(({ depth }) => depth < end)
-      .map(({ key, letter, place }) => ({
-        key,
-        letter,
-        points: makeSquare(face, place, ((0.5 - GAP) * 3) / size, turn, change),
-        centre: project(change(place), turn),
-      })),
+    key,
+    face,
+    points: makeCell(0, middle + width / 2, width / 2),
+    stickers: cells.map((_, index) => {
+      const far = (index + 0.5) * width;
+      return {
+        key: index,
+        letter: index === cells.length - 1 ? letter : null,
+        points: makeCell(far - half, far + half, half),
+        centre: open(0, far),
+      };
+    }),
   };
 };
 
 // Gives the dark sides, and the stickers on them: { key, letter, points, centre }, without
 // a letter for those that do not matter. isLeft: seen from the left instead of the right.
-// open: the hidden sides that open like a page, with how many layers, such as { L: 1 }.
+// open: the hidden sides that open like a page, such as "LB". Only the stickers that
+// matter there are shown.
 export const drawCube = (
   setup,
   shown,
-  { isLeft = false, size = 3, open = {} } = {}
+  { isLeft = false, size = 3, open = "" } = {}
 ) => {
   const turn = isLeft ? -TURN : TURN;
-  const sides = ["U", "F", isLeft ? "L" : "R"];
+  const sides = SEEN[isLeft ? "left" : "right"];
   const lettersOf = new Map(shown.map(parseSticker));
   const isShown = (name, letter) =>
     Boolean(lettersOf.get(name)?.includes(letter));
   const find = size > 3 ? findBigStickers : findSmallStickers;
   const all = find(setup, isShown, size);
   return {
-    pages: Object.entries(open).map(([face, numLayers]) =>
-      makePage(face, numLayers, all, size, turn)
-    ),
+    pages: addNeighbours(
+      findUnknown(all, sides).filter(
+        ({ face }) => open.includes(face) && !sides.includes(face)
+      ),
+      all,
+      sides
+    ).map((sticker) => makePage(sticker, size, turn, sides)),
     sides: sides.map((face) => ({
       key: face,
       points: makeSquare(
         face,
-        PLACES[face].map((value) => value * HALF),
+        VECTORS[face].map((value) => value * HALF),
         HALF,
         turn
       ),

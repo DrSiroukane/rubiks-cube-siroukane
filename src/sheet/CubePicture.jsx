@@ -64,7 +64,7 @@ const Letter = ({ letter, x, y, isOutside }) => (
 );
 
 const Page = ({ page, size }) => (
-  <g data-page={page.key}>
+  <g data-page={page.face}>
     <polygon
       points={write(page.points)}
       fill={PAGE_COLOURS.line}
@@ -102,8 +102,7 @@ const findView = (pages) => {
 
 // label: what is said instead of the picture, or nothing if the text beside it says it.
 // size: how many layers the cube has.
-// open: the hidden sides that are open like a page, as something there matters.
-// { L: 1 } is one layer of the left side.
+// open: the hidden sides that are open like a page, as something there matters: "LB".
 // turn: "once", "back" or "twice" for an arrow. hasLetters: with the names of the sides.
 const CubePicture = ({
   setup,
