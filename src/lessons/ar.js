@@ -191,6 +191,7 @@ export const ui = {
     // For the 5x5, on a phone.
     solvingLong: "قد يستغرق هذا نصف دقيقة في المرة الأولى.",
     start: "اخلط المكعب، أو أدره بإصبعك",
+    startWithMouse: "اخلط المكعب، أو اسحب عليه بالفأرة لتديره",
     undoing: (number, total, notation) =>
       `التراجع عن الحركة ${number} من ${total}: ${keepLeftToRight(notation)}`,
     move: (number, total, notation) =>

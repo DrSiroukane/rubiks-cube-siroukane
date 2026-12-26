@@ -194,6 +194,7 @@ export const ui = {
     // For the 5x5, on a phone.
     solvingLong: "This can take up to half a minute the first time.",
     start: "Scramble the cube, or swipe to turn it",
+    startWithMouse: "Scramble the cube, or drag on it to turn it",
     undoing: (number, total, notation) =>
       `Undoing move ${number} of ${total}: ${notation}`,
     move: (number, total, notation) =>

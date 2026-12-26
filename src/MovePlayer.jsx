@@ -22,6 +22,7 @@ import { useSolvingKeys } from "./turnKeys";
 import { usePlayer } from "./usePlayer";
 import { useFrontLabel } from "./useFrontLabel";
 import { useWakeLock } from "./useWakeLock";
+import { useHasMouse } from "./wide";
 import RealCubeCheck from "./own/RealCubeCheck";
 import { useRealCube } from "./own/useRealCube";
 
@@ -63,6 +64,7 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
     isPlain: realCube.isAsking,
     isSolving: true,
   });
+  const hasMouse = useHasMouse();
   const isLong = cubeSize === 5 && settings.solveMethod === "computer";
   useEffect(() => {
     if (isLong) prepareHugeInBackground();
@@ -89,7 +91,7 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
           aria-live="polite"
           sx={{ textAlign: "center" }}
         >
-          {getPlayerStatus(playerState, isSolving)}
+          {getPlayerStatus(playerState, isSolving, hasMouse)}
         </Typography>
         {isSolving && isLong && (
           <Typography variant="body2" sx={{ textAlign: "center" }}>

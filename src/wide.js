@@ -25,6 +25,10 @@ export const useIsDesktop = () => useMediaQuery(DESKTOP_QUERY, { noSsr: true });
 
 export const useHasKeys = () => useMediaQuery(KEYS_QUERY, { noSsr: true });
 
+// Whatever the size of the window is.
+export const useHasMouse = () =>
+  useMediaQuery("(pointer: fine)", { noSsr: true });
+
 // Where a message is on the main pages. The tabs are only below it on a phone.
 export const ABOVE_TABS = {
   bottom: "calc(4.5rem + env(safe-area-inset-bottom))",

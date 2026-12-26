@@ -1027,6 +1027,7 @@ describe("lessons", () => {
     it("tells which keys turn the cube, until there is a solution", async () => {
       await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=3");
       expect(screen.getByText("turn a side")).toBeVisible();
+      expect(screen.getByText(/drag on it to turn it$/)).toBeVisible();
       fireEvent.keyDown(document, { key: "r" });
       await waitFor(() => expect(screen.getByText("Solve")).toBeEnabled());
       fireEvent.click(screen.getByText("Solve"));

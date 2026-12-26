@@ -11,11 +11,14 @@ export const getPlayerStatus = (
     hasSolution,
     isSolved,
   },
-  isSolving
+  isSolving,
+  hasMouse = false
 ) => {
   const { status } = ui;
   if (isSolving) return status.solving;
-  if (total === 0) return status.start;
+  if (total === 0) {
+    return hasMouse ? status.startWithMouse : status.start;
+  }
   if (direction < 0) {
     return status.undoing(
       currentIndex + 1,

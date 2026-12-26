@@ -191,6 +191,8 @@ export const ui = {
     // For the 5x5, on a phone.
     solvingLong: "La première fois, cela peut prendre jusqu'à une demi-minute.",
     start: "Mélange le cube, ou tourne-le avec le doigt",
+    startWithMouse:
+      "Mélange le cube, ou fais glisser la souris dessus pour le tourner",
     undoing: (number, total, notation) =>
       `Annulation du mouvement ${number} sur ${total} : ${notation}`,
     move: (number, total, notation) =>
