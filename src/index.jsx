@@ -11,8 +11,10 @@ import LanguageProvider from "./LanguageProvider";
 import { listenForInstall } from "./home/install";
 import { keepForOffline } from "./offline/offline";
 import { preloadScreens } from "./screens";
+import { acceptChallengeOfLink } from "./timer/challenge";
 
 listenForInstall();
+acceptChallengeOfLink();
 
 const root = createRoot(document.getElementById("react-container"));
 root.render(

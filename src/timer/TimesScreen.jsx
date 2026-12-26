@@ -17,6 +17,7 @@ import {
   StyledTile,
   StyledTimes,
 } from "./Times.styles";
+import { sendChallenge } from "./challenge";
 import { formatDay, groupByDay } from "./timerDays";
 import {
   deleteSolve,
@@ -89,7 +90,7 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
   const solves = isAll ? all : series;
   const [chosenKey, setChosenKey] = useState(openKey);
   const [count, setCount] = useState(PORTION);
-  // { text, takeBack }, as long as the last change can be taken back.
+  // { text, takeBack }: what happened last, and how to undo it if that is possible.
   const [undo, setUndo] = useState(null);
 
   const days = useMemo(() => groupByDay(solves), [solves]);
@@ -101,6 +102,15 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
   const remove = () => {
     setUndo({ text: words.deleted, takeBack: deleteSolve(chosen) });
     setChosenKey(null);
+  };
+
+  const send = async () => {
+    const how = await sendChallenge(
+      cubeSize,
+      chosen,
+      timer.challenge.message(cubeSize, formatResult(getSolveTime(chosen)))
+    );
+    if (how === "copied") setUndo({ text: timer.challenge.copied });
   };
 
   const startNewSeries = () => {
@@ -183,6 +193,7 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
         }
         onDelete={remove}
         onShow={() => onShowMix(cubeSize, chosen.scramble, chosenKey)}
+        onSend={send}
         onClose={() => setChosenKey(null)}
       />
       <Snackbar
@@ -191,15 +202,17 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
         onClose={(_event, reason) => reason !== "clickaway" && setUndo(null)}
         message={undo?.text}
         action={
-          <Button
-            color="inherit"
-            onClick={() => {
-              undo.takeBack();
-              setUndo(null);
-            }}
-          >
-            {words.undo}
-          </Button>
+          undo?.takeBack && (
+            <Button
+              color="inherit"
+              onClick={() => {
+                undo.takeBack();
+                setUndo(null);
+              }}
+            >
+              {words.undo}
+            </Button>
+          )
         }
       />
     </StyledScreen>

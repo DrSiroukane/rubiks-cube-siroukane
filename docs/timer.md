@@ -40,6 +40,16 @@ You can change your last solve:
 
 The mix stays when you open another page, so you can look at your times with a mixed cube in your hands.
 
+## Another mix, another timer, and a friend
+
+**More**, at the top of the timer, has what is not needed for every solve:
+
+- **Use another mix**: type or paste the turns, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here.
+- **Type in a time**: from another timer or a watch. It can belong to the mix on the screen, which then gives way to the next one.
+- **Challenge a friend**: a link with the mix and the time of your last solve. The page of each older time has this button too.
+
+The friend opens the link and gets the same mix, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube, the time in hundredths of a second, and the turns with `-` for `'`. No server knows about it.
+
 ## All your times
 
 Touch the results below the timer, or **All your times** on the card of the **Practise** tab. The times are there day by day, the last ones first, and the fastest one of each day has a green line.
@@ -76,6 +86,9 @@ The limits are in `src/timer/advice.js`.
 | `src/timer/timerSolves.js`   | What the browser remembers                             |
 | `src/timer/TimerScreen.jsx`  | The screen                                             |
 | `src/timer/currentMix.js`    | The mix that waits while another page is open          |
+| `src/timer/MoreSheet.jsx`    | Another mix, a typed time, and the challenge           |
+| `src/timer/readTurns.js`     | Reads the turns and the times that somebody types      |
+| `src/timer/challenge.js`     | The link to a friend, and what came with one           |
 | `src/timer/TimesScreen.jsx`  | All the times, day by day                              |
 | `src/timer/timerDays.js`     | Which solves belong to which day                       |
 | `src/timer/SolveSheet.jsx`   | One solve, to look at it and to correct it             |

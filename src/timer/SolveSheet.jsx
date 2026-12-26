@@ -1,20 +1,28 @@
 import { Close as CloseIcon } from "@mui/icons-material";
-import { Button, Drawer, IconButton, Typography } from "@mui/material";
+import { Button, IconButton, Typography } from "@mui/material";
 import { timer } from "../lessons/words";
-import { useIsWide } from "../wide";
 import CubeNet from "./CubeNet";
 import SolveButtons from "./SolveButtons";
-import { StyledSolve } from "./Times.styles";
+import TimerSheet from "./TimerSheet";
+import { canChallenge } from "./challenge";
 import { formatDay, formatTimeOfDay } from "./timerDays";
 import { canMix } from "./timerScramble";
 import { formatSolve } from "./timerStats";
 
 // One solve of the list: when it was, with which mix, and how to correct it.
-const Solve = ({ solve, cubeSize, isBest, onDelete, onShow, onClose }) => {
+const Solve = ({
+  solve,
+  cubeSize,
+  isBest,
+  onDelete,
+  onShow,
+  onSend,
+  onClose,
+}) => {
   const words = timer.times;
   const hasMix = canMix(cubeSize, solve.scramble);
   return (
-    <StyledSolve>
+    <>
       <header>
         <div>
           <Typography variant="h4" component="h2">
@@ -24,6 +32,7 @@ const Solve = ({ solve, cubeSize, isBest, onDelete, onShow, onClose }) => {
           {solve.date && (
             <Typography variant="body2" color="text.secondary">
               {formatDay(solve.date)}, {formatTimeOfDay(solve.date)}
+              {solve.isTyped && ` · ${words.typed}`}
             </Typography>
           )}
         </div>
@@ -55,38 +64,27 @@ const Solve = ({ solve, cubeSize, isBest, onDelete, onShow, onClose }) => {
           >
             {words.show}
           </Button>
+          {canChallenge(cubeSize, solve) && (
+            <Button fullWidth sx={{ minHeight: 44 }} onClick={onSend}>
+              {timer.extras.challenge.title}
+            </Button>
+          )}
         </>
       ) : (
         <Typography color="text.secondary">{words.noMix}</Typography>
       )}
-    </StyledSolve>
+    </>
   );
 };
 
-const SolveSheet = ({ solve, onClose, ...props }) => {
-  const isWide = useIsWide();
-  return (
-    <Drawer
-      anchor={isWide ? "right" : "bottom"}
-      open={Boolean(solve)}
-      onClose={onClose}
-      slotProps={{
-        paper: {
-          role: "dialog",
-          "aria-label": timer.times.solve,
-          sx: isWide
-            ? { width: "26rem" }
-            : {
-                maxWidth: "40rem",
-                mx: "auto",
-                borderRadius: "1.5rem 1.5rem 0 0",
-              },
-        },
-      }}
-    >
-      {solve && <Solve solve={solve} onClose={onClose} {...props} />}
-    </Drawer>
-  );
-};
+const SolveSheet = ({ solve, onClose, ...props }) => (
+  <TimerSheet
+    label={timer.times.solve}
+    isOpen={Boolean(solve)}
+    onClose={onClose}
+  >
+    <Solve solve={solve} onClose={onClose} {...props} />
+  </TimerSheet>
+);
 
 export default SolveSheet;

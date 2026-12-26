@@ -28,6 +28,8 @@ import {
   startSeries,
   togglePenalty,
 } from "./timerSolves.js";
+import { canChallenge, makeLink, readLink } from "./challenge.js";
+import { readTime, readTurns } from "./readTurns.js";
 import { formatDay, groupByDay } from "./timerDays.js";
 import {
   TIMER_SIZES,
@@ -292,6 +294,79 @@ describe("what to learn next", () => {
         expect(getCubeSize(step.lesson)).toBe(size);
       }
     }
+  });
+});
+
+describe("what somebody types", () => {
+  it.each([
+    [3, "R U2 F'", "R U2 F'"],
+    [3, " RU2F\u2019 (L2' D\u2032),\n B ", "R U2 F' L2 D' B"],
+    [2, "R'2 U", "R2 U"],
+    [4, "Rw2 u' 3", null],
+    [4, "Rw2 u' R", "Rw2 Uw' R"],
+    [5, "bLw", "Bw Lw"],
+    [3, "", ""],
+  ])("is read as the turns of a %dx: %s", (size, text, turns) => {
+    expect(readTurns(text, size).turns ?? null).toBe(turns);
+  });
+
+  it("is told which turn is wrong", () => {
+    expect(readTurns("R U Rw F", 3).wrong).toBe("w");
+    expect(readTurns("R r2 F", 3).wrong).toBe("r2");
+    expect(readTurns("hello", 4).wrong).toBe("hello");
+    expect(readTurns("R".repeat(5000), 3).wrong).toBeDefined();
+  });
+
+  it.each([
+    ["", "23.45", 23_450],
+    ["1", "5,3", 65_300],
+    ["", "75", 75_000],
+    ["\u0662", "\u0661\u0660", 130_000],
+    ["2", "", 120_000],
+    ["", "", null],
+    ["", "0", null],
+    ["1", "61", null],
+    ["1.5", "3", null],
+    ["", "1:05", null],
+    ["", "abc", null],
+    ["999", "0", null],
+  ])("is read as a time: %s min %s s", (minutes, seconds, time) => {
+    expect(readTime(minutes, seconds)).toBe(time);
+  });
+});
+
+describe("challenge", () => {
+  const page = "https://example.org/some/fr/?x=1#y";
+  const solve = { time: 21_450, penalty: PLUS_TWO, scramble: "R U2 Fw' B" };
+
+  it("has the mix and the time in its link", () => {
+    const link = new URL(makeLink(4, solve, page));
+    expect(link.origin).toBe("https://example.org");
+    expect(readLink(link.search)).toMatchObject({
+      cubeSize: 4,
+      scramble: "R U2 Fw' B",
+      time: 23_450,
+    });
+  });
+
+  it.each([
+    "",
+    "?challenge",
+    "?challenge=3.0.RU",
+    "?challenge=3.x.RU",
+    "?challenge=7.100.RU",
+    "?challenge=3.100.",
+    "?challenge=3.100.Hello",
+    "?challenge=3.99999999999.RU",
+  ])("is nothing without a right link: %s", (search) => {
+    expect(readLink(search)).toBeNull();
+  });
+
+  it("needs a mix and a time", () => {
+    expect(canChallenge(4, solve)).toBe(true);
+    expect(canChallenge(4, { ...solve, penalty: DNF })).toBe(false);
+    expect(canChallenge(4, { ...solve, scramble: undefined })).toBe(false);
+    expect(canChallenge(3, undefined)).toBe(false);
   });
 });
 

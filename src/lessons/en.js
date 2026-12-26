@@ -890,6 +890,7 @@ export const timer = {
     solve: "One solve",
     close: "Close",
     best: "Your best time",
+    typed: "typed in",
     correct: "Correct this solve",
     penalties:
       "+2 s: one turn was missing at the end. Not solved: you stopped before the cube was finished.",
@@ -915,6 +916,56 @@ export const timer = {
   },
 
   // What to learn next, when there are enough solves.
+  // What is not needed for every solve.
+  extras: {
+    open: "More",
+    title: "More for the timer",
+    mix: {
+      title: "Use another mix",
+      details: "Such as the mix of a friend, or one from a competition",
+      help: (size) =>
+        `Type or paste the turns for a ${size}x${size}. Hold the cube with white on top and green in front.`,
+      label: "The turns",
+      wrong: (part, isBig) =>
+        `“${part}” is no turn of this cube. Use the letters U, D, L, R, F and B${isBig ? ", also with w for two layers" : ""}, with ' or 2 behind them.`,
+      use: "Use this mix",
+    },
+    time: {
+      title: "Type in a time",
+      details: "From another timer or a watch",
+      help: "The time of your last solve, from another timer or a watch.",
+      minutes: "Minutes",
+      seconds: "Seconds",
+      result: (time) => `Your time: ${time}`,
+      wrong: "This is no time. Such as 1 minute and 5.30 seconds.",
+      thisMix: "I used the mix on this screen",
+      add: "Add this time",
+    },
+    challenge: {
+      title: "Challenge a friend",
+      details:
+        "Send a link with the mix and the time of your last solve. Who is faster?",
+      nothingYet: "Solve a mix first. Then you can send it to a friend.",
+    },
+  },
+
+  seconds: (number) => `${number} s`,
+
+  challenge: {
+    message: (size, time) =>
+      `I solved this ${size}x${size} mix in ${time}. Can you beat it?`,
+    copied: "The link is copied. Now send it to your friend.",
+    open: (time) => `A friend solved this mix in ${time}. Can you beat it?`,
+    faster: (time) => `You were ${time} faster than your friend!`,
+    slower: (time) => `Your friend was ${time} faster.`,
+    same: (time) => `You both needed ${time}!`,
+    notSolved: (time) => `Your friend solved it in ${time}.`,
+    useMix: "Use the mix of your friend",
+    sendBack: "Send your time back",
+    learn: "New here? Learn to solve a cube",
+    close: "Close the challenge",
+  },
+
   advice: {
     title: "What makes you faster now",
     average: (time) => `Your last five solves: ${time} on average.`,

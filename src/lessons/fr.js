@@ -903,6 +903,7 @@ export const timer = {
     solve: "Une résolution",
     close: "Fermer",
     best: "Ton record",
+    typed: "saisi à la main",
     correct: "Corriger cette résolution",
     penalties:
       "+2 s : il manquait un tour à la fin. Pas résolu : tu as arrêté avant d'avoir fini le cube.",
@@ -925,6 +926,56 @@ export const timer = {
     deleted: "Supprimé",
     undo: "Annuler",
     undoDelete: "Annuler la suppression",
+  },
+
+  extras: {
+    open: "Plus",
+    title: "Plus pour le chronomètre",
+    mix: {
+      title: "Utiliser un autre mélange",
+      details: "Par exemple celui d'un ami, ou d'une compétition",
+      help: (size) =>
+        `Écris ou colle les tours pour un ${size}x${size}. Tiens le cube avec le blanc en haut et le vert devant.`,
+      label: "Les tours",
+      wrong: (part, isBig) =>
+        `« ${part} » n'est pas un tour de ce cube. Utilise les lettres U, D, L, R, F et B${isBig ? ", aussi avec w pour deux étages" : ""}, suivies de ' ou de 2.`,
+      use: "Utiliser ce mélange",
+    },
+    time: {
+      title: "Saisir un temps",
+      details: "D'un autre chronomètre ou d'une montre",
+      help: "Le temps de ta dernière résolution, d'un autre chronomètre ou d'une montre.",
+      minutes: "Minutes",
+      seconds: "Secondes",
+      result: (time) => `Ton temps : ${time}`,
+      wrong: "Ce n'est pas un temps. Par exemple 1 minute et 5.30 secondes.",
+      thisMix: "J'ai utilisé le mélange de cet écran",
+      add: "Ajouter ce temps",
+    },
+    challenge: {
+      title: "Défier un ami",
+      details:
+        "Envoie un lien avec le mélange et le temps de ta dernière résolution. Qui est le plus rapide ?",
+      nothingYet:
+        "Résous d'abord un mélange. Ensuite, tu pourras l'envoyer à un ami.",
+    },
+  },
+
+  seconds: (number) => `${number} s`,
+
+  challenge: {
+    message: (size, time) =>
+      `J'ai résolu ce mélange de ${size}x${size} en ${time}. Tu fais mieux ?`,
+    copied: "Le lien est copié. Envoie-le maintenant à ton ami.",
+    open: (time) => `Un ami a résolu ce mélange en ${time}. Tu fais mieux ?`,
+    faster: (time) => `Tu as été plus rapide que ton ami de ${time} !`,
+    slower: (time) => `Ton ami a été plus rapide de ${time}.`,
+    same: (time) => `Il vous a fallu ${time} à tous les deux !`,
+    notSolved: (time) => `Ton ami l'a résolu en ${time}.`,
+    useMix: "Utiliser le mélange de ton ami",
+    sendBack: "Envoyer ton temps en réponse",
+    learn: "Nouveau ici ? Apprends à résoudre un cube",
+    close: "Fermer le défi",
   },
 
   advice: {

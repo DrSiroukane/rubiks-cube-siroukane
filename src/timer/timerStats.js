@@ -1,4 +1,5 @@
 // The numbers that cubers compare. A solve is { time, penalty }, in ms.
+import { timer } from "../lessons/words.js";
 import { formatTime } from "../trainer/stopwatch";
 
 export const PLUS_TWO = "+2";
@@ -44,6 +45,10 @@ export const formatResult = (time) => {
   if (time === null) return "–";
   return time === Infinity ? DNF : formatTime(time, 2);
 };
+
+// Between two times. Without the unit, a small one could be anything.
+export const formatGap = (time) =>
+  time < 60_000 ? timer.seconds(formatTime(time, 2)) : formatTime(time, 2);
 
 export const formatSolve = (solve) =>
   `${formatResult(getSolveTime(solve))}${solve.penalty === PLUS_TWO ? "+" : ""}`;

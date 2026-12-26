@@ -115,7 +115,8 @@ export const StyledTile = styled.button`
   }
 `;
 
-export const StyledSolve = styled.div`
+// What is in a sheet: one solve, or what is not needed for every solve.
+export const StyledSheet = styled.div`
   padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
   display: grid;
   gap: 0.75rem;
@@ -128,6 +129,17 @@ export const StyledSolve = styled.div`
 
   h2 {
     font-variant-numeric: tabular-nums;
+  }
+
+  form {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  [data-fields] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
   }
 
   /* In line with the words above and below. */

@@ -101,7 +101,8 @@ const saveSolves = (solves) =>
 export const subscribeToTimer = subscribe;
 
 // Times count in hundredths of a second, and the rest is left out.
-export const addSolve = (time, scramble) =>
+// more: such as isTyped, for a time from another timer.
+export const addSolve = (time, scramble, more) =>
   saveSolves(
     [
       ...getTimerSolves(),
@@ -110,6 +111,7 @@ export const addSolve = (time, scramble) =>
         penalty: null,
         scramble,
         date: Date.now(),
+        ...more,
       },
     ].slice(-MAX_SOLVES)
   );

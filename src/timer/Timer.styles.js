@@ -65,6 +65,27 @@ export const StyledScramble = styled.div`
   }
 `;
 
+// About the mix that a friend sent, above its turns.
+export const StyledChallenge = styled.div`
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-inline-start: 4px solid var(--good);
+  border-radius: 0.5rem;
+  background: var(--soft);
+  text-align: start;
+
+  > div {
+    flex: 1;
+    padding: 0.5rem 0;
+  }
+
+  .MuiButton-root {
+    margin-inline-start: -0.5rem;
+  }
+`;
+
 // Keeps its height while there is no picture, so that nothing jumps.
 export const StyledPicture = styled.div`
   grid-area: picture;

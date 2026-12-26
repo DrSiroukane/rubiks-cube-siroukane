@@ -135,6 +135,7 @@ const Screens = () => {
     return (
       <TimerScreen
         onOpenTimes={() => openScreen("times")}
+        onLearn={() => selectTab("learn")}
         onBack={closeScreen}
       />
     );

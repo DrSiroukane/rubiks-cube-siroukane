@@ -39,6 +39,7 @@ import {
 import { getProgress, markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
 import { preloadScreens } from "./screens";
+import { acceptChallengeOfLink, makeLink } from "./timer/challenge";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
 const fake = vi.hoisted(() => ({
@@ -4292,6 +4293,101 @@ describe("solve timer", () => {
     await screen.findByRole("timer");
     expect(getScramble()).toBe(mix);
     expect(screen.getByText("All your times")).toBeInTheDocument();
+  }, 60_000);
+
+  const openMore = (row) => {
+    fireEvent.click(screen.getByText("More"));
+    fireEvent.click(screen.getByText(row));
+  };
+
+  it("takes a mix and a time from somewhere else", async () => {
+    await openTimer();
+    openMore("Use another mix");
+    const field = screen.getByLabelText("The turns");
+    fireEvent.change(field, { target: { value: "R U Q" } });
+    expect(screen.getByText(/“Q” is no turn of this cube/)).toBeVisible();
+    const useMix = () => screen.getByRole("button", { name: "Use this mix" });
+    expect(useMix()).toBeDisabled();
+    // The space bar is for the text, and not for the timer.
+    expect(fireEvent.keyDown(field, { code: "Space" })).toBe(true);
+    fireEvent.change(field, { target: { value: "RU2 F" } });
+    fireEvent.click(useMix());
+    await waitFor(() => expect(getScramble()).toBe("R U2 F"));
+
+    openMore("Type in a time");
+    fireEvent.change(screen.getByLabelText("Minutes"), {
+      target: { value: "1" },
+    });
+    fireEvent.change(screen.getByLabelText("Seconds"), {
+      target: { value: "5.3" },
+    });
+    expect(screen.getByText("Your time: 1:05.30")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Add this time"));
+    expect(getSolves()).toMatchObject([
+      { time: 65_300, scramble: "R U2 F", isTyped: true, penalty: null },
+    ]);
+    await waitFor(() => expect(getTime()).toBe("1:05.30"));
+    await waitFor(() => expect(getScramble()).not.toBe("R U2 F"));
+
+    // One without a mix leaves the one on the screen as it is.
+    await screen.findByLabelText(/^The mixed cube/, {}, waitLong);
+    const scramble = getScramble();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    openMore("Type in a time");
+    fireEvent.change(screen.getByLabelText("Seconds"), {
+      target: { value: "20" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByText("Add this time"));
+    expect(getSolves()[1].scramble).toBeUndefined();
+    expect(getScramble()).toBe(scramble);
+  }, 60_000);
+
+  it("challenges a friend with a link", async () => {
+    const solve = { time: 21_000, penalty: null, scramble: "R U2 F'" };
+    window.history.replaceState(null, "", makeLink(3, solve));
+    acceptChallengeOfLink();
+    expect(window.location.search).toBe("");
+    render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+    const isAsked = /^A friend solved this mix in 21.00/;
+    expect(await screen.findByText(isAsked, {}, waitLong)).toBeInTheDocument();
+    expect(getScramble()).toBe("R U2 F'");
+    expect(screen.getByText(/^New here/)).toBeInTheDocument();
+
+    // The mix of the friend comes back after another one.
+    fireEvent.click(screen.getByText("New mix"));
+    fireEvent.click(screen.getByText("Use the mix of your friend"));
+    expect(getScramble()).toBe("R U2 F'");
+
+    openMore("Type in a time");
+    fireEvent.change(screen.getByLabelText("Seconds"), {
+      target: { value: "19.5" },
+    });
+    fireEvent.click(screen.getByText("Add this time"));
+    expect(
+      screen.getByText("You were 1.50 s faster than your friend!")
+    ).toBeInTheDocument();
+
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    fireEvent.click(screen.getByText("Send your time back"));
+    expect(await screen.findByText(/^The link is copied/)).toBeInTheDocument();
+    expect(writeText.mock.calls[0][0]).toContain("?challenge=3.1950.RU2F-");
+    vi.unstubAllGlobals();
+
+    // It is about this solve, also when that is corrected.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(screen.getByText("+2 s"));
+    expect(screen.getByText("Your friend was 0.50 s faster.")).toBeVisible();
+    fireEvent.click(screen.getByLabelText("Close the challenge"));
+    expect(screen.queryByText(/^Your friend was/)).not.toBeInTheDocument();
+
+    // The way back leads into the app.
+    await goBack();
   }, 60_000);
 
   it("times other cubes too, each with its own results", async () => {

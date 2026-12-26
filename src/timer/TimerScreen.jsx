@@ -1,11 +1,19 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Button, Typography } from "@mui/material";
+import {
+  useEffect,
+  useEffectEvent,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Button, Snackbar, Typography } from "@mui/material";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
+import { getProgress } from "../lessons/progress";
 import { timer as texts } from "../lessons/words";
 import { useWakeLock } from "../useWakeLock";
 import { formatTime } from "../trainer/stopwatch";
+import ChallengeNote from "./ChallengeNote";
 import CubeNet from "./CubeNet";
+import MoreSheet from "./MoreSheet";
 import ResultsTable from "./ResultsTable";
 import SolveButtons from "./SolveButtons";
 import {
@@ -15,6 +23,13 @@ import {
   StyledScramble,
   StyledTimer,
 } from "./Timer.styles";
+import {
+  canChallenge,
+  closeChallenge,
+  getChallenge,
+  sendChallenge,
+  subscribeToChallenge,
+} from "./challenge";
 import { getMix, keepMix } from "./currentMix";
 import { createSolveTimer } from "./solveTimer";
 import { markPracticeDay } from "../home/practiceDays";
@@ -27,7 +42,12 @@ import {
   getTimerSolves,
   subscribeToTimer,
 } from "./timerSolves";
-import { formatSolve, isNewBest } from "./timerStats";
+import {
+  formatResult,
+  formatSolve,
+  getSolveTime,
+  isNewBest,
+} from "./timerStats";
 
 const RunningTime = ({ timer }) => {
   const [time, setTime] = useState(0);
@@ -40,13 +60,29 @@ const RunningTime = ({ timer }) => {
   return formatTime(time);
 };
 
-const TimerScreen = ({ onOpenTimes, onBack }) => {
+// What the user did with the mix of a friend, after they got it.
+const findAnswer = (challenge, solves) =>
+  solves
+    .filter(
+      ({ scramble, date }) =>
+        scramble === challenge.scramble && date >= challenge.date
+    )
+    .at(-1);
+
+const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
   const [timer] = useState(() => createSolveTimer());
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
   const series = useSyncExternalStore(subscribeToTimer, getSeriesSolves);
-  const [scramble, setScramble] = useState(() => getMix(cubeSize));
+  const anyChallenge = useSyncExternalStore(subscribeToChallenge, getChallenge);
+  const challenge = anyChallenge?.cubeSize === cubeSize ? anyChallenge : null;
+  const answer = challenge && findAnswer(challenge, solves);
+  const [scramble, setScramble] = useState(
+    () => getMix(cubeSize) ?? (answer ? null : (challenge?.scramble ?? null))
+  );
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const [message, setMessage] = useState(null);
   // A function, until the next solve.
   const [undo, setUndo] = useState(null);
   const [hasSolved, setHasSolved] = useState(false);
@@ -70,16 +106,26 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
     };
   }, [scramble, cubeSize]);
 
+  // more: only for a time that was typed.
+  const finish = (time, mix, more) => {
+    // The next solve is no longer about it.
+    if (answer) closeChallenge();
+    addSolve(time, mix, more);
+    markPracticeDay();
+    setHasSolved(true);
+    setUndo(null);
+    if (mix) setScramble(null);
+  };
+  const onFinish = useEffectEvent(finish);
+
   useEffect(() => {
+    // Something else needs the keys.
+    if (isMoreOpen) return;
     // Says whether there was something to stop.
     const stop = () => {
       const time = timer.stop();
       if (time === null) return false;
-      addSolve(time, scramble);
-      markPracticeDay();
-      setHasSolved(true);
-      setUndo(null);
-      setScramble(null);
+      onFinish(time, scramble);
       return true;
     };
 
@@ -116,7 +162,7 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
     entries.forEach((entry) => window.addEventListener(...entry, true));
     return () =>
       entries.forEach((entry) => window.removeEventListener(...entry, true));
-  }, [timer, scramble]);
+  }, [timer, scramble, isMoreOpen]);
 
   const onPadPointerDown = (event) => {
     if (event.button === 0 && scramble) timer.press();
@@ -140,11 +186,45 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
     setHasSolved(true);
   };
 
+  const send = async () => {
+    const solve = answer ?? lastSolve;
+    setIsMoreOpen(false);
+    const how = await sendChallenge(
+      cubeSize,
+      solve,
+      texts.challenge.message(cubeSize, formatResult(getSolveTime(solve)))
+    );
+    if (how === "copied") setMessage(texts.challenge.copied);
+  };
+
+  const isNew = solves.length === 0 && getProgress().doneSteps.length === 0;
+
   return (
     <StyledScreen data-busy={isBusy}>
-      <TopBar title={texts.titleOf(cubeSize)} onBack={onBack} />
+      <TopBar
+        title={texts.titleOf(cubeSize)}
+        actions={
+          <Button color="inherit" onClick={() => setIsMoreOpen(true)}>
+            {texts.extras.open}
+          </Button>
+        }
+        onBack={onBack}
+      />
       <StyledTimer data-busy={isBusy}>
         <StyledScramble>
+          {challenge && (
+            <ChallengeNote
+              time={challenge.time}
+              solve={answer}
+              onUseMix={
+                scramble !== challenge.scramble &&
+                (() => setScramble(challenge.scramble))
+              }
+              onSend={send}
+              onLearn={isNew && onLearn}
+              onClose={closeChallenge}
+            />
+          )}
           <Typography variant="body2" color="text.secondary">
             {texts.howToHold}
           </Typography>
@@ -209,6 +289,28 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
           </StyledRow>
         </StyledButtons>
       </StyledTimer>
+      <MoreSheet
+        isOpen={isMoreOpen}
+        cubeSize={cubeSize}
+        hasMix={Boolean(scramble)}
+        canSend={canChallenge(cubeSize, lastSolve)}
+        onUseMix={(turns) => {
+          setScramble(turns);
+          setIsMoreOpen(false);
+        }}
+        onAdd={(time, isThisMix) => {
+          finish(time, isThisMix ? scramble : undefined, { isTyped: true });
+          setIsMoreOpen(false);
+        }}
+        onSend={send}
+        onClose={() => setIsMoreOpen(false)}
+      />
+      <Snackbar
+        open={Boolean(message) && !isBusy}
+        autoHideDuration={6000}
+        onClose={() => setMessage(null)}
+        message={message}
+      />
     </StyledScreen>
   );
 };
