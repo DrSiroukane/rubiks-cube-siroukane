@@ -53,5 +53,5 @@ export const addSavedProgress = (value) => {
   });
 };
 
-export const clearProgress = () =>
-  save({ ...EMPTY, lastStep: getProgress().lastStep });
+// Also where the learner stopped, so that the app greets them like a new one.
+export const clearProgress = () => save(EMPTY);

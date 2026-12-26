@@ -50,12 +50,12 @@ describe("progress", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
-  it("can be cleared without losing the current step", () => {
+  it("can be cleared, also where the learner stopped", () => {
     saveLastStep("cross/daisy");
     markStepDone("cross/goal");
     clearProgress();
     expect(getProgress()).toEqual({
-      lastStep: "cross/daisy",
+      lastStep: null,
       doneSteps: [],
       aloneSteps: [],
     });

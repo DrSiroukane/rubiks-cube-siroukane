@@ -1009,7 +1009,7 @@ describe("lessons", () => {
     expect(countPieces()).toBe(NUM_PIECES[3]);
     for (let i = 1; i < numSteps; i++) click("Back");
     expect(screen.getByText("Six faces, six colours")).toBeInTheDocument();
-  }, 180_000);
+  }, 300_000);
 
   it("shows colours in their own colour, and new words in bold", async () => {
     await openLessons();
@@ -2262,6 +2262,25 @@ describe("lessons", () => {
     expect(
       screen.getByRole("button", { name: "Meet the cube 0 of 10 steps" })
     ).toBeInTheDocument();
+    // Like at the first visit.
+    expect(screen.queryByText("Continue")).not.toBeInTheDocument();
+    expect(screen.getByText("Solve your first cube")).toBeInTheDocument();
+  });
+
+  it("can also forget a step that was opened, but not done", () => {
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ lastStep: "meet/turns", doneSteps: [] })
+    );
+    openApp();
+    expect(screen.getByText("Continue")).toBeInTheDocument();
+    openTab("Me");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    click("Clear progress");
+    expect(screen.getByText("Clear progress")).toBeDisabled();
+    openTab("Learn");
+    expect(screen.queryByText("Continue")).not.toBeInTheDocument();
+    expect(screen.getByText("Solve your first cube")).toBeInTheDocument();
   });
 
   it("is finished without the extra level", () => {

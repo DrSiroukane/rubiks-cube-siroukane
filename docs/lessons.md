@@ -90,6 +90,8 @@ The pairs of 3-style are in `cornerPairs.js` and `edgePairs.js`, written like cu
 
 ## Keeping the progress safe
 
+**Clear progress** on the **Me** tab removes everything that the learner did, and where they stopped. The app then greets them like at the first visit.
+
 A new phone or a cleared browser does not have your progress, and some browsers clear it by themselves when you have not opened the app for a while. So the **Me** tab has two buttons:
 
 - **Save my progress** puts it in a small file, such as `rubiks-cube-2026-12-24.json`. It has the ticks and trophies of the lessons, the algorithms and reviews of the trainer, the times of the timer, the days of practice and the colours of your own cube. The settings, such as the language, stay with the device. The file goes to your downloads and is not sent to anybody.

@@ -68,7 +68,10 @@ const confirmAndClearProgress = () => {
 const MeTab = ({ onSelectTab }) => {
   const { isCoach } = useSyncExternalStore(subscribeToCoaching, getCoaching);
   const [isOpen, setIsOpen] = useState(false);
-  const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
+  const { lastStep, doneSteps } = useSyncExternalStore(
+    subscribeToProgress,
+    getProgress
+  );
   const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
 
   return (
@@ -112,7 +115,8 @@ const MeTab = ({ onSelectTab }) => {
             <Button
               color="error"
               sx={{ mt: 1, minHeight: 44 }}
-              disabled={isEmpty}
+              // The app also remembers a step that was opened, but not done.
+              disabled={isEmpty && !lastStep}
               onClick={confirmAndClearProgress}
             >
               {ui.clearProgress}
