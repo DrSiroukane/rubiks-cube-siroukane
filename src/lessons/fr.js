@@ -25,6 +25,16 @@ const MEMORY_HELP =
   "Les cases en dessous se remplissent à chaque mouvement juste. Bloqué ? L'ampoule montre le suivant.";
 
 export const ui = {
+  // Beside the cube, on a computer.
+  contents: "Leçons et étapes",
+  keysHelp: {
+    title: "Avec le clavier",
+    turn: "tourner un côté",
+    otherWay: "dans l’autre sens",
+    oneMove: "un mouvement en arrière ou en avant",
+    space: "Espace",
+    play: "lire ou mettre en pause",
+  },
   // A lesson for a whole room.
   coach: {
     open: "Montrer cette leçon à une classe",
@@ -244,6 +254,7 @@ export const ui = {
 };
 
 export const app = {
+  name: "Rubik’s Cube",
   mainMenu: "Menu principal",
   // Sur un appareil qui a tous les fichiers.
   offline: {

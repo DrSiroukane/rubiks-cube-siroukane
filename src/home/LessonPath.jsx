@@ -53,7 +53,7 @@ const LessonPath = ({ lessons, onSelect }) => (
         { id, number, title, realName, details, isDone, isAlone, isNext, part },
         index
       ) => (
-        <li key={id}>
+        <li key={id} data-done={isDone}>
           <StyledLessonButton
             type="button"
             aria-current={isNext ? "step" : undefined}

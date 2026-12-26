@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { WIDE } from "../wide";
 
 const NODE = "4rem";
 
@@ -26,6 +27,59 @@ export const StyledPath = styled.ol`
   }
   [dir="rtl"] & li:nth-of-type(even) > svg {
     transform: none;
+  }
+
+  /* Many lessons go beside each other, like the stops of a bus line. */
+  ${WIDE} {
+    &:has(li + li) {
+      max-width: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: 1.25rem 0;
+      padding: 1rem 0.5rem 1.5rem;
+      overflow: hidden;
+
+      li {
+        position: relative;
+      }
+      li > svg {
+        display: none;
+      }
+      li > button,
+      li:nth-of-type(even) > button {
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        text-align: center;
+      }
+
+      /* The line from the stop before, and the one to the next stop. */
+      li::before,
+      li::after {
+        content: "";
+        position: absolute;
+        top: 2.375rem;
+        width: 50%;
+        border-top: 4px dotted var(--path-line);
+      }
+      li::before {
+        inset-inline-start: 0;
+      }
+      li::after {
+        inset-inline-end: 0;
+      }
+      li:first-of-type::before,
+      li:last-of-type::after {
+        content: none;
+      }
+      li[data-done="true"]::after,
+      li[data-done="true"] + li::before {
+        border-top: 4px solid var(--path-done);
+      }
+    }
   }
 `;
 

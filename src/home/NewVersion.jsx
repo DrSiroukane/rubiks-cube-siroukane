@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Refresh as RefreshIcon } from "@mui/icons-material";
 import { Button, IconButton, Snackbar } from "@mui/material";
 import { app } from "../lessons/words";
+import { ABOVE_TABS } from "../wide";
 import {
   isNewVersionOut,
   lookForNewVersion,
@@ -43,10 +44,7 @@ export const NewVersionNotice = () => {
         </Button>
       }
       sx={{
-        // Above the tabs.
-        "&.MuiSnackbar-root": {
-          bottom: "calc(4.5rem + env(safe-area-inset-bottom))",
-        },
+        "&.MuiSnackbar-root": ABOVE_TABS,
       }}
     />
   );

@@ -106,4 +106,6 @@ The button in the corner beside the cube shows the other side at any time, and y
 
 `src/lessons/focus.js` finds the pieces by comparing the cube before and after each part. `src/pieceFocus.js` connects it to the screens. `src/turnArrows.js` draws the arrows, and `src/lessons/nextMove.js` finds the next move of a hint.
 
+On a computer, these keys are also beside the cube (`src/KeysHelp.jsx`).
+
 On the playground, which has no step player, other keys apply: see [URL options](url-options.md#keyboard-shortcuts).

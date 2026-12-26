@@ -31,7 +31,7 @@ import BackupCard from "./BackupCard";
 import InstallCard from "./InstallCard";
 import OfflineCard from "./OfflineCard";
 import ShowAllButton from "./ShowAllButton";
-import { StyledLicense } from "./Home.styles";
+import { StyledCardColumn, StyledCards, StyledLicense } from "./Home.styles";
 import { hasProgress, subscribeToAll } from "./backup";
 import { getPuzzleName } from "./puzzleName";
 import { clearPracticeDays } from "./practiceDays";
@@ -69,7 +69,7 @@ const MeTab = () => {
   const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
 
   return (
-    <>
+    <StyledCards data-kind="tools">
       <Card>
         <CardContent>
           <Typography variant="h6" component="h2">
@@ -112,26 +112,28 @@ const MeTab = () => {
           </Button>
         </CardContent>
       </Card>
-      <DriveCard isEmpty={isEmpty} />
-      <BackupCard isEmpty={isEmpty} />
-      <OfflineCard />
-      <InstallCard hasProgress={!isEmpty} />
-      <Card>
-        <CardContent>
-          <Typography variant="h6" component="h2">
-            {app.about}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {app.credits}
-          </Typography>
-          <Version />
-          <StyledLicense>
-            <summary>{app.license}</summary>
-            <pre>{license}</pre>
-          </StyledLicense>
-        </CardContent>
-      </Card>
-    </>
+      <StyledCardColumn>
+        <DriveCard isEmpty={isEmpty} />
+        <BackupCard isEmpty={isEmpty} />
+        <OfflineCard />
+        <InstallCard hasProgress={!isEmpty} />
+        <Card>
+          <CardContent>
+            <Typography variant="h6" component="h2">
+              {app.about}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {app.credits}
+            </Typography>
+            <Version />
+            <StyledLicense>
+              <summary>{app.license}</summary>
+              <pre>{license}</pre>
+            </StyledLicense>
+          </CardContent>
+        </Card>
+      </StyledCardColumn>
+    </StyledCards>
   );
 };
 

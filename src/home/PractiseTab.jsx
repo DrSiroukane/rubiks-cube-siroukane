@@ -15,13 +15,23 @@ import TimerCard from "../timer/TimerCard";
 import PairCard from "../trainer/PairCard";
 import TrainerCard from "../trainer/TrainerCard";
 import { chooseCubeSize } from "../trainer/trainerResults";
+import { WIDE } from "../wide";
+import { StyledCards } from "./Home.styles";
 import ShowAllButton from "./ShowAllButton";
 import StepRow from "./StepRow";
 
 const EXERCISES = STEPS.filter(isExercise);
 
 const ExerciseList = ({ steps, doneSteps, onOpenStep }) => (
-  <List disablePadding>
+  <List
+    disablePadding
+    sx={{
+      [WIDE]: {
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(20rem, 1fr))",
+      },
+    }}
+  >
     {steps.map((step) => {
       const text = lessonTexts[step.lesson.id];
       return (
@@ -86,24 +96,26 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
 
   return (
     <>
-      <TrainerCard onStart={() => onOpenScreen("trainer")} />
-      {PAIR_CARDS.filter(({ lessons }) =>
-        doneSteps.some((key) => key.startsWith(lessons))
-      ).map(({ letterKind, screen }) => (
-        <PairCard
-          key={letterKind}
-          letterKind={letterKind}
-          onStart={() => onOpenScreen(screen)}
+      <StyledCards data-kind="tools">
+        <TrainerCard onStart={() => onOpenScreen("trainer")} />
+        {PAIR_CARDS.filter(({ lessons }) =>
+          doneSteps.some((key) => key.startsWith(lessons))
+        ).map(({ letterKind, screen }) => (
+          <PairCard
+            key={letterKind}
+            letterKind={letterKind}
+            onStart={() => onOpenScreen(screen)}
+          />
+        ))}
+        <TimerCard
+          onStart={() => onOpenScreen("timer")}
+          onTrain={(cubeSize) => {
+            chooseCubeSize(cubeSize);
+            onOpenScreen("trainer");
+          }}
+          onOpenStep={onOpenStep}
         />
-      ))}
-      <TimerCard
-        onStart={() => onOpenScreen("timer")}
-        onTrain={(cubeSize) => {
-          chooseCubeSize(cubeSize);
-          onOpenScreen("trainer");
-        }}
-        onOpenStep={onOpenStep}
-      />
+      </StyledCards>
       <Typography color="text.secondary">{app.practiseIntro}</Typography>
       <Card>
         {!isOpen && next && (

@@ -991,6 +991,49 @@ describe("lessons", () => {
     expect(screen.getByText("corner").tagName).toBe("STRONG");
   });
 
+  describe("on a computer", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", (query) => ({
+        matches: !query.includes("prefers"),
+        addEventListener() {},
+        removeEventListener() {},
+      }));
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("has the lessons and the steps beside the cube", async () => {
+      await openLessons();
+      const contents = within(
+        screen.getByRole("navigation", { name: "Lessons and steps" })
+      );
+      const getCurrent = () =>
+        contents
+          .getAllByRole("button")
+          .find((button) => button.getAttribute("aria-current")).textContent;
+      expect(getCurrent()).toMatch(/Six faces, six colours$/);
+      fireEvent.click(contents.getByText("Three kinds of pieces"));
+      expect(getCurrent()).toMatch(/Three kinds of pieces$/);
+      expect(
+        screen.getByRole("heading", { name: "Three kinds of pieces" })
+      ).toBeVisible();
+      // The first one was read, so it has a tick.
+      expect(contents.getAllByTitle("Done").length).toBeGreaterThan(0);
+      fireEvent.click(contents.getByText("Read the moves"));
+      expect(getCurrent()).not.toMatch(/Three kinds of pieces$/);
+      expect(screen.getByText("With the keyboard")).toBeVisible();
+    });
+
+    it("tells which keys turn the cube, until there is a solution", async () => {
+      await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=3");
+      expect(screen.getByText("turn a side")).toBeVisible();
+      fireEvent.keyDown(document, { key: "r" });
+      await waitFor(() => expect(screen.getByText("Solve")).toBeEnabled());
+      fireEvent.click(screen.getByText("Solve"));
+      await waitFor(() => expect(screen.queryByText("turn a side")).toBeNull());
+    });
+  });
+
   it("goes around the cube while there is only something to read", async () => {
     await openLessons();
     const angle = getCameraAngle();

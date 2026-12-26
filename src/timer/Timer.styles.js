@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { LOW, TOUCH } from "../Screen.styles";
+import { BESIDE, UPRIGHT } from "../wide";
 
 // Everything about the timer below the top bar. Only the time is left while it
 // runs, at the same place, so that nothing can be touched by accident.
@@ -24,6 +25,23 @@ export const StyledTimer = styled.div`
 
   &[data-busy="true"] {
     visibility: hidden;
+  }
+
+  ${UPRIGHT} {
+    padding: 1.25rem 1.5rem;
+    gap: 1rem;
+  }
+
+  ${BESIDE} {
+    max-width: 90rem;
+    padding: 1.5rem 2rem;
+    gap: 1.5rem 2.5rem;
+    grid-template:
+      "pad scramble" auto
+      "pad picture" auto
+      "pad results" auto
+      "pad buttons" minmax(0, 1fr)
+      / minmax(0, 1fr) min(27rem, 40vw);
   }
 
   ${LOW} {
@@ -51,6 +69,10 @@ export const StyledScramble = styled.div`
 export const StyledPicture = styled.div`
   grid-area: picture;
   height: clamp(5.5rem, 17vh, 11rem);
+
+  ${BESIDE} {
+    height: clamp(8rem, 26vh, 16rem);
+  }
 
   svg {
     display: block;
@@ -84,6 +106,12 @@ export const StyledPad = styled.div`
     font-size: clamp(3.5rem, 18vmin, 8rem);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
+  }
+
+  ${BESIDE} {
+    [role="timer"] {
+      font-size: clamp(5rem, 13vw, 14rem);
+    }
   }
 
   ${TOUCH} {

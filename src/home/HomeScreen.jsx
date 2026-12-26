@@ -12,13 +12,14 @@ import {
 } from "@mui/material";
 import DriveNotice from "../drive/DriveNotice";
 import { app } from "../lessons/words";
-import { StyledHeading, StyledHome } from "./Home.styles";
+import { StyledBrand, StyledHeading, StyledHome } from "./Home.styles";
 import AppearanceButton from "./AppearanceButton";
 import LanguageButton from "./LanguageButton";
 import LearnTab from "./LearnTab";
 import MeTab from "./MeTab";
 import { NewVersionNotice, RefreshButton } from "./NewVersion";
 import PractiseTab from "./PractiseTab";
+import PuzzleIcon from "./PuzzleIcon";
 import SolveTab from "./SolveTab";
 
 const TAB_ICONS = {
@@ -56,6 +57,10 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
       <NewVersionNotice />
       <DriveNotice />
       <Paper component="nav" aria-label={app.mainMenu} elevation={4} square>
+        <StyledBrand>
+          <PuzzleIcon puzzle={3} />
+          {app.name}
+        </StyledBrand>
         <BottomNavigation
           showLabels
           value={tab}

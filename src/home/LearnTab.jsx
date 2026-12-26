@@ -1,4 +1,5 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import {
   Description as SheetIcon,
   ExpandMore as ExpandMoreIcon,
@@ -13,6 +14,7 @@ import {
   LinearProgress,
   Typography,
 } from "@mui/material";
+import { prefersLessMotion } from "../lessMotion";
 import { app, lessons as lessonTexts, sheet, ui } from "../lessons/words";
 import {
   BLIND_PUZZLES,
@@ -24,6 +26,7 @@ import {
   countExercisesLeft,
   findNextLesson,
   getNextStep,
+  getPuzzle,
   isExtra,
   isLessonDone,
 } from "../lessons/lessons";
@@ -32,7 +35,12 @@ import { getProgress, subscribeToProgress } from "../lessons/progress";
 import UsedBefore from "../drive/UsedBefore";
 import { SHEET_PUZZLES } from "../sheet/sheets";
 import ReviewCard from "../trainer/ReviewCard";
+import { useIsWide } from "../wide";
 import {
+  StyledCardButtons,
+  StyledCardColumn,
+  StyledCards,
+  StyledContinue,
   StyledCurrentLesson,
   StyledPartHeader,
   StyledPuzzleHeader,
@@ -50,27 +58,30 @@ const ContinueCard = ({ lastStep, onOpenStep }) => {
   const text = lessonTexts[lesson.id];
   return (
     <Card>
-      <CardContent>
-        <Typography variant="overline">
-          {step ? app.whereYouStopped : app.startHere}
-        </Typography>
-        <Typography variant="h6" component="h2">
-          {text.steps[id].title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {text.title} · {ui.step(number, lesson.steps.length)}
-        </Typography>
-        <Button
-          fullWidth
-          size="large"
-          variant="contained"
-          sx={{ minHeight: 48 }}
-          onClick={() => onOpenStep(step ?? STEPS[0])}
-        >
-          {step ? app.continue : app.start}
-        </Button>
-        <LastDays />
-      </CardContent>
+      <StyledContinue>
+        <PuzzleIcon puzzle={getPuzzle(lesson)} />
+        <CardContent>
+          <Typography variant="overline">
+            {step ? app.whereYouStopped : app.startHere}
+          </Typography>
+          <Typography variant="h6" component="h2">
+            {text.steps[id].title}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+            {text.title} · {ui.step(number, lesson.steps.length)}
+          </Typography>
+          <Button
+            fullWidth
+            size="large"
+            variant="contained"
+            sx={{ minHeight: 48 }}
+            onClick={() => onOpenStep(step ?? STEPS[0])}
+          >
+            {step ? app.continue : app.start}
+          </Button>
+          <LastDays />
+        </CardContent>
+      </StyledContinue>
     </Card>
   );
 };
@@ -175,6 +186,8 @@ const PuzzleCard = ({
   onOpenSheet,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const cardRef = useRef(null);
+  const isWide = useIsWide();
   const levelsBefore = LEVELS_BEFORE[puzzle];
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[puzzle].includes(level)
@@ -194,8 +207,21 @@ const PuzzleCard = ({
     doneSteps,
     onOpenStep,
   });
+  // On a wide screen, an open card takes a whole row, so it can go to another place.
+  const toggle = () => {
+    flushSync(() => setIsOpen(!isOpen));
+    if (!isWide) return;
+    cardRef.current.scrollIntoView?.({
+      block: isOpen ? "nearest" : "start",
+      behavior: prefersLessMotion() ? "auto" : "smooth",
+    });
+  };
   return (
-    <Card>
+    <Card
+      ref={cardRef}
+      data-wide={isOpen}
+      sx={{ display: "flex", flexDirection: "column", scrollMargin: "1.5rem" }}
+    >
       <StyledPuzzleHeader>
         <PuzzleIcon puzzle={puzzle} />
         <div>
@@ -233,21 +259,23 @@ const PuzzleCard = ({
             {...getPathOf(level)}
           />
         ))}
-      <ShowAllButton
-        label={app.showAllLessons(lessons.length)}
-        isOpen={isOpen}
-        onToggle={() => setIsOpen(!isOpen)}
-      />
-      {SHEET_PUZZLES.includes(puzzle) && (
-        <Button
-          fullWidth
-          startIcon={<SheetIcon />}
-          sx={{ minHeight: 48 }}
-          onClick={onOpenSheet}
-        >
-          {sheet.open}
-        </Button>
-      )}
+      <StyledCardButtons>
+        <ShowAllButton
+          label={app.showAllLessons(lessons.length)}
+          isOpen={isOpen}
+          onToggle={toggle}
+        />
+        {SHEET_PUZZLES.includes(puzzle) && (
+          <Button
+            fullWidth
+            startIcon={<SheetIcon />}
+            sx={{ minHeight: 48 }}
+            onClick={onOpenSheet}
+          >
+            {sheet.open}
+          </Button>
+        )}
+      </StyledCardButtons>
     </Card>
   );
 };
@@ -275,10 +303,14 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
 
   return (
     <>
-      <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
-      <UsedBefore />
-      <ReviewCard onStart={() => onOpenScreen("review")} />
-      {NORMAL_PUZZLES.map(showCard)}
+      <StyledCards data-kind="start">
+        <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
+        <StyledCardColumn>
+          <UsedBefore />
+          <ReviewCard onStart={() => onOpenScreen("review")} />
+        </StyledCardColumn>
+      </StyledCards>
+      <StyledCards>{NORMAL_PUZZLES.map(showCard)}</StyledCards>
       <StyledPartHeader>
         <Typography variant="h6" component="h2">
           {app.blindfolded}
@@ -287,7 +319,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
           {app.blindfoldedFor}
         </Typography>
       </StyledPartHeader>
-      {BLIND_PUZZLES.map(showCard)}
+      <StyledCards>{BLIND_PUZZLES.map(showCard)}</StyledCards>
     </>
   );
 };

@@ -24,6 +24,16 @@ const MEMORY_HELP =
   "The places below fill in with every right move. Stuck? The light bulb shows the next one.";
 
 export const ui = {
+  // Beside the cube, on a computer.
+  contents: "Lessons and steps",
+  keysHelp: {
+    title: "With the keyboard",
+    turn: "turn a side",
+    otherWay: "the other way",
+    oneMove: "one move back or on",
+    space: "Space",
+    play: "play or pause",
+  },
   // A lesson for a whole room.
   coach: {
     open: "Show this lesson to a class",
@@ -246,6 +256,7 @@ export const ui = {
 
 // Everything around the lessons.
 export const app = {
+  name: "Rubik’s Cube",
   mainMenu: "Main menu",
   // On a device that has all the files.
   offline: {

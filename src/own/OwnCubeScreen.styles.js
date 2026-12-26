@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { LOW } from "../Screen.styles";
+import { BESIDE, UPRIGHT } from "../wide";
 
 // Everything below the top bar, for one side of the cube after the other.
 export const StyledOwnCube = styled.div`
@@ -25,6 +26,26 @@ export const StyledOwnCube = styled.div`
 
   @media (max-height: 700px) {
     gap: 0.375rem;
+  }
+
+  ${UPRIGHT} {
+    max-width: 40rem;
+    padding-block: 1.25rem 1.5rem;
+  }
+
+  /* The whole cube on one side, and what to do now on the other. */
+  ${BESIDE} {
+    max-width: 72rem;
+    padding: 1.5rem 2rem;
+    gap: 1.25rem 4rem;
+    align-content: safe center;
+    grid-template:
+      "size camera side" auto
+      "net net side" auto
+      "words words side" minmax(min-content, auto)
+      "words words colours" auto
+      "buttons buttons buttons" auto
+      / minmax(0, 2fr) auto minmax(0, 3fr);
   }
 
   ${LOW} {
@@ -64,6 +85,10 @@ export const StyledNet = styled.div`
 
   @media (max-height: 700px) {
     height: 11vh;
+  }
+
+  ${BESIDE} {
+    height: clamp(8rem, 28vh, 17rem);
   }
 
   svg {
@@ -162,6 +187,11 @@ export const StyledSide = styled.div`
   }
   &[data-size="2"] button {
     width: clamp(3.75rem, 10vh, 6rem);
+  }
+  ${BESIDE} {
+    button {
+      width: clamp(3rem, 10.5vh, 6rem);
+    }
   }
   &[data-size="4"] button {
     width: clamp(2.25rem, 6vh, 3.5rem);

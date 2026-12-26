@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { LOW, TOUCH } from "./Screen.styles";
+import { BESIDE, WIDE } from "./wide";
 
 export const StyledMoveList = styled.ol`
   list-style: none;
@@ -324,6 +325,9 @@ export const StyledTurnButtons = styled.div`
   @media (max-width: 800px) {
     grid-template-rows: repeat(2, auto);
   }
+  ${BESIDE} {
+    grid-template-rows: repeat(2, auto);
+  }
 
   ${TOUCH} {
     grid-auto-columns: minmax(0, 3rem);
@@ -332,6 +336,12 @@ export const StyledTurnButtons = styled.div`
     max-width: none;
     margin-inline: -0.5rem;
     justify-content: center;
+  }
+  /* The keys are big enough there. */
+  ${WIDE} {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
   }
 
   &[data-many="true"] {

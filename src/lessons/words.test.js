@@ -180,6 +180,8 @@ describe.each(OTHERS)("the words in %s", (language) => {
     const translated = new Map(texts);
     const same = english.filter(
       ([path, text]) =>
+        // A name is the same in many languages.
+        path !== "app.name" &&
         text
           .split("`")
           .some((part, i) => i % 2 === 0 && / \p{L}{2}/u.test(part)) &&

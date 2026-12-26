@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Alert, Button, Snackbar, Stack } from "@mui/material";
 import { app } from "../lessons/words";
+import { ABOVE_TABS } from "../wide";
 import {
   answerOffer,
   closeWelcome,
@@ -62,10 +63,7 @@ const DriveNotice = () => {
           reason === "timeout" && setReadMessage(message)
         }
         sx={{
-          // Above the tabs.
-          "&.MuiSnackbar-root": {
-            bottom: "calc(4.5rem + env(safe-area-inset-bottom))",
-          },
+          "&.MuiSnackbar-root": ABOVE_TABS,
         }}
       >
         <Alert

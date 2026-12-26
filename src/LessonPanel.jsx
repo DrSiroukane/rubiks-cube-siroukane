@@ -17,6 +17,7 @@ import WholeTask from "./blind/WholeTask";
 import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
+import LessonContents from "./LessonContents";
 import { LessonPicker, StepButtons } from "./LessonNavigation";
 import LessonText, { LessonParagraphs } from "./LessonText";
 import MemoryRow from "./MemoryRow";
@@ -436,6 +437,15 @@ const LessonPanel = ({ puzzle, onBack, onOpenOwnCube, onPresent }) => {
           />
         </StyledStepInBar>
       </TopBar>
+      <LessonContents
+        step={step}
+        doneSteps={doneSteps}
+        aloneSteps={aloneSteps}
+        onSelectLesson={goToLesson}
+        onSelectStep={(index) =>
+          goToStep(steps.indexOf(step) - step.number + 1 + index)
+        }
+      />
       <PracticeTurnMode
         key={lesson.id}
         cubeSize={cubeSize}

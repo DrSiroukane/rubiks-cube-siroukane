@@ -1,4 +1,8 @@
 import styled from "@emotion/styled";
+import { DESKTOP, WIDE } from "../wide";
+
+const RAIL = "5.5rem";
+const SIDEBAR = "15rem";
 
 export const StyledHome = styled.div`
   main {
@@ -21,6 +25,222 @@ export const StyledHome = styled.div`
     left: 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+
+  /* The menu goes to the side, where a wide screen has room to spare. */
+  ${WIDE} {
+    padding-inline-start: ${RAIL};
+
+    main {
+      max-width: 76rem;
+      padding: calc(1.5rem + env(safe-area-inset-top)) 2rem 2.5rem;
+    }
+
+    > nav {
+      top: 0;
+      inset-inline: 0 auto;
+      box-sizing: border-box;
+      width: ${RAIL};
+      padding-block: calc(1rem + env(safe-area-inset-top)) 1rem;
+      background-image: none;
+      box-shadow: none;
+      border-inline-end: 1px solid var(--soft);
+      overflow-y: auto;
+    }
+
+    .MuiBottomNavigation-root {
+      height: auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+      padding: 0 0.5rem;
+      background: none;
+    }
+    .MuiBottomNavigationAction-root {
+      flex: none;
+      min-width: 0;
+      max-width: none;
+      min-height: 4rem;
+      padding: 0.5rem 0;
+      border-radius: 1rem;
+
+      &:hover {
+        background: var(--soft);
+      }
+      &.Mui-selected {
+        background: var(--chosen);
+      }
+    }
+  }
+
+  ${DESKTOP} {
+    padding-inline-start: ${SIDEBAR};
+
+    main {
+      padding-inline: 2.5rem;
+    }
+
+    > nav {
+      width: ${SIDEBAR};
+      padding-top: 1.5rem;
+    }
+
+    .MuiBottomNavigation-root {
+      gap: 0.25rem;
+      padding: 0 0.75rem;
+    }
+    .MuiBottomNavigationAction-root {
+      min-height: 3rem;
+      padding: 0 1rem;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 1rem;
+      border-radius: 0.75rem;
+
+      .MuiBottomNavigationAction-label {
+        font-size: 1rem;
+      }
+      &.Mui-selected .MuiBottomNavigationAction-label {
+        font-weight: 700;
+      }
+    }
+  }
+`;
+
+// The name of the app, where the menu is wide enough for it.
+export const StyledBrand = styled.div`
+  display: none;
+
+  ${DESKTOP} {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1.5rem 1.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+
+    svg {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+`;
+
+// Cards that are beside each other on a wide screen. On a phone, it is as if this was
+// not there. data-wide: a card that takes a whole row.
+export const StyledCards = styled.div`
+  display: contents;
+
+  ${WIDE} {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    > [data-wide="true"],
+    > :only-child {
+      grid-column: 1 / -1;
+    }
+    /* So that a card that opens does not stretch the one beside it. */
+    &[data-kind="tools"] {
+      align-items: start;
+    }
+    /* Where to go on matters most. */
+    &[data-kind="start"] {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+
+  ${DESKTOP} {
+    gap: 1.25rem;
+  }
+`;
+
+// Cards below each other in one of the columns.
+export const StyledCardColumn = styled.div`
+  display: contents;
+
+  ${WIDE} {
+    display: grid;
+    align-content: start;
+    gap: inherit;
+  }
+`;
+
+// The cubes to choose from, with a big picture where there is room for it.
+export const StyledTiles = styled(StyledCards)`
+  ${WIDE} {
+    .MuiCardActionArea-root {
+      height: 100%;
+    }
+    .MuiCardActionArea-root > div {
+      height: 100%;
+      box-sizing: border-box;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 1.25rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .MuiCardActionArea-root > div > div {
+      flex: none;
+    }
+    svg {
+      width: 6rem;
+      height: 6rem;
+    }
+  }
+
+  ${DESKTOP} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+`;
+
+// The words of a card, and on a wide screen a big picture beside them.
+export const StyledContinue = styled.div`
+  > svg {
+    display: none;
+  }
+
+  ${WIDE} {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.5rem;
+    box-sizing: border-box;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+    > svg {
+      display: block;
+      order: 1;
+      width: 7rem;
+      height: 7rem;
+    }
+  }
+
+  ${DESKTOP} {
+    > svg {
+      width: 9rem;
+      height: 9rem;
+    }
+  }
+`;
+
+// The buttons at the end of a card.
+export const StyledCardButtons = styled.div`
+  ${WIDE} {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 auto;
+      width: auto;
+      white-space: nowrap;
+    }
+  }
 `;
 
 export const StyledHeading = styled.header`
@@ -28,6 +248,12 @@ export const StyledHeading = styled.header`
   align-items: center;
   justify-content: space-between;
   margin: -0.25rem 0;
+
+  ${WIDE} {
+    h1 {
+      font-size: 2rem;
+    }
+  }
 `;
 
 export const StyledSettings = styled.div`
@@ -43,6 +269,11 @@ export const StyledSettings = styled.div`
   /* It belongs to the choice above it. */
   > p {
     margin-top: -0.5rem;
+  }
+
+  ${WIDE} {
+    padding: 1.25rem 1.5rem 2rem;
+    gap: 1.25rem;
   }
 `;
 

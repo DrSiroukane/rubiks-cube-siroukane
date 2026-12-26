@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Button, TextField, Typography } from "@mui/material";
+import KeysHelp from "./KeysHelp";
 import MoveList from "./MoveList";
 import PlayerControls from "./PlayerControls";
 import {
@@ -101,6 +102,7 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
         {playerState.solutionParts.length > 0 && (
           <SolutionGuide playerState={playerState} />
         )}
+        {!hasSolution && <KeysHelp hasTurns />}
       </StyledWords>
       <StyledControls>
         <MoveList playerState={playerState} isTall={!keys.isOpen} />

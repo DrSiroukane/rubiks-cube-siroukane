@@ -15,31 +15,48 @@ You need the Node.js version in `.nvmrc`.
 
 ## Structure
 
-| Path                                    | Contents                                                          |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                       |
-| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player      |
-| `src/swipe.js`                          | Turns a swipe over the cube into a move                           |
-| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons   |
-| `src/trainer/`                          | The [algorithm trainer](trainer.md)                               |
-| `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right |
-| `src/signs/`                            | The sign of each colour, on the cube and in the drawings          |
-| `src/timer/`                            | The [solve timer](timer.md) for a real cube                       |
-| `src/coach/`                            | [Coach mode](coach.md), which shows a lesson to a class           |
-| `src/sheet/`                            | The [cheat sheets](lessons.md#cheat-sheets), with their pictures  |
-| `src/home/`                             | The four tabs of the main menu                                    |
-| `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)       |
-| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens     |
-| `src/Screen.styles.js`                  | The layout for phones, tablets and computers                      |
-| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                  |
-| `src/navigation.js`                     | The open tab and screen, kept in the browser history              |
-| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)   |
+| Path                                    | Contents                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                              |
+| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player             |
+| `src/swipe.js`                          | Turns a swipe over the cube into a move                                  |
+| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons          |
+| `src/trainer/`                          | The [algorithm trainer](trainer.md)                                      |
+| `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right        |
+| `src/signs/`                            | The sign of each colour, on the cube and in the drawings                 |
+| `src/timer/`                            | The [solve timer](timer.md) for a real cube                              |
+| `src/coach/`                            | [Coach mode](coach.md), which shows a lesson to a class                  |
+| `src/sheet/`                            | The [cheat sheets](lessons.md#cheat-sheets), with their pictures         |
+| `src/home/`                             | The four tabs of the main menu                                           |
+| `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)              |
+| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens            |
+| `src/Screen.styles.js`                  | The layout of the screens with a cube                                    |
+| `src/wide.js`                           | When a screen counts as wide, see [below](#phones-tablets-and-computers) |
+| `src/LessonContents.jsx`                | The lessons and steps beside the cube, on a computer                     |
+| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                         |
+| `src/navigation.js`                     | The open tab and screen, kept in the browser history                     |
+| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)          |
 
 Colours that do not come from MUI are variables in `src/appearance.css`, once for dark and once for light. Use those instead of fixed colours, and look at a new screen in both, and with very large text on a small phone.
 
 Some people see red, orange and green alike. They can turn on a sign for each colour in the settings. So whatever draws stickers needs `Sign` from `src/signs/Sign.jsx`, which only shows it when it is on. The names of the colours in the lessons get theirs from `LessonPanel.styles.js`.
 
 The code of the original project is mostly in `src/three-app.js` and `src/logic/`. Changes there are kept small.
+
+## Phones, tablets and computers
+
+The styles are made for a phone first. `src/wide.js` has the sizes from which on something else comes on top, so that a change for a computer cannot reach a phone:
+
+| Name      | When                                                | What it is for                                                                  |
+| --------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `WIDE`    | A tablet or a computer                              | The tabs are at the side, cards are beside each other, and the words are larger |
+| `DESKTOP` | At least 1200 pixels wide                           | The tabs have more room, and a lesson has its contents beside the cube          |
+| `BESIDE`  | On its side: the cube, the timer and one's own cube | Two parts beside each other: what to look at, and what to do                    |
+| `UPRIGHT` | A tablet that is held upright                       | One part above the other, with a bigger cube than on a phone                    |
+
+A phone that is held sideways is wide but low. It has `LOW` in `src/Screen.styles.js`, and none of these.
+
+On the main tabs, `StyledCards` puts cards beside each other. On a phone it is `display: contents`, as if it was not there. Use a hook such as `useIsDesktop` only for what must not be in the page at all otherwise.
 
 ## Without internet
 

@@ -5,6 +5,7 @@
   --text: #ffffff;
   --soft: rgba(255, 255, 255, 0.12);
   --soft-strong: rgba(255, 255, 255, 0.25);
+  --chosen: rgba(144, 202, 249, 0.18);
   --line: #555555;
   --accent: #90caf9;
   --on-accent: #000000;
@@ -66,6 +67,7 @@
   --text: #16202c;
   --soft: rgba(20, 40, 70, 0.1);
   --soft-strong: rgba(20, 40, 70, 0.22);
+  --chosen: rgba(21, 101, 192, 0.12);
   --line: #8b95a5;
   --accent: #1565c0;
   --on-accent: #ffffff;

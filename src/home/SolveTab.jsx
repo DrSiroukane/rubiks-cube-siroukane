@@ -1,6 +1,6 @@
 import { Card, CardActionArea, Typography } from "@mui/material";
 import { app } from "../lessons/words";
-import { StyledPuzzleHeader } from "./Home.styles";
+import { StyledPuzzleHeader, StyledTiles } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 
 const ICON_SIZES = {
@@ -12,23 +12,26 @@ const ICON_SIZES = {
   example: 3,
 };
 
-const SolveTab = ({ onOpenScreen }) =>
-  Object.entries(ICON_SIZES).map(([id, size]) => (
-    <Card key={id}>
-      <CardActionArea onClick={() => onOpenScreen(id)}>
-        <StyledPuzzleHeader>
-          <PuzzleIcon puzzle={size} />
-          <div>
-            <Typography variant="h6" component="h2">
-              {app.screens[id].title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {app.screens[id].details}
-            </Typography>
-          </div>
-        </StyledPuzzleHeader>
-      </CardActionArea>
-    </Card>
-  ));
+const SolveTab = ({ onOpenScreen }) => (
+  <StyledTiles>
+    {Object.entries(ICON_SIZES).map(([id, size]) => (
+      <Card key={id}>
+        <CardActionArea onClick={() => onOpenScreen(id)}>
+          <StyledPuzzleHeader>
+            <PuzzleIcon puzzle={size} />
+            <div>
+              <Typography variant="h6" component="h2">
+                {app.screens[id].title}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {app.screens[id].details}
+              </Typography>
+            </div>
+          </StyledPuzzleHeader>
+        </CardActionArea>
+      </Card>
+    ))}
+  </StyledTiles>
+);
 
 export default SolveTab;

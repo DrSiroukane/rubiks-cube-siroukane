@@ -26,6 +26,16 @@ const MEMORY_HELP =
   "تمتلئ الخانات في الأسفل مع كل حركة صحيحة. توقفت؟ المصباح يبيّن الحركة التالية.";
 
 export const ui = {
+  // Beside the cube, on a computer.
+  contents: "الدروس والخطوات",
+  keysHelp: {
+    title: "بلوحة المفاتيح",
+    turn: "تدوير جانب",
+    otherWay: "في الاتجاه الآخر",
+    oneMove: "حركة واحدة إلى الخلف أو إلى الأمام",
+    space: "المسافة",
+    play: "تشغيل أو إيقاف مؤقت",
+  },
   // A lesson for a whole room.
   coach: {
     open: "اعرض هذا الدرس أمام مجموعة",
@@ -242,6 +252,7 @@ export const ui = {
 };
 
 export const app = {
+  name: "مكعب روبيك",
   mainMenu: "القائمة الرئيسية",
   // على جهاز فيه كل الملفات.
   offline: {

@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { BESIDE, UPRIGHT, WIDE } from "./wide";
 
 // Where fingers are likely, or where there is little room.
 export const TOUCH = "@media (max-width: 800px), (pointer: coarse)";
@@ -33,9 +34,28 @@ export const StyledScreen = styled.div`
 
   &[data-layout="lessons"] {
     grid-template:
-      "cube bar" auto
-      "cube panel" minmax(0, 1fr)
-      / minmax(0, 1fr) 27rem;
+      "bar" auto
+      "cube" minmax(0, 1fr)
+      "panel" minmax(0, 1fr)
+      / minmax(0, 1fr);
+  }
+
+  /* The way back is always at the top on the same side. */
+  ${BESIDE} {
+    &[data-layout="player"],
+    &[data-layout="lessons"] {
+      grid-template:
+        "bar bar" auto
+        "cube panel" minmax(0, 1fr)
+        / minmax(0, 1fr) min(29rem, 42vw);
+    }
+
+    &:has(> [data-contents]) {
+      grid-template:
+        "bar bar bar" auto
+        "contents cube panel" minmax(0, 1fr)
+        / min(18rem, 21vw) minmax(0, 1fr) min(29rem, 36vw);
+    }
   }
 
   /* For a whole room, so the words need as much room as the cube. */
@@ -62,6 +82,17 @@ export const StyledScreen = styled.div`
       grid-template-rows:
         auto clamp(144px, max(var(--cube-height), 100dvh - 27rem), 30rem)
         minmax(0, 1fr);
+    }
+  }
+
+  /* There is room for a bigger cube and for all of the words. */
+  ${UPRIGHT} {
+    &[data-layout="player"],
+    &[data-layout="player"]:not(:has([data-note], [data-has-next])) {
+      grid-template-rows: auto minmax(0, 1fr) 21rem;
+    }
+    &[data-layout="lessons"] {
+      grid-template-rows: auto minmax(0, 11fr) minmax(0, 9fr);
     }
   }
 
@@ -164,6 +195,11 @@ export const StyledTopBar = styled.header`
     min-width: 0;
   }
 
+  ${WIDE} {
+    padding: 0.375rem 0.75rem;
+    border-bottom: 1px solid var(--soft);
+  }
+
   ${LOW} {
     padding: 0 0.25rem;
 
@@ -189,6 +225,10 @@ export const StyledOnlyWide = styled.span`
 export const StyledStepInBar = styled.div`
   display: flex;
   align-items: center;
+
+  ${WIDE} {
+    max-width: 28rem;
+  }
 
   ${LOW} {
     &::after {
@@ -241,6 +281,27 @@ export const StyledPanel = styled.section`
     linear-gradient(transparent, var(--glow)) 0 calc(100% - 3rem) / 100% 1.25rem
       no-repeat scroll;
 
+  /* Larger words, as a tablet and a computer are further away than a phone. */
+  ${WIDE} {
+    font-size: 1.125rem;
+
+    h1 {
+      font-size: 1.625rem;
+      line-height: 1.25;
+    }
+  }
+
+  ${UPRIGHT} {
+    max-width: 48rem;
+    padding: 0.5rem 1.5rem 1rem;
+  }
+
+  ${BESIDE} {
+    max-width: none;
+    padding: 1.25rem 1.5rem 1rem;
+    border-inline-start: 1px solid var(--soft);
+  }
+
   ${SHORT} {
     padding-bottom: 0.25rem;
     gap: 0.25rem;
@@ -271,6 +332,16 @@ export const StyledWords = styled.div`
   /* Scroll instead of squeezing the parts into each other. */
   > * {
     flex-shrink: 0;
+  }
+
+  /* In the middle, where nothing else is until there is a solution. */
+  > [data-keys-help] {
+    margin: auto;
+  }
+
+  /* The contents beside the cube already have the steps. */
+  [data-contents] ~ section & > [data-steps] > div {
+    display: none;
   }
 
   /* The words need the room of the row above them. The bar says which step it is. */

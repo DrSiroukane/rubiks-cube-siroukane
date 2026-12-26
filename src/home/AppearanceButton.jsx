@@ -36,6 +36,7 @@ import {
   getWideLetters,
   subscribeToWideLetters,
 } from "../wideLetters";
+import { useIsWide } from "../wide";
 import { StyledSettings, StyledSignSample } from "./Home.styles";
 
 const Choice = ({ title, options, names, value, onChange }) => (
@@ -81,6 +82,7 @@ const AppearanceButton = () => {
     getWideLetters
   );
   const words = app.settings;
+  const isWide = useIsWide();
 
   return (
     <>
@@ -94,18 +96,21 @@ const AppearanceButton = () => {
         <SettingsIcon />
       </IconButton>
       <Drawer
-        anchor="bottom"
+        // At the side of a wide screen, so that the page stays in sight.
+        anchor={isWide ? "right" : "bottom"}
         open={isOpen}
         onClose={() => setIsOpen(false)}
         slotProps={{
           paper: {
             role: "dialog",
             "aria-label": words.title,
-            sx: {
-              maxWidth: "40rem",
-              mx: "auto",
-              borderRadius: "1.5rem 1.5rem 0 0",
-            },
+            sx: isWide
+              ? { width: "26rem" }
+              : {
+                  maxWidth: "40rem",
+                  mx: "auto",
+                  borderRadius: "1.5rem 1.5rem 0 0",
+                },
           },
         }}
       >
