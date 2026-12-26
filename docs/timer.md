@@ -36,7 +36,15 @@ You can change your last solve:
 
 - **+2 s** adds two seconds. At a competition you get this when one turn is missing at the end.
 - **Not solved** keeps the solve without a time. It is shown as **DNF**, "did not finish", and counts as the slowest one. An average with two of them is a DNF too.
-- **Delete** removes it.
+- **Delete** removes it. **Bring it back** undoes that until your next solve.
+
+The mix stays when you open another page, so you can look at your times with a mixed cube in your hands.
+
+## All your times
+
+Touch the results below the timer, or **All your times** on the card of the **Practise** tab. The times are there day by day, the last ones first, and the fastest one of each day has a green line.
+
+Touch a time to see when it was, with its mix and picture. There you can correct it like your last solve, also when it is an old one. **Show me how to solve it** opens the 3D cube with this mix, and solves it step by step. It uses the method that you chose for this cube on the **Solve** tab, and you can choose another one there.
 
 The browser remembers the last 5000 solves of each cube. **Clear progress** on the **Me** tab removes them.
 
@@ -63,6 +71,10 @@ The limits are in `src/timer/advice.js`.
 | `src/timer/timerStats.js`    | Best times and averages                                |
 | `src/timer/timerSolves.js`   | What the browser remembers                             |
 | `src/timer/TimerScreen.jsx`  | The screen                                             |
+| `src/timer/currentMix.js`    | The mix that waits while another page is open          |
+| `src/timer/TimesScreen.jsx`  | All the times, day by day                              |
+| `src/timer/timerDays.js`     | Which solves belong to which day                       |
+| `src/timer/SolveSheet.jsx`   | One solve, to look at it and to correct it             |
 | `src/timer/advice.js`        | What to learn next                                     |
 | `src/timer/CubeNet.jsx`      | The picture of the mixed cube                          |
 | `src/timer/TimerCard.jsx`    | The card on the Practise tab                           |

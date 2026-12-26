@@ -117,6 +117,7 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
         ))}
         <TimerCard
           onStart={() => onOpenScreen("timer")}
+          onOpenTimes={() => onOpenScreen("times")}
           onTrain={(cubeSize) => {
             chooseCubeSize(cubeSize);
             onOpenScreen("trainer");

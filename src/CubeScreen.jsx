@@ -28,6 +28,7 @@ const CubeControls = ({
   options,
   showSettings,
   isOwnCube,
+  isReplay,
   backToMainMenu,
 }) => (
   <>
@@ -44,13 +45,18 @@ const CubeControls = ({
       <FreeTurnMode cubeSize={options.cubeSize} />
     )}
     {options.playerEnabled ? (
-      <MovePlayer isOwnCube={isOwnCube} onChangeColours={backToMainMenu} />
+      <MovePlayer
+        isOwnCube={isOwnCube}
+        isReplay={isReplay}
+        onChangeColours={backToMainMenu}
+      />
     ) : (
       <MoveStep />
     )}
   </>
 );
 
+// givenSetup: the moves that mix the cube, to solve it at once.
 const CubeScreen = ({
   screenId,
   options,
@@ -61,13 +67,14 @@ const CubeScreen = ({
   session,
   startRound,
   trainerSource,
-  ownSetup,
+  givenSetup,
+  isReplay = false,
   onOpenOwnCube,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
-  const [initialSetup] = useState(ownSetup);
+  const [initialSetup] = useState(givenSetup);
   const hasSidePanel = showLessons || isCoach || Boolean(trainerSource);
   // Only the free cubes have a choice.
   const [initialMethod] = useState(
@@ -160,7 +167,8 @@ const CubeScreen = ({
               title={title}
               options={options}
               showSettings={showSettings}
-              isOwnCube={ownSetup !== undefined}
+              isOwnCube={givenSetup !== undefined && !isReplay}
+              isReplay={isReplay}
               backToMainMenu={backToMainMenu}
             />
           )}

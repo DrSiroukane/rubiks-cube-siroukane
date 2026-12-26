@@ -12,6 +12,7 @@ import {
   SessionScreen,
   SheetScreen,
   TimerScreen,
+  TimesScreen,
 } from "./screens";
 import { SHEET_PUZZLES } from "./sheet/sheets";
 import { chooseOwnSize, getOwnCube } from "./own/ownCube";
@@ -53,6 +54,12 @@ const SCREENS = [
   { id: "pairs", cubeSize: 3, hasPlayer: true, trainerSource: "corners" },
   { id: "edgePairs", cubeSize: 3, hasPlayer: true, trainerSource: "m2" },
   { id: "timer" },
+  { id: "times" },
+  // How to solve the mix of one of the times.
+  { id: "replay2", cubeSize: 2, hasPlayer: true, isReplay: true },
+  { id: "replay3", cubeSize: 3, hasPlayer: true, isReplay: true },
+  { id: "replay4", cubeSize: 4, hasPlayer: true, isReplay: true },
+  { id: "replay5", cubeSize: 5, hasPlayer: true, isReplay: true },
   ...SHEET_PUZZLES.map((puzzle) => ({
     id: `sheet${puzzle}`,
     puzzle,
@@ -94,8 +101,15 @@ const getScreenOptions = (
 const Screens = () => {
   const { isCoach } = useSyncExternalStore(subscribeToCoaching, getCoaching);
   const tabs = isCoach ? COACH_TABS : TABS;
-  const { tab, screen, selectTab, openScreen, replaceScreen, closeScreen } =
-    useNavigation(tabs, SCREENS);
+  const {
+    tab,
+    screen,
+    data,
+    selectTab,
+    openScreen,
+    replaceScreen,
+    closeScreen,
+  } = useNavigation(tabs, SCREENS);
   const queryParams = useQueryParams();
 
   // The lessons always open where the learner stopped.
@@ -110,7 +124,30 @@ const Screens = () => {
     openScreen("own");
   };
 
-  if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
+  // The way back leads to the same time in the list. A mix is made with white on top,
+  // and the cubes of the app begin with yellow on top.
+  const openReplay = (cubeSize, scramble, solveKey) => {
+    replaceScreen("times", { solveKey });
+    openScreen(`replay${cubeSize}`, { setup: `z2 ${scramble}` });
+  };
+
+  if (screen?.id === "timer") {
+    return (
+      <TimerScreen
+        onOpenTimes={() => openScreen("times")}
+        onBack={closeScreen}
+      />
+    );
+  }
+  if (screen?.id === "times") {
+    return (
+      <TimesScreen
+        openKey={data?.solveKey}
+        onShowMix={openReplay}
+        onBack={closeScreen}
+      />
+    );
+  }
   if (screen?.isSheet) {
     return <SheetScreen puzzle={screen.puzzle} onBack={closeScreen} />;
   }
@@ -136,6 +173,11 @@ const Screens = () => {
     );
   }
 
+  const getGivenSetup = () => {
+    if (screen.isReplay) return data?.setup ?? "";
+    return screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined;
+  };
+
   return screen ? (
     <CubeScreen
       key={screen.id}
@@ -152,7 +194,8 @@ const Screens = () => {
       session={screen.session}
       startRound={screen.startRound}
       trainerSource={screen.trainerSource}
-      ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
+      givenSetup={getGivenSetup()}
+      isReplay={screen.isReplay}
       onOpenOwnCube={openOwnCube}
       backToMainMenu={closeScreen}
     />

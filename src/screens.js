@@ -3,6 +3,7 @@ import { makeLaterScreen } from "./laterScreen";
 
 export const CubeScreen = makeLaterScreen(() => import("./CubeScreen"));
 export const TimerScreen = makeLaterScreen(() => import("./timer/TimerScreen"));
+export const TimesScreen = makeLaterScreen(() => import("./timer/TimesScreen"));
 export const SheetScreen = makeLaterScreen(() => import("./sheet/SheetScreen"));
 export const OwnCubeScreen = makeLaterScreen(
   () => import("./own/OwnCubeScreen")
@@ -16,7 +17,7 @@ export const SessionScreen = makeLaterScreen(
 export const preloadScreens = async () => {
   await CubeScreen.preload();
   await Promise.all(
-    [TimerScreen, SheetScreen, OwnCubeScreen, SessionScreen].map(
+    [TimerScreen, TimesScreen, SheetScreen, OwnCubeScreen, SessionScreen].map(
       ({ preload }) => preload()
     )
   );

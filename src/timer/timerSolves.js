@@ -12,6 +12,13 @@ const isSolve = (solve) =>
   solve.time >= 0 &&
   [null, PLUS_TWO, DNF].includes(solve.penalty);
 
+// A file can have anything in the other parts, which are not always there.
+const cleanSolve = ({ scramble, date, ...solve }) => ({
+  ...solve,
+  ...(typeof scramble === "string" && { scramble }),
+  ...(Number.isFinite(date) && { date }),
+});
+
 const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-timer",
   EMPTY,
@@ -23,7 +30,7 @@ const { get, save, subscribe, clean } = createSavedState(
       solves: Object.fromEntries(
         TIMER_SIZES.filter((size) => Array.isArray(lists[size])).map((size) => [
           size,
-          lists[size].filter(isSolve),
+          lists[size].filter(isSolve).map(cleanSolve),
         ])
       ),
     };
@@ -62,31 +69,52 @@ export const addSolve = (time, scramble) =>
     ].slice(-MAX_SOLVES)
   );
 
-// Choosing the same penalty again takes it away.
-export const toggleLastPenalty = (penalty) => {
-  const solves = getTimerSolves();
-  const last = solves.at(-1);
-  if (!last) return;
-  saveSolves([
-    ...solves.slice(0, -1),
-    { ...last, penalty: last.penalty === penalty ? null : penalty },
-  ]);
+// What tells one solve from another, whatever is corrected later.
+export const getSolveKey = ({ date, time, scramble }) =>
+  [date, time, scramble].join();
+
+const findSolve = (solve) => {
+  const key = getSolveKey(solve);
+  return getTimerSolves().findLastIndex((one) => getSolveKey(one) === key);
 };
 
-export const deleteLastSolve = () => saveSolves(getTimerSolves().slice(0, -1));
+// In the place of so many solves from this position on.
+const replaceSolves = (index, count, ...solves) => {
+  const all = getTimerSolves();
+  saveSolves([...all.slice(0, index), ...solves, ...all.slice(index + count)]);
+};
+
+// Choosing the same penalty again takes it away.
+export const togglePenalty = (solve, penalty) => {
+  const index = findSolve(solve);
+  if (index < 0) return;
+  const old = getTimerSolves()[index];
+  replaceSolves(index, 1, {
+    ...old,
+    penalty: old.penalty === penalty ? null : penalty,
+  });
+};
+
+// Gives a function that brings the solve back to its place.
+export const deleteSolve = (solve) => {
+  const index = findSolve(solve);
+  if (index < 0) return () => {};
+  const old = getTimerSolves()[index];
+  replaceSolves(index, 1);
+  return () => replaceSolves(index, 0, old);
+};
 
 // From a file. The same solve is not counted twice.
 export const addSavedSolves = (value) => {
   const saved = clean(value);
   const { solves, ...current } = get();
-  const getKey = ({ date, time, scramble }) => [date, time, scramble].join();
   const join = (size) => {
     const own = solves[size] ?? [];
-    const known = new Set(own.map(getKey));
+    const known = new Set(own.map(getSolveKey));
     return [
       ...own,
       ...(saved.solves[size] ?? []).filter(
-        (solve) => !known.has(getKey(solve))
+        (solve) => !known.has(getSolveKey(solve))
       ),
     ]
       .sort((one, other) => (one.date ?? 0) - (other.date ?? 0))

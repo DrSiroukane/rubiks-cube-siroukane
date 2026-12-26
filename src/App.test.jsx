@@ -4163,6 +4163,7 @@ describe("main menu", () => {
 describe("solve timer", () => {
   afterEach(() => vi.restoreAllMocks());
 
+  const waitLong = { timeout: 15_000 };
   const getPad = () => screen.getByTestId("timer-pad");
   const getTime = () => screen.getByRole("timer").textContent;
   const getSolves = () =>
@@ -4211,11 +4212,76 @@ describe("solve timer", () => {
 
     fireEvent.click(screen.getByText("Not solved"));
     expect(getTime()).toBe("DNF");
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const [solve] = getSolves();
     fireEvent.click(screen.getByText("Delete"));
     expect(getSolves()).toEqual([]);
     expect(getTime()).toBe("0.00");
+    fireEvent.click(screen.getByText("Bring it back"));
+    expect(getSolves()).toEqual([solve]);
+    expect(getTime()).toBe("DNF");
   });
+
+  it("shows all the times, to correct them and to see how a mix is solved", async () => {
+    const makeSolve = (time, scramble, date) => ({
+      time,
+      penalty: null,
+      scramble,
+      date,
+    });
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({
+        solves: [
+          makeSolve(20_000, undefined, undefined),
+          makeSolve(31_000, "R U F", Date.now() - 5000),
+          makeSolve(32_000, "R U R' U'", Date.now()),
+        ],
+      })
+    );
+    await openTimer();
+    const mix = getScramble();
+    fireEvent.click(screen.getByText("See all 3 solves"));
+    expect(screen.getByText("Your 3x3 times")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((e) => e.textContent)
+    ).toEqual(["Today", "Without a date"]);
+
+    const getTile = (name) => screen.queryByRole("button", { name });
+    const getSheet = () => screen.queryByRole("dialog", { name: "One solve" });
+    fireEvent.click(getTile("31.00"));
+    fireEvent.click(within(getSheet()).getByText("+2 s"));
+    expect(getSolves()[1].penalty).toBe("+2");
+    expect(within(getSheet()).getByText("33.00+")).toBeInTheDocument();
+    fireEvent.click(within(getSheet()).getByText("Delete"));
+    await waitFor(() => expect(getSheet()).not.toBeInTheDocument());
+    expect(getSolves()).toHaveLength(2);
+    fireEvent.click(screen.getByText("Undo"));
+    expect(getSolves()).toHaveLength(3);
+    expect(getTile("33.00+")).toBeInTheDocument();
+
+    // One without turns can be corrected, but not shown.
+    fireEvent.click(getTile("20.00"));
+    expect(screen.getByText(/was not kept/)).toBeInTheDocument();
+    expect(screen.queryByText("Show me how to solve it")).toBeNull();
+    fireEvent.click(within(getSheet()).getByLabelText("Close"));
+    await waitFor(() => expect(getSheet()).not.toBeInTheDocument());
+
+    fireEvent.click(getTile("32.00"));
+    fireEvent.click(screen.getByText("Show me how to solve it"));
+    await screen.findByText(/^To follow with your own cube/, {}, waitLong);
+    expect(screen.getByText("Solve this mix")).toBeInTheDocument();
+    expect(screen.queryByText("Mix")).not.toBeInTheDocument();
+
+    // Back to the same time, and then to the same mix.
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    await waitFor(() => expect(getSheet()).toBeInTheDocument());
+    expect(within(getSheet()).getByText("32.00")).toBeInTheDocument();
+    fireEvent.click(within(getSheet()).getByLabelText("Close"));
+    await waitFor(() => expect(getSheet()).not.toBeInTheDocument());
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    await screen.findByRole("timer");
+    expect(getScramble()).toBe(mix);
+  }, 60_000);
 
   it("times other cubes too, each with its own results", async () => {
     await openTimer("4x4");

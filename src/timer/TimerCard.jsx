@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { Button, Card, CardContent, Typography } from "@mui/material";
+import { Button, Card, CardContent, Stack, Typography } from "@mui/material";
 import CubeSizePicker from "../CubeSizePicker";
 import { lessons as lessonTexts, timer } from "../lessons/words";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
@@ -42,7 +42,7 @@ const Advice = ({ cubeSize, solves, onTrain, onOpenStep }) => {
   );
 };
 
-const TimerCard = ({ onStart, onTrain, onOpenStep }) => {
+const TimerCard = ({ onStart, onOpenTimes, onTrain, onOpenStep }) => {
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
 
@@ -61,9 +61,22 @@ const TimerCard = ({ onStart, onTrain, onOpenStep }) => {
           onChange={chooseTimerSize}
         />
         {solves.length > 0 && (
-          <Typography sx={{ mb: 1.5 }}>
-            {timer.summary(solves.length, formatResult(getBest(solves)))}
-          </Typography>
+          <Stack
+            direction="row"
+            sx={{
+              mb: 1.5,
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Typography>
+              {timer.summary(solves.length, formatResult(getBest(solves)))}
+            </Typography>
+            <Button sx={{ minHeight: 44 }} onClick={onOpenTimes}>
+              {timer.times.title}
+            </Button>
+          </Stack>
         )}
         <Button
           fullWidth

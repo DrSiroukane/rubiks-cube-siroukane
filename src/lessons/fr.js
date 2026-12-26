@@ -473,6 +473,10 @@ export const app = {
     own3: { title: "Mon propre cube" },
     own4: { title: "Mon propre cube" },
     own5: { title: "Mon propre cube" },
+    replay2: { title: "Résoudre ce mélange" },
+    replay3: { title: "Résoudre ce mélange" },
+    replay4: { title: "Résoudre ce mélange" },
+    replay5: { title: "Résoudre ce mélange" },
     cube3: {
       title: "Cube 3x3",
       details:
@@ -885,7 +889,33 @@ export const timer = {
   plusTwo: "+2 s",
   notSolved: "Pas résolu",
   delete: "Supprimer",
-  confirmDelete: "Supprimer ta dernière résolution ?",
+
+  times: {
+    title: "Tous tes temps",
+    titleOf: (size) => `Tes temps en ${size}x${size}`,
+    open: (count) =>
+      count === 1 ? "Voir ta résolution" : `Voir les ${count} résolutions`,
+    empty:
+      "Pas encore de temps. Résous ton cube avec le chronomètre, et il sera gardé ici.",
+    noDate: "Sans date",
+    more: "Voir les temps plus anciens",
+
+    solve: "Une résolution",
+    close: "Fermer",
+    best: "Ton record",
+    correct: "Corriger cette résolution",
+    penalties:
+      "+2 s : il manquait un tour à la fin. Pas résolu : tu as arrêté avant d'avoir fini le cube.",
+    mix: "Le mélange",
+    noMix: "Le mélange de cette résolution n'a pas été gardé.",
+    show: "Montre-moi comment le résoudre",
+    replay:
+      "Pour suivre avec ton propre cube, mélange-le d'abord de la même façon, avec le blanc en haut et le vert devant.",
+
+    deleted: "Supprimé",
+    undo: "Annuler",
+    undoDelete: "Annuler la suppression",
+  },
 
   advice: {
     title: "Ce qui te rendra plus rapide maintenant",

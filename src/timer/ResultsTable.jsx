@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { ChevronRight as ChevronRightIcon } from "@mui/icons-material";
+import { Link } from "@mui/material";
 import { timer } from "../lessons/words";
 import { StyledResults } from "./Timer.styles";
 import {
@@ -11,7 +13,8 @@ import {
 
 const AVERAGES = [5, 12];
 
-const ResultsTable = ({ solves }) => {
+// onOpen: shows all the times.
+const ResultsTable = ({ solves, onOpen }) => {
   const rows = useMemo(
     () => [
       {
@@ -34,7 +37,17 @@ const ResultsTable = ({ solves }) => {
       <thead>
         <tr>
           <th scope="col" style={{ textAlign: "start" }}>
-            {timer.solves(solves.length)}
+            {onOpen && solves.length > 0 ? (
+              <Link component="button" type="button" onClick={onOpen}>
+                {timer.times.open(solves.length)}
+                <ChevronRightIcon
+                  fontSize="small"
+                  sx={{ '[dir="rtl"] &': { transform: "scaleX(-1)" } }}
+                />
+              </Link>
+            ) : (
+              timer.solves(solves.length)
+            )}
           </th>
           <th scope="col">{timer.last}</th>
           <th scope="col">{timer.best}</th>

@@ -69,6 +69,17 @@ export const TIMER_SIZES = Object.keys(MAKERS).map(Number);
 
 export const makeTimerScramble = async (cubeSize) => MAKERS[cubeSize]();
 
+// Old solves may have no turns, and a file can have anything.
+export const canMix = (cubeSize, scramble) => {
+  if (!scramble) return false;
+  try {
+    readFaces(cubeSize, scramble);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const FACES = "URFDLB";
 
 const readBigFaces = (cubeSize, scramble) => {

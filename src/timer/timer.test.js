@@ -18,12 +18,18 @@ import {
   addSolve,
   chooseTimerSize,
   clearSolves,
-  deleteLastSolve,
+  deleteSolve,
   getTimerSolves,
   hasSolves,
-  toggleLastPenalty,
+  togglePenalty,
 } from "./timerSolves.js";
-import { TIMER_SIZES, makeTimerScramble, readFaces } from "./timerScramble.js";
+import { formatDay, groupByDay } from "./timerDays.js";
+import {
+  TIMER_SIZES,
+  canMix,
+  makeTimerScramble,
+  readFaces,
+} from "./timerScramble.js";
 import {
   DNF,
   PLUS_TWO,
@@ -289,18 +295,28 @@ describe("saved solves", () => {
     addSolve(12_009, "R U");
     addSolve(13_000, "F");
     expect(getTimerSolves().map(({ time }) => time)).toEqual([12_000, 13_000]);
-    toggleLastPenalty(PLUS_TWO);
-    expect(getTimerSolves()[1].penalty).toBe(PLUS_TWO);
-    toggleLastPenalty(DNF);
-    expect(getTimerSolves()[1].penalty).toBe(DNF);
-    toggleLastPenalty(DNF);
+    // Any of them, not only the last one.
+    const [first] = getTimerSolves();
+    togglePenalty(first, PLUS_TWO);
+    expect(getTimerSolves()[0].penalty).toBe(PLUS_TWO);
+    togglePenalty(first, DNF);
+    expect(getTimerSolves()[0].penalty).toBe(DNF);
+    togglePenalty(first, DNF);
+    expect(getTimerSolves()[0].penalty).toBeNull();
     expect(getTimerSolves()[1].penalty).toBeNull();
-    deleteLastSolve();
-    expect(getTimerSolves()).toHaveLength(1);
-    expect(getTimerSolves()[0].scramble).toBe("R U");
+
+    const undo = deleteSolve(first);
+    expect(getTimerSolves().map(({ scramble }) => scramble)).toEqual(["F"]);
+    addSolve(14_000, "D");
+    undo();
+    expect(getTimerSolves().map(({ scramble }) => scramble)).toEqual([
+      "R U",
+      "F",
+      "D",
+    ]);
     clearSolves();
-    toggleLastPenalty(DNF);
-    deleteLastSolve();
+    togglePenalty(first, DNF);
+    deleteSolve(first)();
     expect(getTimerSolves()).toEqual([]);
   });
 
@@ -316,11 +332,51 @@ describe("saved solves", () => {
     addSolve(90_000, "Rw");
     chooseTimerSize(3);
     expect(getTimerSolves()).toEqual(makeSolves(20));
-    deleteLastSolve();
+    deleteSolve(getTimerSolves()[0]);
     expect(getTimerSolves()).toEqual([]);
     expect(hasSolves()).toBe(true);
     clearSolves();
     expect(hasSolves()).toBe(false);
+  });
+
+  it("leave out what a file has instead of the turns and the date", () => {
+    const solve = { time: 1000, penalty: null };
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({ solves: [{ ...solve, scramble: { R: 1 }, date: "x" }] })
+    );
+    expect(getTimerSolves()).toEqual([solve]);
+    expect(canMix(3, undefined)).toBe(false);
+    expect(canMix(3, "Hello")).toBe(false);
+    expect(canMix(4, "R Uw2 F'")).toBe(true);
+  });
+
+  it("are shown day by day, the last ones first", () => {
+    const noon = new Date(2026, 11, 26, 12).getTime();
+    const hour = 60 * 60 * 1000;
+    const makeSolve = (time, date) => ({ time, penalty: null, date });
+    const days = groupByDay([
+      { time: 9000, penalty: null },
+      makeSolve(30_000, noon - 300 * 24 * hour),
+      makeSolve(20_000, noon - 24 * hour),
+      makeSolve(25_000, noon),
+      makeSolve(24_000, noon + hour),
+    ]);
+    expect(
+      days.map(({ solves, best }) => [best, solves.map(({ time }) => time)])
+    ).toEqual([
+      [24_000, [24_000, 25_000]],
+      [20_000, [20_000]],
+      [30_000, [30_000]],
+      [9000, [9000]],
+    ]);
+    expect(days.map(({ day }) => day && formatDay(day, noon))).toEqual([
+      "Today",
+      "Yesterday",
+      "Sunday, March 1",
+      null,
+    ]);
+    expect(formatDay(days[2].day, noon + 9000 * hour)).toMatch(/2026/);
   });
 
   it.each(["nonsense", '{"solves":3}', '{"solves":[null,{"time":"1"}]}'])(

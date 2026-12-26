@@ -14,7 +14,7 @@ import TurnButtons from "./TurnButtons";
 import TurnKeysButton from "./TurnKeysButton";
 import { useThreeAppActions } from "./context";
 import { prepareHugeInBackground } from "./lessons/hugeInBackground";
-import { own, ui } from "./lessons/words";
+import { own, timer, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
 import { getPlayerStatus } from "./playerStatus";
 import { METHODS, chooseSolveMethod } from "./solveMethods";
@@ -50,7 +50,12 @@ const MethodPicker = ({ cubeSize, value, disabled, onChange }) => (
 );
 
 // isOwnCube: the user typed in its colours, so the app must not mix it.
-const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
+// isReplay: it is a mix of the timer, which the user may want to do again.
+const MovePlayer = ({
+  isOwnCube = false,
+  isReplay = false,
+  onChangeColours,
+}) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
@@ -69,8 +74,8 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
   useEffect(() => {
     if (isLong) prepareHugeInBackground();
   }, [isLong]);
-  useWakeLock(isOwnCube);
-  useFrontLabel(isOwnCube || settings.solveMethod === "beginner");
+  useWakeLock(isOwnCube || isReplay);
+  useFrontLabel(isOwnCube || isReplay || settings.solveMethod === "beginner");
 
   if (realCube.isAsking) {
     return (
@@ -101,6 +106,11 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
         {isOwnCube && playerState.isSolved && (
           <Typography sx={{ textAlign: "center" }}>{own.finished}</Typography>
         )}
+        {isReplay && hasSolution && playerState.position === 0 && (
+          <Typography variant="body2" sx={{ textAlign: "center" }}>
+            {timer.times.replay}
+          </Typography>
+        )}
         {playerState.solutionParts.length > 0 && (
           <SolutionGuide playerState={playerState} />
         )}
@@ -127,9 +137,10 @@ const MovePlayer = ({ isOwnCube = false, onChangeColours }) => {
             />
           )}
           <StyledRow as="span" style={{ width: "auto", rowGap: "0.75rem" }}>
-            {isOwnCube ? (
+            {isOwnCube && (
               <Button onClick={onChangeColours}>{own.changeColours}</Button>
-            ) : (
+            )}
+            {!isOwnCube && !isReplay && (
               <Button
                 variant="contained"
                 disabled={isSolving}

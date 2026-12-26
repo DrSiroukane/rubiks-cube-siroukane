@@ -140,6 +140,7 @@ export const StyledPad = styled.div`
 
 export const StyledResults = styled.table`
   grid-area: results;
+  position: relative;
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
@@ -147,6 +148,10 @@ export const StyledResults = styled.table`
   th {
     font-weight: normal;
     opacity: 0.75;
+  }
+
+  th:has(button) {
+    opacity: 1;
   }
 
   th,
@@ -157,6 +162,31 @@ export const StyledResults = styled.table`
 
   tbody th {
     text-align: left;
+  }
+
+  /* It opens all the times, and the whole table can be touched. */
+  button {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    font: inherit;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 0.5rem;
+    }
+    &:hover::after {
+      background: var(--soft);
+      opacity: 0.5;
+    }
+    &:focus-visible {
+      outline: none;
+    }
+    &:focus-visible::after {
+      outline: 3px solid var(--good);
+    }
   }
 
   ${LOW} {

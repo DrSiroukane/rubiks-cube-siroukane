@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 // The tab and the open screen are kept in the browser history, so that the back
 // button of a phone closes a screen instead of the app.
 
+// data: what the screen is about, if it is not always the same.
 const read = (tabs, screens) => {
-  const { tab, screenId } = window.history.state ?? {};
+  const { tab, screenId, data } = window.history.state ?? {};
   return {
     tab: tabs.includes(tab) ? tab : tabs[0],
     screen: screens.find(({ id }) => id === screenId) ?? null,
+    data,
   };
 };
 
@@ -26,13 +28,13 @@ export const useNavigation = (tabs, screens) => {
   };
 
   // In the place of the screen that is open.
-  const replaceScreen = (screenId) => {
-    window.history.replaceState({ tab: current.tab, screenId }, "");
+  const replaceScreen = (screenId, data) => {
+    window.history.replaceState({ tab: current.tab, screenId, data }, "");
     setCurrent(read(tabs, screens));
   };
 
-  const openScreen = (screenId) => {
-    window.history.pushState({ tab: current.tab, screenId }, "");
+  const openScreen = (screenId, data) => {
+    window.history.pushState({ tab: current.tab, screenId, data }, "");
     setCurrent(read(tabs, screens));
   };
 

@@ -7,6 +7,7 @@ import { useWakeLock } from "../useWakeLock";
 import { formatTime } from "../trainer/stopwatch";
 import CubeNet from "./CubeNet";
 import ResultsTable from "./ResultsTable";
+import SolveButtons from "./SolveButtons";
 import {
   StyledButtons,
   StyledPad,
@@ -14,18 +15,18 @@ import {
   StyledScramble,
   StyledTimer,
 } from "./Timer.styles";
+import { getMix, keepMix } from "./currentMix";
 import { createSolveTimer } from "./solveTimer";
 import { markPracticeDay } from "../home/practiceDays";
 import { makeTimerScramble } from "./timerScramble";
 import {
   addSolve,
-  deleteLastSolve,
+  deleteSolve,
   getTimerSize,
   getTimerSolves,
   subscribeToTimer,
-  toggleLastPenalty,
 } from "./timerSolves";
-import { DNF, PLUS_TWO, formatSolve, isNewBest } from "./timerStats";
+import { formatSolve, isNewBest } from "./timerStats";
 
 const RunningTime = ({ timer }) => {
   const [time, setTime] = useState(0);
@@ -38,21 +39,20 @@ const RunningTime = ({ timer }) => {
   return formatTime(time);
 };
 
-const confirmAndDelete = () => {
-  if (window.confirm(texts.confirmDelete)) deleteLastSolve();
-};
-
-const TimerScreen = ({ onBack }) => {
+const TimerScreen = ({ onOpenTimes, onBack }) => {
   const [timer] = useState(() => createSolveTimer());
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
-  const [scramble, setScramble] = useState(null);
+  const [scramble, setScramble] = useState(() => getMix(cubeSize));
+  // A function, until the next solve.
+  const [undo, setUndo] = useState(null);
   const [hasSolved, setHasSolved] = useState(false);
   const isBusy = phase === "running" || phase === "stopped";
   const lastSolve = solves.at(-1);
 
   useWakeLock(true);
+  useEffect(() => keepMix(cubeSize, scramble), [cubeSize, scramble]);
 
   useEffect(() => {
     if (scramble) return;
@@ -76,6 +76,7 @@ const TimerScreen = ({ onBack }) => {
       addSolve(time, scramble);
       markPracticeDay();
       setHasSolved(true);
+      setUndo(null);
       setScramble(null);
       return true;
     };
@@ -125,15 +126,17 @@ const TimerScreen = ({ onBack }) => {
     return texts.hints.idle;
   };
 
-  const renderPenalty = (penalty, text) => (
-    <Button
-      variant={lastSolve.penalty === penalty ? "contained" : "text"}
-      aria-pressed={lastSolve.penalty === penalty}
-      onClick={() => toggleLastPenalty(penalty)}
-    >
-      {text}
-    </Button>
-  );
+  const remove = () => {
+    const takeBack = deleteSolve(lastSolve);
+    setHasSolved(false);
+    setUndo(() => takeBack);
+  };
+
+  const takeBack = () => {
+    undo();
+    setUndo(null);
+    setHasSolved(true);
+  };
 
   return (
     <StyledScreen data-busy={isBusy}>
@@ -181,20 +184,21 @@ const TimerScreen = ({ onBack }) => {
             )}
           </Typography>
         </StyledPad>
-        <ResultsTable solves={solves} />
+        <ResultsTable solves={solves} onOpen={onOpenTimes} />
         <StyledButtons>
           <StyledRow data-spread="true">
             <Button disabled={!scramble} onClick={() => setScramble(null)}>
               {texts.newScramble}
             </Button>
-            {lastSolve && (
-              <div role="group" aria-label={texts.lastSolve}>
-                {renderPenalty(PLUS_TWO, texts.plusTwo)}
-                {renderPenalty(DNF, texts.notSolved)}
-                <Button color="error" onClick={confirmAndDelete}>
-                  {texts.delete}
-                </Button>
-              </div>
+            {undo && (
+              <Button onClick={takeBack}>{texts.times.undoDelete}</Button>
+            )}
+            {!undo && lastSolve && (
+              <SolveButtons
+                solve={lastSolve}
+                label={texts.lastSolve}
+                onDelete={remove}
+              />
             )}
           </StyledRow>
         </StyledButtons>

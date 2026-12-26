@@ -462,6 +462,10 @@ export const app = {
     own3: { title: "My own cube" },
     own4: { title: "My own cube" },
     own5: { title: "My own cube" },
+    replay2: { title: "Solve this mix" },
+    replay3: { title: "Solve this mix" },
+    replay4: { title: "Solve this mix" },
+    replay5: { title: "Solve this mix" },
     cube3: {
       title: "3x3 cube",
       details: "Mix it, turn it, and see how it is solved step by step",
@@ -872,7 +876,33 @@ export const timer = {
   plusTwo: "+2 s",
   notSolved: "Not solved",
   delete: "Delete",
-  confirmDelete: "Delete your last solve?",
+
+  // The page with all the times of one cube.
+  times: {
+    title: "All your times",
+    titleOf: (size) => `Your ${size}x${size} times`,
+    open: (count) =>
+      count === 1 ? "See your solve" : `See all ${count} solves`,
+    empty: "No times yet. Solve your cube with the timer, and it is kept here.",
+    noDate: "Without a date",
+    more: "Show older times",
+
+    solve: "One solve",
+    close: "Close",
+    best: "Your best time",
+    correct: "Correct this solve",
+    penalties:
+      "+2 s: one turn was missing at the end. Not solved: you stopped before the cube was finished.",
+    mix: "The mix",
+    noMix: "The mix of this solve was not kept.",
+    show: "Show me how to solve it",
+    replay:
+      "To follow with your own cube, mix it the same way first, with white on top and green in front.",
+
+    deleted: "Deleted",
+    undo: "Undo",
+    undoDelete: "Bring it back",
+  },
 
   // What to learn next, when there are enough solves.
   advice: {
