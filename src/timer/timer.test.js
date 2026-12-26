@@ -15,12 +15,17 @@ import { STEPS, getCubeSize } from "../lessons/lessons.js";
 import { getAdvice } from "./advice.js";
 import { HOLD_TIME, STOPPED_TIME, createSolveTimer } from "./solveTimer.js";
 import {
+  addSavedSolves,
   addSolve,
   chooseTimerSize,
   clearSolves,
   deleteSolve,
+  getSeriesSolves,
   getTimerSolves,
+  getTimerState,
+  hasSeries,
   hasSolves,
+  startSeries,
   togglePenalty,
 } from "./timerSolves.js";
 import { formatDay, groupByDay } from "./timerDays.js";
@@ -349,6 +354,38 @@ describe("saved solves", () => {
     expect(canMix(3, undefined)).toBe(false);
     expect(canMix(3, "Hello")).toBe(false);
     expect(canMix(4, "R Uw2 F'")).toBe(true);
+  });
+
+  it("can start again from zero, without losing the older ones", () => {
+    addSolve(12_000, "R");
+    const [old] = getTimerSolves();
+    expect(hasSeries()).toBe(false);
+    expect(getSeriesSolves()).toBe(getTimerSolves());
+
+    const undo = startSeries();
+    expect(getSeriesSolves()).toEqual([]);
+    undo();
+    expect(getSeriesSolves()).toEqual([old]);
+
+    startSeries();
+    vi.useFakeTimers({ now: Date.now() + 10 });
+    addSolve(13_000, "U");
+    vi.useRealTimers();
+    expect(getSeriesSolves().map(({ scramble }) => scramble)).toEqual(["U"]);
+    expect(getSeriesSolves()).toBe(getSeriesSolves());
+    expect(getTimerSolves()).toHaveLength(2);
+
+    // Also in a file, and only for this cube.
+    const saved = getTimerState();
+    chooseTimerSize(4);
+    expect(hasSeries()).toBe(false);
+    clearSolves();
+    chooseTimerSize(3);
+    expect(hasSeries()).toBe(false);
+    addSavedSolves(JSON.parse(JSON.stringify(saved)));
+    addSavedSolves(JSON.parse(JSON.stringify(saved)));
+    expect(getSeriesSolves()).toHaveLength(1);
+    expect(getTimerState().starts[3]).toHaveLength(1);
   });
 
   it("are shown day by day, the last ones first", () => {

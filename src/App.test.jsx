@@ -4272,15 +4272,26 @@ describe("solve timer", () => {
     expect(screen.getByText("Solve this mix")).toBeInTheDocument();
     expect(screen.queryByText("Mix")).not.toBeInTheDocument();
 
-    // Back to the same time, and then to the same mix.
+    // Back to the same time.
     fireEvent.click(screen.getByLabelText("Back to the menu"));
     await waitFor(() => expect(getSheet()).toBeInTheDocument());
     expect(within(getSheet()).getByText("32.00")).toBeInTheDocument();
     fireEvent.click(within(getSheet()).getByLabelText("Close"));
     await waitFor(() => expect(getSheet()).not.toBeInTheDocument());
+
+    // The results start from zero, and the older times are still there.
+    expect(screen.queryByText("All times")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("Start a new series"));
+    expect(screen.getByText("0 solves")).toBeInTheDocument();
+    expect(getTile("32.00")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("All times"));
+    expect(getTile("32.00")).toBeInTheDocument();
+
+    // And to the same mix.
     fireEvent.click(screen.getByLabelText("Back to the menu"));
     await screen.findByRole("timer");
     expect(getScramble()).toBe(mix);
+    expect(screen.getByText("All your times")).toBeInTheDocument();
   }, 60_000);
 
   it("times other cubes too, each with its own results", async () => {

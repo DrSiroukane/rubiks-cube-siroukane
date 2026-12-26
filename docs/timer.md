@@ -46,6 +46,10 @@ Touch the results below the timer, or **All your times** on the card of the **Pr
 
 Touch a time to see when it was, with its mix and picture. There you can correct it like your last solve, also when it is an old one. **Show me how to solve it** opens the 3D cube with this mix, and solves it step by step. It uses the method that you chose for this cube on the **Solve** tab, and you can choose another one there.
 
+### A new series
+
+**Start a new series** is below the results on the same page. Then the results start again from zero, such as after a new cube or a long break. Nothing is lost: **This series** and **All times** at the top choose what the page shows. A new record is still one of all your times.
+
 The browser remembers the last 5000 solves of each cube. **Clear progress** on the **Me** tab removes them.
 
 ## What to learn next

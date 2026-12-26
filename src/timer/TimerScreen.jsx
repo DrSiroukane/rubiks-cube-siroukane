@@ -22,6 +22,7 @@ import { makeTimerScramble } from "./timerScramble";
 import {
   addSolve,
   deleteSolve,
+  getSeriesSolves,
   getTimerSize,
   getTimerSolves,
   subscribeToTimer,
@@ -44,6 +45,7 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const series = useSyncExternalStore(subscribeToTimer, getSeriesSolves);
   const [scramble, setScramble] = useState(() => getMix(cubeSize));
   // A function, until the next solve.
   const [undo, setUndo] = useState(null);
@@ -184,7 +186,11 @@ const TimerScreen = ({ onOpenTimes, onBack }) => {
             )}
           </Typography>
         </StyledPad>
-        <ResultsTable solves={solves} onOpen={onOpenTimes} />
+        <ResultsTable
+          solves={series}
+          hasOlder={solves.length > 0}
+          onOpen={onOpenTimes}
+        />
         <StyledButtons>
           <StyledRow data-spread="true">
             <Button disabled={!scramble} onClick={() => setScramble(null)}>

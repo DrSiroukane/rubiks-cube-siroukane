@@ -899,6 +899,16 @@ export const timer = {
     replay:
       "To follow with your own cube, mix it the same way first, with white on top and green in front.",
 
+    series: {
+      choice: "Which times",
+      now: "This series",
+      all: "All times",
+      start: "Start a new series",
+      help: "Your results start again from zero. The older times stay under “All times”.",
+      started: "A new series has begun",
+      empty: "No times in this series yet.",
+    },
+
     deleted: "Deleted",
     undo: "Undo",
     undoDelete: "Bring it back",

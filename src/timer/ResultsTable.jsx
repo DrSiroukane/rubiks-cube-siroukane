@@ -13,8 +13,8 @@ import {
 
 const AVERAGES = [5, 12];
 
-// onOpen: shows all the times.
-const ResultsTable = ({ solves, onOpen }) => {
+// onOpen: shows all the times. hasOlder: also when there are none in this series yet.
+const ResultsTable = ({ solves, hasOlder = false, onOpen }) => {
   const rows = useMemo(
     () => [
       {
@@ -37,9 +37,11 @@ const ResultsTable = ({ solves, onOpen }) => {
       <thead>
         <tr>
           <th scope="col" style={{ textAlign: "start" }}>
-            {onOpen && solves.length > 0 ? (
+            {onOpen && (solves.length > 0 || hasOlder) ? (
               <Link component="button" type="button" onClick={onOpen}>
-                {timer.times.open(solves.length)}
+                {solves.length > 0
+                  ? timer.times.open(solves.length)
+                  : timer.times.title}
                 <ChevronRightIcon
                   fontSize="small"
                   sx={{ '[dir="rtl"] &': { transform: "scaleX(-1)" } }}

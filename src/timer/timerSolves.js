@@ -3,7 +3,9 @@ import { createSavedState } from "../lessons/savedState.js";
 import { TIMER_SIZES } from "./timerScramble.js";
 import { DNF, PLUS_TWO } from "./timerStats.js";
 
-const EMPTY = { cubeSize: 3, solves: {} };
+// starts: when the user began a new series with a cube, from the first to the last. The
+// solves before the last one stay in the list, but the results are only about the rest.
+const EMPTY = { cubeSize: 3, solves: {}, starts: {} };
 const NO_SOLVES = [];
 const MAX_SOLVES = 5000;
 
@@ -19,10 +21,22 @@ const cleanSolve = ({ scramble, date, ...solve }) => ({
   ...(Number.isFinite(date) && { date }),
 });
 
+const cleanStarts = (starts) =>
+  Object.fromEntries(
+    TIMER_SIZES.filter((size) => Array.isArray(starts?.[size]))
+      .map((size) => [
+        size,
+        [...new Set(starts[size].filter(Number.isFinite))].sort(
+          (a, b) => a - b
+        ),
+      ])
+      .filter(([, ofSize]) => ofSize.length > 0)
+  );
+
 const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-timer",
   EMPTY,
-  ({ cubeSize, solves }) => {
+  ({ cubeSize, solves, starts }) => {
     // It was a list when the timer was only for the 3x3.
     const lists = Array.isArray(solves) ? { 3: solves } : solves;
     return {
@@ -33,6 +47,7 @@ const { get, save, subscribe, clean } = createSavedState(
           lists[size].filter(isSolve).map(cleanSolve),
         ])
       ),
+      starts: cleanStarts(starts),
     };
   }
 );
@@ -45,6 +60,36 @@ export const getTimerSize = () => get().cubeSize;
 export const chooseTimerSize = (cubeSize) => save({ ...get(), cubeSize });
 
 export const getTimerSolves = () => get().solves[getTimerSize()] ?? NO_SOLVES;
+
+const getStarts = () => get().starts[getTimerSize()] ?? [];
+
+// Whether there are older ones than those of this series.
+export const hasSeries = () => getStarts().length > 0;
+
+// The same list until something changes, as React needs.
+let series = { solves: null, start: null, list: NO_SOLVES };
+
+export const getSeriesSolves = () => {
+  const solves = getTimerSolves();
+  const start = getStarts().at(-1);
+  if (start === undefined) return solves;
+  if (series.solves !== solves || series.start !== start) {
+    const list = solves.filter(({ date }) => date >= start);
+    series = { solves, start, list };
+  }
+  return series.list;
+};
+
+const saveStarts = (starts) =>
+  save({ ...get(), starts: { ...get().starts, [getTimerSize()]: starts } });
+
+// Gives a function that goes back to the series before.
+export const startSeries = () => {
+  const last = getTimerSolves().at(-1)?.date ?? 0;
+  const start = Math.max(Date.now(), last + 1);
+  saveStarts([...getStarts(), start]);
+  return () => saveStarts(getStarts().filter((one) => one !== start));
+};
 
 // Of any cube.
 export const hasSolves = () =>
@@ -107,7 +152,7 @@ export const deleteSolve = (solve) => {
 // From a file. The same solve is not counted twice.
 export const addSavedSolves = (value) => {
   const saved = clean(value);
-  const { solves, ...current } = get();
+  const { solves, starts, ...current } = get();
   const join = (size) => {
     const own = solves[size] ?? [];
     const known = new Set(own.map(getSolveKey));
@@ -126,7 +171,15 @@ export const addSavedSolves = (value) => {
   save({
     ...current,
     solves: Object.fromEntries(sizes.map((size) => [size, join(size)])),
+    starts: cleanStarts(
+      Object.fromEntries(
+        TIMER_SIZES.map((size) => [
+          size,
+          [...(starts[size] ?? []), ...(saved.starts[size] ?? [])],
+        ])
+      )
+    ),
   });
 };
 
-export const clearSolves = () => save({ ...get(), solves: {} });
+export const clearSolves = () => save({ ...get(), solves: {}, starts: {} });

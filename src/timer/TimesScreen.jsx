@@ -1,17 +1,31 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { Button, Snackbar, Typography } from "@mui/material";
+import {
+  Button,
+  Snackbar,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
 import { StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { timer } from "../lessons/words";
 import ResultsTable from "./ResultsTable";
 import SolveSheet from "./SolveSheet";
-import { StyledDays, StyledTile, StyledTimes } from "./Times.styles";
+import {
+  StyledDays,
+  StyledSummary,
+  StyledTile,
+  StyledTimes,
+} from "./Times.styles";
 import { formatDay, groupByDay } from "./timerDays";
 import {
   deleteSolve,
+  getSeriesSolves,
   getSolveKey,
   getTimerSize,
   getTimerSolves,
+  hasSeries,
+  startSeries,
   subscribeToTimer,
 } from "./timerSolves";
 import { formatResult, formatSolve, getBest, getSolveTime } from "./timerStats";
@@ -65,22 +79,33 @@ const Day = ({ day, solves, shown, best, onOpen }) => (
 const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
   const words = timer.times;
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
-  const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const all = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const series = useSyncExternalStore(subscribeToTimer, getSeriesSolves);
+  const hasOlder = useSyncExternalStore(subscribeToTimer, hasSeries);
+  const [isAll, setIsAll] = useState(
+    () =>
+      openKey !== null && !series.some((one) => getSolveKey(one) === openKey)
+  );
+  const solves = isAll ? all : series;
   const [chosenKey, setChosenKey] = useState(openKey);
   const [count, setCount] = useState(PORTION);
-  // A function, as long as the last change can be taken back.
+  // { text, takeBack }, as long as the last change can be taken back.
   const [undo, setUndo] = useState(null);
 
   const days = useMemo(() => groupByDay(solves), [solves]);
   const chosen =
     chosenKey === null
       ? undefined
-      : solves.find((solve) => getSolveKey(solve) === chosenKey);
+      : all.find((solve) => getSolveKey(solve) === chosenKey);
 
   const remove = () => {
-    const takeBack = deleteSolve(chosen);
+    setUndo({ text: words.deleted, takeBack: deleteSolve(chosen) });
     setChosenKey(null);
-    setUndo(() => takeBack);
+  };
+
+  const startNewSeries = () => {
+    setUndo({ text: words.series.started, takeBack: startSeries() });
+    setIsAll(false);
   };
 
   return (
@@ -88,9 +113,46 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
       <TopBar title={words.titleOf(cubeSize)} onBack={onBack} />
       <StyledTimes>
         <div>
-          <ResultsTable solves={solves} />
+          <StyledSummary>
+            {hasOlder && (
+              <ToggleButtonGroup
+                exclusive
+                fullWidth
+                size="small"
+                color="primary"
+                value={isAll}
+                aria-label={words.series.choice}
+                onChange={(_event, value) => value !== null && setIsAll(value)}
+              >
+                {[false, true].map((value) => (
+                  <ToggleButton
+                    key={value}
+                    value={value}
+                    sx={{ minHeight: 44, textTransform: "none" }}
+                  >
+                    {value ? words.series.all : words.series.now}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            )}
+            <ResultsTable solves={solves} />
+            {series.length > 0 && !isAll && (
+              <div>
+                <Button sx={{ minHeight: 44 }} onClick={startNewSeries}>
+                  {words.series.start}
+                </Button>
+                <Typography variant="body2" color="text.secondary">
+                  {words.series.help}
+                </Typography>
+              </div>
+            )}
+          </StyledSummary>
           <StyledDays>
-            {solves.length === 0 && <Typography>{words.empty}</Typography>}
+            {solves.length === 0 && (
+              <Typography>
+                {all.length > 0 ? words.series.empty : words.empty}
+              </Typography>
+            )}
             {takeSolves(days, count).map((day) => (
               <Day
                 key={day.day}
@@ -115,9 +177,9 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
         cubeSize={cubeSize}
         isBest={
           Boolean(chosen) &&
-          solves.length > 1 &&
+          all.length > 1 &&
           getSolveTime(chosen) < Infinity &&
-          getSolveTime(chosen) === getBest(solves)
+          getSolveTime(chosen) === getBest(all)
         }
         onDelete={remove}
         onShow={() => onShowMix(cubeSize, chosen.scramble, chosenKey)}
@@ -127,11 +189,12 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
         open={Boolean(undo)}
         autoHideDuration={8000}
         onClose={(_event, reason) => reason !== "clickaway" && setUndo(null)}
-        message={words.deleted}
+        message={undo?.text}
         action={
           <Button
+            color="inherit"
             onClick={() => {
-              undo();
+              undo.takeBack();
               setUndo(null);
             }}
           >

@@ -15,7 +15,7 @@ export const StyledTimes = styled.div`
     display: grid;
     gap: 1.25rem;
     grid-template:
-      "results" auto
+      "summary" auto
       "list" auto
       / minmax(0, 1fr);
   }
@@ -33,14 +33,26 @@ export const StyledTimes = styled.div`
       column-gap: 3rem;
       align-items: start;
       grid-template:
-        "results list" auto
+        "summary list" auto
         / min(24rem, 36vw) minmax(0, 1fr);
     }
+  }
+`;
 
-    table {
-      position: sticky;
-      top: 1.25rem;
-    }
+export const StyledSummary = styled.div`
+  grid-area: summary;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  /* In line with the words around it. */
+  div > .MuiButton-root {
+    margin-inline-start: -0.5rem;
+  }
+
+  ${BESIDE} {
+    position: sticky;
+    top: 1.25rem;
   }
 `;
 

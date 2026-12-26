@@ -7,6 +7,7 @@ import { getAdvice } from "./advice";
 import { TIMER_SIZES } from "./timerScramble";
 import {
   chooseTimerSize,
+  getSeriesSolves,
   getTimerSize,
   getTimerSolves,
   subscribeToTimer,
@@ -45,6 +46,7 @@ const Advice = ({ cubeSize, solves, onTrain, onOpenStep }) => {
 const TimerCard = ({ onStart, onOpenTimes, onTrain, onOpenStep }) => {
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
+  const series = useSyncExternalStore(subscribeToTimer, getSeriesSolves);
 
   return (
     <Card>
@@ -71,7 +73,7 @@ const TimerCard = ({ onStart, onOpenTimes, onTrain, onOpenStep }) => {
             }}
           >
             <Typography>
-              {timer.summary(solves.length, formatResult(getBest(solves)))}
+              {timer.summary(series.length, formatResult(getBest(series)))}
             </Typography>
             <Button sx={{ minHeight: 44 }} onClick={onOpenTimes}>
               {timer.times.title}
