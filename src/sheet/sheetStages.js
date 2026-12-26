@@ -1,0 +1,101 @@
+// What the cheat sheet of the beginner method shows. The cubes are those of the lessons,
+// so that the sheet cannot say something else. The words are under the same ids.
+import {
+  CORNER_CYCLE,
+  CORNER_TWIST,
+  MIDDLE_LEFT,
+  MIDDLE_RIGHT,
+  REPEATED,
+  YELLOW_CROSS,
+  YELLOW_EDGE,
+} from "../lessons/algorithms.js";
+import { hasFigure } from "../lessons/caseFigure.js";
+import { STEPS, makeCase } from "../lessons/lessons.js";
+import { getStage } from "../lessons/stages.js";
+import { invertAlgorithm } from "../logic/moves3x3.js";
+
+const fromStep = (key) => {
+  const step = STEPS.find((one) => one.key === key);
+  return { setup: makeCase(step).setup.trim(), shown: step.shown };
+};
+
+const twist = (count) => Array(count).fill(CORNER_TWIST).join(" ");
+
+const makeTwisted = (first, second) => ({
+  setup: invertAlgorithm(`${twist(first)} U ${twist(second)} U'`),
+  shown: getStage("twistCorners").shown,
+});
+
+// moves: of the whole stage, or of a case. name: of the moves. times: how often they are made. The figure is
+// a cube, or for some of the last layer its top from above.
+const SHEET = {
+  cross: {
+    cases: {
+      up: { ...fromStep("cross/daisy") },
+      down: {
+        setup: invertAlgorithm("F2"),
+        shown: getStage("cross").shown,
+        moves: "F2",
+      },
+    },
+  },
+  corners: {
+    moves: REPEATED,
+    name: "rightHand",
+    cases: {
+      right: { ...fromStep("corners/once"), times: 1 },
+      top: { ...fromStep("corners/threeTimes"), times: 3 },
+      front: { ...fromStep("corners/fiveTimes"), times: 5 },
+    },
+  },
+  middle: {
+    cases: {
+      right: { ...fromStep("middle/right"), moves: MIDDLE_RIGHT },
+      left: { ...fromStep("middle/left"), moves: MIDDLE_LEFT, isLeft: true },
+    },
+  },
+  yellowCross: {
+    moves: YELLOW_CROSS,
+    name: "sandwich",
+    cases: {
+      line: { ...fromStep("yellowCross/line"), times: 1 },
+      angle: { ...fromStep("yellowCross/angle"), times: 2 },
+      dot: { ...fromStep("yellowCross/dot"), times: 1 },
+    },
+  },
+  yellowEdges: {
+    moves: YELLOW_EDGE,
+    name: "sune",
+    cases: {
+      neighbours: { ...fromStep("yellowEdges/neighbours"), times: 1 },
+      opposite: { ...fromStep("yellowEdges/opposite"), times: 1 },
+    },
+  },
+  placeCorners: {
+    moves: CORNER_CYCLE,
+    name: "niklas",
+    cases: { cycle: { ...fromStep("placeCorners/cycle"), times: 1 } },
+  },
+  twistCorners: {
+    moves: CORNER_TWIST,
+    name: "lift",
+    hasCubes: true,
+    cases: {
+      right: { ...makeTwisted(2, 4), times: 2 },
+      front: { ...makeTwisted(4, 2), times: 4 },
+    },
+  },
+};
+
+export const SHEET_STAGES = Object.entries(SHEET).map(
+  ([id, { moves, name, hasCubes, cases }]) => ({
+    id,
+    moves,
+    name,
+    isFlat: hasFigure(id) && !hasCubes,
+    cases: Object.entries(cases).map(([caseId, one]) => ({
+      id: caseId,
+      ...one,
+    })),
+  })
+);

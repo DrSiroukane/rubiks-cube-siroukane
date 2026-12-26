@@ -4,6 +4,7 @@ import HomeScreen from "./home/HomeScreen";
 import { PUZZLES, getPuzzle, getSizeOfPuzzle } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
+import SheetScreen from "./sheet/SheetScreen";
 import OwnCubeScreen from "./own/OwnCubeScreen";
 import { chooseOwnSize, getOwnCube } from "./own/ownCube";
 import TimerScreen from "./timer/TimerScreen";
@@ -24,6 +25,7 @@ const SCREENS = [
   { id: "pairs", cubeSize: 3, hasPlayer: true, trainerSource: "corners" },
   { id: "edgePairs", cubeSize: 3, hasPlayer: true, trainerSource: "m2" },
   { id: "timer" },
+  { id: "sheet" },
   { id: "cube2", cubeSize: 2, hasPlayer: true },
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4, hasPlayer: true },
@@ -75,6 +77,7 @@ const Screens = () => {
   };
 
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
+  if (screen?.id === "sheet") return <SheetScreen onBack={closeScreen} />;
 
   if (screen?.id === "own") {
     return (

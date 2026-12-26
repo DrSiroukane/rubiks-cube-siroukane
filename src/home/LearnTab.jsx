@@ -1,5 +1,8 @@
 import { useState, useSyncExternalStore } from "react";
-import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import {
+  Description as SheetIcon,
+  ExpandMore as ExpandMoreIcon,
+} from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
@@ -10,7 +13,7 @@ import {
   LinearProgress,
   Typography,
 } from "@mui/material";
-import { app, lessons as lessonTexts, ui } from "../lessons/words";
+import { app, lessons as lessonTexts, sheet, ui } from "../lessons/words";
 import {
   BLIND_PUZZLES,
   LESSONS,
@@ -161,6 +164,9 @@ const areLevelsDone = (levels, doneSteps) =>
     isLessonDone(lesson, doneSteps)
   );
 
+// The puzzle that has a cheat sheet.
+const SHEET_PUZZLE = 3;
+
 // Shows only the lesson to go on with, until the user wants to see all of them.
 const PuzzleCard = ({
   puzzle,
@@ -168,6 +174,7 @@ const PuzzleCard = ({
   nextLesson,
   doneSteps,
   onOpenStep,
+  onOpenSheet,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const levelsBefore = LEVELS_BEFORE[puzzle];
@@ -233,6 +240,16 @@ const PuzzleCard = ({
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
       />
+      {puzzle === SHEET_PUZZLE && (
+        <Button
+          fullWidth
+          startIcon={<SheetIcon />}
+          sx={{ minHeight: 48 }}
+          onClick={onOpenSheet}
+        >
+          {sheet.open}
+        </Button>
+      )}
     </Card>
   );
 };
@@ -254,6 +271,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
       nextLesson={nextLesson}
       doneSteps={doneSteps}
       onOpenStep={onOpenStep}
+      onOpenSheet={() => onOpenScreen("sheet")}
     />
   );
 

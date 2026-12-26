@@ -9,6 +9,7 @@ import {
   blindUi,
   makeBlindQuestions,
 } from "./enBlind.js";
+export { sheet } from "./enSheet.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./enMini.js";

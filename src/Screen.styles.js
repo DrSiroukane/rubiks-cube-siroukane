@@ -93,20 +93,8 @@ export const StyledCorner = styled.div`
   }
 `;
 
-// In the corner on the other side of the cube. A swipe goes through it.
-export const StyledFigure = styled.div`
-  grid-area: cube;
-  align-self: start;
-  justify-self: start;
-  z-index: 1;
-  width: 9rem;
-  margin: 1rem;
-  pointer-events: none;
-
-  svg {
-    display: block;
-    width: 100%;
-  }
+// How the flat pictures of the top layer are drawn.
+export const FIGURE_LINES = `
   rect {
     stroke: #444c58;
     stroke-width: 0.03;
@@ -122,6 +110,23 @@ export const StyledFigure = styled.div`
     stroke: #ffffff;
     stroke-width: 0.22;
   }
+`;
+
+// In the corner on the other side of the cube. A swipe goes through it.
+export const StyledFigure = styled.div`
+  grid-area: cube;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+  width: 9rem;
+  margin: 1rem;
+  pointer-events: none;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+  ${FIGURE_LINES}
 
   ${NARROW} {
     width: 84px;

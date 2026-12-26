@@ -211,3 +211,12 @@ To add a language:
 4. Run `npm test`. `words.test.js` checks that no text is missing or still in English, and that every text has the same moves and numbers as the English one.
 
 When you change an English text, change it in the other languages too. The tests only notice when a text, a move or a number is missing, not when the meaning is different.
+
+## Cheat sheet
+
+**Cheat sheet for Level 1**, in the 3×3 card of the Learn tab, opens the whole beginner method on one page. Each stage has a picture of its cases, the main moves with the brackets and colours of the lessons, how often to make them, and two or three points to remember. The button at the top prints it, or saves it as a PDF: one page of A4 or letter paper, in all languages. A coach can hand it out.
+
+- `src/sheet/sheetStages.js` has the cases. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
+- `src/sheet/drawCube.js` draws a cube with flat shapes, so that it stays sharp on paper. The last layer uses the flat picture of the lessons (`src/FlatFigure.jsx`).
+- The words are in `src/lessons/enSheet.js` and the same files of the other languages.
+- `Sheet.styles.js` makes it smaller on paper. After longer words, check that it still fits on one page.

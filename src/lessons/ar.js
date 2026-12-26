@@ -8,6 +8,7 @@ import {
   blindUi,
   makeBlindQuestions,
 } from "./arBlind.js";
+export { sheet } from "./arSheet.js";
 import { hugeLessons, makeHugeExplanations } from "./arHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./arHugeYau.js";
 import { makeMiniExplanations, miniLessons } from "./arMini.js";

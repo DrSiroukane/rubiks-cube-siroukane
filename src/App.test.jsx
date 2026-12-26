@@ -111,6 +111,7 @@ vi.mock("@mui/icons-material", async () => ({
   Check: (await import("@mui/icons-material/Check")).default,
   ChevronRight: (await import("@mui/icons-material/ChevronRight")).default,
   Close: (await import("@mui/icons-material/Close")).default,
+  Description: (await import("@mui/icons-material/Description")).default,
   EmojiEvents: (await import("@mui/icons-material/EmojiEvents")).default,
   ExpandMore: (await import("@mui/icons-material/ExpandMore")).default,
   FitnessCenter: (await import("@mui/icons-material/FitnessCenter")).default,
@@ -122,6 +123,7 @@ vi.mock("@mui/icons-material", async () => ({
   LightbulbOutlined: (await import("@mui/icons-material/LightbulbOutlined"))
     .default,
   Lock: (await import("@mui/icons-material/Lock")).default,
+  Print: (await import("@mui/icons-material/Print")).default,
   PhotoCamera: (await import("@mui/icons-material/PhotoCamera")).default,
   LockOpen: (await import("@mui/icons-material/LockOpen")).default,
   Pause: (await import("@mui/icons-material/Pause")).default,
@@ -4123,6 +4125,41 @@ describe("solve timer", () => {
     fireEvent.blur(window);
     fireEvent.keyUp(document.body, { code: "Space" });
     expect(screen.getByText(/^Hold here/)).toBeInTheDocument();
+  });
+});
+
+describe("cheat sheet", () => {
+  it("opens from the Learn tab, can be printed, and goes back", async () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    openApp();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Cheat sheet for Level 1" })
+    );
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((e) => e.textContent)
+    ).toEqual([
+      "1. White cross",
+      "2. White corners",
+      "3. Middle layer",
+      "4. Yellow cross",
+      "5. Match the yellow edges",
+      "6. Place the yellow corners",
+      "7. Twist the yellow corners",
+    ]);
+    expect(
+      screen.getAllByRole("img", { name: "The cube before the moves" })
+    ).toHaveLength(9);
+    expect(
+      screen.getAllByRole("img", { name: "The top, seen from above" })
+    ).toHaveLength(6);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Print or save as PDF" })
+    );
+    expect(print).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+    fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
+    expect(await screen.findByLabelText("Main menu")).toBeInTheDocument();
   });
 });
 
