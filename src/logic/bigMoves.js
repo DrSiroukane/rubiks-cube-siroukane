@@ -7,7 +7,7 @@
 // - 2R: only the second layer from the right
 // - M, E and S: the middle layer, which is both inner layers of a 4x4
 // - x, y and z: the whole cube
-import * as math from "mathjs";
+import * as math from "./matrices.js";
 import { getCubeDimensions } from "./coordsLists.js";
 import { getSolvedCube, lookupMoveId, makeMoves } from "./index.js";
 import { range } from "./utils.js";

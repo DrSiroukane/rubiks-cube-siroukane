@@ -125,6 +125,9 @@ const MeTab = () => {
             <Typography variant="body2" color="text.secondary">
               {app.credits}
             </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ my: 1 }}>
+              {app.trademark}
+            </Typography>
             <Version />
             <StyledLicense>
               <summary>{app.license}</summary>

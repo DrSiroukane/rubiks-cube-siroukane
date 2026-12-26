@@ -1,4 +1,4 @@
-import * as math from "mathjs";
+import * as math from "./matrices.js";
 import * as CL from "./coordsLists";
 import * as R from "./rotations";
 import * as U from "./utils";

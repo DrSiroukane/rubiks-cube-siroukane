@@ -1,14 +1,11 @@
-import CubeScreen from "./CubeScreen";
 import { getCubeOptions } from "./cubeOptions";
 import HomeScreen from "./home/HomeScreen";
 import { PUZZLES, getPuzzle, getSizeOfPuzzle } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
-import SheetScreen from "./sheet/SheetScreen";
+import { CubeScreen, OwnCubeScreen, SheetScreen, TimerScreen } from "./screens";
 import { SHEET_PUZZLES } from "./sheet/sheets";
-import OwnCubeScreen from "./own/OwnCubeScreen";
 import { chooseOwnSize, getOwnCube } from "./own/ownCube";
-import TimerScreen from "./timer/TimerScreen";
 import UnsavedNotice from "./UnsavedNotice";
 import { useQueryParams } from "./useQueryParams";
 import { getWatchingSpeed } from "./watching";

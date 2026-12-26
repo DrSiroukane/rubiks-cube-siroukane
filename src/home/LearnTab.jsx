@@ -42,6 +42,7 @@ import {
   StyledCards,
   StyledContinue,
   StyledCurrentLesson,
+  StyledFirstChoices,
   StyledPartHeader,
   StyledPuzzleHeader,
 } from "./Home.styles";
@@ -51,6 +52,40 @@ import PuzzleIcon from "./PuzzleIcon";
 import { getPuzzleName } from "./puzzleName";
 import RealName from "./RealName";
 import ShowAllButton from "./ShowAllButton";
+
+const FIRST_FASTER_STEP = STEPS.find(({ lesson }) => lesson.level === 2);
+
+// For somebody who has never been here: what this is, and where to go.
+const FirstCard = ({ onOpenStep, onOpenOwnCube }) => (
+  <Card>
+    <StyledContinue>
+      <PuzzleIcon puzzle={3} />
+      <CardContent>
+        <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
+          {app.firstVisit.title}
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
+          {app.firstVisit.text}
+        </Typography>
+        <Button
+          fullWidth
+          size="large"
+          variant="contained"
+          sx={{ minHeight: 48 }}
+          onClick={() => onOpenStep(STEPS[0])}
+        >
+          {app.start}
+        </Button>
+        <StyledFirstChoices>
+          <Button onClick={onOpenOwnCube}>{app.firstVisit.mixed}</Button>
+          <Button onClick={() => onOpenStep(FIRST_FASTER_STEP)}>
+            {app.firstVisit.known}
+          </Button>
+        </StyledFirstChoices>
+      </CardContent>
+    </StyledContinue>
+  </Card>
+);
 
 const ContinueCard = ({ lastStep, onOpenStep }) => {
   const step = STEPS.find(({ key }) => key === lastStep);
@@ -288,6 +323,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   const lastLesson =
     STEPS.find(({ key }) => key === lastStep)?.lesson ?? STEPS[0].lesson;
   const nextLesson = findNextLesson(lastLesson, doneSteps);
+  const isFirstVisit = !lastStep && doneSteps.length === 0;
 
   const showCard = (puzzle) => (
     <PuzzleCard
@@ -304,7 +340,14 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   return (
     <>
       <StyledCards data-kind="start">
-        <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
+        {isFirstVisit ? (
+          <FirstCard
+            onOpenStep={onOpenStep}
+            onOpenOwnCube={() => onOpenScreen("own")}
+          />
+        ) : (
+          <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />
+        )}
         <StyledCardColumn>
           <UsedBefore />
           <ReviewCard onStart={() => onOpenScreen("review")} />

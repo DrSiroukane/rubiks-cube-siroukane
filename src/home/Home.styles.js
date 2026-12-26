@@ -147,6 +147,9 @@ export const StyledCards = styled.div`
     &[data-kind="start"] {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
+    &[data-kind="start"]:has(> :empty) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   ${DESKTOP} {
@@ -225,6 +228,18 @@ export const StyledContinue = styled.div`
       width: 9rem;
       height: 9rem;
     }
+  }
+`;
+
+// Below the main button of the first card.
+export const StyledFirstChoices = styled.div`
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+
+  > * {
+    flex: 1 1 auto;
+    min-height: 48px;
   }
 `;
 

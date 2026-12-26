@@ -257,6 +257,12 @@ export const ui = {
 
 export const app = {
   name: "Rubik’s Cube",
+  loading: {
+    title: "Chargement…",
+    failed:
+      "Cette partie de l’application n’a pas pu être chargée. Vérifie ta connexion à internet, puis réessaie.",
+    again: "Réessayer",
+  },
   mainMenu: "Menu principal",
   // Sur un appareil qui a tous les fichiers.
   offline: {
@@ -400,6 +406,13 @@ export const app = {
     me: "Moi",
   },
 
+  // The first card, for somebody who has never been here.
+  firstVisit: {
+    title: "Résous ton premier cube",
+    text: "À partir de zéro, une petite étape à la fois, sur un cube que tu peux tourner. Tu as un vrai cube ? Prends-le en main. Gratuit, sans publicité et sans compte.",
+    mixed: "Mon cube est mélangé",
+    known: "Je sais déjà le résoudre",
+  },
   startHere: "Commence ici",
   // An installed app has no button of the browser for this.
   refresh: "Recharger l'application",
@@ -485,6 +498,8 @@ export const app = {
 
   yourProgress: "Ta progression",
   about: "À propos",
+  trademark:
+    "Rubik’s Cube est une marque de son propriétaire. Cette application est indépendante : il ne l’a ni créée ni approuvée.",
   credits: "Basé sur rubiks-cube, de Jonathan Taylor.",
   license: "Licence",
 };

@@ -10,7 +10,15 @@ import {
   within,
 } from "@testing-library/react";
 import { Vector3 } from "three";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import App from "./App";
 import { installFakeDrive } from "./drive/fakeDrive";
 import { solveLikeBeginner } from "./lessons/beginnerSolver";
@@ -30,6 +38,7 @@ import {
 } from "./lessons/lessons";
 import { getProgress, markStepDone } from "./lessons/progress";
 import { loadWords } from "./lessons/words";
+import { preloadScreens } from "./screens";
 
 // jsdom has no WebGL, so only the parts of three.js that need it are faked.
 const fake = vi.hoisted(() => ({
@@ -144,6 +153,9 @@ vi.mock("@mui/icons-material", async () => ({
   Translate: (await import("@mui/icons-material/Translate")).default,
   ViewInAr: (await import("@mui/icons-material/ViewInAr")).default,
 }));
+
+// Like after the first moment on the home screen.
+beforeAll(preloadScreens, 60_000);
 
 const NUM_PIECES = { 2: 8, 3: 26, 4: 56, 5: 98 };
 
@@ -960,6 +972,25 @@ describe("lessons", () => {
     ).toBe(3);
     fireEvent.click(screen.getByLabelText("Back to the menu"));
     expect(await screen.findByText(title)).toBeInTheDocument();
+  });
+
+  it("tells a stranger what it is, and where to go", async () => {
+    openApp();
+    const title = "Solve your first cube";
+    expect(screen.getByText(title)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("My cube is mixed up"));
+    expect(await screen.findByText("My own cube")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    expect(await screen.findByText(title)).toBeInTheDocument();
+
+    // Straight to the first lesson for who knows the beginner method.
+    fireEvent.click(screen.getByText("I can already solve one"));
+    await wait(100);
+    const { lastStep } = getProgress();
+    expect(STEPS.find(({ key }) => key === lastStep).lesson.level).toBe(2);
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    expect(await screen.findByText("Continue")).toBeInTheDocument();
+    expect(screen.queryByText(title)).not.toBeInTheDocument();
   });
 
   it("goes through every step and back", async () => {

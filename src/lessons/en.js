@@ -258,6 +258,12 @@ export const ui = {
 // Everything around the lessons.
 export const app = {
   name: "Rubik’s Cube",
+  loading: {
+    title: "Loading…",
+    failed:
+      "This part of the app could not be loaded. Check your internet connection, and try again.",
+    again: "Try again",
+  },
   mainMenu: "Main menu",
   // On a device that has all the files.
   offline: {
@@ -391,6 +397,13 @@ export const app = {
   backToMenu: "Back to the menu",
   tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
 
+  // The first card, for somebody who has never been here.
+  firstVisit: {
+    title: "Solve your first cube",
+    text: "From zero, one small step at a time, on a cube that you can turn. Have a real cube? Take it in your hand. Free, without ads and without an account.",
+    mixed: "My cube is mixed up",
+    known: "I can already solve one",
+  },
   startHere: "Start here",
   // An installed app has no button of the browser for this.
   refresh: "Load the app again",
@@ -467,6 +480,8 @@ export const app = {
 
   yourProgress: "Your progress",
   about: "About",
+  trademark:
+    "Rubik’s Cube is a trademark of its owner. This app is independent: they did not make it or approve it.",
   credits: "Based on rubiks-cube by Jonathan Taylor.",
   license: "Licence",
 };

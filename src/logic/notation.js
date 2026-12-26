@@ -1,4 +1,4 @@
-import * as math from "mathjs";
+import * as math from "./matrices.js";
 import * as CL from "./coordsLists.js";
 import { lookupMoveId } from "./index.js";
 

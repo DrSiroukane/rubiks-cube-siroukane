@@ -1,0 +1,17 @@
+// The screens that come after the home screen. See laterScreen.jsx.
+import { makeLaterScreen } from "./laterScreen";
+
+export const CubeScreen = makeLaterScreen(() => import("./CubeScreen"));
+export const TimerScreen = makeLaterScreen(() => import("./timer/TimerScreen"));
+export const SheetScreen = makeLaterScreen(() => import("./sheet/SheetScreen"));
+export const OwnCubeScreen = makeLaterScreen(
+  () => import("./own/OwnCubeScreen")
+);
+
+// The cube first, as the lessons need it.
+export const preloadScreens = async () => {
+  await CubeScreen.preload();
+  await Promise.all(
+    [TimerScreen, SheetScreen, OwnCubeScreen].map(({ preload }) => preload())
+  );
+};

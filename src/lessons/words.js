@@ -34,8 +34,12 @@ const { get, save, subscribe } = createSavedState(
   ({ language }) => ({ language: isKnown(language) ? language : null })
 );
 
+// There is also a page for each language, such as /fr/.
+const getLanguageOfPage = () => window.location.pathname.split("/").at(-2);
+
 export const getLanguage = () =>
-  get().language ?? findLanguage(navigator.languages ?? []);
+  get().language ??
+  findLanguage([getLanguageOfPage() ?? "", ...(navigator.languages ?? [])]);
 
 export const chooseLanguage = (language) => save({ language });
 

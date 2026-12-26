@@ -7,6 +7,7 @@ import {
   loadWords,
   subscribeToLanguage,
 } from "./lessons/words";
+import { PAGE_WORDS } from "./lessons/pageWords";
 
 const addDirection = (theme) => ({ ...theme, direction: "rtl" });
 
@@ -16,6 +17,7 @@ const load = async (language) => {
     isRightToLeft ? import("./rightToLeft") : null,
     loadWords(language),
   ]);
+  document.title = PAGE_WORDS[language].title;
   document.documentElement.lang = language;
   document.documentElement.dir = isRightToLeft ? "rtl" : "ltr";
   return { language, cache: styles?.rightToLeftStyles };

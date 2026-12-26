@@ -254,6 +254,12 @@ export const ui = {
 
 export const app = {
   name: "مكعب روبيك",
+  loading: {
+    title: "جارٍ التحميل…",
+    failed:
+      "لم يمكن تحميل هذا الجزء من التطبيق. تحقّق من اتصالك بالإنترنت، ثم حاول مرة أخرى.",
+    again: "حاول مرة أخرى",
+  },
   mainMenu: "القائمة الرئيسية",
   // على جهاز فيه كل الملفات.
   offline: {
@@ -384,6 +390,13 @@ export const app = {
   backToMenu: "العودة إلى القائمة",
   tabs: { learn: "تعلّم", practise: "تدرّب", solve: "حُلّ", me: "أنا" },
 
+  // The first card, for somebody who has never been here.
+  firstVisit: {
+    title: "حُلّ مكعبك الأول",
+    text: "من الصفر، خطوة صغيرة في كل مرة، على مكعب يمكنك تدويره. هل لديك مكعب حقيقي؟ أمسكه بيدك. مجاني، بلا إعلانات وبلا حساب.",
+    mixed: "مكعبي مخلوط",
+    known: "أعرف كيف أحلّه",
+  },
   startHere: "ابدأ من هنا",
   // An installed app has no button of the browser for this.
   refresh: "أعد تحميل التطبيق",
@@ -457,6 +470,8 @@ export const app = {
 
   yourProgress: "تقدّمك",
   about: "حول التطبيق",
+  trademark:
+    "Rubik’s Cube علامة تجارية لمالكها. هذا التطبيق مستقل: لم يصنعه المالك ولم يوافق عليه.",
   credits: "مبني على rubiks-cube من Jonathan Taylor.",
   license: "الرخصة",
 };

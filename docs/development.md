@@ -58,6 +58,19 @@ A phone that is held sideways is wide but low. It has `LOW` in `src/Screen.style
 
 On the main tabs, `StyledCards` puts cards beside each other. On a phone it is `display: contents`, as if it was not there. Use a hook such as `useIsDesktop` only for what must not be in the page at all otherwise.
 
+## A quick first visit
+
+Somebody who only wants to have a look does not wait for the whole app:
+
+- The first file has the home screen only. `src/screens.js` lists the other screens, such as the cube with three.js. They come right after the home screen is there, so opening one is usually instant. `src/laterScreen.jsx` shows a sign while one is on its way, and a button to try again without internet.
+- The computer solvers run beside the app, in a worker (`src/logic/askWorker.js`). The one of the 3x3 needs some seconds on a phone to get ready, and a lesson could not move in that time.
+- The app needs four small things for its matrices, which are in `src/logic/matrices.js`. mathjs is only used to test them.
+- The words of the language are asked for before the app itself is there, by the script that `scripts/pagesPlugin.js` puts in the page.
+
+## Search engines and shared links
+
+`scripts/pagesPlugin.js` makes a page for each language: `/` speaks the language of the browser, `/fr/` French and `/ar/` Arabic. They are all the same app, and what the user chose always wins. Each page has its own title and description, from `src/lessons/pageWords.js`, and its own picture for links that somebody shares, `public/share-en.png` and so on. To add a language, add it there as well, with a picture of 1200x630.
+
 ## Without internet
 
 Until the code of the app is there, `index.html` shows a small cube that glows, as the first visit can take some seconds on a slow connection.

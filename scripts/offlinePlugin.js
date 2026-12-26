@@ -17,7 +17,11 @@ const NOT_NEEDED = [
   /roboto-(cyrillic|greek|vietnamese)/,
   /\.blend$/,
   /^robots\.txt$/,
-  /^index\.html$/,
+  // The first page is in sw.js itself, and works for every language.
+  /(^|\/)index\.html$/,
+  /^sitemap\.xml$/,
+  // Pictures for links that somebody shares.
+  /^share-/,
   /^sw\.js$/,
 ];
 

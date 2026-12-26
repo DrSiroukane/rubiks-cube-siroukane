@@ -10,6 +10,7 @@ import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import { listenForInstall } from "./home/install";
 import { keepForOffline } from "./offline/offline";
+import { preloadScreens } from "./screens";
 
 listenForInstall();
 
@@ -25,6 +26,8 @@ root.render(
 );
 
 // Later, so that the first visit is not slower.
-if (import.meta.env.PROD) {
-  window.addEventListener("load", keepForOffline, { once: true });
-}
+const loadTheRest = async () => {
+  await preloadScreens();
+  if (import.meta.env.PROD) await keepForOffline();
+};
+window.addEventListener("load", loadTheRest, { once: true });
