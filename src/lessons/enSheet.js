@@ -66,6 +66,24 @@ export const sheet = {
         "Remember the corners first, and the corner centres last. Solve them the other way round, in the order of these pages.",
       count:
         "Count the letters of each kind. After an odd number comes the repair of that kind.",
+      solvePairs:
+        "Remember the corners first, and then the edges. Solve them the other way round: the edges in pairs, the repair if their number is odd, and then the corners in pairs.",
+    },
+    pairs: {
+      title: "Two letters with one algorithm",
+      points: [
+        "Between the square brackets are two parts. Make the first one and then the second one. Then undo the first one, and undo the second one.",
+        "Moves before the brackets prepare it. Make them first, and undo them at the very end.",
+        "Each algorithm is in the lists once, under the letter that comes first in the alphabet. Is your word the other way round? Exchange the two parts in the brackets.",
+        "Do not learn moves, look for the idea. One part is a single move: the turn. It takes one of the three pieces to the place of another. The other part is the fetch, which brings the third one there.",
+        "One letter left at the end, two letters of the same piece, or a word that you do not know yet? Solve it letter by letter, with the tables of the M2 sheet.",
+        "Exactly three corners or three edges are wrong at the end? A pair went the wrong way round. Almost everything is mixed? A part was not undone.",
+        "Learn at most five new pairs a day, and mix a cube every day.",
+      ],
+      written: "How to read them",
+      start: (start) => `The start is {${start}}.`,
+      table:
+        "Make both parts, and then undo both, in the same order. For the letters the other way round, exchange the parts.",
     },
     table:
       "The tables show how to go there. Then make the swap, and go back: the same turns in the opposite order, each of them the other way. After `F R'`, that is `R F'`.",

@@ -507,8 +507,22 @@ export const StyledLetterTable = styled.section`
     padding: 0.4rem 0;
     list-style: none;
   }
-  && > ul[data-is-wide] {
+  && > ul[data-is-wide],
+  && > ul[data-has-examples] {
     grid-template-columns: minmax(0, 1fr);
+  }
+  && > ul[data-has-points] {
+    display: block;
+    padding-inline-start: 1.2rem;
+    list-style: disc;
+
+    > li {
+      display: list-item;
+    }
+  }
+  [data-has-examples] > li {
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
   }
   li {
     display: flex;
@@ -545,6 +559,96 @@ export const StyledLetterTable = styled.section`
     && > ul[data-is-wide] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    && > ul[data-has-examples] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+`;
+
+// All pairs of letters, in columns like in a phone book.
+export const StyledPairs = styled.ul`
+  &&& {
+    display: block;
+    columns: 14rem;
+    column-gap: 1rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+    font-size: 0.95rem;
+  }
+  &&& li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.2rem 0;
+  }
+  b {
+    flex: none;
+    width: 1.9rem;
+  }
+  code {
+    padding: 0;
+    background: none;
+  }
+  [data-is-first="true"]:not(:first-of-type) {
+    border-top: 1px solid var(--line);
+  }
+
+  @media print {
+    &&& {
+      columns: 4;
+      column-gap: 4mm;
+      font-size: 7.5pt;
+      line-height: 1.2;
+    }
+    &&& li {
+      gap: 1mm;
+      padding: 0.2mm 0;
+    }
+    b {
+      width: 5mm;
+    }
+    /* The box to tick. */
+    li::after {
+      content: "";
+      flex: none;
+      width: 2.2mm;
+      height: 2.2mm;
+      margin-inline-start: auto;
+      border: 0.25mm solid var(--line);
+      border-radius: 0.4mm;
+    }
+  }
+`;
+
+// What each part of the first example does.
+export const StyledPairPictures = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+
+  figure {
+    margin: 0;
+    text-align: center;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 6.5rem;
+    margin: 0 auto 0.25rem;
+  }
+  figcaption {
+    font-size: 0.9em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media print {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 `;
 

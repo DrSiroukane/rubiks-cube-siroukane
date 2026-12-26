@@ -261,6 +261,7 @@ const getName = ({ level, name }) => name ?? getLevelName(level);
 const Page = ({ shown, page, index }) => {
   const { isList, isDense, letterKind, pages } = shown;
   const isListPage = Boolean(page.groups);
+  const hasBoxes = isListPage || page.sections?.some(({ pairs }) => pairs);
   const Title = index === 0 ? "h1" : "p";
   return (
     <StyledPage
@@ -270,7 +271,7 @@ const Page = ({ shown, page, index }) => {
       <StyledPageHeader>
         <Title>{getTitle(shown)}</Title>
         <RealName>{getName(shown)}</RealName>
-        {isListPage && <span data-on-paper>{sheet.tick}</span>}
+        {hasBoxes && <span data-on-paper>{sheet.tick}</span>}
         {page.stages && <span>{sheet.pages[page.id]}</span>}
         <span dir="ltr">
           {index + 1} / {pages.length}

@@ -65,6 +65,24 @@ export const sheet = {
         "Retiens d'abord les coins, et les centres de coin en dernier. Résous-les dans l'autre sens, dans l'ordre de ces pages.",
       count:
         "Compte les lettres de chaque sorte. Après un nombre impair vient la réparation de cette sorte.",
+      solvePairs:
+        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes par paires, la réparation si leur nombre est impair, puis les coins par paires.",
+    },
+    pairs: {
+      title: "Deux lettres avec un seul algorithme",
+      points: [
+        "Entre les crochets, il y a deux parties. Fais la première, puis la deuxième. Ensuite défais la première, et défais la deuxième.",
+        "Les mouvements avant les crochets préparent. Fais-les d'abord, et défais-les tout à la fin.",
+        "Chaque algorithme est une seule fois dans les listes, sous la lettre qui vient en premier dans l'alphabet. Ton mot est dans l'autre sens ? Échange les deux parties entre les crochets.",
+        "N'apprends pas des mouvements, cherche l'idée. Une partie est un seul mouvement : le tour. Il amène une des trois pièces à la place d'une autre. L'autre partie est la pêche, qui y amène la troisième.",
+        "Il reste une lettre à la fin, les deux lettres sont de la même pièce, ou tu ne connais pas encore le mot ? Résous lettre par lettre, avec les tableaux de la feuille M2.",
+        "Exactement trois coins ou trois arêtes sont faux à la fin ? Une paire est partie dans le mauvais sens. Presque tout est mélangé ? Une partie n'a pas été défaite.",
+        "Apprends au plus cinq nouvelles paires par jour, et mélange un cube chaque jour.",
+      ],
+      written: "Comment les lire",
+      start: (start) => `Le départ est {${start}}.`,
+      table:
+        "Fais les deux parties, puis défais-les toutes les deux, dans le même ordre. Pour les lettres dans l'autre sens, échange les parties.",
     },
     table:
       "Les tableaux montrent comment y aller. Puis fais l'échange, et reviens : les mêmes mouvements dans l'ordre inverse, chacun dans l'autre sens. Après `F R'`, c'est `R F'`.",

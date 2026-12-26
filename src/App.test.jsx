@@ -4281,6 +4281,7 @@ describe("cheat sheets for solving blindfolded", () => {
     expect([...picker.options].map(({ text }) => text)).toEqual([
       "3x3 blindfolded (Old Pochmann)",
       "3x3 blindfolded (M2)",
+      "3x3 blindfolded (3-style)",
     ]);
     fireEvent.change(picker, { target: { value: "blindM2" } });
     expect(
@@ -4294,6 +4295,17 @@ describe("cheat sheets for solving blindfolded", () => {
     expect(screen.getByText("D' B D")).toBeInTheDocument();
     expect(screen.getByText(/trade their moves/)).toBeInTheDocument();
     expect(document.title).toBe("3x3 blindfolded");
+
+    // The pairs of letters, each algorithm once.
+    fireEvent.change(picker, { target: { value: "blindPairs" } });
+    expect(getNames()).toEqual([
+      "Two letters with one algorithm",
+      "How to read them",
+      "Corners",
+      "Edges",
+    ]);
+    expect(screen.getAllByText("CG")).toHaveLength(2);
+    expect(screen.queryByText("GC")).toBeNull();
   });
 });
 
