@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/hugeShortest-CgOHpTDJ.js","assets/index-zRN9uOb9.js","assets/index-BZHbh_uw.css","assets/bigShortest-DZ44TVcx.js"])))=>i.map(i=>d[i]);
-import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,hr as l,k as u,mt as d,qn as f}from"./index-zRN9uOb9.js";var p=r(()=>new Worker(new URL(`/rubiks-cube-siroukane/assets/hugeWorker-D6gubtov.js`,``+import.meta.url),{type:`module`})),m=!1,h=()=>{!m&&f()&&(m=!0,p(null).catch(e=>{m=!1,console.warn(`Cannot get ready to solve a 5x5:`,e)}))},g=async e=>{if(f())try{return await p(e)}catch(e){console.warn(`Solving without a worker:`,e)}let{solveHugeShortest:t}=await a(async()=>{let{solveHugeShortest:e}=await import(`./hugeShortest-CgOHpTDJ.js`);return{solveHugeShortest:e}},__vite__mapDeps([0,1,2,3]));return t(e)},_=e.div`
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/hugeShortest-BT4wO7ha.js","assets/index-i4L_7KHZ.js","assets/index-BZHbh_uw.css","assets/bigShortest-B9gVE95p.js"])))=>i.map(i=>d[i]);
+import{Fr as e,Hn as t,Ir as n,Mr as r,On as i,Tr as a,ca as o,gt as s,ir as c,k as l,la as u,mt as d,rr as f}from"./index-i4L_7KHZ.js";var p=c(()=>new Worker(new URL(`/rubiks-cube-siroukane/assets/hugeWorker-D6gubtov.js`,``+import.meta.url),{type:`module`})),m=!1,h=()=>{!m&&f()&&(m=!0,p(null).catch(e=>{m=!1,console.warn(`Cannot get ready to solve a 5x5:`,e)}))},g=async e=>{if(f())try{return await p(e)}catch(e){console.warn(`Solving without a worker:`,e)}let{solveHugeShortest:t}=await r(async()=>{let{solveHugeShortest:e}=await import(`./hugeShortest-BT4wO7ha.js`);return{solveHugeShortest:e}},__vite__mapDeps([0,1,2,3]));return t(e)},_=u.div`
   grid-area: cube;
   box-sizing: border-box;
   width: 100%;
@@ -30,7 +30,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
   }
 
   /* The whole cube on one side, and what to do now on the other. */
-  ${o} {
+  ${e} {
     max-width: 72rem;
     padding: 1.5rem 2rem;
     gap: 1.25rem 4rem;
@@ -44,7 +44,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
       / minmax(0, 2fr) auto minmax(0, 3fr);
   }
 
-  ${u} {
+  ${l} {
     max-width: 56rem;
     gap: 0.25rem 1.5rem;
     grid-template:
@@ -55,20 +55,20 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
       "buttons buttons buttons" auto
       / minmax(0, 1fr) auto minmax(0, 1fr);
   }
-`,v=e.div`
+`,v=u.div`
   grid-area: size;
 
   .MuiToggleButtonGroup-root {
     margin: 0;
   }
-`,y=e.div`
+`,y=u.div`
   grid-area: camera;
   margin-inline-start: 0.75rem;
 
   button {
     min-height: 2.75rem;
   }
-`,b=e.div`
+`,b=u.div`
   grid-area: net;
   height: clamp(4rem, 14vh, 9rem);
 
@@ -76,7 +76,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     height: 11vh;
   }
 
-  ${o} {
+  ${e} {
     height: clamp(8rem, 28vh, 17rem);
   }
 
@@ -104,14 +104,22 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     stroke: #ff3df2;
     stroke-width: 0.35;
   }
-`,x=e.div`
+`,x=u.div`
   grid-area: words;
   text-align: center;
-  /* So that nothing below it jumps from side to side. */
-  min-height: 4.75rem;
+  display: flow-root;
 
+  /* So that nothing below it jumps from side to side. Not a min-height, as a row with
+     that gets too low for a long text when the screen is full. */
+  &::before {
+    content: "";
+    float: inline-start;
+    height: 4.75rem;
+  }
   @media (max-height: 700px) {
-    min-height: auto;
+    &::before {
+      height: 0;
+    }
   }
 
   &[data-wrong="true"] {
@@ -120,8 +128,10 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     text-align: start;
   }
 
-  ${u} {
-    min-height: 0;
+  ${l} {
+    &::before {
+      height: 0;
+    }
   }
 `,S=`
   padding: 0;
@@ -134,7 +144,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
-`,C=e.div`
+`,C=u.div`
   grid-area: side;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -152,7 +162,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
   > div {
     grid-area: 1 / 2;
   }
-`,w=e.div`
+`,w=u.div`
   justify-self: center;
   display: grid;
   gap: 0.25rem;
@@ -168,7 +178,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
   &[data-size="2"] button {
     width: clamp(3.75rem, 10vh, 6rem);
   }
-  ${o} {
+  ${e} {
     button {
       width: clamp(3rem, 10.5vh, 6rem);
     }
@@ -193,7 +203,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     box-shadow: 0 0 0 4px #ff3df2;
   }
 
-  ${u} {
+  ${l} {
     align-self: center;
 
     button,
@@ -207,12 +217,25 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
       width: clamp(1.5rem, 7vh, 2.5rem);
     }
   }
-`,T=e.div`
+`,T=u.div`
   grid-area: colours;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
+
+  &[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    svg {
+      height: 1.75rem;
+    }
+    ${l} {
+      svg {
+        height: 1rem;
+      }
+    }
+  }
 
   button {
     ${S}
@@ -220,7 +243,7 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  ${u} {
+  ${l} {
     button {
       min-height: 2.25rem;
     }
@@ -228,11 +251,11 @@ import{$i as e,Dn as t,Er as n,Jn as r,Qi as i,Sr as a,Tr as o,Vn as s,gt as c,h
   button[data-over="true"] {
     outline: 3px solid var(--bad);
   }
-`,E=e.div`
+`,E=u.div`
   grid-area: buttons;
   position: sticky;
   bottom: -0.75rem;
   z-index: 1;
   padding: 0.25rem 0 0.75rem;
   background: var(--screen);
-`,D=i(),O=({stickers:e,cubeSize:t,side:n,spots:r,spot:i,wrongSpots:a=[],onChoose:o})=>D.jsx(w,{dir:`ltr`,role:`group`,"aria-label":l.sides[n],"data-size":t,style:{gridTemplateColumns:`repeat(${t}, auto)`},children:r.map((n,r)=>D.jsx(`button`,{type:`button`,"aria-label":l.sticker(r+1,l.colours[e[n]]??l.noColour),"aria-pressed":n===i,"data-empty":!e[n],"data-wrong":a.includes(n),disabled:s(n,t),style:c(e[n]),onClick:()=>o(n),children:D.jsx(d,{letter:e[n]})},n))}),k=({getNumLeft:e,onPaint:n})=>D.jsx(T,{role:`group`,"aria-label":l.chooseColour,children:t.map(t=>{let r=l.colours[t],i=e?.(t);return D.jsxs(`button`,{type:`button`,"aria-label":e?l.colourLeft(r,i):r,"data-over":i<0,style:c(t),onClick:()=>n(t),children:[D.jsx(d,{letter:t}),i]},t)})});export{b as a,C as c,g as d,x as i,v as l,O as n,E as o,y as r,_ as s,k as t,h as u};
+`,D=o(),O=({stickers:e,cubeSize:n,side:r,spots:i,spot:o,wrongSpots:c=[],onChoose:l})=>D.jsx(w,{dir:`ltr`,role:`group`,"aria-label":a.sides[r],"data-size":n,style:{gridTemplateColumns:`repeat(${n}, auto)`},children:i.map((r,i)=>D.jsx(`button`,{type:`button`,"aria-label":a.sticker(i+1,a.colours[e[r]]??a.noColour),"aria-pressed":r===o,"data-empty":!e[r],"data-wrong":c.includes(r),disabled:t(r,n),style:s(e[r]),onClick:()=>l(r),children:D.jsx(d,{letter:e[r]})},r))}),k=({colours:e=i,getNumLeft:t,onPaint:n})=>D.jsx(T,{role:`group`,"aria-label":a.chooseColour,"data-count":e.length,children:e.map(e=>{let r=a.colours[e],i=t?.(e);return D.jsxs(`button`,{type:`button`,"aria-label":t?a.colourLeft(r,i):r,"data-over":i<0,style:s(e),onClick:()=>n(e),children:[D.jsx(d,{letter:e}),i]},e)})});export{b as a,C as c,g as d,x as i,v as l,O as n,E as o,y as r,_ as s,k as t,h as u};
