@@ -24,7 +24,8 @@ const FIGURES = {
   lastPieces: { kind: ARROWS },
   wholeTop: { kind: YELLOW },
   topCorners: { kind: YELLOW },
-  miniPlaces: { kind: ARROWS, isMini: true },
+  // A corner is only right above the white corner that belongs below it.
+  miniPlaces: { kind: ARROWS, isMini: true, isTopFixed: true },
   miniTwist: { kind: YELLOW, isMini: true },
   miniTop: { kind: YELLOW, isMini: true },
 };
@@ -74,13 +75,13 @@ const findStickers = (view, kind, isShown, last) =>
     .filter(({ face, letter }) => face === "U" || letter);
 
 // The top may have to be turned as well. So this takes the turn after which the fewest
-// pieces are wrong, and of those the fewest corners.
-const findMoved = (view, names) => {
+// pieces are wrong, and of those the fewest corners. isTopFixed: it already has to be right.
+const findMoved = (view, names, isTopFixed) => {
   const pieces = names.map((name) => ({
     place: sortLetters(Object.values(view[name])),
     home: sortLetters([...name].map((letter) => view[letter][letter])),
   }));
-  const options = [0, 1, 2, 3].map((numTurns) =>
+  const options = (isTopFixed ? [0] : [0, 1, 2, 3]).map((numTurns) =>
     pieces
       .map(({ place, home }) => ({ place, home: turnPlace(home, -numTurns) }))
       .filter(({ place, home }) => place !== home)
@@ -92,8 +93,8 @@ const findMoved = (view, names) => {
   );
 };
 
-const findArrows = (view, names, last) => {
-  const moved = findMoved(view, names);
+const findArrows = (view, names, last, isTopFixed) => {
+  const moved = findMoved(view, names, isTopFixed);
   const homes = Object.fromEntries(moved.map((one) => [one.place, one.home]));
   return (
     moved
@@ -112,7 +113,7 @@ const findArrows = (view, names, last) => {
 // Gives null while the layers below are apart, such as in the middle of the moves.
 // isFinished: nothing is left to do in this stage.
 export const findFigure = (cube, stageId) => {
-  const { kind, isMini } = FIGURES[stageId];
+  const { kind, isMini, isTopFixed } = FIGURES[stageId];
   const seen = viewStickers(cube);
   if (seen.colours) return null;
   const view = isMini ? placeCentres(seen, "DFR") : seen;
@@ -128,7 +129,8 @@ export const findFigure = (cube, stageId) => {
       name.includes("U") &&
       [...name].every((letter) => isShown(name, letter))
   );
-  const arrows = kind === ARROWS ? findArrows(view, names, last) : [];
+  const arrows =
+    kind === ARROWS ? findArrows(view, names, last, isTopFixed) : [];
   return {
     size: last + 1,
     stickers,

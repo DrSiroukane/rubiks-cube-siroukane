@@ -136,7 +136,7 @@ export const StyledPage = styled(StyledLessonText)`
 
     > section:not([data-group]) {
       flex: 1;
-      grid-template-columns: 18mm minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: 18mm minmax(0, 1.4fr) minmax(0, 1fr);
       gap: 4mm;
       align-items: center;
       padding: 2mm 0;
@@ -268,6 +268,11 @@ export const StyledMainMoves = styled.div`
 
   code {
     font-size: 1.1em;
+    white-space: normal;
+
+    span {
+      white-space: nowrap;
+    }
   }
   small {
     display: inline-block;
@@ -284,6 +289,11 @@ export const StyledCases = styled.div`
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 0.5rem;
+
+  &[data-is-square="true"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   figure {
     margin: 0;
@@ -303,6 +313,10 @@ export const StyledCases = styled.div`
   /* Side by side on a phone, the long moves need two lines. */
   figcaption code {
     white-space: normal;
+
+    span {
+      white-space: nowrap;
+    }
   }
   [data-flat="true"] {
     ${FIGURE_LINES}

@@ -14,20 +14,21 @@ import { STEPS, makeCase } from "../lessons/lessons.js";
 import { getStage } from "../lessons/stages.js";
 import { invertAlgorithm } from "../logic/moves3x3.js";
 
-const fromStep = (key) => {
+// turn: how the whole cube is turned first, if the moves of the step begin with that.
+export const fromStep = (key, turn = "") => {
   const step = STEPS.find((one) => one.key === key);
-  return { setup: makeCase(step).setup.trim(), shown: step.shown };
+  return { setup: `${makeCase(step).setup} ${turn}`.trim(), shown: step.shown };
 };
 
 const twist = (count) => Array(count).fill(CORNER_TWIST).join(" ");
 
-const makeTwisted = (first, second) => ({
+export const makeTwisted = (stageId, first, second) => ({
   setup: invertAlgorithm(`${twist(first)} U ${twist(second)} U'`),
-  shown: getStage("twistCorners").shown,
+  shown: getStage(stageId).shown,
 });
 
 // White is below, so the cube is turned over to see it.
-const makeGoal = (id, isBelow) => ({
+export const makeGoal = (id, isBelow) => ({
   setup: isBelow ? "z2" : "",
   shown: getStage(id).shown,
   isBelow,
@@ -95,7 +96,7 @@ const SHEET = {
   },
   placeCorners: {
     // Some corners may still be twisted.
-    goal: makeTwisted(2, 4),
+    goal: makeTwisted("twistCorners", 2, 4),
     moves: CORNER_CYCLE,
     name: "niklas",
     cases: { cycle: { ...fromStep("placeCorners/cycle"), times: 1 } },
@@ -106,8 +107,8 @@ const SHEET = {
     name: "lift",
     hasCubes: true,
     cases: {
-      right: { ...makeTwisted(2, 4), times: 2 },
-      front: { ...makeTwisted(4, 2), times: 4 },
+      right: { ...makeTwisted("twistCorners", 2, 4), times: 2 },
+      front: { ...makeTwisted("twistCorners", 4, 2), times: 4 },
     },
   },
 };
@@ -118,19 +119,24 @@ const PAGES = {
   lastLayer: ["yellowCross", "yellowEdges", "placeCorners", "twistCorners"],
 };
 
-export const SHEET_STAGES = Object.entries(SHEET).map(
-  ([id, { goal, moves, name, hasCubes, cases }]) => ({
-    id,
-    goal,
-    moves,
-    name,
-    isFlat: hasFigure(id) && !hasCubes,
-    cases: Object.entries(cases).map(([caseId, one]) => ({
-      id: caseId,
-      ...one,
-    })),
-  })
-);
+// size: how many layers the cube has.
+export const makeStages = (stages, size) =>
+  Object.entries(stages).map(
+    ([id, { goal, moves, name, hasCubes, cases }]) => ({
+      id,
+      size,
+      goal,
+      moves,
+      name,
+      isFlat: hasFigure(id) && !hasCubes,
+      cases: Object.entries(cases).map(([caseId, one]) => ({
+        id: caseId,
+        ...one,
+      })),
+    })
+  );
+
+export const SHEET_STAGES = makeStages(SHEET, 3);
 
 export const SHEET_PAGES = Object.entries(PAGES).map(([id, stageIds]) => ({
   id,
@@ -139,9 +145,10 @@ export const SHEET_PAGES = Object.entries(PAGES).map(([id, stageIds]) => ({
 
 // The places of the pieces that are already correct, where the others have arrows. All
 // the arrows are between edges, or all between corners.
-export const findKept = ({ stickers, arrows }) => {
+export const findKept = ({ size, stickers, arrows }) => {
   if (arrows.length === 0) return [];
-  const isEdge = ({ column, row }) => (column + row) % 2 === 1;
+  // A 2x2 has only corners.
+  const isEdge = ({ column, row }) => size === 3 && (column + row) % 2 === 1;
   const isAt = (one, other) =>
     one.column === other.column && one.row === other.row;
   return stickers

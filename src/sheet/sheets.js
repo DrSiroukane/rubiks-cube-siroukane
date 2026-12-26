@@ -1,6 +1,7 @@
 // All the cheat sheets. That of the beginner method has stages with instructions. The
 // others are lists of cases, with the pictures and the moves of the trainer.
 import { TRAINER_GROUPS } from "../trainer/trainerCases.js";
+import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages.js";
 import { SHEET_PAGES } from "./sheetStages.js";
 
 // The lessons on each page, so that no page ends in the middle of one.
@@ -58,8 +59,40 @@ const findGroup = (lessonId, without = []) => {
   return { lessonId, cases: cases.filter(({ id }) => !without.includes(id)) };
 };
 
-export const SHEETS = [
+// Those with instructions. letters: the ones that are new to somebody who knows a 3x3.
+// Without them, all letters are explained with pictures.
+const METHODS = [
   { id: "beginner", puzzle: 3, level: 1, pages: SHEET_PAGES },
+  {
+    id: "miniBeginner",
+    puzzle: 2,
+    level: 5,
+    pages: [{ id: "miniWhole", stages: MINI_STAGES }],
+  },
+  {
+    id: "big",
+    puzzle: 4,
+    level: 7,
+    letters: ["r", "l", "u", "x"],
+    pages: [
+      { id: "bigParts", stages: BIG_STAGES.slice(0, 3) },
+      { id: "bigEnd", stages: BIG_STAGES.slice(3) },
+    ],
+  },
+  {
+    id: "huge",
+    puzzle: 5,
+    level: 8,
+    letters: ["r", "l", "u", "d", "M", "x"],
+    pages: [
+      { id: "hugeParts", stages: HUGE_STAGES.slice(0, 2) },
+      { id: "hugeEnd", stages: HUGE_STAGES.slice(2) },
+    ],
+  },
+];
+
+export const SHEETS = [
+  ...METHODS,
   ...LISTS.map(({ pages, without, ...list }) => ({
     ...list,
     isList: true,
@@ -73,7 +106,9 @@ export const SHEETS = [
 export const SHEET_PUZZLES = [...new Set(SHEETS.map(({ puzzle }) => puzzle))];
 
 export const getSheetsOf = (puzzle) =>
-  SHEETS.filter((sheet) => sheet.puzzle === puzzle);
+  SHEETS.filter((sheet) => sheet.puzzle === puzzle).sort(
+    (one, other) => one.level - other.level
+  );
 
 // What cubers call the cases whose names in the app only say what they look like.
 const SHORT_NAMES = {
@@ -90,7 +125,8 @@ export const getShortName = (caseId) => SHORT_NAMES[caseId];
 // The letters of the moves that turn more than one layer, or the whole cube.
 const OTHER_LETTERS = ["r", "l", "f", "M", "x", "y"];
 
-export const findOtherLetters = ({ pages }) => {
+export const findOtherLetters = ({ letters, pages }) => {
+  if (letters) return letters;
   const used = pages
     .flatMap(({ groups }) => groups)
     .flatMap(({ cases }) => cases)

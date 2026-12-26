@@ -1,6 +1,6 @@
 import { FIGURE_COLOURS, FIGURE_HIDDEN } from "../figureColours";
 import { Sign } from "../signs/Sign";
-import { RIGHT_ARROW, drawCube } from "./drawCube";
+import { drawCube, findMiddle, getRightArrow } from "./drawCube";
 
 const DARK = "#16202c";
 
@@ -8,8 +8,9 @@ const write = (points) =>
   points.map((point) => point.map((value) => value.toFixed(3))).join(" ");
 
 // An arrow along the right layer, with a second head for a half turn.
-const TurnArrow = ({ turn }) => {
-  const [from, to] = turn === "back" ? RIGHT_ARROW.toReversed() : RIGHT_ARROW;
+const TurnArrow = ({ turn, size }) => {
+  const arrow = getRightArrow(size);
+  const [from, to] = turn === "back" ? arrow.toReversed() : arrow;
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const angle = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
   const heads = turn === "twice" ? [length, length - 0.6] : [length];
@@ -30,6 +31,7 @@ const TurnArrow = ({ turn }) => {
 };
 
 // The letters of the sides. Those that cannot be seen are next to the cube.
+const SEEN_SIDES = ["U", "F", "R"];
 const SIDE_LETTERS = { L: [-2.72, -0.5], D: [-0.95, 2.55], B: [2.35, -1.95] };
 
 const Letter = ({ letter, x, y, isOutside }) => (
@@ -62,9 +64,18 @@ const Letter = ({ letter, x, y, isOutside }) => (
 );
 
 // label: what is said instead of the picture, or nothing if the text beside it says it.
+// size: how many layers the cube has.
 // turn: "once", "back" or "twice" for an arrow. hasLetters: with the names of the sides.
-const CubePicture = ({ setup, shown, isLeft, label, turn, hasLetters }) => {
-  const { sides, stickers } = drawCube(setup, shown, isLeft);
+const CubePicture = ({
+  setup,
+  shown,
+  isLeft,
+  size = 3,
+  label,
+  turn,
+  hasLetters,
+}) => {
+  const { sides, stickers } = drawCube(setup, shown, { isLeft, size });
   return (
     <svg
       viewBox={hasLetters ? "-3.25 -2.5 6.2 5.6" : "-2.36 -2.36 4.72 4.72"}
@@ -92,19 +103,18 @@ const CubePicture = ({ setup, shown, isLeft, label, turn, hasLetters }) => {
       ))}
       {!hasLetters &&
         stickers.map(({ key, letter, centre: [x, y] }) => (
-          <Sign key={key} letter={letter} x={x} y={y} size={0.7} />
+          <Sign key={key} letter={letter} x={x} y={y} size={2.1 / size} />
         ))}
       {hasLetters &&
-        stickers
-          .filter(({ letter }) => letter)
-          .map(({ key, letter, centre: [x, y] }) => (
-            <Letter key={key} letter={letter} x={x} y={y} />
-          ))}
+        SEEN_SIDES.map((side) => {
+          const [x, y] = findMiddle(side);
+          return <Letter key={side} letter={side} x={x} y={y} />;
+        })}
       {hasLetters &&
         Object.entries(SIDE_LETTERS).map(([letter, [x, y]]) => (
           <Letter key={letter} letter={letter} x={x} y={y} isOutside />
         ))}
-      {turn && <TurnArrow turn={turn} />}
+      {turn && <TurnArrow turn={turn} size={size} />}
     </svg>
   );
 };

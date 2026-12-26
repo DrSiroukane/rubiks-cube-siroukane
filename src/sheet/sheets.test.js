@@ -1,21 +1,59 @@
 import { describe, expect, it } from "vitest";
 import { findFigure, hasFigure } from "../lessons/caseFigure";
-import { sheet } from "../lessons/words";
+import { lessons, sheet } from "../lessons/words";
 import { invertAlgorithm, makeCube } from "../logic/moves3x3";
 import { TRAINER_CASES } from "../trainer/trainerCases";
 import { findColours } from "./caseColours";
 import { SHEETS, findOtherLetters, getSheetsOf, getShortName } from "./sheets";
 
 const LISTS = SHEETS.filter(({ isList }) => isList);
+const METHODS = SHEETS.filter(({ isList }) => !isList);
 const getCases = ({ pages }) =>
   pages.flatMap(({ groups }) => groups).flatMap(({ cases }) => cases);
 const countCases = (id) =>
   getCases(LISTS.find((list) => list.id === id)).length;
 
+describe("the sheets with instructions", () => {
+  const pages = METHODS.flatMap((method) => method.pages);
+  const stages = pages.flatMap((page) => page.stages);
+
+  it("have words for all their pages, stages and cases, and for no others", () => {
+    expect(Object.keys(sheet.pages)).toEqual(pages.map(({ id }) => id));
+    expect(Object.keys(sheet.stages)).toEqual(stages.map(({ id }) => id));
+    for (const { id, cases } of stages) {
+      expect(lessons[id].title).toBeTruthy();
+      expect([id, Object.keys(sheet.stages[id].cases)]).toEqual([
+        id,
+        cases.map((one) => one.id),
+      ]);
+    }
+  });
+
+  it("explain every letter of their moves", () => {
+    for (const { id, letters = [], pages: own } of METHODS) {
+      const known = [..."UDFBRL", ...letters];
+      const used = own
+        .flatMap((page) => page.stages)
+        .flatMap(({ moves, cases }) => [moves, ...cases.map((c) => c.moves)])
+        .flatMap((moves) => moves?.match(/[a-z]/gi) ?? []);
+      expect([id, used.filter((letter) => !known.includes(letter))]).toEqual([
+        id,
+        [],
+      ]);
+      for (const letter of letters) {
+        expect(sheet.otherLetters[letter]).toBeTruthy();
+      }
+    }
+  });
+});
+
 describe("the lists of cases", () => {
   it("have words, and are found by their puzzle", () => {
     expect(Object.keys(sheet.lists)).toEqual(LISTS.map(({ id }) => id));
-    expect(getSheetsOf(2).map(({ id }) => id)).toEqual(["mini"]);
+    expect(getSheetsOf(2).map(({ id }) => id)).toEqual([
+      "miniBeginner",
+      "mini",
+    ]);
     expect(getSheetsOf(3)[0].id).toBe("beginner");
   });
 

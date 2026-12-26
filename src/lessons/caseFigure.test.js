@@ -115,6 +115,20 @@ describe("the picture of the top", () => {
     expect(stickers.filter(({ letter }) => letter === "U")).toHaveLength(4);
   });
 
+  it("does not turn the top of a 2x2 to find the corners in their places", () => {
+    const moves = "U R U' L' U R' U' L";
+    const find = (turn) => findCase("miniPlaces", moves + turn);
+    // Only the one in front on the right is right, so the others change places.
+    const { arrows } = find("");
+    expect(arrows).toHaveLength(3);
+    const isAtFrontRight = ({ column, row }) => column === 1 && row === 1;
+    expect(
+      arrows.some(({ from, to }) => isAtFrontRight(from) || isAtFrontRight(to))
+    ).toBe(false);
+    expect(findFigure(makeCube("U"), "miniPlaces").arrows).toHaveLength(4);
+    expect(findFigure(makeCube(""), "miniPlaces").isFinished).toBe(true);
+  });
+
   it("needs the layers below", () => {
     expect(findFigure(makeCube("R U"), "yellowFace")).toBeNull();
     expect(findFigure(makeCube("x"), "yellowFace")).toBeNull();

@@ -55,6 +55,7 @@ const MainMoves = ({ moves, name }) => (
 
 const Case = ({ stage, sheetCase, text }) => {
   const { setup, shown, moves, name, times, isLeft } = sheetCase;
+  const { size } = stage;
   const figure = useMemo(
     () => stage.isFlat && findFigure(makeCube(setup), stage.id),
     [stage, setup]
@@ -68,6 +69,7 @@ const Case = ({ stage, sheetCase, text }) => {
           setup={setup}
           shown={shown}
           isLeft={isLeft}
+          size={size}
           label={sheet.cube}
         />
       )}
@@ -95,11 +97,16 @@ const Case = ({ stage, sheetCase, text }) => {
   );
 };
 
-const Goal = ({ goal }) => {
+const Goal = ({ goal, size }) => {
   const text = goal.isBelow ? sheet.goalBelow : sheet.goal;
   return (
     <StyledGoal>
-      <CubePicture setup={goal.setup} shown={goal.shown} label={text} />
+      <CubePicture
+        setup={goal.setup}
+        shown={goal.shown}
+        size={size}
+        label={text}
+      />
       <figcaption>{text}</figcaption>
     </StyledGoal>
   );
@@ -108,16 +115,16 @@ const Goal = ({ goal }) => {
 const Stage = ({ stage }) => {
   const { cases, points } = sheet.stages[stage.id];
   // Moves with a name are long, so they are not below a small picture.
-  const mainMoves = [stage, ...stage.cases].filter(
-    ({ moves, name }) => moves && name
+  const mainMoves = [stage, ...stage.cases.filter(({ name }) => name)].filter(
+    ({ moves }) => moves
   );
   return (
     <section>
-      <Goal goal={stage.goal} />
+      <Goal goal={stage.goal} size={stage.size} />
       <div>
         <h2>{lessonTexts[stage.id].title}</h2>
         {mainMoves.map(({ moves, name }) => (
-          <MainMoves key={name} moves={moves} name={name} />
+          <MainMoves key={moves} moves={moves} name={name} />
         ))}
         <ul>
           {points.map((point) => (
@@ -127,7 +134,7 @@ const Stage = ({ stage }) => {
           ))}
         </ul>
       </div>
-      <StyledCases>
+      <StyledCases data-is-square={stage.cases.length === 4}>
         {stage.cases.map((sheetCase) => (
           <Case
             key={sheetCase.id}
@@ -148,10 +155,14 @@ const RIGHT_LAYER = [
   ...["UFR", "URB", "DFR", "DRB"],
 ];
 
+// A 2x2 has no centres, so all its stickers have colours.
+const getSeen = (size) =>
+  size === 2 ? ["UFR", "UFL", "UBR", "UBL", "DFR", "DFL", "DBR"] : SEEN_SIDES;
+
 // What the letters mean, with pictures instead of long sentences.
-const Key = () => (
+const Key = ({ size }) => (
   <StyledKey>
-    <CubePicture setup="" shown={SEEN_SIDES} hasLetters />
+    <CubePicture setup="" shown={getSeen(size)} size={size} hasLetters />
     <ul>
       {SIDES.map((side) => (
         <li key={side}>
@@ -161,7 +172,7 @@ const Key = () => (
     </ul>
     {Object.entries(sheet.moves).map(([turn, text]) => (
       <figure key={turn}>
-        <CubePicture setup="" shown={RIGHT_LAYER} turn={turn} />
+        <CubePicture setup="" shown={RIGHT_LAYER} size={size} turn={turn} />
         <figcaption>
           <LessonText>{text}</LessonText>
         </figcaption>
@@ -200,10 +211,11 @@ const Legend = ({ texts }) => (
   </StyledLegend>
 );
 
-const StagePage = ({ page, index }) => (
+const StagePage = ({ shown, page, index }) => (
   <>
-    {index === 0 && <Key />}
+    {index === 0 && !shown.letters && <Key size={page.stages[0].size} />}
     <Legend texts={sheet.legends[page.id]} />
+    {index === 0 && shown.letters && <Letters shown={shown} />}
     {page.stages.map((stage) => (
       <Stage key={stage.id} stage={stage} />
     ))}
@@ -236,15 +248,13 @@ const Page = ({ shown, page, index }) => {
   return (
     <StyledPage data-is-roomy={isList && hasRoom(page)}>
       <StyledPageHeader>
-        <Title>{isList ? ui.levels[level] : sheet.title}</Title>
-        <span>
-          {isList ? (
-            <RealName>{getLevelName(level)}</RealName>
-          ) : (
-            sheet.pages[page.id]
-          )}
-        </span>
-        {isList && <span data-on-paper>{sheet.tick}</span>}
+        <Title>{ui.levels[level]}</Title>
+        <RealName>{getLevelName(level)}</RealName>
+        {isList ? (
+          <span data-on-paper>{sheet.tick}</span>
+        ) : (
+          <span>{sheet.pages[page.id]}</span>
+        )}
         <span dir="ltr">
           {index + 1} / {pages.length}
         </span>
@@ -252,7 +262,7 @@ const Page = ({ shown, page, index }) => {
       {isList ? (
         <ListPage shown={shown} page={page} index={index} />
       ) : (
-        <StagePage page={page} index={index} />
+        <StagePage shown={shown} page={page} index={index} />
       )}
     </StyledPage>
   );

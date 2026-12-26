@@ -4222,11 +4222,33 @@ describe("cheat sheet", () => {
   it("shows both layers of a 2x2", () => {
     openApp();
     openSheets(1);
+    expect(getHeadings()).toEqual([
+      "1. White layer",
+      "2. Place the yellow corners",
+      "3. Twist the yellow corners",
+    ]);
+    fireEvent.change(screen.getByLabelText("Which sheet"), {
+      target: { value: "mini" },
+    });
     expect(getHeadings()).toEqual(["Yellow face", "All the sides"]);
-    // There is only one for a 2x2.
-    expect(screen.queryByLabelText("Which sheet")).toBeNull();
     expect(screen.getByText("No pair in both layers")).toBeInTheDocument();
   });
+
+  it.each([
+    [2, 6, "u"],
+    [3, 5, "d"],
+  ])(
+    "has the stages of a big cube, and its letters",
+    (puzzle, count, letter) => {
+      openApp();
+      openSheets(puzzle);
+      expect(getHeadings()).toHaveLength(count);
+      // There is only one for this cube.
+      expect(screen.queryByLabelText("Which sheet")).toBeNull();
+      expect(screen.getAllByRole("img", { name: /^Done/ })).toHaveLength(count);
+      expect(screen.getAllByText(letter).length).toBeGreaterThan(0);
+    }
+  );
 });
 
 describe("coach mode", () => {

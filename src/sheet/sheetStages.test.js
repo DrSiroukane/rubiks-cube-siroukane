@@ -6,7 +6,6 @@ import {
   sortLetters,
   viewStickers,
 } from "../lessons/stages";
-import { lessons, sheet } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
 import { drawCube } from "./drawCube";
 import { SHEET_PAGES, SHEET_STAGES, findKept } from "./sheetStages";
@@ -42,18 +41,7 @@ const getYellows = (cube) =>
   );
 
 describe("the cheat sheet", () => {
-  it("has words for all its stages and cases, and for nothing else", () => {
-    expect(Object.keys(sheet.stages)).toEqual(SHEET_STAGES.map(({ id }) => id));
-    for (const { id, cases } of SHEET_STAGES) {
-      expect(lessons[id].title).toBeTruthy();
-      expect(Object.keys(sheet.stages[id].cases)).toEqual(
-        cases.map((one) => one.id)
-      );
-    }
-  });
-
   it("has every stage on one of its pages, in the right order", () => {
-    expect(Object.keys(sheet.pages)).toEqual(SHEET_PAGES.map(({ id }) => id));
     expect(SHEET_PAGES.flatMap(({ stages }) => stages)).toEqual(SHEET_STAGES);
   });
 
@@ -152,7 +140,7 @@ describe("the drawn cube", () => {
   });
 
   it("can be seen from the left", () => {
-    const { sides, stickers } = drawCube("", ["L", "R"], true);
+    const { sides, stickers } = drawCube("", ["L", "R"], { isLeft: true });
     expect(sides.map(({ key }) => key)).toEqual(["U", "F", "L"]);
     const [left] = stickers.filter(({ letter }) => letter);
     expect(left.letter).toBe("L");
@@ -161,7 +149,7 @@ describe("the drawn cube", () => {
 
   it("keeps all stickers inside of the picture", () => {
     for (const isLeft of [false, true]) {
-      const { sides } = drawCube("", [], isLeft);
+      const { sides } = drawCube("", [], { isLeft });
       const values = sides.flatMap(({ points }) => points.flat());
       expect(Math.max(...values.map(Math.abs))).toBeLessThan(2.31);
     }

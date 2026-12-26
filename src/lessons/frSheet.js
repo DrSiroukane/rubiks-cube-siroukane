@@ -1,7 +1,6 @@
 export const sheet = {
   open: "Aide-mémoires à imprimer",
   choose: "Quelle feuille",
-  title: "Aide-mémoire : ta première résolution",
   print: "Imprimer ou enregistrer en PDF",
   cube: "Le cube avant les mouvements",
   goal: "Terminé",
@@ -9,6 +8,11 @@ export const sheet = {
   pages: {
     firstLayers: "Les deux premiers étages",
     lastLayer: "Le dernier étage",
+    miniWhole: "Toute la méthode",
+    bigParts: "Le rendre aussi simple qu'un 3x3",
+    bigEnd: "Le résoudre comme un 3x3",
+    hugeParts: "Les centres",
+    hugeEnd: "Les arêtes, puis un 3x3",
   },
   letters: {
     U: "haut",
@@ -27,7 +31,9 @@ export const sheet = {
     r: "le côté droit et l'étage à côté, ensemble",
     l: "le côté gauche et l'étage à côté, ensemble",
     f: "l'avant et l'étage derrière, ensemble",
-    M: "la tranche entre gauche et droite, dans le sens de `L`",
+    u: "le haut et la couche en dessous, ensemble",
+    d: "le bas et la couche au-dessus, ensemble",
+    M: "la tranche du milieu entre gauche et droite, dans le sens de `L`",
     x: "tout le cube, dans le sens de `R`",
     y: "tout le cube, dans le sens de `U`",
   },
@@ -72,6 +78,25 @@ export const sheet = {
     lastLayer: [
       "Les dessins plats montrent le haut vu d'en haut, avec l'avant en bas. Une barre jaune est un autocollant jaune sur le côté.",
       "Le signe ✓ est sur une pièce qui est déjà bonne. Les flèches montrent les pièces qui doivent changer de place.",
+    ],
+    miniWhole: [
+      "Tiens le cube avec le jaune en haut, jusqu'à la fin. « Tourne tout le cube » veut dire : le jaune reste en haut, et un autre côté vient devant.",
+      "Les autocollants gris ne comptent pas encore. ×2 veut dire : fais tous les mouvements deux fois.",
+      "Le dessin plat montre le haut vu d'en haut, avec l'avant en bas. Le signe ✓ est sur un coin qui est déjà bon, et les flèches montrent où vont les autres.",
+    ],
+    bigParts: [
+      "Rends d'abord le 4x4 aussi simple qu'un 3x3 : complète les centres, puis réunis les deux moitiés de chaque arête. Tu dois savoir résoudre un 3x3.",
+      "Chaque dessin montre le cube avant les mouvements. Les autocollants gris ne comptent pas encore.",
+    ],
+    bigEnd: [
+      "À partir de maintenant, ne tourne que des côtés seuls, comme sur un 3x3. Deux choses peuvent mal tourner ici, qui n'arrivent jamais sur un 3x3, et chacune a ses propres mouvements.",
+    ],
+    hugeParts: [
+      "Rends d'abord le 5x5 aussi simple qu'un 3x3 : complète les centres, puis réunis les trois parties de chaque arête. Connaître le 4x4 aide beaucoup.",
+      "Chaque dessin montre le cube avant les mouvements. Les autocollants gris ne comptent pas encore.",
+    ],
+    hugeEnd: [
+      "Maintenant, réunis les trois parties de chaque arête. Sur les dessins des neuf arêtes, seules les parties qui vont ensemble ont des couleurs. Après ça, le cube marche comme un 3x3.",
     ],
   },
   stages: {
@@ -154,6 +179,164 @@ export const sheet = {
         "Continue à tenir le cube comme ça. Pour le coin suivant, tourne seulement le haut.",
         "Entre-temps, le cube a l'air cassé. C'est normal, si tu termines toujours les quatre mouvements.",
         "À la fin, tourne seulement le haut jusqu'à ce que tous les côtés correspondent. Ton cube est résolu !",
+      ],
+    },
+    miniLayer: {
+      cases: {
+        right: "Blanc à droite",
+        top: "Blanc en haut",
+        front: "Blanc devant",
+      },
+      points: [
+        "Prends n'importe quel coin blanc et tiens-le avec le blanc en bas. Il est toujours bon, et les trois autres vont à côté de lui.",
+        "Tiens une place vide en bas, devant à droite. Il y va le coin blanc qui a les couleurs des deux côtés voisins.",
+        "Tourne seulement le haut jusqu'à ce que ce coin soit juste au-dessus. Répète les quatre mouvements jusqu'à ce que le blanc soit en bas.",
+        "Coincé en bas ? Tiens-le devant à droite et fais-les une fois. Il est alors en haut.",
+      ],
+    },
+    miniPlaces: {
+      cases: {
+        cycle: "✓ devant à droite",
+      },
+      points: [
+        "Un coin est bon s'il est au-dessus du coin blanc qui a les deux mêmes couleurs de côté, même s'il est mal orienté.",
+        "Tourne seulement le haut jusqu'à ce qu'exactement un coin soit bon. Il y en a deux ? Continue de tourner.",
+        "Tourne tout le cube pour que ce coin soit devant à droite, et fais les mouvements. Pas encore tous bons ? Recommence avec le même coin.",
+        "Jamais exactement un ? Fais les mouvements une fois, puis regarde de nouveau.",
+      ],
+    },
+    miniTwist: {
+      cases: {
+        right: "Jaune à droite",
+        front: "Jaune devant",
+      },
+      points: [
+        "Tourne tout le cube pour qu'un coin mal orienté soit devant à droite. Répète les quatre mouvements jusqu'à ce que son jaune soit en haut.",
+        "Maintenant, garde le cube tenu ainsi. Pour le coin suivant, tourne seulement le haut.",
+        "Le cube a l'air cassé entre-temps. C'est normal, si tu finis toujours les quatre mouvements.",
+        "À la fin, tourne seulement le haut jusqu'à ce que tous les côtés correspondent. Ton cube est résolu !",
+      ],
+    },
+    bigFirst: {
+      cases: {
+        lift: "Blanc en haut, deux à la fois :",
+        two: "Jaune en haut, deux à la fois :",
+        one: "Il n'en manque qu'une :",
+      },
+      points: [
+        "Seules les couleurs comptent : chaque pièce blanche peut aller n'importe où dans le centre blanc. Construis une moitié en haut, à gauche.",
+        "Amène deux autres pièces blanches devant, l'une au-dessus de l'autre à droite. `r` monte les deux.",
+        "Maintenant, retourne tout le cube et construis le jaune en haut. `r'` à la fin complète de nouveau le blanc en bas.",
+        "Tourne d'abord seulement le haut : pour deux pièces, les places libres sont à gauche. Pour une seule, la place libre est derrière à gauche.",
+      ],
+    },
+    bigSides: {
+      cases: {
+        two: "Deux à la fois :",
+        one: "Il n'en manque qu'une :",
+      },
+      points: [
+        "Tiens le blanc à gauche et le jaune à droite. Alors `r` ne peut pas les casser. `x` amène le centre suivant en haut.",
+        "L'ordre compte. Avec le blanc en bas et le vert devant, l'orange est à droite, le bleu derrière et le rouge à gauche. Un coin le montre aussi.",
+        "À la fin, tiens les deux derniers centres en haut et devant. Chaque pièce qui monte en fait descendre une mauvaise.",
+      ],
+    },
+    bigEdges: {
+      cases: {
+        pair: "Les deux moitiés sont en haut : fais les mouvements",
+        over: "Une en haut, une en bas : d'abord ceux-ci",
+      },
+      points: [
+        "Deux moitiés avec les deux mêmes couleurs vont ensemble. Seules celles-ci ont des couleurs sur les dessins. Amène l'une devant à gauche, et l'autre devant à droite.",
+        "Pour ça, ne tourne que des côtés seuls. Ils ne cassent jamais un centre ni une arête finie.",
+        "Les deux arêtes de devant ne doivent pas encore être finies. Les mouvements réunissent les moitiés à droite.",
+        "Les deux dernières arêtes se terminent ensemble.",
+      ],
+    },
+    bigRest: {
+      cases: {},
+      points: [
+        "Tous les centres sont complets, et les deux moitiés de chaque arête sont pareilles.",
+        "Maintenant, c'est un 3x3 avec de grands centres : la croix blanche, les coins blancs, l'étage du milieu, puis le haut. L'aide-mémoire du 3x3 montre chaque étape.",
+        "Quelque chose semble impossible à la croix jaune ou aux coins jaunes ? Alors regarde en dessous.",
+      ],
+    },
+    bigFlip: {
+      cases: {
+        edge: "L'arête de devant est à l'envers",
+      },
+      points: [
+        "Une ou trois arêtes sont jaunes en haut à la croix jaune ? Alors une arête est à l'envers. Ça arrive dans la moitié des résolutions.",
+        "Trois sont jaunes : tiens la mauvaise devant. Une seule est jaune : tiens n'importe quelle autre devant.",
+        "Fais tous les mouvements. Les couches du bas ont l'air cassées entre-temps, et reviennent à la fin.",
+      ],
+    },
+    bigSwap: {
+      cases: {
+        edges:
+          "Les arêtes de devant et de derrière doivent échanger leurs places",
+      },
+      points: [
+        "Exactement deux coins jaunes sont bons, ou aucun même après les mouvements de cette étape ? Alors deux arêtes sont échangées. Ça aussi, ça arrive dans la moitié des résolutions.",
+        "Fais quand même ces mouvements. Puis aligne de nouveau les arêtes jaunes, et continue.",
+        "Seules deux arêtes opposées sont mauvaises tout à la fin ? Tiens-les devant et derrière, et ces mouvements résolvent le cube.",
+      ],
+    },
+    hugeFirst: {
+      cases: {
+        three: "Trois à la fois :",
+        two: "Deux à la fois :",
+        corner: "Une pièce de coin :",
+        side: "Une pièce de côté :",
+      },
+      points: [
+        "La pièce au milieu de chaque côté ne bouge jamais. Elle montre la couleur de son centre. Construis d'abord le blanc, puis le jaune de l'autre côté.",
+        "Tiens en haut le centre que tu construis. Les nouvelles pièces sont devant, à droite du milieu.",
+        "Tourne l'avant et le haut jusqu'à ce que le cube ressemble à l'un des dessins. Alors le centre du bas reste complet.",
+        "Les pièces de coin et les pièces de côté n'échangent jamais leurs places entre elles.",
+      ],
+    },
+    hugeSides: {
+      cases: {
+        hold: "Blanc à gauche :",
+        last: "Les deux derniers : un en haut, un devant",
+      },
+      points: [
+        "Tiens le blanc à gauche et le jaune à droite. Alors `r`, `l` et `M` ne peuvent pas les casser. `x` amène le centre suivant en haut.",
+        "Utilise les quatre sortes de mouvements de la première étape.",
+        "Chaque pièce qui monte en fait descendre une mauvaise, donc les deux derniers centres se complètent ensemble.",
+      ],
+    },
+    hugeEdges: {
+      cases: {
+        upper: "La partie extérieure est en haut :",
+        lower: "La partie extérieure est en bas :",
+        over: "La même couleur devant : d'abord ceux-ci",
+      },
+      points: [
+        "Une arête, c'est un milieu et deux parties extérieures avec les deux mêmes couleurs. Tiens un milieu devant à droite, et une de ses parties extérieures devant à gauche.",
+        "Devant, les deux doivent montrer des couleurs différentes. Sinon, retourne d'abord l'arête de droite.",
+        "Les parties réunies vont en haut, et une arête du haut descend. Elle ne doit pas encore être finie : avec `u'` c'est celle de droite, et avec `d` celle de derrière.",
+        "Continue jusqu'à ce que neuf des douze arêtes soient complètes.",
+      ],
+    },
+    hugeLast: {
+      cases: {
+        exchange:
+          "Les parties en haut à gauche et en bas à droite échangent leurs places :",
+        flip: "Il reste une arête, et ses parties extérieures sont à l'envers :",
+      },
+      points: [
+        "Maintenant, il n'y a souvent plus d'arête libre en haut. Alors échange des parties entre les deux arêtes de devant.",
+        "Le reste de l'arête de droite se retourne. Continue jusqu'à ce que les douze arêtes soient complètes.",
+        "Il ne reste qu'une arête, et rien n'aide ? Ça arrive dans la moitié des résolutions. Tiens-la devant en haut, et fais les longs mouvements.",
+      ],
+    },
+    hugeRest: {
+      cases: {},
+      points: [
+        "Tous les centres et toutes les arêtes sont complets. À partir de maintenant, ne tourne que des côtés seuls.",
+        "Résous-le comme un 3x3 : la croix blanche, les coins blancs, l'étage du milieu, puis le haut. L'aide-mémoire du 3x3 montre chaque étape.",
       ],
     },
   },

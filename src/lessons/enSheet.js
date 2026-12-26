@@ -2,12 +2,19 @@
 export const sheet = {
   open: "Cheat sheets to print",
   choose: "Which sheet",
-  title: "Cheat sheet: your first solve",
   print: "Print or save as PDF",
   cube: "The cube before the moves",
   goal: "Done",
   goalBelow: "Done, seen from below",
-  pages: { firstLayers: "The first two layers", lastLayer: "The last layer" },
+  pages: {
+    firstLayers: "The first two layers",
+    lastLayer: "The last layer",
+    miniWhole: "The whole method",
+    bigParts: "Make it as simple as a 3x3",
+    bigEnd: "Solve it like a 3x3",
+    hugeParts: "The centres",
+    hugeEnd: "The edges, and then a 3x3",
+  },
   letters: {
     U: "top",
     D: "bottom",
@@ -25,7 +32,9 @@ export const sheet = {
     r: "the right side and the layer next to it, together",
     l: "the left side and the layer next to it, together",
     f: "the front and the layer behind it, together",
-    M: "the layer between left and right, in the direction of `L`",
+    u: "the top and the layer below it, together",
+    d: "the bottom and the layer above it, together",
+    M: "the middle layer between left and right, in the direction of `L`",
     x: "the whole cube, in the direction of `R`",
     y: "the whole cube, in the direction of `U`",
   },
@@ -71,6 +80,25 @@ export const sheet = {
     lastLayer: [
       "The flat pictures show the top from above, with the front below. A yellow bar is a yellow sticker on the side.",
       "The sign ✓ is on a piece that is already correct. The arrows show the pieces that have to change places.",
+    ],
+    miniWhole: [
+      "Hold the cube with yellow on top, until the end. “Turn the whole cube” means: yellow stays on top, and another side comes to the front.",
+      "Grey stickers do not matter yet. ×2 means: do all the moves twice.",
+      "The flat picture shows the top from above, with the front below. The sign ✓ is on a corner that is already correct, and the arrows show where the others belong.",
+    ],
+    bigParts: [
+      "First make the 4x4 as simple as a 3x3: complete the centres, and then join the two halves of every edge. You should know how to solve a 3x3.",
+      "Every picture shows the cube before the moves. Grey stickers do not matter yet.",
+    ],
+    bigEnd: [
+      "From now on turn only single sides, as on a 3x3. Two things can go wrong here that never happen on a 3x3, and each has its own moves.",
+    ],
+    hugeParts: [
+      "First make the 5x5 as simple as a 3x3: complete the centres, and then join the three parts of every edge. It helps if you know the 4x4.",
+      "Every picture shows the cube before the moves. Grey stickers do not matter yet.",
+    ],
+    hugeEnd: [
+      "Now join the three parts of every edge. In the pictures of the nine edges, only the parts that belong together have colours. After that, the cube works like a 3x3.",
     ],
   },
   stages: {
@@ -154,6 +182,163 @@ export const sheet = {
         "Now keep holding it like this. For the next corner, turn only the top.",
         "The cube looks broken in between. That is normal, if you always finish the four moves.",
         "At the end, turn only the top until all sides match. Your cube is solved!",
+      ],
+    },
+    miniLayer: {
+      cases: {
+        right: "White on the right",
+        top: "White on top",
+        front: "White in front",
+      },
+      points: [
+        "Take any white corner and hold it with white below. It is always right, and the other three go next to it.",
+        "Hold an empty place below, in front on the right. It needs the white corner with the same two colours as the sides next to it.",
+        "Turn only the top until this corner is directly above that place. Repeat the four moves until white is below.",
+        "Stuck at the bottom? Hold it in front on the right and do them once. Then it is on top.",
+      ],
+    },
+    miniPlaces: {
+      cases: {
+        cycle: "✓ in front on the right",
+      },
+      points: [
+        "A corner is correct if it is above the white corner with the same two side colours, even if it is twisted.",
+        "Turn only the top until exactly one corner is correct. Two are not what you want: turn on.",
+        "Turn the whole cube until this corner is in front on the right, and do the moves. Not all correct yet? The same moves again, with the same corner.",
+        "Never exactly one? Do the moves once, and then look again.",
+      ],
+    },
+    miniTwist: {
+      cases: {
+        right: "Yellow on the right",
+        front: "Yellow in front",
+      },
+      points: [
+        "Turn the whole cube until a twisted corner is in front on the right. Repeat the four moves until its yellow is on top.",
+        "Now keep holding it like this. For the next corner, turn only the top.",
+        "The cube looks broken in between. That is normal, if you always finish the four moves.",
+        "At the end, turn only the top until all sides match. Your cube is solved!",
+      ],
+    },
+    bigFirst: {
+      cases: {
+        lift: "White on top, two at once:",
+        two: "Yellow on top, two at once:",
+        one: "Only one is missing:",
+      },
+      points: [
+        "Only the colours count: every white piece can go anywhere in the white centre. Build one half of it on top, on the left.",
+        "Bring two more white pieces to the front, one above the other on the right. `r` takes both up.",
+        "Now turn the whole cube over, and build yellow on top. `r'` at the end makes white below complete again.",
+        "Turn only the top first: for two pieces, the free places are on the left. For one, the free place is at the back on the left.",
+      ],
+    },
+    bigSides: {
+      cases: {
+        two: "Two at once:",
+        one: "Only one is missing:",
+      },
+      points: [
+        "Hold white on the left and yellow on the right. Then `r` cannot break them. `x` brings the next centre to the top.",
+        "The order matters. With white below and green in front, orange is on the right, blue at the back and red on the left. A corner shows it too.",
+        "At the end, hold the last two centres on top and in front. Every piece that goes up sends a wrong one down.",
+      ],
+    },
+    bigEdges: {
+      cases: {
+        pair: "Both halves are up: do the moves",
+        over: "One is up, one is down: first these",
+      },
+      points: [
+        "Two halves with the same two colours belong together. Only those have colours in the pictures. Bring one to the front on the left, and the other to the front on the right.",
+        "Turn only single sides for that. They never break a centre or a finished edge.",
+        "Both edges in front must not be finished yet. The moves join the halves on the right.",
+        "The last two edges get finished together.",
+      ],
+    },
+    bigRest: {
+      cases: {},
+      points: [
+        "All centres are complete, and the two halves of every edge are equal.",
+        "Now it is a 3x3 with big centres: the white cross, the white corners, the middle layer, and then the top. The cheat sheet of the 3x3 shows every stage.",
+        "Something looks impossible at the yellow cross or at the yellow corners? Then look below.",
+      ],
+    },
+    bigFlip: {
+      cases: {
+        edge: "The edge in front is upside down",
+      },
+      points: [
+        "One or three edges are yellow on top at the yellow cross? Then one edge is upside down. That happens in half of all solves.",
+        "Three are yellow: hold the wrong one in front. Only one is yellow: hold any other one in front.",
+        "Do all the moves. The layers below look broken in between, and come back at the end.",
+      ],
+    },
+    bigSwap: {
+      cases: {
+        edges: "The edges in front and at the back have to change places",
+      },
+      points: [
+        "Exactly two yellow corners are correct, or none even after the moves of that stage? Then two edges are swapped. That happens in half of all solves too.",
+        "Do these moves anyway. Then match the yellow edges again, and go on.",
+        "Only two opposite edges are wrong at the very end? Hold them in front and at the back, and these moves solve the cube.",
+      ],
+    },
+    hugeFirst: {
+      cases: {
+        three: "Three at once:",
+        two: "Two at once:",
+        corner: "One corner piece:",
+        side: "One side piece:",
+      },
+      points: [
+        "The piece in the middle of each side never moves. It shows the colour of its centre. Build white first, and then yellow on the other side.",
+        "Hold the centre that you build on top. The new pieces are in front, to the right of the middle.",
+        "Turn the front and the top until the cube looks like one of the pictures. Then the centre below stays complete.",
+        "Corner pieces and side pieces never change places with each other.",
+      ],
+    },
+    hugeSides: {
+      cases: {
+        hold: "White on the left:",
+        last: "The last two: one on top, one in front",
+      },
+      points: [
+        "Hold white on the left and yellow on the right. Then `r`, `l` and `M` cannot break them. `x` brings the next centre to the top.",
+        "Use the four kinds of moves of the first stage.",
+        "Every piece that goes up sends a wrong one down, so the last two centres get complete together.",
+      ],
+    },
+    hugeEdges: {
+      cases: {
+        upper: "The outer part is up:",
+        lower: "The outer part is down:",
+        over: "The same colour in front: first these",
+      },
+      points: [
+        "An edge is a middle and two outer parts with the same two colours. Hold a middle in front on the right, and one of its outer parts in front on the left.",
+        "In front, both must show different colours. If not, turn the edge on the right over first.",
+        "The joined parts go to the top, and an edge from the top comes down. It must not be finished yet: with `u'` it is the one on the right, and with `d` the one at the back.",
+        "Go on until nine of the twelve edges are complete.",
+      ],
+    },
+    hugeLast: {
+      cases: {
+        exchange:
+          "The parts up on the left and down on the right change places:",
+        flip: "One edge is left, and its outer parts are upside down:",
+      },
+      points: [
+        "Now there is often no edge on top that is free. So exchange parts between the two edges in front.",
+        "The rest of the edge on the right turns over. Go on until all twelve edges are complete.",
+        "Only one edge is left, and nothing helps? That happens in half of all solves. Hold it in front on top, and do the long moves.",
+      ],
+    },
+    hugeRest: {
+      cases: {},
+      points: [
+        "All centres and all edges are complete. From now on turn only single sides.",
+        "Solve it like a 3x3: the white cross, the white corners, the middle layer, and then the top. The cheat sheet of the 3x3 shows every stage.",
       ],
     },
   },
