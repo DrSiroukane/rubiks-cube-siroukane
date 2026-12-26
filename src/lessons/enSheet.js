@@ -4,6 +4,7 @@ export const sheet = {
   title: "Cheat sheet: your first solve",
   print: "Print or save as PDF",
   cube: "The cube before the moves",
+  pages: { firstLayers: "The first two layers", lastLayer: "The last layer" },
   legend: [
     "Hold the cube with yellow on top, until the end.",
     "`R` is right, `L` left, `U` top, `D` bottom, `F` front and `B` back: one quarter turn, like a clock seen from that side. `R'` goes the other way, and `R2` goes twice.",

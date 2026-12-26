@@ -13,6 +13,10 @@ export const StyledSheetScreen = styled.div`
   color: var(--text);
   background: var(--screen);
 
+  > main {
+    background: none;
+  }
+
   @media print {
     position: static;
     overflow: visible;
@@ -32,7 +36,8 @@ export const StyledPrintRow = styled.div`
   padding: 0.25rem 1rem 1rem;
 `;
 
-export const StyledPaper = styled(StyledLessonText)`
+// On a wide screen it has the shape of a page of A4.
+export const StyledPage = styled(StyledLessonText)`
   --text: #16202c;
   --line: #8b95a5;
   --soft: rgba(20, 40, 70, 0.1);
@@ -43,32 +48,27 @@ export const StyledPaper = styled(StyledLessonText)`
   --part-lift: #1565c0;
 
   box-sizing: border-box;
-  max-width: 52rem;
-  margin: 0 auto;
+  max-width: 54rem;
+  margin: 0 auto 1.5rem;
   padding: 1.25rem;
   color: var(--text);
   background: #ffffff;
-  font-size: 0.9rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  font-size: 1rem;
   line-height: 1.4;
   /* Browsers leave out the backgrounds on paper otherwise. */
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 
-  h1 {
-    margin: 0 0 0.5rem;
-    font-size: 1.4rem;
-    line-height: 1.2;
-  }
-
   h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.2em;
     line-height: 1.3;
   }
 
   ul {
-    margin: 0.25rem 0 0;
-    padding-inline-start: 1.1rem;
+    margin: 0.35rem 0 0;
+    padding-inline-start: 1.2rem;
   }
 
   code {
@@ -78,41 +78,78 @@ export const StyledPaper = styled(StyledLessonText)`
 
   > section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.25rem 1.25rem;
+    gap: 0.75rem;
     align-items: center;
-    padding: 0.6rem 0;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--line);
     break-inside: avoid;
   }
 
-  @media (max-width: 40rem) {
+  @media (min-width: 48rem) {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 210 / 297;
+    padding: 2.5rem 3rem;
+
     > section {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem;
     }
   }
 
-  /* One page of A4 or of letter paper. */
   @media print {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    /* Less than what is left of A4 and of letter paper, so that nothing ever goes on
+    to a page of its own. */
+    min-height: 245mm;
     max-width: none;
-    padding: 0;
-    font-size: 8.8pt;
-    line-height: 1.25;
+    margin: 0;
+    /* Arabic letters go higher than their line, and must not end up on the page before. */
+    padding: 2mm 0 0;
+    box-shadow: none;
+    font-size: 11pt;
+    line-height: 1.35;
 
-    h1 {
-      margin-bottom: 1mm;
-      font-size: 14pt;
-    }
-    code {
-      padding-block: 0;
+    & + & {
+      break-before: page;
     }
 
     > section {
+      flex: 1;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 0 5mm;
-      padding: 1mm 0;
+      gap: 6mm;
+      padding: 2mm 0;
     }
+  }
+
+  /* A4 is longer than letter paper. */
+  @media print and (min-height: 290mm) {
+    min-height: 268mm;
+  }
+`;
+
+export const StyledPageHeader = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-bottom: 0.6rem;
+
+  > h1,
+  > p {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  > span:last-child {
+    font-weight: 700;
   }
 `;
 
@@ -121,10 +158,6 @@ export const StyledLegend = styled.div`
 
   p {
     margin: 0 0 0.15rem;
-  }
-
-  @media print {
-    padding-bottom: 1mm;
   }
 `;
 
@@ -156,7 +189,7 @@ export const StyledCases = styled.div`
   svg {
     display: block;
     width: 100%;
-    max-width: 6.5rem;
+    max-width: 8rem;
     margin: 0 auto 0.25rem;
   }
   figcaption {
@@ -170,12 +203,5 @@ export const StyledCases = styled.div`
   }
   [data-flat="true"] {
     ${FIGURE_LINES}
-  }
-
-  @media print {
-    svg {
-      max-width: 18.5mm;
-      margin-bottom: 0.5mm;
-    }
   }
 `;

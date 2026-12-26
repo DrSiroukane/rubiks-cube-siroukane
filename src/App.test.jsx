@@ -4157,6 +4157,9 @@ describe("cheat sheet", () => {
       screen.getByRole("button", { name: "Print or save as PDF" })
     );
     expect(print).toHaveBeenCalledOnce();
+    expect(screen.getAllByText(/^\d \/ \d$/).map((e) => e.textContent)).toEqual(
+      ["1 / 2", "2 / 2"]
+    );
     vi.unstubAllGlobals();
     fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
     expect(await screen.findByLabelText("Main menu")).toBeInTheDocument();

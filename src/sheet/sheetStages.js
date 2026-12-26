@@ -87,6 +87,12 @@ const SHEET = {
   },
 };
 
+// The first page ends where a part of the method ends, so that no stage is ever cut.
+const PAGES = {
+  firstLayers: ["cross", "corners", "middle"],
+  lastLayer: ["yellowCross", "yellowEdges", "placeCorners", "twistCorners"],
+};
+
 export const SHEET_STAGES = Object.entries(SHEET).map(
   ([id, { moves, name, hasCubes, cases }]) => ({
     id,
@@ -99,3 +105,8 @@ export const SHEET_STAGES = Object.entries(SHEET).map(
     })),
   })
 );
+
+export const SHEET_PAGES = Object.entries(PAGES).map(([id, stageIds]) => ({
+  id,
+  stages: SHEET_STAGES.filter((stage) => stageIds.includes(stage.id)),
+}));

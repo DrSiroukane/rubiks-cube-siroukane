@@ -13,11 +13,12 @@ import {
   StyledCases,
   StyledLegend,
   StyledMainMoves,
-  StyledPaper,
+  StyledPage,
+  StyledPageHeader,
   StyledPrintRow,
   StyledSheetScreen,
 } from "./Sheet.styles";
-import { SHEET_STAGES } from "./sheetStages";
+import { SHEET_PAGES } from "./sheetStages";
 
 const PAGE = css`
   @page {
@@ -27,6 +28,8 @@ const PAGE = css`
   @media print {
     :root[data-theme],
     body {
+      /* The edges of the paper are dark otherwise. */
+      color-scheme: light;
       background: #ffffff;
     }
   }
@@ -101,7 +104,36 @@ const Stage = ({ stage }) => {
   );
 };
 
-// The whole beginner method on one page, to print or to keep next to the cube.
+const Legend = () => (
+  <StyledLegend>
+    {sheet.legend.map((text) => (
+      <p key={text}>
+        <LessonText>{text}</LessonText>
+      </p>
+    ))}
+  </StyledLegend>
+);
+
+const Page = ({ page, index }) => {
+  const Title = index === 0 ? "h1" : "p";
+  return (
+    <StyledPage>
+      <StyledPageHeader>
+        <Title>{sheet.title}</Title>
+        <span>{sheet.pages[page.id]}</span>
+        <span dir="ltr">
+          {index + 1} / {SHEET_PAGES.length}
+        </span>
+      </StyledPageHeader>
+      {index === 0 && <Legend />}
+      {page.stages.map((stage) => (
+        <Stage key={stage.id} stage={stage} />
+      ))}
+    </StyledPage>
+  );
+};
+
+// The whole beginner method, to print or to keep next to the cube.
 const SheetScreen = ({ onBack }) => (
   <StyledSheetScreen>
     <Global styles={PAGE} />
@@ -117,19 +149,9 @@ const SheetScreen = ({ onBack }) => (
       </Button>
     </StyledPrintRow>
     <main data-theme="light">
-      <StyledPaper>
-        <h1>{sheet.title}</h1>
-        <StyledLegend>
-          {sheet.legend.map((text) => (
-            <p key={text}>
-              <LessonText>{text}</LessonText>
-            </p>
-          ))}
-        </StyledLegend>
-        {SHEET_STAGES.map((stage) => (
-          <Stage key={stage.id} stage={stage} />
-        ))}
-      </StyledPaper>
+      {SHEET_PAGES.map((page, index) => (
+        <Page key={page.id} page={page} index={index} />
+      ))}
     </main>
   </StyledSheetScreen>
 );

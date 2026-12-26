@@ -4,7 +4,7 @@ import { sortLetters, viewStickers } from "../lessons/stages";
 import { lessons, sheet } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
 import { drawCube } from "./drawCube";
-import { SHEET_STAGES } from "./sheetStages";
+import { SHEET_PAGES, SHEET_STAGES } from "./sheetStages";
 
 const findCase = (stageId, caseId) => {
   const stage = SHEET_STAGES.find(({ id }) => id === stageId);
@@ -45,6 +45,11 @@ describe("the cheat sheet", () => {
         cases.map((one) => one.id)
       );
     }
+  });
+
+  it("has every stage on one of its pages, in the right order", () => {
+    expect(Object.keys(sheet.pages)).toEqual(SHEET_PAGES.map(({ id }) => id));
+    expect(SHEET_PAGES.flatMap(({ stages }) => stages)).toEqual(SHEET_STAGES);
   });
 
   it("has the moves that solve the piece of the first two layers", () => {

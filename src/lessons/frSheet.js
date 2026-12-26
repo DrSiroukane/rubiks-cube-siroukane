@@ -3,6 +3,10 @@ export const sheet = {
   title: "Aide-mémoire : ta première résolution",
   print: "Imprimer ou enregistrer en PDF",
   cube: "Le cube avant les mouvements",
+  pages: {
+    firstLayers: "Les deux premiers étages",
+    lastLayer: "Le dernier étage",
+  },
   legend: [
     "Tiens le cube avec le jaune en haut, jusqu'à la fin.",
     "`R` est à droite, `L` à gauche, `U` en haut, `D` en bas, `F` devant et `B` derrière : un quart de tour, comme une horloge vue de ce côté. `R'` va dans l'autre sens, et `R2` tourne deux fois.",

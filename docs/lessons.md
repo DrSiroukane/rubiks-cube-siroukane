@@ -214,9 +214,9 @@ When you change an English text, change it in the other languages too. The tests
 
 ## Cheat sheet
 
-**Cheat sheet for Level 1**, in the 3×3 card of the Learn tab, opens the whole beginner method on one page. Each stage has a picture of its cases, the main moves with the brackets and colours of the lessons, how often to make them, and two or three points to remember. The button at the top prints it, or saves it as a PDF: one page of A4 or letter paper, in all languages. A coach can hand it out.
+**Cheat sheet for Level 1**, in the 3×3 card of the Learn tab, opens the whole beginner method on two pages: the first two layers, and the last layer. Each stage has a picture of its cases, the main moves with the brackets and colours of the lessons, how often to make them, and two or three points to remember. The button at the top prints it, or saves it as a PDF. Both pages fit on A4 and on letter paper, in all languages, so it is one sheet of paper with two sides. A coach can hand it out. On a phone, the same pages adapt to the screen.
 
-- `src/sheet/sheetStages.js` has the cases. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
+- `src/sheet/sheetStages.js` has the cases, and says which stages are on which page. So a page always ends where a part of the method ends. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
 - `src/sheet/drawCube.js` draws a cube with flat shapes, so that it stays sharp on paper. The last layer uses the flat picture of the lessons (`src/FlatFigure.jsx`).
 - The words are in `src/lessons/enSheet.js` and the same files of the other languages.
-- `Sheet.styles.js` makes it smaller on paper. After longer words, check that it still fits on one page.
+- `Sheet.styles.js` gives the pages their shape on a wide screen and on paper. After longer words, check that there are still two pages.
