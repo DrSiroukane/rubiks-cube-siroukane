@@ -173,6 +173,7 @@ export const ui = {
     antisune: "Antisune",
     niklas: "Niklas",
     cornerSwap: "The swap",
+    longMoves: "The long moves",
   },
   goToMove: (number, notation) => `Go to move ${number}: ${notation}`,
   scramble: "Scramble",

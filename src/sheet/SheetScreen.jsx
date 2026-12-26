@@ -59,7 +59,7 @@ const Case = ({ stage, sheetCase, text }) => {
   const { setup, shown, moves, name, times, isLeft } = sheetCase;
   const { size } = stage;
   const figure = useMemo(
-    () => stage.isFlat && findFigure(makeCube(setup), stage.id),
+    () => stage.isFlat && findFigure(makeCube(setup), stage.figureId),
     [stage, setup]
   );
   return (
@@ -106,6 +106,7 @@ const Goal = ({ goal, size }) => {
       <CubePicture
         setup={goal.setup}
         shown={goal.shown}
+        isLeft={goal.isLeft}
         size={size}
         label={text}
       />
@@ -258,13 +259,13 @@ const getTitle = ({ puzzle, level, letterKind }) =>
 const getName = ({ level, name }) => name ?? getLevelName(level);
 
 const Page = ({ shown, page, index }) => {
-  const { isList, letterKind, pages } = shown;
+  const { isList, isDense, letterKind, pages } = shown;
   const isListPage = Boolean(page.groups);
   const Title = index === 0 ? "h1" : "p";
   return (
     <StyledPage
       data-is-roomy={isListPage && hasRoom(page)}
-      data-is-dense={isList && !isListPage}
+      data-is-dense={isDense || (isList && !isListPage)}
     >
       <StyledPageHeader>
         <Title>{getTitle(shown)}</Title>

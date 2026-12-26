@@ -14,14 +14,12 @@ import {
   SWAP_EDGES,
   TURN_EDGE_OVER,
 } from "../lessons/algorithms.js";
-import { getStage } from "../lessons/stages.js";
+import { CENTRES, getStage } from "../lessons/stages.js";
 import { invertAlgorithm } from "../logic/moves3x3.js";
 import { fromStep, makeGoal, makeStages, makeTwisted } from "./sheetStages.js";
 
-const CENTRES = ["U", "D", "L", "R", "F", "B"];
-
 // Of the edges only the one whose parts have to come together, or two that exchange them.
-const fromEdgeStep = (key, edges) => ({
+export const fromEdgeStep = (key, edges) => ({
   ...fromStep(key),
   shown: [...CENTRES, ...edges],
 });

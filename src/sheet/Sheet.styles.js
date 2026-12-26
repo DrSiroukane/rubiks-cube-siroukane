@@ -287,7 +287,7 @@ export const StyledCases = styled.div`
   /* On a phone, below the rest. */
   grid-column: 1 / -1;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(min-content, 1fr);
   gap: 0.5rem;
 
   &[data-is-square="true"] {

@@ -119,16 +119,17 @@ const PAGES = {
   lastLayer: ["yellowCross", "yellowEdges", "placeCorners", "twistCorners"],
 };
 
-// size: how many layers the cube has.
+// size: how many layers the cube has. figureId: the stage whose flat picture is used.
 export const makeStages = (stages, size) =>
   Object.entries(stages).map(
-    ([id, { goal, moves, name, hasCubes, cases }]) => ({
+    ([id, { goal, moves, name, hasCubes, figureId = id, cases }]) => ({
       id,
       size,
       goal,
       moves,
       name,
-      isFlat: hasFigure(id) && !hasCubes,
+      figureId,
+      isFlat: hasFigure(figureId) && !hasCubes,
       cases: Object.entries(cases).map(([caseId, one]) => ({
         id: caseId,
         ...one,

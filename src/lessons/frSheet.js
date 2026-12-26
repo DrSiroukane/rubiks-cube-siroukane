@@ -14,6 +14,10 @@ export const sheet = {
     bigEnd: "Le résoudre comme un 3x3",
     hugeParts: "Les centres",
     hugeEnd: "Les arêtes, puis un 3x3",
+    yauParts: "La croix blanche et les centres",
+    yauEnd: "Les autres arêtes, puis un 3x3",
+    hugeYauParts: "La croix blanche et les centres",
+    hugeYauEnd: "Les autres arêtes, puis un 3x3",
   },
   letters: {
     U: "haut",
@@ -142,6 +146,20 @@ export const sheet = {
     ],
     hugeEnd: [
       "Maintenant, réunis les trois parties de chaque arête. Sur les dessins des neuf arêtes, seules les parties qui vont ensemble ont des couleurs. Après ça, le cube marche comme un 3x3.",
+    ],
+    yauParts: [
+      "La méthode plus rapide pour un 4x4, quand tu sais déjà en résoudre un : trois arêtes blanches viennent avant les autres centres. L'étape 1 est comme avant : le centre blanc et le centre jaune.",
+      "Chaque dessin montre le cube avant les mouvements. Les deux premières étapes sont vues de la gauche, car le blanc est là. Les autocollants gris ne comptent pas encore.",
+    ],
+    yauEnd: [
+      "Le blanc reste maintenant en bas. Sur les dessins des arêtes, seules les moitiés qui comptent ont des couleurs.",
+    ],
+    hugeYauParts: [
+      "La méthode plus rapide pour un 5x5, quand tu sais déjà en résoudre un : trois arêtes blanches viennent avant les autres centres. L'étape 1 est comme avant : le centre blanc et le centre jaune.",
+      "Chaque dessin montre le cube avant les mouvements. Les deux premières étapes sont vues de la gauche, car le blanc est là. Les autocollants gris ne comptent pas encore.",
+    ],
+    hugeYauEnd: [
+      "Le blanc reste maintenant en bas. Sur les dessins des arêtes, seules les parties qui comptent ont des couleurs. Les dessins plats montrent le haut vu d'en haut, avec l'avant en bas.",
     ],
   },
   stages: {
@@ -422,6 +440,137 @@ export const sheet = {
       points: [
         "Tous les centres et toutes les arêtes sont complets. À partir de maintenant, ne tourne que des côtés seuls.",
         "Résous-le comme un 3x3 : la croix blanche, les coins blancs, l'étage du milieu, puis le haut. L'aide-mémoire du 3x3 montre chaque étape.",
+      ],
+    },
+    yauThree: {
+      cases: {
+        pair: "Les deux moitiés sont devant :",
+        turnFirst: "Une moitié est sur le côté droit :",
+        order: "La place libre n'est pas devant :",
+      },
+      points: [
+        "Tiens le blanc à gauche et le jaune à droite. Assemble trois arêtes blanches, et mets-les autour du centre blanc. La quatrième place reste vide.",
+        "`r` ne déplace que des moitiés droites. Il les atteint devant et derrière, en haut et en bas. Amène d'abord les autres là.",
+        "Elles doivent se suivre comme sur un cube résolu : avec le vert devant, le rouge est en haut, le bleu derrière et l'orange en bas.",
+      ],
+    },
+    yauSides: {
+      cases: {
+        gap: "Le trou est en haut :",
+        bring: "L'avant doit tourner :",
+      },
+      points: [
+        "Garde la place vide en haut, à gauche. Alors `U` ne casse rien. Utilise seulement `r` et `U`, comme pour tes premiers centres.",
+        "`x L` amène le côté suivant en haut, et `x' L'` revient. Le trou reste en haut.",
+        "L'ordre des centres est celui des arêtes blanches : vert, orange, bleu, rouge.",
+      ],
+    },
+    yauCross: {
+      cases: {
+        right: "En haut à gauche, en bas à droite :",
+        left: "En haut à droite, en bas à gauche :",
+      },
+      points: [
+        "Tous les centres sont complets, donc `r` ne tourne plus seul. Tiens le blanc en bas, avec le trou devant.",
+        "Amène une moitié devant à gauche, et l'autre devant à droite. L'une doit être en haut, et l'autre en bas.",
+        "Puis tourne l'arête terminée au-dessus du trou, et descends-la avec `F2`.",
+      ],
+    },
+    yauEdges: {
+      cases: {
+        join: "En haut à gauche, en bas à droite :",
+        left: "En haut à droite, en bas à gauche :",
+        choose: "Deux arêtes d'un coup :",
+        lastTwo: "Il ne reste que deux arêtes :",
+      },
+      points: [
+        "Il reste huit arêtes. Les mêmes mouvements les assemblent.",
+        "L'arête du haut à droite descend, et `u` la sépare. Elle ne doit donc pas encore être terminée.",
+        "Regarde les deux moitiés qui restent. Une arête du haut qui a exactement ces deux-là s'assemble aussi. Tourne-la d'abord à droite.",
+        "Quand tu as tourné un côté, ramène-le toujours. Alors la croix blanche reste.",
+      ],
+    },
+    yauRest: {
+      cases: {
+        single: "Le L de la croix jaune :",
+        flipped: "Une arête est à l'envers :",
+        swapped: "Deux arêtes sont échangées :",
+      },
+      points: [
+        "Continue comme sur un 3x3 : les paires du niveau 2, puis le dernier étage.",
+        "Une ou trois arêtes sont jaunes à la croix jaune ? Tiens la mauvaise devant, et fais les longs mouvements.",
+        "Les dernières arêtes ne donnent aucun cas que tu connais ? Fais les mouvements pour deux arêtes échangées, et ça va.",
+        "Pour les dernières arêtes, `M` tourne les deux couches intérieures ensemble.",
+      ],
+    },
+    hugeYauThree: {
+      cases: {
+        middle: "Deux parties sont devant, en bas :",
+        turnFirst: "Deux parties sont sur le côté droit :",
+      },
+      points: [
+        "Tiens le blanc à gauche et le jaune à droite. Complète trois arêtes blanches, et mets-les autour du centre blanc. La quatrième place reste vide.",
+        "Commence par la partie extérieure de gauche, à côté du côté blanc. `M` lui amène le milieu, et `r` l'autre partie extérieure.",
+        "Elles doivent se suivre comme sur un cube résolu : avec le vert devant, le rouge est en haut, le bleu derrière et l'orange en bas.",
+      ],
+    },
+    hugeYauSides: {
+      cases: {
+        corner: "Une pièce de coin :",
+        side: "Une pièce de côté :",
+      },
+      points: [
+        "Garde la place vide en haut, à gauche. Alors `U` ne casse rien.",
+        "Trois pièces à la fois : `r U2 r'`. Deux : `r U r'`. Le côté gauche ne tourne jamais ici, donc une pièce de coin a de nouveaux mouvements.",
+        "`x L` amène le côté suivant en haut, et `x' L'` revient. Le trou reste en haut.",
+      ],
+    },
+    hugeYauCross: {
+      cases: {
+        upper: "La partie extérieure est à gauche, en haut :",
+        lower: "À gauche, en bas :",
+        upperLeft: "À droite, en haut :",
+        lowerLeft: "À droite, en bas :",
+      },
+      points: [
+        "Tous les centres sont complets, donc `r` et `M` ne bougent plus. Tiens le blanc en bas, avec le trou devant.",
+        "Le milieu reste où il est, et la partie extérieure vient vers lui depuis l'autre côté.",
+        "Puis tourne l'arête terminée au-dessus du trou, et descends-la avec `F2`.",
+      ],
+    },
+    hugeYauEdges: {
+      cases: {
+        choose: "Trois arêtes d'un coup :",
+        over: "La même couleur devant : d'abord ceci",
+      },
+      points: [
+        "Il reste huit arêtes. Assemble leurs parties avec les quatre séquences de l'étape d'avant, jusqu'à ce qu'il n'y ait plus que deux arêtes ouvertes.",
+        "L'arête du haut à droite descend et reçoit les parties qui restent. Choisis-en donc une qui a les mêmes couleurs, et tourne-la d'abord à droite.",
+        "Quand tu as tourné un côté, ramène-le toujours. Alors la croix blanche reste.",
+      ],
+    },
+    hugeYauLast: {
+      cases: {
+        exchange: "Une en haut, une en bas :",
+        flip: "Il reste une arête :",
+        swapped: "Les deux en haut : aucun échange n'aide",
+      },
+      points: [
+        "Tiens les deux arêtes ouvertes devant, et échange des parties. Pas fini ? Retourne celle de droite avec `R U R' F R' F' R`, et réessaie.",
+        "Les deux parties sont en haut, ou les deux en bas ? Alors fais `R U R'`, les longs mouvements, `R U' R'`, et l'échange à la fin.",
+      ],
+    },
+    hugeYauRest: {
+      cases: {
+        frontToRight: "Celle de devant va à droite :",
+        frontToLeft: "Celle de devant va à gauche :",
+        opposite: "Toutes vont du côté opposé :",
+        neighbours: "Des voisines changent de place :",
+      },
+      points: [
+        "Continue comme sur un 3x3 : les paires du niveau 2, puis le dernier étage.",
+        "Sur un 5x5, `M` n'est qu'une seule tranche fine. Les dernières arêtes ont donc des mouvements avec des côtés seuls.",
+        "Commence par les deux premiers. Avec eux, tu peux résoudre les autres aussi, en faisant deux algorithmes.",
       ],
     },
   },

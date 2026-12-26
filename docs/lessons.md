@@ -226,8 +226,10 @@ When you change an English text, change it in the other languages too. The tests
 | 3×3, extra: last pair | 2     | Winter Variation                                  |
 | 2×2, Level 1          | 1     | The whole beginner method                         |
 | 2×2, faster           | 1     | Ortega                                            |
-| 4×4                   | 2     | Centres, edges, and the two cases a 3×3 never has |
-| 5×5                   | 2     | Centres, edges, and the cases of the last edges   |
+| 4×4, beginner         | 2     | Centres, edges, and the two cases a 3×3 never has |
+| 4×4, faster           | 2     | Yau                                               |
+| 5×5, beginner         | 2     | Centres, edges, and the cases of the last edges   |
+| 5×5, faster           | 2     | Yau                                               |
 | 2×2 blindfolded       | 1     | The plan, the letters, and the turns for each     |
 | 3×3 blindfolded       | 1     | The same for corners and edges (Old Pochmann)     |
 | 3×3 blindfolded, M2   | 1     | The same with M2 for the edges                    |
@@ -236,14 +238,14 @@ When you change an English text, change it in the other languages too. The tests
 
 The sheet of Level 1 shows the whole beginner method on two pages: the first two layers, and the last layer. It is made for somebody who sits alone with a real cube. The first page starts with what the letters mean, in pictures. Each stage shows how the cube looks when it is done, its cases, the main moves with the brackets and colours of the lessons, how often to make them, and a few points to remember. They always say whether to turn the whole cube or only the top, and a ✓ marks the pieces that are already correct. It is one sheet of paper with two sides, so a coach can hand it out.
 
-The beginner sheets of the 2×2, the 4×4 and the 5×5 work in the same way. Those of the big cubes expect that the reader can solve a 3×3, so they only explain the letters that are new.
+The beginner sheets of the 2×2, the 4×4 and the 5×5 work in the same way. Those of the big cubes expect that the reader can solve a 3×3, so they only explain the letters that are new. The faster ones start after the first two centres, which are solved as before.
 
 The blindfolded sheets have the plan from the first letter to the last turn, the cube folded open with all its letters, and a table for each kind of piece: which turns go there, the swap, and what comes after an odd number of letters. The 378 and 440 pairs of 3-style are not on paper. They are in the lessons and in the trainer.
 
 The others are lists of cases, in the order of their lessons: the picture, the name, the moves, and a box to tick on paper. Above them is only what is needed to use them: when, how to read the pictures, and what the letters mean.
 
 - `src/sheet/sheetStages.js` has the cases, and says which stages are on which page. So a page always ends where a part of the method ends. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
-- `src/sheet/otherStages.js` has the same for the other sizes, and `fastStages.js` for the first page of Level 2, with `otherStages.test.js`.
+- `src/sheet/otherStages.js` has the same for the other sizes, `yauStages.js` for the faster way of the big ones, and `fastStages.js` for the first page of Level 2, with `otherStages.test.js`.
 - `src/sheet/letterSheets.js` has the blindfolded sheets. The turns are those of `src/lessons/blindSolver.js`, and `letterSheets.test.js` solves cubes with nothing but what is on the sheets. `LetterPage.jsx` shows them.
 - `src/sheet/sheets.js` has all the sheets, and says which lessons of a list are on which page. The cases come from the [trainer](trainer.md), so a new case there only needs its lesson on a page. `CaseList.jsx` shows them.
 - `src/sheet/drawCube.js` draws a cube with flat shapes, so that it stays sharp on paper. The last layer uses the flat picture of the lessons (`src/FlatFigure.jsx`).

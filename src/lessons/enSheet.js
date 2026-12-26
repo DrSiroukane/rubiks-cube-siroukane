@@ -15,6 +15,10 @@ export const sheet = {
     bigEnd: "Solve it like a 3x3",
     hugeParts: "The centres",
     hugeEnd: "The edges, and then a 3x3",
+    yauParts: "The white cross and the centres",
+    yauEnd: "The other edges, and then a 3x3",
+    hugeYauParts: "The white cross and the centres",
+    hugeYauEnd: "The other edges, and then a 3x3",
   },
   letters: {
     U: "top",
@@ -143,6 +147,20 @@ export const sheet = {
     ],
     hugeEnd: [
       "Now join the three parts of every edge. In the pictures of the nine edges, only the parts that belong together have colours. After that, the cube works like a 3x3.",
+    ],
+    yauParts: [
+      "The faster way for a 4x4, once you can solve one: three white edges come before the other centres. Stage 1 is as before: the white and the yellow centre.",
+      "Every picture shows the cube before the moves. The first two stages are seen from the left, as white is there. Grey stickers do not matter yet.",
+    ],
+    yauEnd: [
+      "White stays below now. In the pictures of the edges, only the halves that count have colours.",
+    ],
+    hugeYauParts: [
+      "The faster way for a 5x5, once you can solve one: three white edges come before the other centres. Stage 1 is as before: the white and the yellow centre.",
+      "Every picture shows the cube before the moves. The first two stages are seen from the left, as white is there. Grey stickers do not matter yet.",
+    ],
+    hugeYauEnd: [
+      "White stays below now. In the pictures of the edges, only the parts that count have colours. The flat pictures show the top from above, with the front below.",
     ],
   },
   stages: {
@@ -423,6 +441,137 @@ export const sheet = {
       points: [
         "All centres and all edges are complete. From now on turn only single sides.",
         "Solve it like a 3x3: the white cross, the white corners, the middle layer, and then the top. The cheat sheet of the 3x3 shows every stage.",
+      ],
+    },
+    yauThree: {
+      cases: {
+        pair: "Both halves are in front:",
+        turnFirst: "One is on the right side:",
+        order: "The free place is not in front:",
+      },
+      points: [
+        "Hold white on the left and yellow on the right. Join three white edges, and put them around the white centre. The fourth place stays empty.",
+        "`r` moves only right halves. It reaches them in front and at the back, on top and below. Bring other halves there first.",
+        "They must follow each other as on a solved cube: with green in front, red is on top, blue at the back and orange below.",
+      ],
+    },
+    yauSides: {
+      cases: {
+        gap: "The gap is on top:",
+        bring: "The front has to turn:",
+      },
+      points: [
+        "Keep the empty place on top, on the left. Then `U` breaks nothing. Use only `r` and `U`, as for your first centres.",
+        "`x L` brings the next side to the top, and `x' L'` goes back. The gap stays on top.",
+        "The order of the centres is that of the white edges: green, orange, blue, red.",
+      ],
+    },
+    yauCross: {
+      cases: {
+        right: "Up on the left, down on the right:",
+        left: "Up on the right, down on the left:",
+      },
+      points: [
+        "All centres are complete, so `r` does not turn alone any more. Hold white below, with the gap in front.",
+        "Bring one half to the front on the left, and the other to the front on the right. One has to be up, and the other one down.",
+        "Then turn the finished edge above the gap, and send it down with `F2`.",
+      ],
+    },
+    yauEdges: {
+      cases: {
+        join: "Up on the left, down on the right:",
+        left: "Up on the right, down on the left:",
+        choose: "Two edges with one join:",
+        lastTwo: "Only two edges are left:",
+      },
+      points: [
+        "Eight edges are left. The same moves join them.",
+        "The edge on top on the right comes down, and `u` takes it apart. So it must not be finished yet.",
+        "Look at the two halves that stay behind. An edge on top that has exactly these two gets joined too. Turn it to the right first.",
+        "After you turn a side, always turn it back. Then the white cross stays.",
+      ],
+    },
+    yauRest: {
+      cases: {
+        single: "The L of the yellow cross:",
+        flipped: "One edge is upside down:",
+        swapped: "Two edges are swapped:",
+      },
+      points: [
+        "Go on as on a 3x3: the pairs of Level 2, and then the last layer.",
+        "One or three edges are yellow at the yellow cross? Hold the wrong one in front, and do the long moves.",
+        "The last edges fit no case that you know? Do the moves for two swapped edges, and then they do.",
+        "For the last edges, `M` turns both inner layers together.",
+      ],
+    },
+    hugeYauThree: {
+      cases: {
+        middle: "Two parts are in front, below:",
+        turnFirst: "Two parts are on the right side:",
+      },
+      points: [
+        "Hold white on the left and yellow on the right. Complete three white edges, and put them around the white centre. The fourth place stays empty.",
+        "Begin with the outer part on the left, next to the white side. `M` brings the middle to it, and `r` the other outer part.",
+        "They must follow each other as on a solved cube: with green in front, red is on top, blue at the back and orange below.",
+      ],
+    },
+    hugeYauSides: {
+      cases: {
+        corner: "One corner piece:",
+        side: "One side piece:",
+      },
+      points: [
+        "Keep the empty place on top, on the left. Then `U` breaks nothing.",
+        "Three pieces at once: `r U2 r'`. Two: `r U r'`. The left side never turns here, so one corner piece has new moves.",
+        "`x L` brings the next side to the top, and `x' L'` goes back. The gap stays on top.",
+      ],
+    },
+    hugeYauCross: {
+      cases: {
+        upper: "The outer part is on the left, up:",
+        lower: "On the left, down:",
+        upperLeft: "On the right, up:",
+        lowerLeft: "On the right, down:",
+      },
+      points: [
+        "All centres are complete, so `r` and `M` stay still now. Hold white below, with the gap in front.",
+        "The middle stays where it is, and the outer part comes to it from the other side.",
+        "Then turn the finished edge above the gap, and send it down with `F2`.",
+      ],
+    },
+    hugeYauEdges: {
+      cases: {
+        choose: "Three edges with one join:",
+        over: "The same colour in front: first these",
+      },
+      points: [
+        "Eight edges are left. Join their parts with the four moves of the stage before, until only two edges are open.",
+        "The edge on top on the right comes down and gets the parts that stay behind. So choose one that has the same colours, and turn it to the right first.",
+        "After you turn a side, always turn it back. Then the white cross stays.",
+      ],
+    },
+    hugeYauLast: {
+      cases: {
+        exchange: "One is up, one is down:",
+        flip: "One edge is left:",
+        swapped: "Both are up: no exchange helps",
+      },
+      points: [
+        "Hold the two open edges in front, and exchange parts. Not done? Turn the right one over with `R U R' F R' F' R`, and try again.",
+        "Both parts are up, or both are down? Then do `R U R'`, the long moves, `R U' R'`, and the exchange at the end.",
+      ],
+    },
+    hugeYauRest: {
+      cases: {
+        frontToRight: "The one in front goes right:",
+        frontToLeft: "The one in front goes left:",
+        opposite: "All go to the opposite side:",
+        neighbours: "Neighbours change places:",
+      },
+      points: [
+        "Go on as on a 3x3: the pairs of Level 2, and then the last layer.",
+        "On a 5x5, `M` is only one thin layer. So the last edges have moves with single sides.",
+        "Start with the first two. With them you can solve the others too, if you do two of them.",
       ],
     },
   },

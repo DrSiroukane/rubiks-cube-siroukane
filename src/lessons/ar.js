@@ -170,6 +170,7 @@ export const ui = {
     antisune: "Antisune",
     niklas: "Niklas",
     cornerSwap: "التبديل",
+    longMoves: "الحركات الطويلة",
   },
   goToMove: (number, notation) =>
     `اذهب إلى الحركة ${number}: ${keepLeftToRight(notation)}`,

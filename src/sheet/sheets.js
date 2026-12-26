@@ -5,6 +5,7 @@ import { FAST_STAGES } from "./fastStages.js";
 import { LETTER_SHEETS } from "./letterSheets.js";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages.js";
 import { SHEET_PAGES } from "./sheetStages.js";
+import { HUGE_YAU_STAGES, YAU_STAGES } from "./yauStages.js";
 
 // The lessons on each page, so that no page ends in the middle of one. before: a page with
 // instructions that comes first.
@@ -64,7 +65,8 @@ const findGroup = (lessonId, without = []) => {
 };
 
 // Those with instructions. letters: the ones that are new to somebody who knows a 3x3.
-// Without them, all letters are explained with pictures.
+// Without them, all letters are explained with pictures. isDense: smaller pictures, for
+// many cases on a page.
 const METHODS = [
   { id: "beginner", puzzle: 3, level: 1, pages: SHEET_PAGES },
   {
@@ -91,6 +93,27 @@ const METHODS = [
     pages: [
       { id: "hugeParts", stages: HUGE_STAGES.slice(0, 2) },
       { id: "hugeEnd", stages: HUGE_STAGES.slice(2) },
+    ],
+  },
+  {
+    id: "yau",
+    puzzle: 4,
+    level: 9,
+    letters: ["r", "l", "u", "x"],
+    pages: [
+      { id: "yauParts", stages: YAU_STAGES.slice(0, 3) },
+      { id: "yauEnd", stages: YAU_STAGES.slice(3) },
+    ],
+  },
+  {
+    id: "hugeYau",
+    puzzle: 5,
+    level: 11,
+    isDense: true,
+    letters: ["r", "l", "u", "d", "M", "x"],
+    pages: [
+      { id: "hugeYauParts", stages: HUGE_YAU_STAGES.slice(0, 3) },
+      { id: "hugeYauEnd", stages: HUGE_YAU_STAGES.slice(3) },
     ],
   },
 ];

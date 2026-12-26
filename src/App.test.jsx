@@ -4255,10 +4255,17 @@ describe("cheat sheet", () => {
       openApp();
       openSheets(puzzle);
       expect(getHeadings()).toHaveLength(count);
-      // There is only one for this cube.
-      expect(screen.queryByLabelText("Which sheet")).toBeNull();
       expect(screen.getAllByRole("img", { name: /^Done/ })).toHaveLength(count);
       expect(screen.getAllByText(letter).length).toBeGreaterThan(0);
+
+      // The faster way is a sheet of its own.
+      const picker = screen.getByLabelText("Which sheet");
+      expect(picker.options).toHaveLength(2);
+      fireEvent.change(picker, {
+        target: { value: picker.options[1].value },
+      });
+      expect(getHeadings()[0]).toBe("2. Three white edges");
+      expect(screen.getAllByText("x L").length).toBeGreaterThan(0);
     }
   );
 });

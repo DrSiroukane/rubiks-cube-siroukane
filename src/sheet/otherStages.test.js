@@ -10,8 +10,15 @@ import {
 } from "../lessons/stages";
 import { FAST_STAGES } from "./fastStages";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages";
+import { HUGE_YAU_STAGES, YAU_STAGES } from "./yauStages";
 
-const STAGES = [...MINI_STAGES, ...BIG_STAGES, ...HUGE_STAGES];
+const STAGES = [
+  ...MINI_STAGES,
+  ...BIG_STAGES,
+  ...HUGE_STAGES,
+  ...YAU_STAGES,
+  ...HUGE_YAU_STAGES,
+];
 
 const getSetup = (stageId, caseId) => {
   const { cases } = STAGES.find(({ id }) => id === stageId);
@@ -131,5 +138,50 @@ describe("the sheets of the 4x4 and the 5x5", () => {
     expect(count(big, getAll("bigEdges", "pair"))).toBeGreaterThan(
       count(big, getSetup("bigEdges", "pair"))
     );
+  });
+});
+
+describe("the sheets of the faster way for a 4x4 and a 5x5", () => {
+  // The other moves of a stage follow after these.
+  const NEXT = {
+    "yauSides/bring": "r U2 r'",
+    "yauCross/right": "U' F2",
+    "yauCross/left": "U F2",
+    "hugeYauCross/upper": "U' F2",
+    "hugeYauCross/lower": "F2",
+    "hugeYauCross/upperLeft": "U F2",
+    "hugeYauCross/lowerLeft": "F2",
+  };
+  // Those only prepare the next join, or have no moves.
+  const NOT_ALONE = ["hugeYauEdges/over", "hugeYauLast/swapped"];
+
+  it("solve what each picture shows", () => {
+    for (const { id: stageId, size, cases } of [
+      ...YAU_STAGES,
+      ...HUGE_YAU_STAGES,
+    ]) {
+      const cube = getMovesOfSize(size);
+      const isSolved = (moves) =>
+        cube.isSolvedHoweverHeld(cube.makeCube(moves));
+      for (const { id } of cases) {
+        const key = `${stageId}/${id}`;
+        if (NOT_ALONE.includes(key)) {
+          continue;
+        }
+        const all = `${getAll(stageId, id)} ${NEXT[key] ?? ""}`;
+        expect([key, isSolved(getSetup(stageId, id))]).toEqual([key, false]);
+        expect([key, isSolved(all)]).toEqual([key, true]);
+      }
+    }
+  });
+
+  it("can join the parts after the edge is turned over", () => {
+    const count = (moves) =>
+      huge.countPairs(huge.readColours(huge.makeCube(moves)));
+    const { cases } = HUGE_YAU_STAGES.find(({ id }) => id === "hugeYauCross");
+    const countBest = (moves) =>
+      Math.max(...cases.map((one) => count(`${moves} ${one.moves}`)));
+    const before = countBest(getSetup("hugeYauEdges", "over"));
+    expect(countBest(getAll("hugeYauEdges", "over"))).toBeGreaterThan(before);
   });
 });
