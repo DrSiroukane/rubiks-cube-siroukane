@@ -1,9 +1,18 @@
+import { useSyncExternalStore } from "react";
+import { getCoaching, subscribeToCoaching } from "./coach/coaching";
+import { SESSIONS } from "./coach/sessions";
 import { getCubeOptions } from "./cubeOptions";
 import HomeScreen from "./home/HomeScreen";
 import { PUZZLES, getPuzzle, getSizeOfPuzzle } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
-import { CubeScreen, OwnCubeScreen, SheetScreen, TimerScreen } from "./screens";
+import {
+  CubeScreen,
+  OwnCubeScreen,
+  SessionScreen,
+  SheetScreen,
+  TimerScreen,
+} from "./screens";
 import { SHEET_PUZZLES } from "./sheet/sheets";
 import { chooseOwnSize, getOwnCube } from "./own/ownCube";
 import UnsavedNotice from "./UnsavedNotice";
@@ -18,7 +27,20 @@ const SCREENS = [
     hasPlayer: true,
     hasLessons: true,
   })),
-  // A lesson for a whole room, on top of the lesson that was open.
+  // The plan of a session for a coach, and its lessons for a whole room.
+  ...SESSIONS.flatMap((session) => [
+    { id: `session-${session.id}`, session, isPlan: true },
+    ...session.rounds.map((_, startRound) => ({
+      id: `present-${session.id}-${startRound}`,
+      puzzle: session.puzzle,
+      cubeSize: getSizeOfPuzzle(session.puzzle),
+      hasPlayer: true,
+      isCoach: true,
+      session,
+      startRound,
+    })),
+  ]),
+  // Any other lesson for a whole room.
   ...PUZZLES.map((puzzle) => ({
     id: `coach${puzzle}`,
     puzzle,
@@ -49,6 +71,8 @@ const SCREENS = [
 ];
 
 const TABS = ["learn", "practise", "solve", "me"];
+// What a learner needs would only be in the way of a coach.
+const COACH_TABS = ["teach", "solve", "me"];
 
 // The example app takes its cube size from the URL and lets the user change it.
 // The other screens are each dedicated to a single cube size.
@@ -68,10 +92,10 @@ const getScreenOptions = (
       };
 
 const Screens = () => {
-  const { tab, screen, selectTab, openScreen, closeScreen } = useNavigation(
-    TABS,
-    SCREENS
-  );
+  const { isCoach } = useSyncExternalStore(subscribeToCoaching, getCoaching);
+  const tabs = isCoach ? COACH_TABS : TABS;
+  const { tab, screen, selectTab, openScreen, replaceScreen, closeScreen } =
+    useNavigation(tabs, SCREENS);
   const queryParams = useQueryParams();
 
   // The lessons always open where the learner stopped.
@@ -89,6 +113,18 @@ const Screens = () => {
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
   if (screen?.isSheet) {
     return <SheetScreen puzzle={screen.puzzle} onBack={closeScreen} />;
+  }
+
+  if (screen?.isPlan) {
+    return (
+      <SessionScreen
+        key={screen.id}
+        session={screen.session}
+        onBack={closeScreen}
+        onOpenScreen={openScreen}
+        onOpenNext={replaceScreen}
+      />
+    );
   }
 
   if (screen?.id === "own") {
@@ -113,15 +149,16 @@ const Screens = () => {
       showLessons={Boolean(screen.hasLessons)}
       puzzle={screen.puzzle}
       isCoach={screen.isCoach}
+      session={screen.session}
+      startRound={screen.startRound}
       trainerSource={screen.trainerSource}
       ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
       onOpenOwnCube={openOwnCube}
-      onPresent={() => openScreen(`coach${screen.puzzle}`)}
       backToMainMenu={closeScreen}
     />
   ) : (
     <HomeScreen
-      tabs={TABS}
+      tabs={tabs}
       tab={tab}
       onSelectTab={selectTab}
       onOpenScreen={openScreen}

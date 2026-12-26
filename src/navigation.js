@@ -25,6 +25,12 @@ export const useNavigation = (tabs, screens) => {
     setCurrent(read(tabs, screens));
   };
 
+  // In the place of the screen that is open.
+  const replaceScreen = (screenId) => {
+    window.history.replaceState({ tab: current.tab, screenId }, "");
+    setCurrent(read(tabs, screens));
+  };
+
   const openScreen = (screenId) => {
     window.history.pushState({ tab: current.tab, screenId }, "");
     setCurrent(read(tabs, screens));
@@ -33,5 +39,15 @@ export const useNavigation = (tabs, screens) => {
   // The screen was added to the history when it was opened, so take it off.
   const closeScreen = () => window.history.back();
 
-  return { ...current, selectTab, openScreen, closeScreen };
+  // A coach and a learner have other tabs.
+  const tab = tabs.includes(current.tab) ? current.tab : tabs[0];
+
+  return {
+    ...current,
+    tab,
+    selectTab,
+    openScreen,
+    replaceScreen,
+    closeScreen,
+  };
 };

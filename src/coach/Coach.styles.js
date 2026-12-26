@@ -94,3 +94,80 @@ export const StyledTip = styled.p`
   opacity: 0.75;
   text-align: center;
 `;
+
+export const StyledCountdown = styled.div`
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+
+  [role="timer"] {
+    direction: ltr;
+    font-size: clamp(4rem, 11vw, 13rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  > small {
+    font-size: 0.65em;
+    line-height: 1.3;
+  }
+  &[data-is-over="true"] [role="timer"] {
+    opacity: 0.4;
+  }
+
+  > div {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .MuiButton-root {
+    min-height: 3rem;
+  }
+`;
+
+// Where the class is in a session.
+export const StyledPart = styled.p`
+  margin: 0;
+  text-align: center;
+`;
+
+// The plan of a session, to read on any screen.
+export const StyledSession = styled.div`
+  main {
+    box-sizing: border-box;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0.5rem 1rem calc(2rem + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 1rem;
+  }
+
+  h3 {
+    margin: 1.25rem 0 0.25rem;
+    font-size: 1rem;
+  }
+  p,
+  ol,
+  ul {
+    margin: 0;
+    line-height: 1.5;
+  }
+  ol,
+  ul {
+    padding-inline-start: 1.5rem;
+  }
+  li + li {
+    margin-top: 0.25rem;
+  }
+`;
+
+export const StyledTips = styled.div`
+  ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    line-height: 1.5;
+  }
+  li + li {
+    margin-top: 0.5rem;
+  }
+`;

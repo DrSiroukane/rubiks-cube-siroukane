@@ -8,10 +8,16 @@ export const OwnCubeScreen = makeLaterScreen(
   () => import("./own/OwnCubeScreen")
 );
 
+export const SessionScreen = makeLaterScreen(
+  () => import("./coach/SessionScreen")
+);
+
 // The cube first, as the lessons need it.
 export const preloadScreens = async () => {
   await CubeScreen.preload();
   await Promise.all(
-    [TimerScreen, SheetScreen, OwnCubeScreen].map(({ preload }) => preload())
+    [TimerScreen, SheetScreen, OwnCubeScreen, SessionScreen].map(
+      ({ preload }) => preload()
+    )
   );
 };

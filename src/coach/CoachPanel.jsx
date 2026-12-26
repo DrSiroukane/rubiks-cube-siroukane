@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import CaseFigure from "../CaseFigure";
 import { HintButton } from "../FocusButton";
 import { StyledLessonText } from "../LessonPanel.styles";
@@ -25,9 +25,8 @@ import {
   makeCase,
   solveFrom,
 } from "../lessons/lessons";
-import { getProgress } from "../lessons/progress";
 import { makeQuestionCase } from "../lessons/questionCase";
-import { lessons as lessonTexts, ui } from "../lessons/words";
+import { coach, lessons as lessonTexts, ui } from "../lessons/words";
 import { canFocus, useHint, usePieceFocus } from "../pieceFocus";
 import { FRONT_LEVELS, findStartMode, useCaseOnCube } from "../useCaseOnCube";
 import { useFrontLabel } from "../useFrontLabel";
@@ -39,27 +38,43 @@ import {
   StyledCoachMoves,
   StyledCoachPanel,
   StyledCoachWords,
+  StyledPart,
   StyledTip,
 } from "./Coach.styles";
+import Countdown from "./Countdown";
+import { getCoaching, saveClassStep } from "./coaching";
 import { countPages, findNext, findPrevious } from "./coachSteps";
+import { makeSlides } from "./sessions";
 import { useCoachKeys } from "./useCoachKeys";
+import { useCountdown } from "./useCountdown";
 
 const makeView = (
-  steps,
-  stepIndex,
-  { previousCase, questions = steps[stepIndex].questions } = {}
-) => ({
-  stepIndex,
-  questions,
-  currentCase: questions
-    ? makeQuestionCase(steps[stepIndex], questions[0])
-    : makeCase(steps[stepIndex], previousCase),
-  isShowingMoves: false,
-});
+  slides,
+  index,
+  { previousCase, questions = slides[index].step.questions } = {}
+) => {
+  const { step } = slides[index];
+  return {
+    index,
+    questions,
+    currentCase: questions
+      ? makeQuestionCase(step, questions[0])
+      : makeCase(step, previousCase),
+    isShowingMoves: false,
+  };
+};
 
-const getTexts = ({ lesson, id }) => lessonTexts[lesson.id].steps[id];
+// round: only there when everybody tries, with the words of the session.
+const getTexts = ({ step: { lesson, id }, round }, session) =>
+  round === undefined
+    ? lessonTexts[lesson.id].steps[id]
+    : {
+        title: coach.yourTurn,
+        text: [coach.sessions[session.id].rounds[round].task],
+      };
 
-const getNumPages = (step) => countPages(getTexts(step), step);
+const getNumPages = (slide, session) =>
+  countPages(getTexts(slide, session), slide.step);
 
 // In letters. Longer texts are a bit smaller.
 const LONG_TEXT = 150;
@@ -67,27 +82,42 @@ const LONG_TEXT = 150;
 // Clicked with the mouse, a button must not catch the keys of the presentation.
 const keepFocusAway = (event) => event.preventDefault();
 
-// A lesson for a whole room: a big cube, and only the sentence that the coach is at. It
-// starts at the step of the lesson that was open. Nothing is saved, as the coach is not
-// the one who learns here.
-const CoachPanel = ({ puzzle, onBack }) => {
+// A lesson for a whole room: a big cube, and only the sentence that the coach is at. The
+// progress of the coach stays as it is, as somebody else learns here.
+// session: only its steps, with a task and a clock after each round. Otherwise there are
+// all the lessons of the puzzle, from where the class was.
+const CoachPanel = ({ puzzle, session, startRound = 0, onBack }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const steps = getPuzzleSteps(puzzle);
+  const slides = useMemo(
+    () =>
+      session
+        ? makeSlides(session)
+        : getPuzzleSteps(puzzle).map((step) => ({ step })),
+    [session, puzzle]
+  );
   const [view, setView] = useState(() => {
-    const { lastStep } = getProgress();
-    const index = steps.findIndex(({ key }) => key === lastStep);
-    return makeView(steps, Math.max(0, index));
+    const first = session
+      ? slides.findIndex(({ inRound }) => inRound === startRound)
+      : slides.findIndex(({ step }) => step.key === getCoaching().step);
+    return makeView(slides, Math.max(0, first));
   });
   const [page, setPage] = useState(0);
   const [hasUsedKeys, setHasUsedKeys] = useState(false);
   // The view with the light on the pieces that come next.
   const [litView, setLitView] = useState(null);
 
-  const { stepIndex, currentCase, isShowingMoves } = view;
-  const step = steps[stepIndex];
+  const { index, currentCase, isShowingMoves } = view;
+  const slide = slides[index];
+  const { step, inRound, round } = slide;
+  const isTask = round !== undefined;
   const { lesson } = step;
-  const text = getTexts(step);
+  const text = getTexts(slide, session);
+  const countdown = useCountdown(
+    inRound,
+    session?.rounds[inRound].tryMinutes ?? 0
+  );
   const isYourTurn = isPractice(step) && !isShowingMoves;
   const hasMoves = Boolean(step.moves) || isShowingMoves;
   const { question } = currentCase;
@@ -121,23 +151,24 @@ const CoachPanel = ({ puzzle, onBack }) => {
     startSide: question?.hasClock ? question.move[0] : undefined,
   });
 
-  const names = useMemo(
-    () => findNames(getPuzzleSteps(puzzle).slice(0, stepIndex)),
-    [puzzle, stepIndex]
-  );
+  const names = useMemo(() => {
+    const known = getPuzzleSteps(puzzle);
+    return findNames(known.slice(0, known.indexOf(step)));
+  }, [puzzle, step]);
 
-  const goToStep = (index, firstPage = 0) => {
-    if (index < 0 || index >= steps.length) return;
-    setView(makeView(steps, index));
+  const goToSlide = (next, firstPage = 0) => {
+    if (next < 0 || next >= slides.length) return;
+    setView(makeView(slides, next));
     setPage(firstPage);
+    if (!session) saveClassStep(slides[next].step.key);
   };
 
   const askNext = () =>
-    setView(makeView(steps, stepIndex, { questions: view.questions.slice(1) }));
+    setView(makeView(slides, index, { questions: view.questions.slice(1) }));
 
   const where = {
     page,
-    numPages: getNumPages(step),
+    numPages: getNumPages(slide, session),
     hasMoves,
     playerState: isShown ? playerState : null,
     question: question && {
@@ -152,7 +183,7 @@ const CoachPanel = ({ puzzle, onBack }) => {
       answer: answer.showAnswer,
       question: askNext,
       move: threeAppActions.stepForward,
-      step: () => goToStep(stepIndex + 1),
+      step: () => goToSlide(index + 1),
       wait: () => {},
     })[findNext(where)]();
 
@@ -162,15 +193,16 @@ const CoachPanel = ({ puzzle, onBack }) => {
       page: () => setPage(page - 1),
       move: threeAppActions.stepBack,
       step: () =>
-        stepIndex > 0 &&
-        goToStep(stepIndex - 1, getNumPages(steps[stepIndex - 1]) - 1),
+        index > 0 &&
+        goToSlide(index - 1, getNumPages(slides[index - 1], session) - 1),
     })[findPrevious(where)]();
 
   // All the moves in one go, or what comes next if there are none.
   const playAll = () => {
+    if (isTask) return countdown.toggle();
     if (!hasMoves || !isShown) return goOn();
     if (playerState.isPlaying) return threeAppActions.pause();
-    setPage(getNumPages(step) - 1);
+    setPage(getNumPages(slide, session) - 1);
     threeAppActions.play();
   };
 
@@ -183,8 +215,8 @@ const CoachPanel = ({ puzzle, onBack }) => {
   useCoachKeys({
     goOn: withKeys(goOn),
     goBack: withKeys(goBack),
-    nextStep: withKeys(() => goToStep(stepIndex + 1)),
-    previousStep: withKeys(() => goToStep(stepIndex - 1)),
+    nextStep: withKeys(() => goToSlide(index + 1)),
+    previousStep: withKeys(() => goToSlide(index - 1)),
     playAll: withKeys(playAll),
     fullscreen: toggleFullscreen,
   });
@@ -235,14 +267,20 @@ const CoachPanel = ({ puzzle, onBack }) => {
           )
         }
       >
-        <LessonPicker
-          levels={PUZZLE_LEVELS[puzzle]}
-          lessonId={lesson.id}
-          doneSteps={[]}
-          onSelect={(id) =>
-            goToStep(steps.findIndex((other) => other.lesson.id === id))
-          }
-        />
+        {session ? (
+          <Typography variant="h6" component="p" noWrap>
+            {coach.sessions[session.id].title}
+          </Typography>
+        ) : (
+          <LessonPicker
+            levels={PUZZLE_LEVELS[puzzle]}
+            lessonId={lesson.id}
+            doneSteps={[]}
+            onSelect={(id) =>
+              goToSlide(steps.findIndex((other) => other.lesson.id === id))
+            }
+          />
+        )}
       </TopBar>
       <PracticeTurnMode
         key={lesson.id}
@@ -280,10 +318,11 @@ const CoachPanel = ({ puzzle, onBack }) => {
               answer={answer}
               numLeft={view.questions.length}
               onNext={askNext}
-              onStartAgain={() => goToStep(stepIndex)}
+              onStartAgain={() => goToSlide(index)}
             />
           )}
           {isDone && <p role="status">{ui.wellDone}</p>}
+          {isTask && <Countdown countdown={countdown} />}
         </StyledCoachWords>
         {(hasMoves || isYourTurn) && !lesson.hidesLetters && (
           <StyledCoachMoves>
@@ -307,7 +346,7 @@ const CoachPanel = ({ puzzle, onBack }) => {
         {!hasUsedKeys && <StyledTip>{ui.coach.tip}</StyledTip>}
         <StyledCoachButtons onMouseDown={keepFocusAway}>
           <Button
-            disabled={stepIndex === 0 && findPrevious(where) === "step"}
+            disabled={index === 0 && findPrevious(where) === "step"}
             onClick={goBack}
           >
             {ui.back}
@@ -324,7 +363,7 @@ const CoachPanel = ({ puzzle, onBack }) => {
               <Button
                 onClick={() =>
                   setView(
-                    makeView(steps, stepIndex, { previousCase: currentCase })
+                    makeView(slides, index, { previousCase: currentCase })
                   )
                 }
               >
@@ -337,21 +376,25 @@ const CoachPanel = ({ puzzle, onBack }) => {
           )}
           <Button
             variant="contained"
-            disabled={
-              stepIndex === steps.length - 1 && findNext(where) === "step"
-            }
+            disabled={index === slides.length - 1 && findNext(where) === "step"}
             onClick={goOn}
           >
             {ui.next}
           </Button>
         </StyledCoachButtons>
-        <StepButtons
-          steps={steps}
-          step={step}
-          doneSteps={[]}
-          aloneSteps={[]}
-          onSelect={goToStep}
-        />
+        {session ? (
+          <StyledPart>
+            {coach.part(inRound + 1, session.rounds.length)}
+          </StyledPart>
+        ) : (
+          <StepButtons
+            steps={steps}
+            step={step}
+            doneSteps={[]}
+            aloneSteps={[]}
+            onSelect={goToSlide}
+          />
+        )}
       </StyledCoachPanel>
     </>
   );

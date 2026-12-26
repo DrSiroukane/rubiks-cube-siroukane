@@ -4390,19 +4390,32 @@ describe("cheat sheets for solving blindfolded", () => {
 describe("coach mode", () => {
   const press = (key) => fireEvent.keyDown(document, { key });
 
-  const openCoach = async (lastStep) => {
+  const saveCoach = (state) =>
+    localStorage.setItem(
+      "rubiks-cube-coach",
+      JSON.stringify({ isCoach: true, ...state })
+    );
+
+  // The keys have to wait for the cube of the step.
+  const waitForSlide = async () => {
+    await screen.findByRole("button", { name: "Next" });
+    await wait(100);
+  };
+
+  // Somebody else learns here, so it starts where the class was.
+  const openCoach = async (step) => {
     localStorage.setItem(
       "rubiks-cube-lessons",
-      JSON.stringify({ lastStep, doneSteps: ["meet/faces"], aloneSteps: [] })
+      JSON.stringify({
+        lastStep: "meet/turns",
+        doneSteps: ["meet/faces"],
+        aloneSteps: [],
+      })
     );
-    await openLessons("?animationSpeed=20");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Show this lesson to a class" })
-    );
-    await screen.findByRole("button", { name: "Next" });
-    // The keys have to wait for the cube of the step.
-    await screen.findByText(/^Step \d+ of \d+$/);
-    await wait(100);
+    saveCoach({ step });
+    openApp("?animationSpeed=20");
+    fireEvent.click(screen.getAllByRole("button", { name: "3x3 cube" })[0]);
+    await waitForSlide();
   };
 
   const getTitle = () => screen.getByRole("heading", { level: 1 }).textContent;
@@ -4486,11 +4499,77 @@ describe("coach mode", () => {
     await seeTitle("White on top: three times");
     expect(getProgress()).toEqual(before);
     fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
-    // It opens where the coach was, and not where the class is.
+    // The class goes on there, and the coach at the own step.
+    fireEvent.click(
+      (await screen.findAllByRole("button", { name: "3x3 cube" }))[0]
+    );
+    await waitForSlide();
+    await seeTitle("White on top: three times");
+    expect(getProgress().lastStep).toBe("meet/turns");
+  });
+
+  it("shows a session, with a task and a clock after each round", async () => {
+    saveCoach();
+    openApp("?animationSpeed=20");
+    fireEvent.click(screen.getByText("3. The white corners"));
     expect(
-      await screen.findByRole("heading", { name: "Four moves to remember" })
+      await screen.findByText(/Everybody can finish the white layer/)
     ).toBeInTheDocument();
-    expect(getProgress().lastStep).toBe("corners/once");
+    // Straight to the second part.
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Show it to the class" })[1]
+    );
+    await waitForSlide();
+    expect(getTitle()).toBe("A corner is stuck below");
+    expect(screen.getByText("Part 2 of 2")).toBeInTheDocument();
+    press("ArrowDown");
+    await seeTitle("Your turn!");
+    expect(getWords()).toMatch(/^Finish the white layer/);
+    const clock = screen.getByRole("timer");
+    expect(clock).toHaveTextContent("15:00");
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "One minute less" }));
+    expect(clock).toHaveTextContent("14:00");
+    press(" ");
+    await waitFor(() => expect(clock).toHaveTextContent("13:59"), SLOW);
+    press(" ");
+    expect(
+      screen.getByRole("button", { name: "Start the clock" })
+    ).toBeEnabled();
+    // The task of the first part comes before.
+    press("ArrowUp");
+    await seeTitle("A corner is stuck below");
+    press("ArrowUp");
+    await seeTitle("Your turn!");
+    expect(getWords()).toMatch(/^Find a white corner on top/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
+    fireEvent.click(await screen.findByText("Next session: The middle layer"));
+    fireEvent.click(await screen.findByLabelText("Back to the menu"));
+    expect(
+      await screen.findByText(/^About 45 minutes · You were here last$/)
+    ).toBeInTheDocument();
+  });
+
+  it("has pages for a coach, and others for a learner", async () => {
+    openApp();
+    const getTabs = () =>
+      within(screen.getByLabelText("Main menu"))
+        .getAllByRole("button")
+        .map(({ textContent }) => textContent);
+    expect(getTabs()).toEqual(["Learn", "Practise", "Solve", "Me"]);
+    fireEvent.click(screen.getByText("I teach others"));
+    expect(getTabs()).toEqual(["Teach", "Solve", "Me"]);
+    expect(screen.getByText("Before the first session")).toBeInTheDocument();
+    openTab("Me");
+    expect(screen.queryByText("Your progress")).toBeNull();
+    fireEvent.click(screen.getByText("Go back to learning"));
+    expect(getTabs()).toEqual(["Learn", "Practise", "Solve", "Me"]);
+    expect(screen.getByText("Solve your first cube")).toBeInTheDocument();
+    openTab("Me");
+    fireEvent.click(screen.getByText("Open the pages for coaches"));
+    expect(getTabs()[0]).toBe("Teach");
+    expect(screen.getByText("1. Meet the cube")).toBeInTheDocument();
   });
 });
 

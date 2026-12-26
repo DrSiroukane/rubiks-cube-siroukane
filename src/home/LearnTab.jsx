@@ -15,7 +15,14 @@ import {
   Typography,
 } from "@mui/material";
 import { prefersLessMotion } from "../lessMotion";
-import { app, lessons as lessonTexts, sheet, ui } from "../lessons/words";
+import { startCoaching } from "../coach/coaching";
+import {
+  app,
+  coach,
+  lessons as lessonTexts,
+  sheet,
+  ui,
+} from "../lessons/words";
 import {
   BLIND_PUZZLES,
   LESSONS,
@@ -57,7 +64,7 @@ import ShowAllButton from "./ShowAllButton";
 const FIRST_FASTER_STEP = STEPS.find(({ lesson }) => lesson.level === 2);
 
 // For somebody who has never been here: what this is, and where to go.
-const FirstCard = ({ onOpenStep, onOpenOwnCube }) => (
+const FirstCard = ({ onOpenStep, onOpenOwnCube, onTeach }) => (
   <Card>
     <StyledContinue>
       <PuzzleIcon puzzle={3} />
@@ -82,6 +89,7 @@ const FirstCard = ({ onOpenStep, onOpenOwnCube }) => (
           <Button onClick={() => onOpenStep(FIRST_FASTER_STEP)}>
             {app.firstVisit.known}
           </Button>
+          <Button onClick={onTeach}>{coach.iTeach}</Button>
         </StyledFirstChoices>
       </CardContent>
     </StyledContinue>
@@ -316,7 +324,7 @@ const PuzzleCard = ({
   );
 };
 
-const LearnTab = ({ onOpenScreen, onOpenStep }) => {
+const LearnTab = ({ onOpenScreen, onOpenStep, onSelectTab }) => {
   const { lastStep, doneSteps } = useSyncExternalStore(
     subscribeToProgress,
     getProgress
@@ -347,6 +355,10 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
           <FirstCard
             onOpenStep={onOpenStep}
             onOpenOwnCube={() => onOpenScreen("own")}
+            onTeach={() => {
+              startCoaching();
+              onSelectTab("teach");
+            }}
           />
         ) : (
           <ContinueCard lastStep={lastStep} onOpenStep={onOpenStep} />

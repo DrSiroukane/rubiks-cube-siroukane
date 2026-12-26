@@ -211,16 +211,6 @@ export const StyledTopBar = styled.header`
   }
 `;
 
-// For a screen that others can see too. On a phone it would only take room.
-export const StyledOnlyWide = styled.span`
-  ${NARROW} {
-    display: none;
-  }
-  ${LOW} {
-    display: none;
-  }
-`;
-
 // Says in the bar which step it is, where the row of the steps is out of sight.
 export const StyledStepInBar = styled.div`
   display: flex;

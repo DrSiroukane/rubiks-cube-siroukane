@@ -3,6 +3,7 @@ import {
   Person as MeIcon,
   School as LearnIcon,
   ViewInAr as SolveIcon,
+  Slideshow as TeachIcon,
 } from "@mui/icons-material";
 import {
   BottomNavigation,
@@ -10,6 +11,7 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
+import TeachTab from "../coach/TeachTab";
 import DriveNotice from "../drive/DriveNotice";
 import { app } from "../lessons/words";
 import { StyledBrand, StyledHeading, StyledHome } from "./Home.styles";
@@ -23,6 +25,7 @@ import PuzzleIcon from "./PuzzleIcon";
 import SolveTab from "./SolveTab";
 
 const TAB_ICONS = {
+  teach: TeachIcon,
   learn: LearnIcon,
   practise: PractiseIcon,
   solve: SolveIcon,
@@ -30,6 +33,7 @@ const TAB_ICONS = {
 };
 
 const TAB_CONTENTS = {
+  teach: TeachTab,
   learn: LearnTab,
   practise: PractiseTab,
   solve: SolveTab,
@@ -52,7 +56,11 @@ const HomeScreen = ({ tabs, tab, onSelectTab, onOpenScreen, onOpenStep }) => {
             <AppearanceButton />
           </div>
         </StyledHeading>
-        <TabContent onOpenScreen={onOpenScreen} onOpenStep={onOpenStep} />
+        <TabContent
+          onOpenScreen={onOpenScreen}
+          onOpenStep={onOpenStep}
+          onSelectTab={onSelectTab}
+        />
       </main>
       <NewVersionNotice />
       <DriveNotice />

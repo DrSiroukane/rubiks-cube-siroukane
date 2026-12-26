@@ -8,6 +8,7 @@ import {
   blindUi,
   makeBlindQuestions,
 } from "./frBlind.js";
+export { coach } from "./frCoach.js";
 export { sheet } from "./frSheet.js";
 import { hugeLessons, makeHugeExplanations } from "./frHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./frHugeYau.js";
@@ -37,7 +38,6 @@ export const ui = {
   },
   // A lesson for a whole room.
   coach: {
-    open: "Montrer cette leçon à une classe",
     tip: "Avance avec → ou une télécommande de présentation, recule avec ←. La barre d'espace joue tous les mouvements, F5 remplit l'écran.",
   },
   lesson: "Leçon",
@@ -400,6 +400,7 @@ export const app = {
   },
   backToMenu: "Retour au menu",
   tabs: {
+    teach: "Enseigner",
     learn: "Apprendre",
     practise: "Pratiquer",
     solve: "Résoudre",

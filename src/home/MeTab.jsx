@@ -7,6 +7,8 @@ import {
   LinearProgress,
   Typography,
 } from "@mui/material";
+import CoachSwitch from "../coach/CoachSwitch";
+import { getCoaching, subscribeToCoaching } from "../coach/coaching";
 import license from "../../LICENSE.md?raw";
 import Version from "../Version";
 import { app, ui } from "../lessons/words";
@@ -63,60 +65,71 @@ const confirmAndClearProgress = () => {
   clearSolves();
 };
 
-const MeTab = () => {
+const MeTab = ({ onSelectTab }) => {
+  const { isCoach } = useSyncExternalStore(subscribeToCoaching, getCoaching);
   const [isOpen, setIsOpen] = useState(false);
   const { doneSteps } = useSyncExternalStore(subscribeToProgress, getProgress);
   const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
 
   return (
     <StyledCards data-kind="tools">
-      <Card>
-        <CardContent>
-          <Typography variant="h6" component="h2">
-            {app.yourProgress}
-          </Typography>
-          {isOpen
-            ? LEVELS.map((level) => (
-                <PartProgress
-                  key={level}
-                  title={ui.levels[level]}
-                  lessons={LESSONS.filter((lesson) => lesson.level === level)}
-                  doneSteps={doneSteps}
-                />
-              ))
-            : PUZZLES.map((puzzle) => (
-                <PartProgress
-                  key={puzzle}
-                  title={getPuzzleName(puzzle)}
-                  // The same as on the Learn tab.
-                  lessons={LESSONS.filter(
-                    (lesson) => getPuzzle(lesson) === puzzle && !isExtra(lesson)
-                  )}
-                  doneSteps={doneSteps}
-                />
-              ))}
-          <Box sx={{ mt: 1 }}>
-            <ShowAllButton
-              label={app.showAllLevels}
-              isOpen={isOpen}
-              onToggle={() => setIsOpen(!isOpen)}
-            />
-          </Box>
-          <Button
-            color="error"
-            sx={{ mt: 1, minHeight: 44 }}
-            disabled={isEmpty}
-            onClick={confirmAndClearProgress}
-          >
-            {ui.clearProgress}
-          </Button>
-        </CardContent>
-      </Card>
+      {isCoach ? (
+        <CoachSwitch isCoach onSwitch={onSelectTab} />
+      ) : (
+        <Card>
+          <CardContent>
+            <Typography variant="h6" component="h2">
+              {app.yourProgress}
+            </Typography>
+            {isOpen
+              ? LEVELS.map((level) => (
+                  <PartProgress
+                    key={level}
+                    title={ui.levels[level]}
+                    lessons={LESSONS.filter((lesson) => lesson.level === level)}
+                    doneSteps={doneSteps}
+                  />
+                ))
+              : PUZZLES.map((puzzle) => (
+                  <PartProgress
+                    key={puzzle}
+                    title={getPuzzleName(puzzle)}
+                    // The same as on the Learn tab.
+                    lessons={LESSONS.filter(
+                      (lesson) =>
+                        getPuzzle(lesson) === puzzle && !isExtra(lesson)
+                    )}
+                    doneSteps={doneSteps}
+                  />
+                ))}
+            <Box sx={{ mt: 1 }}>
+              <ShowAllButton
+                label={app.showAllLevels}
+                isOpen={isOpen}
+                onToggle={() => setIsOpen(!isOpen)}
+              />
+            </Box>
+            <Button
+              color="error"
+              sx={{ mt: 1, minHeight: 44 }}
+              disabled={isEmpty}
+              onClick={confirmAndClearProgress}
+            >
+              {ui.clearProgress}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
       <StyledCardColumn>
-        <DriveCard isEmpty={isEmpty} />
-        <BackupCard isEmpty={isEmpty} />
+        {!isCoach && (
+          <>
+            <DriveCard isEmpty={isEmpty} />
+            <BackupCard isEmpty={isEmpty} />
+          </>
+        )}
         <OfflineCard />
         <InstallCard hasProgress={!isEmpty} />
+        {!isCoach && <CoachSwitch onSwitch={onSelectTab} />}
         <Card>
           <CardContent>
             <Typography variant="h6" component="h2">

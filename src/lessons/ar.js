@@ -8,6 +8,7 @@ import {
   blindUi,
   makeBlindQuestions,
 } from "./arBlind.js";
+export { coach } from "./arCoach.js";
 export { sheet } from "./arSheet.js";
 import { hugeLessons, makeHugeExplanations } from "./arHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./arHugeYau.js";
@@ -38,7 +39,6 @@ export const ui = {
   },
   // A lesson for a whole room.
   coach: {
-    open: "اعرض هذا الدرس أمام مجموعة",
     tip: "تقدّم بالسهم → أو بجهاز التحكم في العروض، وارجع بالسهم ←. يشغّل مفتاح المسافة كل الحركات، ويملأ F5 الشاشة.",
   },
   lesson: "الدرس",
@@ -388,7 +388,13 @@ export const app = {
       "عندما تحل مكعبًا كاملًا، تكون ألوانها خافتة دائمًا، ليشبه المكعب مكعبًا حقيقيًا.",
   },
   backToMenu: "العودة إلى القائمة",
-  tabs: { learn: "تعلّم", practise: "تدرّب", solve: "حُلّ", me: "أنا" },
+  tabs: {
+    teach: "علّم",
+    learn: "تعلّم",
+    practise: "تدرّب",
+    solve: "حُلّ",
+    me: "أنا",
+  },
 
   // The first card, for somebody who has never been here.
   firstVisit: {

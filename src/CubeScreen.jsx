@@ -58,10 +58,11 @@ const CubeScreen = ({
   showLessons,
   puzzle,
   isCoach = false,
+  session,
+  startRound,
   trainerSource,
   ownSetup,
   onOpenOwnCube,
-  onPresent,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
@@ -141,10 +142,16 @@ const CubeScreen = ({
               puzzle={puzzle}
               onBack={backToMainMenu}
               onOpenOwnCube={onOpenOwnCube}
-              onPresent={onPresent}
             />
           )}
-          {isCoach && <CoachPanel puzzle={puzzle} onBack={backToMainMenu} />}
+          {isCoach && (
+            <CoachPanel
+              puzzle={puzzle}
+              session={session}
+              startRound={startRound}
+              onBack={backToMainMenu}
+            />
+          )}
           {trainerSource && (
             <TrainerPanel source={trainerSource} onBack={backToMainMenu} />
           )}

@@ -9,6 +9,7 @@ import {
   blindUi,
   makeBlindQuestions,
 } from "./enBlind.js";
+export { coach } from "./enCoach.js";
 export { sheet } from "./enSheet.js";
 import { hugeLessons, makeHugeExplanations } from "./enHuge.js";
 import { hugeYauLessons, makeHugeYauExplanations } from "./enHugeYau.js";
@@ -36,7 +37,6 @@ export const ui = {
   },
   // A lesson for a whole room.
   coach: {
-    open: "Show this lesson to a class",
     tip: "Go on with → or a presentation remote, back with ←. The space bar plays all the moves, F5 fills the screen.",
   },
   lesson: "Lesson",
@@ -395,7 +395,13 @@ export const app = {
       "When you solve a whole cube, they always have dim colours, so that it looks like a real one.",
   },
   backToMenu: "Back to the menu",
-  tabs: { learn: "Learn", practise: "Practise", solve: "Solve", me: "Me" },
+  tabs: {
+    teach: "Teach",
+    learn: "Learn",
+    practise: "Practise",
+    solve: "Solve",
+    me: "Me",
+  },
 
   // The first card, for somebody who has never been here.
   firstVisit: {

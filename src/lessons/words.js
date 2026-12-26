@@ -46,6 +46,7 @@ export const chooseLanguage = (language) => save({ language });
 export const subscribeToLanguage = subscribe;
 
 export let app;
+export let coach;
 export let explanations;
 export let lessons;
 export let marks;
@@ -59,7 +60,7 @@ export let ui;
 
 export const loadWords = async (language) => {
   const words = await LANGUAGES[language].load();
-  ({ app, explanations, lessons, own, questions, review } = words);
+  ({ app, coach, explanations, lessons, own, questions, review } = words);
   ({ sheet, timer, trainer, ui } = words);
   marks = MARKS[language];
 };

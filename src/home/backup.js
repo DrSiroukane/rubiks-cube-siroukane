@@ -49,6 +49,7 @@ const PARTS = {
 // own keeps it.
 const SETTINGS = [
   "rubiks-cube-appearance",
+  "rubiks-cube-coach",
   "rubiks-cube-hand",
   "rubiks-cube-language",
   "rubiks-cube-methods",

@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import {
-  Slideshow as PresentIcon,
-  Support as LostIcon,
-} from "@mui/icons-material";
-import { Button, IconButton, Typography } from "@mui/material";
+import { Support as LostIcon } from "@mui/icons-material";
+import { Button, Typography } from "@mui/material";
 import {
   StyledLessonText,
   StyledNote,
@@ -29,7 +26,6 @@ import QuestionBox from "./QuestionBox";
 import {
   StyledButtonRows,
   StyledControls,
-  StyledOnlyWide,
   StyledPanel,
   StyledRow,
   StyledStepInBar,
@@ -183,7 +179,7 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
 };
 
 // puzzle: a size of cube, or another kind of lessons.
-const LessonPanel = ({ puzzle, onBack, onOpenOwnCube, onPresent }) => {
+const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const keys = usePracticeKeys();
@@ -412,16 +408,6 @@ const LessonPanel = ({ puzzle, onBack, onOpenOwnCube, onPresent }) => {
                   />
                 )
               : hasMovesToWatch && <FocusButton />}
-            <StyledOnlyWide>
-              <IconButton
-                color="inherit"
-                aria-label={ui.coach.open}
-                title={ui.coach.open}
-                onClick={onPresent}
-              >
-                <PresentIcon />
-              </IconButton>
-            </StyledOnlyWide>
           </>
         }
       >
