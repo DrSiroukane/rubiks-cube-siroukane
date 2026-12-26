@@ -4,6 +4,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { LightbulbOutlined as HintIcon } from "@mui/icons-material";
 import { Button, Snackbar, Typography } from "@mui/material";
 import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
@@ -13,6 +14,7 @@ import { useWakeLock } from "../useWakeLock";
 import { formatTime } from "../trainer/stopwatch";
 import ChallengeNote from "./ChallengeNote";
 import CubeNet from "./CubeNet";
+import HintSheet from "./HintSheet";
 import MoreSheet from "./MoreSheet";
 import ResultsTable from "./ResultsTable";
 import SolveButtons from "./SolveButtons";
@@ -69,7 +71,7 @@ const findAnswer = (challenge, solves) =>
     )
     .at(-1);
 
-const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
+const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
   const [timer] = useState(() => createSolveTimer());
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
@@ -81,7 +83,9 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
   const [scramble, setScramble] = useState(
     () => getMix(cubeSize) ?? (answer ? null : (challenge?.scramble ?? null))
   );
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  // "more", "hint" or null
+  const [sheet, setSheet] = useState(null);
+  const isSheetOpen = sheet !== null;
   const [message, setMessage] = useState(null);
   // A function, until the next solve.
   const [undo, setUndo] = useState(null);
@@ -120,7 +124,7 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
 
   useEffect(() => {
     // Something else needs the keys.
-    if (isMoreOpen) return;
+    if (isSheetOpen) return;
     // Says whether there was something to stop.
     const stop = () => {
       const time = timer.stop();
@@ -162,7 +166,7 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
     entries.forEach((entry) => window.addEventListener(...entry, true));
     return () =>
       entries.forEach((entry) => window.removeEventListener(...entry, true));
-  }, [timer, scramble, isMoreOpen]);
+  }, [timer, scramble, isSheetOpen]);
 
   const onPadPointerDown = (event) => {
     if (event.button === 0 && scramble) timer.press();
@@ -188,7 +192,7 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
 
   const send = async () => {
     const solve = answer ?? lastSolve;
-    setIsMoreOpen(false);
+    setSheet(null);
     const how = await sendChallenge(
       cubeSize,
       solve,
@@ -204,7 +208,7 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
       <TopBar
         title={texts.titleOf(cubeSize)}
         actions={
-          <Button color="inherit" onClick={() => setIsMoreOpen(true)}>
+          <Button color="inherit" onClick={() => setSheet("more")}>
             {texts.extras.open}
           </Button>
         }
@@ -242,7 +246,14 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
           </Typography>
         </StyledScramble>
         <StyledPicture>
-          {scramble && <CubeNet cubeSize={cubeSize} scramble={scramble} />}
+          {scramble && (
+            <>
+              <CubeNet cubeSize={cubeSize} scramble={scramble} />
+              <Button startIcon={<HintIcon />} onClick={() => setSheet("hint")}>
+                {texts.hint.open}
+              </Button>
+            </>
+          )}
         </StyledPicture>
         <StyledPad
           data-phase={phase}
@@ -289,21 +300,28 @@ const TimerScreen = ({ onOpenTimes, onLearn, onBack }) => {
           </StyledRow>
         </StyledButtons>
       </StyledTimer>
+      <HintSheet
+        isOpen={sheet === "hint" && Boolean(scramble)}
+        cubeSize={cubeSize}
+        scramble={scramble}
+        onShowMix={() => onShowMix(cubeSize, scramble)}
+        onClose={() => setSheet(null)}
+      />
       <MoreSheet
-        isOpen={isMoreOpen}
+        isOpen={sheet === "more"}
         cubeSize={cubeSize}
         hasMix={Boolean(scramble)}
         canSend={canChallenge(cubeSize, lastSolve)}
         onUseMix={(turns) => {
           setScramble(turns);
-          setIsMoreOpen(false);
+          setSheet(null);
         }}
         onAdd={(time, isThisMix) => {
           finish(time, isThisMix ? scramble : undefined, { isTyped: true });
-          setIsMoreOpen(false);
+          setSheet(null);
         }}
         onSend={send}
-        onClose={() => setIsMoreOpen(false)}
+        onClose={() => setSheet(null)}
       />
       <Snackbar
         open={Boolean(message) && !isBusy}

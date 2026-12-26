@@ -40,6 +40,18 @@ You can change your last solve:
 
 The mix stays when you open another page, so you can look at your times with a mixed cube in your hands.
 
+## A hint for the start
+
+**Hint**, beside the picture, helps you to plan the beginning. It says one thing at a time, so you can stop as soon as you see the rest yourself:
+
+1. How many turns the white cross needs at least. The app looks at every way to make it, so there is no shorter one.
+2. The edge to begin with. The picture shows where it is.
+3. The turns.
+
+For the 2×2, it is about a finished white side, with the right colours around it. For the 4×4 and the 5×5, it only says where to begin, as the first stage takes many more turns.
+
+**Show me the whole solution** opens the 3D cube with this mix, like for the times below. The mix is still there when you come back.
+
 ## Another mix, another timer, and a friend
 
 **More**, at the top of the timer, has what is not needed for every solve:
@@ -86,6 +98,8 @@ The limits are in `src/timer/advice.js`.
 | `src/timer/timerSolves.js`   | What the browser remembers                             |
 | `src/timer/TimerScreen.jsx`  | The screen                                             |
 | `src/timer/currentMix.js`    | The mix that waits while another page is open          |
+| `src/timer/startHint.js`     | The best way to begin with a mix                       |
+| `src/timer/HintSheet.jsx`    | Shows it, one thing at a time                          |
 | `src/timer/MoreSheet.jsx`    | Another mix, a typed time, and the challenge           |
 | `src/timer/readTurns.js`     | Reads the turns and the times that somebody types      |
 | `src/timer/challenge.js`     | The link to a friend, and what came with one           |

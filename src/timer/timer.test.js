@@ -30,6 +30,7 @@ import {
 } from "./timerSolves.js";
 import { canChallenge, makeLink, readLink } from "./challenge.js";
 import { readTime, readTurns } from "./readTurns.js";
+import { findEdgesInPicture, planStart } from "./startHint.js";
 import { formatDay, groupByDay } from "./timerDays.js";
 import {
   TIMER_SIZES,
@@ -294,6 +295,44 @@ describe("what to learn next", () => {
         expect(getCubeSize(step.lesson)).toBe(size);
       }
     }
+  });
+});
+
+describe("hint for the start", () => {
+  it("knows the shortest white cross and its first edge", () => {
+    // Held with white below, R is where the left side was for the mix.
+    const plan = planStart(3, "L");
+    expect(plan).toMatchObject({ kind: "cross", moves: ["R'"], front: "F" });
+    expect(plan.edges).toEqual(["DR"]);
+    expect(planStart(3, "").moves).toEqual([]);
+    expect(planStart(3, "U").edges).toEqual([]);
+
+    // Green on the white side, and white where the front was.
+    const faces = readFaces(3, "F");
+    const [marked] = [findEdgesInPicture(faces, ["DF"])];
+    expect(
+      marked.map((place) => {
+        const [face, index] = place.split(" ");
+        return faces[face][index];
+      })
+    ).toEqual(expect.arrayContaining(["U", "F"]));
+    expect(marked).toHaveLength(2);
+  });
+
+  it("knows the shortest white layer of a 2x2", () => {
+    expect(planStart(2, "R")).toMatchObject({ moves: ["R'"], face: "U" });
+    expect(planStart(2, "U").moves).toEqual([]);
+    const { moves, face } = planStart(2, "R U2 F' R2 U R' F");
+    const [solved] = [
+      readFaces(2, `R U2 F' R2 U R' F ${moves.join(" ")}`)[
+        "URFDLB".indexOf(face)
+      ],
+    ];
+    expect(solved).toEqual(["U", "U", "U", "U"]);
+  });
+
+  it("only says where to begin on a big cube", () => {
+    expect(planStart(5, "R")).toEqual({ kind: "big" });
   });
 });
 

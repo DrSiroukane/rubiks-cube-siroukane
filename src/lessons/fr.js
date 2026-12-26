@@ -928,6 +928,25 @@ export const timer = {
     undoDelete: "Annuler la suppression",
   },
 
+  hint: {
+    open: "Indice",
+    title: "Indice pour commencer",
+    next: "Indice suivant",
+    whole: "Montre-moi toute la solution",
+    cross: {
+      count: (count) =>
+        `La croix blanche peut se faire en ${plural(count, "tour", "tours")}. Tu vois comment ?`,
+      done: "La croix blanche est déjà là !",
+    },
+    layer: {
+      count: (count) =>
+        `La face blanche peut être finie en ${plural(count, "tour", "tours")}, avec les bonnes couleurs autour. Tu vois comment ?`,
+      done: "La face blanche est déjà finie !",
+    },
+    big: (size) =>
+      `Sur un ${size}x${size}, commence par le centre blanc : rassemble ses ${(size - 2) ** 2} pièces blanches sur une face.`,
+  },
+
   extras: {
     open: "Plus",
     title: "Plus pour le chronomètre",
@@ -1016,6 +1035,15 @@ const nameColours = (piece) => {
   return `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
 };
 
+const sideNames = {
+  U: "en haut",
+  D: "en bas",
+  L: "à gauche",
+  R: "à droite",
+  F: "devant",
+  B: "derrière",
+};
+
 const placeNames = {
   frontLeft: "devant à gauche",
   backRight: "derrière à droite",
@@ -1049,6 +1077,19 @@ export const explanations = {
     `L'autocollant blanc de l'arête ${nameColours(piece)} est sur le côté. Amène d'abord l'arête à l'étage du milieu, puis monte-la.`,
   lower: ({ piece }) =>
     `Amène l'arête ${nameColours(piece)} au-dessus du centre ${getSideColour(piece)}. Puis tourne cette face deux fois pour la descendre.`,
+
+  hintEdges: ({ pieces }) => {
+    if (pieces.length === 0) return "Il suffit de tourner la face blanche.";
+    const names = pieces.map(nameColours).join(" ; ");
+    return pieces.length === 1
+      ? `Commence par cette arête : ${names}.`
+      : `Commence par ces arêtes ensemble : ${names}.`;
+  },
+  hintCross: ({ moves, colour }) =>
+    `Retourne tout le cube : le blanc en bas, le ${colours[colour]} devant. Puis fais \`${moves}\`.`,
+  hintSide: ({ letter }) => `La face blanche sera alors ${sideNames[letter]}.`,
+  hintLayer: ({ moves }) =>
+    `Tiens le cube comme pour le mélange, et fais \`${moves}\`. Puis tourne tout le cube pour avoir le blanc en bas.`,
 
   crossEdge: ({ pieces }) =>
     pieces.length === 1

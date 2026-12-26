@@ -4295,6 +4295,28 @@ describe("solve timer", () => {
     expect(screen.getByText("All your times")).toBeInTheDocument();
   }, 60_000);
 
+  it("gives a hint for the start, one thing at a time", async () => {
+    await openTimer();
+    const mix = getScramble();
+    fireEvent.click(screen.getByText("Hint"));
+    // Its colours are elements of their own.
+    const getHints = () => screen.getByRole("dialog").textContent;
+    expect(getHints()).toMatch(/The white cross can be made in \d turns/);
+    expect(getHints()).not.toMatch(/Turn the whole cube over/);
+    fireEvent.click(screen.getByText("Next hint"));
+    fireEvent.click(screen.getByText("Next hint"));
+    expect(getHints()).toMatch(/Turn the whole cube over/);
+    expect(screen.queryByText("Next hint")).not.toBeInTheDocument();
+
+    // The whole solution, and back to the same mix.
+    fireEvent.click(screen.getByText("Show me the whole solution"));
+    await screen.findByText(/^To follow with your own cube/, {}, waitLong);
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    await screen.findByRole("timer");
+    expect(getScramble()).toBe(mix);
+    expect(getTime()).toBe("0.00");
+  }, 60_000);
+
   const openMore = (row) => {
     fireEvent.click(screen.getByText("More"));
     fireEvent.click(screen.getByText(row));

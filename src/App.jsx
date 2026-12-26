@@ -124,17 +124,15 @@ const Screens = () => {
     openScreen("own");
   };
 
-  // The way back leads to the same time in the list. A mix is made with white on top,
-  // and the cubes of the app begin with yellow on top.
-  const openReplay = (cubeSize, scramble, solveKey) => {
-    replaceScreen("times", { solveKey });
+  // A mix is made with white on top, and the cubes of the app begin with yellow on top.
+  const openReplay = (cubeSize, scramble) =>
     openScreen(`replay${cubeSize}`, { setup: `z2 ${scramble}` });
-  };
 
   if (screen?.id === "timer") {
     return (
       <TimerScreen
         onOpenTimes={() => openScreen("times")}
+        onShowMix={openReplay}
         onLearn={() => selectTab("learn")}
         onBack={closeScreen}
       />
@@ -144,7 +142,11 @@ const Screens = () => {
     return (
       <TimesScreen
         openKey={data?.solveKey}
-        onShowMix={openReplay}
+        // The way back leads to the same time in the list.
+        onShowMix={(cubeSize, scramble, solveKey) => {
+          replaceScreen("times", { solveKey });
+          openReplay(cubeSize, scramble);
+        }}
         onBack={closeScreen}
       />
     );

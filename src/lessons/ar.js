@@ -886,6 +886,25 @@ export const timer = {
     undoDelete: "تراجع عن الحذف",
   },
 
+  hint: {
+    open: "تلميح",
+    title: "تلميح للبداية",
+    next: "التلميح التالي",
+    whole: "أرني الحلّ كاملًا",
+    cross: {
+      count: (count) =>
+        `يمكن عمل علامة الزائد البيضاء بهذا العدد من اللفّات: ${count}. هل ترى كيف؟`,
+      done: "علامة الزائد البيضاء موجودة أصلًا!",
+    },
+    layer: {
+      count: (count) =>
+        `يمكن إنهاء الوجه الأبيض بهذا العدد من اللفّات: ${count}، والألوان حوله متطابقة. هل ترى كيف؟`,
+      done: "الوجه الأبيض منتهٍ أصلًا!",
+    },
+    big: (size) =>
+      `في ${size}x${size} ابدأ بالمركز الأبيض: اجمع قطعه البيضاء وعددها ${(size - 2) ** 2} على وجه واحد.`,
+  },
+
   extras: {
     open: "المزيد",
     title: "المزيد للمؤقّت",
@@ -969,6 +988,15 @@ const colours = {
 const nameColours = (piece) =>
   [...piece].map((letter) => colours[letter]).join(" و");
 
+const sideNames = {
+  U: "في الأعلى",
+  D: "في الأسفل",
+  L: "على اليسار",
+  R: "على اليمين",
+  F: "في الأمام",
+  B: "في الخلف",
+};
+
 const placeNames = {
   frontLeft: "في الأمام على اليسار",
   backRight: "في الخلف على اليمين",
@@ -1002,6 +1030,19 @@ export const explanations = {
     `الملصق الأبيض في حافة ${nameColours(piece)} يتجه إلى الجانب. انقل الحافة أولًا إلى الطبقة الوسطى، ثم ارفعها.`,
   lower: ({ piece }) =>
     `ضع حافة ${nameColours(piece)} فوق المركز ${getSideColour(piece)}. ثم أدر ذلك الوجه مرتين لتنزل.`,
+
+  hintEdges: ({ pieces }) => {
+    if (pieces.length === 0) return "يكفي أن تدير الوجه الأبيض.";
+    const names = pieces.map(nameColours).join("؛ ");
+    return pieces.length === 1
+      ? `ابدأ بهذه الحافة: ${names}.`
+      : `ابدأ بهذه الحوافّ معًا: ${names}.`;
+  },
+  hintCross: ({ moves, colour }) =>
+    `اقلب المكعب كله: الأبيض في الأسفل، و${colours[colour]} في الأمام. ثم قم بـ \`${moves}\`.`,
+  hintSide: ({ letter }) => `سيكون الوجه الأبيض عندها ${sideNames[letter]}.`,
+  hintLayer: ({ moves }) =>
+    `أمسك المكعب كما للخلط، وقم بـ \`${moves}\`. ثم أدر المكعب كله ليصير الأبيض في الأسفل.`,
 
   crossEdge: ({ pieces }) =>
     pieces.length === 1

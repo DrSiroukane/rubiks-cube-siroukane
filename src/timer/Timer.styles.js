@@ -89,13 +89,21 @@ export const StyledChallenge = styled.div`
 // Keeps its height while there is no picture, so that nothing jumps.
 export const StyledPicture = styled.div`
   grid-area: picture;
+  position: relative;
   height: clamp(5.5rem, 17vh, 11rem);
+
+  /* In the corner that the picture leaves free. */
+  > button {
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: 0;
+  }
 
   ${BESIDE} {
     height: clamp(8rem, 26vh, 16rem);
   }
 
-  svg {
+  > svg {
     display: block;
     width: 100%;
     height: 100%;

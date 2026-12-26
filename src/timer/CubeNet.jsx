@@ -23,8 +23,9 @@ const FACES = [
 ];
 const FACE_GAP = 0.08;
 
-// All six faces of the mixed cube, to compare with a real one.
-const CubeNet = ({ cubeSize, scramble }) => {
+// All six faces of the mixed cube, to compare with a real one. marked: the stickers to
+// look at, such as "0 5", for the face and the sticker. The others are pale then.
+const CubeNet = ({ cubeSize, scramble, marked }) => {
   const faces = useMemo(
     () => readFaces(cubeSize, scramble),
     [cubeSize, scramble]
@@ -46,6 +47,7 @@ const CubeNet = ({ cubeSize, scramble }) => {
             stroke="var(--sticker-line)"
             strokeWidth={0.06}
             fill={COLOURS[colour]}
+            opacity={!marked || marked.includes(`${face} ${index}`) ? 1 : 0.25}
           />
         ));
       })}

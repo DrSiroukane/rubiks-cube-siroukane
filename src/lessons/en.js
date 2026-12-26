@@ -916,6 +916,26 @@ export const timer = {
   },
 
   // What to learn next, when there are enough solves.
+  // How to begin, one thing at a time.
+  hint: {
+    open: "Hint",
+    title: "Hint for the start",
+    next: "Next hint",
+    whole: "Show me the whole solution",
+    cross: {
+      count: (count) =>
+        `The white cross can be made in ${count} ${count === 1 ? "turn" : "turns"}. Do you see how?`,
+      done: "The white cross is already there!",
+    },
+    layer: {
+      count: (count) =>
+        `The white side can be finished in ${count} ${count === 1 ? "turn" : "turns"}, with the right colours around it. Do you see how?`,
+      done: "The white side is already finished!",
+    },
+    big: (size) =>
+      `On a ${size}x${size}, begin with the white centre: bring its ${(size - 2) ** 2} white pieces together on one side.`,
+  },
+
   // What is not needed for every solve.
   extras: {
     open: "More",
@@ -1003,6 +1023,15 @@ const nameColours = (piece) => {
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 };
 
+const sideNames = {
+  U: "on top",
+  D: "at the bottom",
+  L: "on the left",
+  R: "on the right",
+  F: "in front",
+  B: "at the back",
+};
+
 const placeNames = {
   frontLeft: "in front on the left",
   backRight: "at the back on the right",
@@ -1037,6 +1066,20 @@ export const explanations = {
     `The white sticker of the ${nameColours(piece)} edge faces the side. Move the edge to the middle layer first, then lift it.`,
   lower: ({ piece }) =>
     `Bring the ${nameColours(piece)} edge above the ${getSideColour(piece)} centre. Then turn that face twice to send it down.`,
+
+  // The hints of the timer for the start.
+  hintEdges: ({ pieces }) => {
+    if (pieces.length === 0) return "Only the white side has to be turned.";
+    const names = pieces.map(nameColours).join("; ");
+    return pieces.length === 1
+      ? `Begin with this edge: ${names}.`
+      : `Begin with these edges together: ${names}.`;
+  },
+  hintCross: ({ moves, colour }) =>
+    `Turn the whole cube over: white at the bottom, ${colours[colour]} in front. Then do \`${moves}\`.`,
+  hintSide: ({ letter }) => `The white side will then be ${sideNames[letter]}.`,
+  hintLayer: ({ moves }) =>
+    `Hold the cube like for the mix, and do \`${moves}\`. Then turn the whole cube, so that white is at the bottom.`,
 
   crossEdge: ({ pieces }) =>
     pieces.length === 1

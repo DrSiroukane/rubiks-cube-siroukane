@@ -165,3 +165,19 @@ export const solveShortCrossPart = (view) => {
     moves: join(hold, ...moves.slice(0, end + 1)),
   };
 };
+
+// The whole cross at once, for a hint. edges: those that are down first. They are missing
+// if only the bottom is left to turn. front: the centre to hold in front.
+export const planShortCross = (view) => {
+  const { hold, path, moves } = pickHold(view);
+  const held = turnStickers(view, hold);
+  const lastTurns = findLastTurns(path, moves);
+  const end = Math.min(...lastTurns.filter((index) => index >= 0));
+  return {
+    moves,
+    front: SIDES.find((letter) => held[letter][letter] === "F"),
+    edges: findEdges(held)
+      .filter((_, edge) => lastTurns[edge] === end)
+      .map((letter) => sortLetters(`D${letter}`)),
+  };
+};
