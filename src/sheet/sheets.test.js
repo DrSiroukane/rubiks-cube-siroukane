@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findFigure, hasFigure } from "../lessons/caseFigure";
 import { lessons, sheet } from "../lessons/words";
 import { invertAlgorithm, makeCube } from "../logic/moves3x3";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { TRAINER_CASES } from "../trainer/trainerCases";
 import { findColours } from "./caseColours";
 import { drawCube } from "./drawCube";
@@ -59,8 +60,10 @@ describe("the sheets with instructions", () => {
   });
 
   it("explain every letter of their moves", () => {
-    for (const { id, letters = [], pages: own } of METHODS) {
-      const known = [..."UDFBRL", ...letters];
+    for (const { id, puzzle, letters = [], pages: own } of METHODS) {
+      // On a pyramid, a small letter only turns the tip.
+      const known =
+        puzzle === PYRAMID ? [..."ULRBr"] : [..."UDFBRL", ...letters];
       const used = own
         .flatMap((page) => page.stages)
         .flatMap(({ moves, cases }) => [moves, ...cases.map((c) => c.moves)])

@@ -2,6 +2,7 @@
 // of the lessons, everybody tries on a real cube, and the coach looks at the cubes. The
 // words are in enCoach.js and the files beside it.
 import { STEPS } from "../lessons/lessons.js";
+import { PYRAMID } from "../pyramid/pyramidMoves.js";
 
 // show: the steps, as lesson/step. goal: the step whose cube stays on the screen while
 // everybody tries. The minutes come from experience with lessons in general. They are
@@ -151,6 +152,72 @@ export const SESSIONS = [
       ),
       makeRound(["miniSolve/full"], "miniMeet/onlyCorners", 5, 20),
     ],
+  },
+  {
+    id: "pyraMeet",
+    puzzle: PYRAMID,
+    rounds: [
+      makeRound(
+        inLesson(
+          "pyraMeet",
+          ...["shape", "tips", "centres", "edges", "hold", "quiz"]
+        ),
+        "pyraMeet/hold",
+        10,
+        5
+      ),
+      makeRound(
+        [
+          ...inLesson("pyraMoves", "letters", "three", "small"),
+          ...inLesson("pyraTips", "goal", "tips", "centres"),
+        ],
+        "pyraTips/goal",
+        10,
+        15
+      ),
+    ],
+  },
+  {
+    id: "pyraBottom",
+    puzzle: PYRAMID,
+    rounds: [
+      makeRound(
+        inLesson("pyraBottom", "goal", "find", "fromLeft", "fromRight"),
+        "pyraBottom/goal",
+        10,
+        15
+      ),
+      makeRound(
+        ["pyraMoves/whole", ...inLesson("pyraBottom", "turnFirst", "stuck")],
+        "pyraBottom/goal",
+        5,
+        15
+      ),
+    ],
+  },
+  {
+    id: "pyraLast",
+    puzzle: PYRAMID,
+    rounds: [
+      makeRound(
+        inLesson("pyraPlaces", "goal", "match", "once", "twice"),
+        // All in their places, but two are still flipped.
+        "pyraFlip/goal",
+        10,
+        10
+      ),
+      makeRound(
+        inLesson("pyraFlip", "goal", "moves", "holding"),
+        "pyraMeet/hold",
+        10,
+        15
+      ),
+    ],
+  },
+  {
+    id: "pyraWhole",
+    puzzle: PYRAMID,
+    rounds: [makeRound(["pyraSolve/full"], "pyraMeet/hold", 10, 25)],
   },
 ];
 

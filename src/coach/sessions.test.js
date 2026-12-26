@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { getPuzzle, isExercise } from "../lessons/lessons";
+import {
+  getPuzzle,
+  isExercise,
+  isGoalReached,
+  makeCase,
+} from "../lessons/lessons";
 import { LANGUAGES } from "../lessons/words";
+import { makeCube } from "../pyramid/pyramidMoves";
 import { SESSIONS, countMinutes, makeSlides } from "./sessions";
 import { formatLeft } from "./useCountdown";
+
+const makeCaseCube = (step) => makeCube(makeCase(step).setup);
 
 describe("the sessions for a coach", () => {
   it("only have steps of their puzzle, each one once", () => {
@@ -18,6 +26,14 @@ describe("the sessions for a coach", () => {
       })
     );
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("show what everybody should reach, and not the problem", () => {
+    const { rounds } = SESSIONS.find(({ id }) => id === "pyraLast");
+    expect(isGoalReached("pyraPlaces", makeCaseCube(rounds[0].goal))).toBe(
+      true
+    );
+    expect(isGoalReached("pyraFlip", makeCaseCube(rounds[1].goal))).toBe(true);
   });
 
   it("fit into an hour", () => {

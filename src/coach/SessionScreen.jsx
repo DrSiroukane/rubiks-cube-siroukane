@@ -7,12 +7,13 @@ import { Button, Card, CardContent, Typography } from "@mui/material";
 import LessonText from "../LessonText";
 import TopBar from "../TopBar";
 import { coach, lessons as lessonTexts, sheet } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { useIsWide } from "../wide";
 import { StyledSession } from "./Coach.styles";
 import { saveSession } from "./coaching";
 import { SESSIONS } from "./sessions";
 
-const Round = ({ round, words, number, total, onPresent }) => (
+const Round = ({ puzzle, round, words, number, total, onPresent }) => (
   <Card component="section">
     <CardContent>
       <Typography variant="body2" color="text.secondary">
@@ -41,7 +42,7 @@ const Round = ({ round, words, number, total, onPresent }) => (
       <p>
         <LessonText>{words.task}</LessonText>
       </p>
-      <h3>{coach.check}</h3>
+      <h3>{puzzle === PYRAMID ? coach.checkPyramid : coach.check}</h3>
       <ul>
         {words.checks.map((check) => (
           <li key={check}>
@@ -84,6 +85,7 @@ const SessionScreen = ({ session, onBack, onOpenScreen, onOpenNext }) => {
         {session.rounds.map((round, index) => (
           <Round
             key={words.rounds[index].title}
+            puzzle={session.puzzle}
             round={round}
             words={words.rounds[index]}
             number={index + 1}

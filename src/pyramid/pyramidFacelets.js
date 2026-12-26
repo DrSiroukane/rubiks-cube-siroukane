@@ -19,7 +19,7 @@ const NUM_OF_SIDE = 9;
 
 // The corners of each side: the one alone, and those on the left and on the right. On
 // the bottom the one alone is below, as it is tipped up from the front.
-const CORNERS_OF_SIDES = { F: "ULR", R: "URB", L: "UBL", D: "BLR" };
+export const CORNERS_OF_SIDES = { F: "ULR", R: "URB", L: "UBL", D: "BLR" };
 
 // What is at the places of a side, from the corner alone to the row of the two others.
 const PLACES = [

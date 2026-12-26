@@ -11,6 +11,7 @@ export const sheet = {
     lastLayer: "The last layer",
     fastLayers: "The first two layers",
     miniWhole: "The whole method",
+    pyraWhole: "The whole method",
     bigParts: "Make it as simple as a 3x3",
     bigEnd: "Solve it like a 3x3",
     hugeParts: "The centres",
@@ -32,6 +33,15 @@ export const sheet = {
     once: "`R` a quarter turn, like a clock seen from the right",
     back: "`R'` the other way",
     twice: "`R2` twice",
+  },
+  // Where a pyramid needs others.
+  pyramid: {
+    picture: "The pyramid before the moves",
+    moves: {
+      corner: "`R` the right corner, clockwise when you look at its tip",
+      back: "`R'` the other way",
+      tip: "`r` only the tip",
+    },
   },
   otherLetters: {
     r: "the right side and the layer next to it, together",
@@ -155,6 +165,11 @@ export const sheet = {
       "Hold the cube with yellow on top, until the end. “Turn the whole cube” means: yellow stays on top, and another side comes to the front.",
       "Grey stickers do not matter yet. ×2 means: do all the moves twice.",
       "The flat picture shows the top from above, with the front below. The sign ✓ is on a corner that is already correct, and the arrows show where the others belong.",
+    ],
+    pyraWhole: [
+      "Hold the pyramid with yellow at the bottom, until the end. “Turn the whole pyramid” means: yellow stays there, and another side comes to the front.",
+      "The pictures of the stages show it from above, with the front below. Grey stickers do not matter yet. ×2 means: do all the moves twice.",
+      "Does yours have the colours in other places? Any side can take the place of yellow.",
     ],
     bigParts: [
       "First make the 4x4 as simple as a 3x3: complete the centres, and then join the two halves of every edge. You should know how to solve a 3x3.",
@@ -342,6 +357,51 @@ export const sheet = {
         "Now keep holding it like this. For the next corner, turn only the top.",
         "The cube looks broken in between. That is normal, if you always finish the four moves.",
         "At the end, turn only the top until all sides match. Your cube is solved!",
+      ],
+    },
+    pyraTips: {
+      cases: {
+        tip: "The tip does not match:",
+        front: "Yellow in front:",
+        right: "Yellow on the right:",
+      },
+      points: [
+        "On each side, a tip and the centre just below it must have the same colour. If not, turn the tip.",
+        "Then turn the left, the right and the back corner until their yellow is at the bottom.",
+        "Not right after one turn? Turn once more in the same direction.",
+      ],
+    },
+    pyraBottom: {
+      cases: {
+        left: "The edge is on the left:",
+        right: "The edge is on the right:",
+      },
+      points: [
+        "Hold a gap below in front. It needs the edge with yellow and the colour of the two centres beside the gap.",
+        "Turn only the top until that colour faces you on the edge, and not yellow. Then it looks like one of the pictures.",
+        "Already below, but wrong? Hold it in front, and `R U' R'` brings it to the top.",
+        "Turn the whole pyramid to the next gap.",
+      ],
+    },
+    pyraPlaces: {
+      cases: {
+        once: "They have to go round this way",
+        twice: "They have to go the other way",
+      },
+      points: [
+        "Turn only the top until its centre matches the sides below.",
+        "Is each edge on top between the two sides with its colours? Then go on with the next stage, even if some are flipped.",
+        "If not, do the moves, with any side in front. Not sure which way? Do them once, and look again.",
+      ],
+    },
+    pyraFlip: {
+      cases: {
+        two: "✓ at the back",
+      },
+      points: [
+        "Now either the pyramid is solved, or exactly two edges are flipped.",
+        "Turn the whole pyramid until these two are on the left and on the right of the front.",
+        "Do all eight moves without a break, and your pyramid is solved!",
       ],
     },
     bigFirst: {

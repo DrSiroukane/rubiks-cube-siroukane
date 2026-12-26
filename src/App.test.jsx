@@ -4867,9 +4867,27 @@ describe("cheat sheet", () => {
     expect(screen.getByText("No pair in both layers")).toBeInTheDocument();
   });
 
+  it("has the whole method for a pyramid on one page", () => {
+    openApp();
+    openSheets(2);
+    expect(getHeadings()).toEqual([
+      "1. Tips and centres",
+      "2. The yellow side",
+      "3. The last three edges",
+      "4. Two flipped edges",
+    ]);
+    expect(
+      screen.getAllByRole("img", { name: "The pyramid before the moves" })
+    ).toHaveLength(8);
+    expect(screen.getAllByRole("img", { name: /^Done/ })).toHaveLength(4);
+    expect(screen.getByText("1 / 1")).toBeInTheDocument();
+    expect(screen.getByText(/^only the tip/)).toBeInTheDocument();
+    expect(document.title).toBe("Pyraminx: Your first solve");
+  });
+
   it.each([
-    [2, 6, "u"],
-    [3, 5, "d"],
+    [3, 6, "u"],
+    [4, 5, "d"],
   ])(
     "has the stages of a big cube, and its letters",
     (puzzle, count, letter) => {
@@ -4894,9 +4912,9 @@ describe("cheat sheet", () => {
 describe("cheat sheets for solving blindfolded", () => {
   it("have the letters, the plan, and the turns for every letter", () => {
     openApp();
-    // After those of the 3x3, 2x2, 4x4 and 5x5, and of the 2x2 blindfolded.
+    // After those of the 3x3, 2x2, pyramid, 4x4 and 5x5, and of the 2x2 blindfolded.
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Cheat sheets to print" })[5]
+      screen.getAllByRole("button", { name: "Cheat sheets to print" })[6]
     );
     const picker = screen.getByLabelText("Which sheet");
     expect([...picker.options].map(({ text }) => text)).toEqual([
@@ -5095,6 +5113,28 @@ describe("coach mode", () => {
     expect(
       await screen.findByText(/^About 45 minutes · You were here last$/)
     ).toBeInTheDocument();
+  });
+
+  it("shows a session about the pyramid", async () => {
+    saveCoach();
+    openApp("?animationSpeed=20");
+    fireEvent.click(screen.getByText("3. The last three edges"));
+    expect(await screen.findAllByText("Look at each pyramid")).toHaveLength(2);
+    expect(screen.getByText(/^Next session/)).toHaveTextContent(
+      "A whole pyramid, alone"
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Show it to the class" })[1]
+    );
+    await waitForSlide();
+    expect(getTitle()).toBe("The goal");
+    press("ArrowDown");
+    await seeTitle("Eight moves to flip both");
+    press("ArrowDown");
+    press("ArrowDown");
+    await seeTitle("Your turn!");
+    expect(getWords()).toMatch(/^Are two edges flipped/);
+    expect(screen.getByRole("timer")).toHaveTextContent("15:00");
   });
 
   it("has pages for a coach, and others for a learner", async () => {

@@ -1,9 +1,12 @@
 // All the cheat sheets. Those of the beginner methods have stages with instructions. The
 // others are lists of cases, with the pictures and the moves of the trainer.
+import { PYRAMID_LEVEL } from "../pyramid/pyramidLessons.js";
+import { PYRAMID } from "../pyramid/pyramidMoves.js";
 import { TRAINER_GROUPS } from "../trainer/trainerCases.js";
 import { FAST_STAGES } from "./fastStages.js";
 import { LETTER_SHEETS } from "./letterSheets.js";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages.js";
+import { PYRAMID_SHEET_STAGES } from "./pyramidStages.js";
 import { SHEET_PAGES } from "./sheetStages.js";
 import { HUGE_YAU_STAGES, YAU_STAGES } from "./yauStages.js";
 
@@ -74,6 +77,12 @@ const METHODS = [
     puzzle: 2,
     level: 5,
     pages: [{ id: "miniWhole", stages: MINI_STAGES }],
+  },
+  {
+    id: "pyraBeginner",
+    puzzle: PYRAMID,
+    level: PYRAMID_LEVEL,
+    pages: [{ id: "pyraWhole", stages: PYRAMID_SHEET_STAGES }],
   },
   {
     id: "big",

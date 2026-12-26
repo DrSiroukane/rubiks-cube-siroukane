@@ -33,6 +33,7 @@ export const coach = {
     "Pour le montrer à tout le monde, ouvre cette page sur un ordinateur ou une tablette. Sur ton téléphone, tu peux garder ce plan en main.",
   tryIt: "Tout le monde essaie",
   check: "Regarde chaque cube",
+  checkPyramid: "Regarde chaque pyramide",
   help: "Si quelqu'un est bloqué",
   nextSession: "Séance suivante",
   more: {
@@ -49,7 +50,7 @@ export const coach = {
     pause: "Mettre en pause",
     more: "Une minute de plus",
     less: "Une minute de moins",
-    over: "C'est fini. On ne touche plus au cube !",
+    over: "C'est fini. On ne touche plus à rien !",
   },
   sessions: {
     meet: {
@@ -262,6 +263,93 @@ export const coach = {
             "Demande quels mouvements ils connaissent déjà sans l'aide-mémoire, et réjouis-toi avec eux.",
           ],
           help: "Ne leur prends pas le cube des mains. Demande ce qui est déjà fini, et laisse-les trouver cette partie sur l'aide-mémoire.",
+        },
+      ],
+    },
+    pyraMeet: {
+      title: "Découvrir la pyramide",
+      goal: "Tout le monde sait lire un mouvement, et toutes les pièces faciles sont bonnes.",
+      rounds: [
+        {
+          title: "Les pièces",
+          task: "Tiens ta pyramide avec le jaune en bas et le vert devant. Trouve une pointe, un centre et une arête. Trouve ensuite l'arête jaune et verte.",
+          checks: [
+            "Ils distinguent les pièces par leurs autocollants : une arête en a deux, et un centre en a trois.",
+            "Demande : quelles pièces peuvent aller ailleurs ? Seulement les arêtes.",
+          ],
+          help: "Tourne lentement un coin, et demande ce qui bouge avec lui : sa pointe, son centre et les trois arêtes autour. Sur certaines pyramides, le rouge et le bleu sont inversés. Ce n'est pas grave.",
+        },
+        {
+          title: "Pointes et centres",
+          task: "Mélange ta pyramide. Tourne chaque pointe jusqu'à ce qu'elle corresponde au centre juste en dessous. Tourne ensuite les coins de gauche, de droite et de derrière jusqu'à ce que leur jaune soit en bas.",
+          checks: [
+            "Chaque pointe a les mêmes couleurs que son centre, sur tous ses côtés.",
+            "Les trois centres du bas montrent leur jaune en bas. Les arêtes ne comptent pas encore.",
+          ],
+          help: "Un coin n'a que trois positions. Il est encore faux après un tour ? Tourne-le encore une fois dans le même sens, et il est bon.",
+        },
+      ],
+    },
+    pyraBottom: {
+      title: "Le côté jaune",
+      goal: "Tout le monde sait finir le côté jaune.",
+      rounds: [
+        {
+          title: "La première arête",
+          task: "Tiens un emplacement vide en bas devant. Trouve son arête en haut, et tourne le haut jusqu'à ce qu'elle montre devant la couleur de la face avant. À gauche : `R U' R'`. À droite : `L' U L`.",
+          checks: [
+            "Ils choisissent l'arête par ses deux couleurs, et pas seulement par le jaune.",
+            "La couleur de la face avant est face à eux avant qu'ils commencent, et pas le jaune.",
+          ],
+          help: "Dis-le avec des mots : ouvre l'emplacement, amène l'arête, et referme. Faites les trois mouvements ensemble, un à la fois.",
+        },
+        {
+          title: "Tout le côté",
+          task: "Finis le côté jaune. Une arête est déjà en bas, mais fausse ? Tiens-la devant et fais `R U' R'` : elle remonte.",
+          checks: [
+            "Les couleurs autour du côté jaune correspondent aussi.",
+            "Ils tournent toute la pyramide vers l'emplacement vide suivant, et gardent le jaune en bas.",
+          ],
+          help: "Le côté jaune est cassé après un mauvais tour ? Remettez d'abord les trois coins du bas, avec le jaune en bas. Cherchez ensuite de nouveau les emplacements vides.",
+        },
+      ],
+    },
+    pyraLast: {
+      title: "Les trois dernières arêtes",
+      goal: "Tout le monde a résolu une pyramide avec ton aide.",
+      rounds: [
+        {
+          title: "En rond jusqu'à leur place",
+          task: "Tourne le haut jusqu'à ce que son centre corresponde aux côtés en dessous. Aucune arête du haut n'est à sa place finale ? Alors fais `R U R' U R U R'`, et regarde de nouveau. Parfois, il faut faire les mouvements deux fois.",
+          checks: [
+            "Ils règlent d'abord le centre du haut, avant de regarder les arêtes.",
+            "Ils savent qu'une arête retournée peut déjà être à sa place finale.",
+          ],
+          help: "Fais-leur lire à voix haute les deux couleurs d'une arête. Est-elle entre ces deux côtés ? Alors les trois arêtes sont bien placées, et ils peuvent s'arrêter.",
+        },
+        {
+          title: "En retourner deux, et c'est résolu",
+          task: "Deux arêtes sont retournées ? Tiens-les à gauche et à droite de la face avant. Puis fais `R' L R L' U L' U' L`.",
+          checks: [
+            "L'arête finie est derrière avant qu'ils commencent.",
+            "Ils font les huit mouvements sans tourner la pyramide dans leurs mains.",
+          ],
+          help: "Dites les mouvements à voix haute, en deux groupes de quatre. Ça n'a pas marché ? Refaites d'abord le côté jaune. Ça va plus vite à chaque fois.",
+        },
+      ],
+    },
+    pyraWhole: {
+      title: "Une pyramide entière, sans aide",
+      goal: "Tout le monde a résolu une pyramide entière, avec ou sans l'aide-mémoire.",
+      rounds: [
+        {
+          title: "Du mélange à la résolution",
+          task: "Mélange bien ta pyramide, et résous-la. Regarde ton aide-mémoire quand tu ne sais pas comment continuer.",
+          checks: [
+            "Ils savent quelle partie vient ensuite.",
+            "Demande quels mouvements ils connaissent déjà sans l'aide-mémoire, et réjouis-toi avec eux.",
+          ],
+          help: "Ne leur prends pas la pyramide des mains. Demande ce qui est déjà fini, et laisse-les trouver cette partie sur l'aide-mémoire.",
         },
       ],
     },

@@ -42,24 +42,26 @@ const WHOLE = [
   [SIDE_WIDTH / 2, 0],
 ];
 
+const placeStickers = (place, size) =>
+  TRIANGLES.map((triangle) => {
+    const points = triangle.map(place);
+    return {
+      middle: getMiddle(points),
+      points: toPoints(shrink(points, size)),
+    };
+  });
+
 // size: of a sticker, where 1 leaves no gap to the next one.
 export const drawSide = (isUpsideDown, size) => {
   const place = isUpsideDown ? turnOver : (point) => point;
   return {
     whole: toPoints(WHOLE.map(place)),
-    stickers: TRIANGLES.map((triangle) => {
-      const points = triangle.map(place);
-      const middle = getMiddle(points);
-      return {
-        middle,
-        points: toPoints(shrink(points, size)),
-      };
-    }),
+    stickers: placeStickers(place, size),
   };
 };
 
 // The same stickers between any three points: the corner alone, and those on the left and
-// on the right.
+// on the right. Gives the same as the stickers of drawSide.
 export const drawSideBetween = ([alone, left, right], size) => {
   const place = ([x, y]) => {
     const down = y / SIDE_HEIGHT;
@@ -71,7 +73,5 @@ export const drawSideBetween = ([alone, left, right], size) => {
         right[axis] * toRight
     );
   };
-  return TRIANGLES.map((triangle) =>
-    toPoints(shrink(triangle.map(place), size))
-  );
+  return placeStickers(place, size);
 };

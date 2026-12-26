@@ -10,6 +10,7 @@ export const sheet = {
     lastLayer: "Le dernier étage",
     fastLayers: "Les deux premiers étages",
     miniWhole: "Toute la méthode",
+    pyraWhole: "Toute la méthode",
     bigParts: "Le rendre aussi simple qu'un 3x3",
     bigEnd: "Le résoudre comme un 3x3",
     hugeParts: "Les centres",
@@ -31,6 +32,14 @@ export const sheet = {
     once: "`R` un quart de tour, comme une horloge vue de droite",
     back: "`R'` dans l'autre sens",
     twice: "`R2` deux fois",
+  },
+  pyramid: {
+    picture: "La pyramide avant les mouvements",
+    moves: {
+      corner: "`R` le coin droit, comme une montre vue face à la pointe",
+      back: "`R'` dans l'autre sens",
+      tip: "`r` seulement la pointe",
+    },
   },
   otherLetters: {
     r: "le côté droit et l'étage à côté, ensemble",
@@ -154,6 +163,11 @@ export const sheet = {
       "Tiens le cube avec le jaune en haut, jusqu'à la fin. « Tourne tout le cube » veut dire : le jaune reste en haut, et un autre côté vient devant.",
       "Les autocollants gris ne comptent pas encore. ×2 veut dire : fais tous les mouvements deux fois.",
       "Le dessin plat montre le haut vu d'en haut, avec l'avant en bas. Le signe ✓ est sur un coin qui est déjà bon, et les flèches montrent où vont les autres.",
+    ],
+    pyraWhole: [
+      "Tiens la pyramide avec le jaune en bas, jusqu'à la fin. « Tourne toute la pyramide » veut dire : le jaune y reste, et un autre côté vient devant.",
+      "Les dessins des étapes la montrent vue d'en haut, avec l'avant en bas. Les autocollants gris ne comptent pas encore. ×2 veut dire : fais tous les mouvements deux fois.",
+      "Les couleurs de la tienne sont ailleurs ? N'importe quel côté peut prendre la place du jaune.",
     ],
     bigParts: [
       "Rends d'abord le 4x4 aussi simple qu'un 3x3 : complète les centres, puis réunis les deux moitiés de chaque arête. Tu dois savoir résoudre un 3x3.",
@@ -340,6 +354,51 @@ export const sheet = {
         "Maintenant, garde le cube tenu ainsi. Pour le coin suivant, tourne seulement le haut.",
         "Le cube a l'air cassé entre-temps. C'est normal, si tu finis toujours les quatre mouvements.",
         "À la fin, tourne seulement le haut jusqu'à ce que tous les côtés correspondent. Ton cube est résolu !",
+      ],
+    },
+    pyraTips: {
+      cases: {
+        tip: "Pointe à tourner :",
+        front: "Jaune devant :",
+        right: "Jaune à droite :",
+      },
+      points: [
+        "De chaque côté, une pointe et le centre juste en dessous doivent avoir la même couleur. Sinon, tourne la pointe.",
+        "Tourne ensuite les coins de gauche, de droite et de derrière jusqu'à ce que leur jaune soit en bas.",
+        "Encore faux ? Un tour de plus dans le même sens.",
+      ],
+    },
+    pyraBottom: {
+      cases: {
+        left: "L'arête est à gauche :",
+        right: "L'arête est à droite :",
+      },
+      points: [
+        "Tiens un emplacement vide en bas devant. Il lui faut l'arête jaune qui a la couleur des deux centres voisins.",
+        "Tourne seulement le haut jusqu'à ce que cette couleur soit face à toi, et pas le jaune. Regarde les dessins.",
+        "Déjà en bas, mais fausse ? Tiens-la devant, et `R U' R'` la fait remonter.",
+        "Tourne toute la pyramide, et passe au suivant.",
+      ],
+    },
+    pyraPlaces: {
+      cases: {
+        once: "Elles doivent tourner dans ce sens",
+        twice: "Elles doivent tourner dans l'autre sens",
+      },
+      points: [
+        "Tourne seulement le haut jusqu'à ce que son centre corresponde aux côtés en dessous.",
+        "Chaque arête du haut est entre les deux côtés qui ont ses couleurs ? Passe à l'étape suivante, même si certaines sont retournées.",
+        "Sinon, fais les mouvements, depuis n'importe quel côté. Dans le doute, fais-les une fois et regarde de nouveau.",
+      ],
+    },
+    pyraFlip: {
+      cases: {
+        two: "✓ derrière",
+      },
+      points: [
+        "Soit la pyramide est résolue, soit exactement deux arêtes sont retournées.",
+        "Tourne toute la pyramide pour que ces deux-là soient à gauche et à droite de la face avant.",
+        "Fais les huit mouvements d'une traite : résolu !",
       ],
     },
     bigFirst: {

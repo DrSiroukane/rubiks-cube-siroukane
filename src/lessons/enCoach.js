@@ -33,6 +33,7 @@ export const coach = {
     "To show it to everybody, open this page on a computer or a tablet. On your phone, you can keep this plan in your hand.",
   tryIt: "Everybody tries",
   check: "Look at each cube",
+  checkPyramid: "Look at each pyramid",
   help: "If somebody is stuck",
   nextSession: "Next session",
   more: {
@@ -50,7 +51,7 @@ export const coach = {
     pause: "Pause the clock",
     more: "One minute more",
     less: "One minute less",
-    over: "Time is up. Hands off the cube!",
+    over: "Time is up. Hands off!",
   },
   sessions: {
     meet: {
@@ -263,6 +264,93 @@ export const coach = {
             "Ask which moves they already know without the sheet, and be glad with them.",
           ],
           help: "Do not take the cube out of their hands. Ask what is finished already, and let them find that part on the sheet.",
+        },
+      ],
+    },
+    pyraMeet: {
+      title: "Meet the pyramid",
+      goal: "Everybody can read a move, and all the easy pieces are right.",
+      rounds: [
+        {
+          title: "The pieces",
+          task: "Hold your pyramid with yellow at the bottom and green in front. Find a tip, a centre and an edge. Then find the edge with yellow and green.",
+          checks: [
+            "They tell the pieces apart by their stickers: an edge has two, and a centre has three.",
+            "Ask: which pieces can go to another place? Only the edges.",
+          ],
+          help: "Turn one corner slowly, and ask what moves with it: its tip, its centre and the three edges around it. On some pyramids red and blue are the other way round. That is fine.",
+        },
+        {
+          title: "Tips and centres",
+          task: "Scramble your pyramid. Turn each tip until it matches the centre below it. Then turn the left, the right and the back corner until their yellow is at the bottom.",
+          checks: [
+            "Every tip has the same colours as its centre, on all its sides.",
+            "The three lower centres show yellow at the bottom. The edges do not matter yet.",
+          ],
+          help: "A corner has only three positions. Is it still wrong after one turn? Then turn it once more in the same direction, and it is right.",
+        },
+      ],
+    },
+    pyraBottom: {
+      title: "The yellow side",
+      goal: "Everybody can finish the yellow side.",
+      rounds: [
+        {
+          title: "The first edge",
+          task: "Hold a gap below in front. Find its edge on top, and turn the top until the colour of the front faces you on it. On the left: `R U' R'`. On the right: `L' U L`.",
+          checks: [
+            "They choose the edge by both of its colours, and not only by yellow.",
+            "The colour of the front faces them before they start, and not yellow.",
+          ],
+          help: "Say it in words: open the gap, bring the edge to it, and close the gap. Do the three moves together, one at a time.",
+        },
+        {
+          title: "The whole side",
+          task: "Finish the yellow side. Is an edge already below, but wrong? Hold it in front and do `R U' R'`, and it comes to the top.",
+          checks: [
+            "The colours around the yellow side match too.",
+            "They turn the whole pyramid to the next gap, and keep yellow at the bottom.",
+          ],
+          help: "Is the yellow side broken after a wrong turn? Turn the three lower corners back first, until yellow is at the bottom. Then look for the gaps again.",
+        },
+      ],
+    },
+    pyraLast: {
+      title: "The last three edges",
+      goal: "Everybody has solved a pyramid with your help.",
+      rounds: [
+        {
+          title: "Round to their places",
+          task: "Turn the top until its centre matches the sides below. No edge on top is in its final place? Then do `R U R' U R U R'`, and look again. Sometimes it takes the moves twice.",
+          checks: [
+            "They match the top centre first, before they look at the edges.",
+            "They know that a flipped edge can already be in its final place.",
+          ],
+          help: "Let them read the two colours of one edge aloud. Is it between these two sides? Then all three edges are right, and they can stop.",
+        },
+        {
+          title: "Flip two, and it is solved",
+          task: "Are two edges flipped? Hold them on the left and on the right of the front. Then do `R' L R L' U L' U' L`.",
+          checks: [
+            "The finished edge is at the back before they start.",
+            "They do all eight moves without turning the pyramid in their hands.",
+          ],
+          help: "Say the moves aloud in two groups of four. Did it go wrong? Then finish the yellow side again first. It goes faster each time.",
+        },
+      ],
+    },
+    pyraWhole: {
+      title: "A whole pyramid, alone",
+      goal: "Everybody has solved a whole pyramid, with or without the sheet.",
+      rounds: [
+        {
+          title: "From scrambled to solved",
+          task: "Scramble your pyramid well, and solve it. Look at your sheet when you do not know how to go on.",
+          checks: [
+            "They know which part comes next.",
+            "Ask which moves they already know without the sheet, and be glad with them.",
+          ],
+          help: "Do not take the pyramid out of their hands. Ask what is finished already, and let them find that part on the sheet.",
         },
       ],
     },

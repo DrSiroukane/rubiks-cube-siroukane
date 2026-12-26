@@ -14,9 +14,12 @@ import { getProgress } from "../lessons/progress";
 import { getLevelName } from "../lessons/realNames";
 import { app, lessons as lessonTexts, sheet, ui } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
+import { CORNERS, PYRAMID } from "../pyramid/pyramidMoves";
+import { ALL_PYRAMID_STICKERS } from "../pyramid/pyramidStages";
 import CaseList from "./CaseList";
 import CubePicture from "./CubePicture";
 import LetterPage from "./LetterPage";
+import PyramidPicture from "./PyramidPicture";
 import {
   StyledCases,
   StyledGoal,
@@ -58,7 +61,7 @@ const MainMoves = ({ moves, name }) => (
 );
 
 const Case = ({ stage, sheetCase, text }) => {
-  const { setup, shown, moves, name, times, isLeft, open } = sheetCase;
+  const { setup, shown, moves, name, times, isLeft, open, hasWays } = sheetCase;
   const { size } = stage;
   const figure = useMemo(
     () => stage.isFlat && findFigure(makeCube(setup), stage.figureId),
@@ -66,9 +69,16 @@ const Case = ({ stage, sheetCase, text }) => {
   );
   return (
     <figure data-flat={stage.isFlat}>
-      {figure ? (
-        <FlatFigure figure={figure} kept={findKept(figure)} />
-      ) : (
+      {figure && <FlatFigure figure={figure} kept={findKept(figure)} />}
+      {size === PYRAMID && (
+        <PyramidPicture
+          setup={setup}
+          shown={shown}
+          hasWays={hasWays}
+          label={sheet.pyramid.picture}
+        />
+      )}
+      {!figure && size !== PYRAMID && (
         <CubePicture
           setup={setup}
           shown={shown}
@@ -106,13 +116,22 @@ const Goal = ({ goal, size }) => {
   const text = goal.isBelow ? sheet.goalBelow : sheet.goal;
   return (
     <StyledGoal>
-      <CubePicture
-        setup={goal.setup}
-        shown={goal.shown}
-        isLeft={goal.isLeft}
-        size={size}
-        label={text}
-      />
+      {size === PYRAMID ? (
+        <PyramidPicture
+          setup={goal.setup}
+          shown={goal.shown}
+          view={goal.isBelow ? "below" : "above"}
+          label={text}
+        />
+      ) : (
+        <CubePicture
+          setup={goal.setup}
+          shown={goal.shown}
+          isLeft={goal.isLeft}
+          size={size}
+          label={text}
+        />
+      )}
       <figcaption>{text}</figcaption>
     </StyledGoal>
   );
@@ -187,6 +206,40 @@ const Key = ({ size }) => (
   </StyledKey>
 );
 
+const RIGHT_CORNER = ["tDRF", "DRF", "DF", "DR", "RF"];
+const RIGHT_TIP = ["tDRF"];
+
+const PyramidKey = () => (
+  <StyledKey>
+    <PyramidPicture
+      setup=""
+      shown={ALL_PYRAMID_STICKERS}
+      view="front"
+      hasLetters
+    />
+    <ul>
+      {Object.keys(CORNERS).map((letter) => (
+        <li key={letter}>
+          <LessonText>{`\`${letter}\` ${sheet.letters[letter]}`}</LessonText>
+        </li>
+      ))}
+    </ul>
+    {Object.entries(sheet.pyramid.moves).map(([turn, text]) => (
+      <figure key={turn}>
+        <PyramidPicture
+          setup=""
+          shown={turn === "tip" ? RIGHT_TIP : RIGHT_CORNER}
+          view="front"
+          turn={turn}
+        />
+        <figcaption>
+          <LessonText>{text}</LessonText>
+        </figcaption>
+      </figure>
+    ))}
+  </StyledKey>
+);
+
 // The same in a few lines, for who has read them often.
 const Letters = ({ shown }) => {
   const { letters, moves, otherLetters } = sheet;
@@ -222,9 +275,14 @@ const hasOpenSide = ({ stages }) =>
 
 const StagePage = ({ shown, page, index }) => (
   <>
-    {index === 0 && !shown.isList && !shown.letters && (
-      <Key size={page.stages[0].size} />
-    )}
+    {index === 0 &&
+      !shown.isList &&
+      !shown.letters &&
+      (shown.puzzle === PYRAMID ? (
+        <PyramidKey />
+      ) : (
+        <Key size={page.stages[0].size} />
+      ))}
     <Legend
       texts={[
         ...sheet.legends[page.id],

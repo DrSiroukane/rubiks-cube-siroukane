@@ -64,7 +64,7 @@ const PyramidNet = ({ scramble, marked }) => {
       {SPOTS.map((spot) => (
         <polygon
           key={spot}
-          points={STICKERS[getSideOfSpot(spot)][getPlaceOnSide(spot)]}
+          points={STICKERS[getSideOfSpot(spot)][getPlaceOnSide(spot)].points}
           fill={COLOURS[stickers[spot]]}
           stroke="var(--sticker-line)"
           strokeWidth={0.05}

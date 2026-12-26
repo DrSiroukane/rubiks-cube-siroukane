@@ -24,6 +24,7 @@ import StepRow from "../home/StepRow";
 import { getPuzzleName } from "../home/puzzleName";
 import { PUZZLES } from "../lessons/lessons";
 import { coach, sheet } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { WIDE, useIsWide } from "../wide";
 import { StyledTips } from "./Coach.styles";
 import { getCoaching, subscribeToCoaching } from "./coaching";
@@ -109,6 +110,7 @@ const TeachTab = ({ onOpenScreen }) => {
             </Accordion>
           </StyledTips>
           {showSessions(2)}
+          {showSessions(PYRAMID)}
           <Card sx={AFTER_TIPS}>
             <CardContent sx={{ pb: 0 }}>
               <Typography variant="h6" component="h2">
