@@ -1,4 +1,4 @@
-import{Ao as e,Gn as t,K as n,Mo as r,Si as i,er as a,kt as o,l as s,tr as c,xi as l}from"./index-CNEZReBw.js";var u=r(e(),1),d=i.span`
+import{Ao as e,Gn as t,K as n,Mo as r,Si as i,er as a,kt as o,l as s,tr as c,xi as l}from"./index-mOItM275.js";var u=r(e(),1),d=i.span`
   &[data-colour] {
     ${s}
     color: var(--part);
