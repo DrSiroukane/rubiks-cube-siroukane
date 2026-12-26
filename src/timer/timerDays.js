@@ -27,6 +27,9 @@ const getLocale = () => `${getLanguage()}-u-nu-latn`;
 
 const startWithCapital = (text) => text[0].toUpperCase() + text.slice(1);
 
+const isSameYear = (one, other) =>
+  new Date(one).getFullYear() === new Date(other).getFullYear();
+
 // "Today", "Yesterday", or "Friday, 25 December".
 export const formatDay = (day, now = Date.now()) => {
   const today = getStartOfDay(now);
@@ -40,23 +43,22 @@ export const formatDay = (day, now = Date.now()) => {
       )
     );
   }
-  const isThisYear =
-    new Date(day).getFullYear() === new Date(now).getFullYear();
   return startWithCapital(
     new Intl.DateTimeFormat(getLocale(), {
       weekday: "long",
       day: "numeric",
       month: "long",
-      ...(!isThisYear && { year: "numeric" }),
+      ...(!isSameYear(day, now) && { year: "numeric" }),
     }).format(day)
   );
 };
 
-// Such as "25 Dec".
-export const formatShortDate = (date) =>
+// Such as "25 Dec", or "25 Dec 2024" for another year.
+export const formatShortDate = (date, now = Date.now()) =>
   new Intl.DateTimeFormat(getLocale(), {
     day: "numeric",
     month: "short",
+    ...(!isSameYear(date, now) && { year: "numeric" }),
   }).format(date);
 
 export const formatTimeOfDay = (date) =>

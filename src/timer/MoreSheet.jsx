@@ -16,6 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import { timer } from "../lessons/words";
+import BringForm from "./BringForm";
 import CubeNet from "./CubeNet";
 import TimerSheet from "./TimerSheet";
 import { readTime, readTurns } from "./readTurns";
@@ -148,16 +149,27 @@ const InspectionSwitch = () => {
 };
 
 // What is not needed for every solve. canSend: there is a solve to challenge a friend.
-const Extras = ({ cubeSize, hasMix, canSend, onUseMix, onAdd, onSend }) => {
+const Extras = ({
+  cubeSize,
+  hasMix,
+  canSend,
+  onUseMix,
+  onAdd,
+  onSend,
+  onOpenTimes,
+}) => {
   const words = timer.extras;
   const [form, setForm] = useState(null);
 
   if (form === "mix") return <MixForm cubeSize={cubeSize} onUse={onUseMix} />;
   if (form === "time") return <TimeForm hasMix={hasMix} onAdd={onAdd} />;
 
+  if (form === "bring") return <BringForm onSee={onOpenTimes} />;
+
   const rows = [
     { id: "mix", onClick: () => setForm("mix") },
     { id: "time", onClick: () => setForm("time") },
+    { id: "bring", onClick: () => setForm("bring") },
     { id: "challenge", onClick: onSend, disabled: !canSend },
   ];
   return (

@@ -68,6 +68,7 @@ For the 2×2, it is about a finished white side, with the right colours around i
 
 - **Use another scramble**: type or paste the moves, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here.
 - **Type in a time**: from another timer or a watch. It can belong to the scramble on the screen, which then gives way to the next one.
+- **Bring your solves from another timer**: from the backup file of [Twisty Timer](https://github.com/aricneto/TwistyTimer), an app for Android. In that app, choose **Export/Import**, **Export** and **For backup** in the menu. Each solve comes with its scramble, its date and its penalty, and takes its place among the others. The same file can be read again later, and only adds what is new. Other puzzles, and other categories such as one-handed, are left out. The file stays on the device.
 - **Challenge a friend**: a link with the scramble and the time of your last solve. The page of each older time has this button too.
 
 The friend opens the link and gets the same scramble, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube, the time in hundredths of a second, and the moves with `-` for `'`. No server knows about it.
@@ -118,6 +119,8 @@ The limits are in `src/timer/advice.js`.
 | `src/timer/startHint.js`      | The best way to begin with a scramble                       |
 | `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                               |
 | `src/timer/MoreSheet.jsx`     | Another scramble, a typed time, and the challenge           |
+| `src/timer/BringForm.jsx`     | The solves from the file of another timer                   |
+| `src/timer/twistyTimer.js`    | Reads that file                                             |
 | `src/timer/readTurns.js`      | Reads the turns and the times that somebody types           |
 | `src/timer/challenge.js`      | The link to a friend, and what came with one                |
 | `src/timer/TimesScreen.jsx`   | All the times, day by day                                   |

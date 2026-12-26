@@ -191,4 +191,38 @@ export const addSavedSolves = (value) => {
   });
 };
 
+// From another timer: the solves of each cube size. Tells how many are new, and how to
+// undo it. Until then, nothing else may change the solves.
+export const bringSolves = (solves) => {
+  const before = get().solves;
+  const getKeys = (list = []) => new Set(list.map(getSolveKey));
+  // The same one can be twice in a file.
+  const found = Object.fromEntries(
+    Object.entries(solves).map(([size, list]) => [
+      size,
+      [...new Map(list.map((solve) => [getSolveKey(solve), solve])).values()],
+    ])
+  );
+  addSavedSolves({ solves: found });
+
+  const added = {};
+  let [numKnown, numTooOld] = [0, 0];
+  for (const [size, list] of Object.entries(found)) {
+    const known = getKeys(before[size]);
+    const kept = getKeys(get().solves[size]);
+    const fresh = list.filter((solve) => !known.has(getSolveKey(solve)));
+    const count = fresh.filter((solve) => kept.has(getSolveKey(solve))).length;
+    if (count > 0) added[size] = count;
+    numKnown += list.length - fresh.length;
+    numTooOld += fresh.length - count;
+  }
+  return {
+    added,
+    numAdded: Object.values(added).reduce((sum, count) => sum + count, 0),
+    numKnown,
+    numTooOld,
+    undo: () => save({ ...get(), solves: before }),
+  };
+};
+
 export const clearSolves = () => save({ ...get(), solves: {}, starts: {} });

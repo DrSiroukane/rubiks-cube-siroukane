@@ -22,6 +22,7 @@ import { HOLD_TIME, STOPPED_TIME, createSolveTimer } from "./solveTimer.js";
 import {
   addSavedSolves,
   addSolve,
+  bringSolves,
   chooseTimerSize,
   clearSolves,
   deleteSolve,
@@ -35,6 +36,7 @@ import {
 } from "./timerSolves.js";
 import { canChallenge, makeLink, readLink } from "./challenge.js";
 import { readTime, readTurns } from "./readTurns.js";
+import { readTwistyTimer } from "./twistyTimer.js";
 import { findEdgesInPicture, planStart } from "./startHint.js";
 import { formatDay, groupByDay } from "./timerDays.js";
 import {
@@ -57,6 +59,7 @@ import {
   getAverage,
   getBest,
   getBestAverage,
+  getSolveTime,
   isNewBest,
 } from "./timerStats.js";
 
@@ -562,6 +565,96 @@ describe("challenge", () => {
     expect(canChallenge(4, { ...solve, penalty: DNF })).toBe(false);
     expect(canChallenge(4, { ...solve, scramble: undefined })).toBe(false);
     expect(canChallenge(3, undefined)).toBe(false);
+  });
+});
+
+describe("solves from another timer", () => {
+  const HEADER =
+    "Puzzle,Category,Time(millis),Date(millis),Scramble,Penalty,Comment";
+  const write = (...rows) =>
+    [HEADER, ...rows.map((row) => row.map((part) => `"${part}"`).join(";"))]
+      .join("\n")
+      .concat("\n");
+  const DATE = 1729685332788;
+  const FILE = write(
+    ["333", "Normal", 20240, DATE, "B2 L2 U'", 0, ""],
+    // With the two seconds in it.
+    ["333", "Normal", 14345, DATE + 1, "R U", 1, 'a "good"; one'],
+    ["333", "Normal", 9990, DATE + 2, "F", 2, "two\nlines"],
+    ["333", "One-handed", 30000, DATE + 3, "F", 0, ""],
+    ["444", "Normal", 62800, DATE + 4, "Rw2 B Fw'", 0, ""],
+    ["pyra", "Normal", 8000, DATE + 5, "R L", 0, ""]
+  );
+  const SOLVES = [
+    { time: 20_240, penalty: null, scramble: "B2 L2 U'", date: DATE },
+    { time: 12_340, penalty: PLUS_TWO, scramble: "R U", date: DATE + 1 },
+    { time: 9990, penalty: DNF, scramble: "F", date: DATE + 2 },
+  ];
+
+  it("are read with their dates and penalties", () => {
+    for (const text of [FILE, FILE.replaceAll("\n", "\r\n"), `\ufeff${FILE}`]) {
+      expect(readTwistyTimer(text)).toEqual({
+        solves: {
+          3: SOLVES,
+          4: [
+            {
+              time: 62_800,
+              penalty: null,
+              scramble: "Rw2 B Fw'",
+              date: DATE + 4,
+            },
+          ],
+        },
+        numOther: 2,
+      });
+    }
+    expect(getSolveTime(SOLVES[1])).toBe(14_340);
+    for (const text of ["", HEADER, "{}", '"12.34";"R U";"2024-10-23"']) {
+      expect(readTwistyTimer(text)).toBeNull();
+    }
+  });
+
+  it("take their place among the others, only once", () => {
+    addSolve(13_000, "U");
+    const [own] = getTimerSolves();
+    const { solves } = readTwistyTimer(FILE);
+    const { undo, ...result } = bringSolves({
+      ...solves,
+      3: [...solves[3], solves[3][0]],
+    });
+    expect(result).toEqual({
+      added: { 3: 3, 4: 1 },
+      numAdded: 4,
+      numKnown: 0,
+      numTooOld: 0,
+    });
+    expect(getTimerSolves()).toEqual([...SOLVES, own]);
+
+    // Again, after one of them was corrected.
+    togglePenalty(SOLVES[0], DNF);
+    expect(bringSolves(solves)).toMatchObject({
+      added: {},
+      numAdded: 0,
+      numKnown: 4,
+    });
+    expect(getTimerSolves()).toHaveLength(4);
+    expect(getTimerSolves()[0].penalty).toBe(DNF);
+    undo();
+    expect(getTimerSolves()).toEqual([own]);
+    expect(getTimerState().solves[4]).toBeUndefined();
+  });
+
+  it("say how many are too old to be kept", () => {
+    const list = Array.from({ length: 5003 }, (_, index) => ({
+      time: 10_000,
+      penalty: null,
+      scramble: "R",
+      date: DATE + index,
+    }));
+    expect(bringSolves({ 3: list })).toMatchObject({
+      numAdded: 5000,
+      numTooOld: 3,
+    });
   });
 });
 

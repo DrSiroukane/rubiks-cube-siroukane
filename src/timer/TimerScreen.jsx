@@ -343,6 +343,7 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
           setSheet(null);
         }}
         onSend={send}
+        onOpenTimes={onOpenTimes}
         onClose={() => setSheet(null)}
       />
       <Snackbar

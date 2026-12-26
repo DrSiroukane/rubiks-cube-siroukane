@@ -972,6 +972,29 @@ export const timer = {
       thisMix: "I used the scramble on this screen",
       add: "Add this time",
     },
+    bring: {
+      title: "Bring your solves from another timer",
+      details: "From a backup of the app Twisty Timer",
+      help: "In Twisty Timer, open the menu and choose “Export/Import”, then “Export”, then “For backup”. This makes a file with a name that starts with “Backup”. Choose that file here.",
+      choose: "Choose the file",
+      stays:
+        "The file stays on your device. The solves you have here stay too.",
+      wrong:
+        "There are no solves in this file that the app can read. Choose the one that Twisty Timer made “For backup”.",
+      added: (count) =>
+        count === 0
+          ? "There was nothing new in this file."
+          : count === 1
+            ? "1 solve was added, at its date."
+            : `${count} solves were added, each at its date.`,
+      ofCube: (size, count) => `${size}x${size}: ${count}`,
+      known: (count) => `Already here: ${count}`,
+      tooOld: (count) =>
+        `Left out: ${count} of the oldest ones. The timer keeps the last 5000 solves of each cube.`,
+      other: (count) =>
+        `Left out: ${count} of other puzzles, or of another category such as one-handed. This timer is for the 2x2 to the 5x5.`,
+      see: "See your times",
+    },
     challenge: {
       title: "Challenge a friend",
       details:

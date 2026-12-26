@@ -980,6 +980,29 @@ export const timer = {
       thisMix: "J'ai utilisé le mélange de cet écran",
       add: "Ajouter ce temps",
     },
+    bring: {
+      title: "Reprendre tes résolutions d'un autre chronomètre",
+      details: "Depuis une sauvegarde de l'application Twisty Timer",
+      help: "Dans Twisty Timer, ouvre le menu et choisis « Importer/Exporter », puis « Exporter », puis « Pour une sauvegarde ». Cela crée un fichier dont le nom commence par « Backup ». Choisis ce fichier ici.",
+      choose: "Choisir le fichier",
+      stays:
+        "Le fichier reste sur ton appareil. Les résolutions que tu as ici restent aussi.",
+      wrong:
+        "Ce fichier ne contient aucune résolution que l'application sait lire. Choisis celui que Twisty Timer a créé « Pour une sauvegarde ».",
+      added: (count) =>
+        count === 0
+          ? "Il n'y avait rien de nouveau dans ce fichier."
+          : count === 1
+            ? "1 résolution ajoutée, à sa date."
+            : `${count} résolutions ajoutées, chacune à sa date.`,
+      ofCube: (size, count) => `${size}x${size} : ${count}`,
+      known: (count) => `Déjà ici : ${count}`,
+      tooOld: (count) =>
+        `Laissées de côté : ${count} parmi les plus anciennes. Le chronomètre garde les 5000 dernières résolutions de chaque cube.`,
+      other: (count) =>
+        `Laissées de côté : ${count} d'autres puzzles, ou d'une autre catégorie comme « à une main ». Ce chronomètre est fait pour les cubes du 2x2 au 5x5.`,
+      see: "Voir tes temps",
+    },
     challenge: {
       title: "Défier un ami",
       details:

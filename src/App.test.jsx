@@ -4433,6 +4433,37 @@ describe("solve timer", () => {
     expect(getScramble()).toBe(scramble);
   }, 60_000);
 
+  it("brings the solves from the backup of another timer", async () => {
+    await openTimer();
+    openMore("Bring your solves from another timer");
+    const choose = (text) =>
+      fireEvent.change(
+        screen.getByLabelText("Choose the file", { selector: "input" }),
+        { target: { files: [{ text: async () => text }] } }
+      );
+    choose("Hello");
+    await waitForText(/no solves in this file/);
+
+    const file = [
+      '"333";"Normal";"20240";"1729685332788";"R U";"0";""',
+      '"333";"Normal";"18370";"1729685432788";"F U";"0";""',
+      '"clock";"Normal";"9000";"1729685532788";"";"0";""',
+    ].join("\n");
+    choose(file);
+    await waitForText("2 solves were added, each at its date.");
+    expect(screen.getByText("3x3: 2")).toBeInTheDocument();
+    expect(screen.getByText(/^Left out: 1 of other puzzles/)).toBeVisible();
+    fireEvent.click(screen.getByText("Undo"));
+    expect(getSolves()).toEqual([]);
+
+    choose(file);
+    await waitForText("2 solves were added, each at its date.");
+    fireEvent.click(screen.getByText("See your times"));
+    await waitForText("Your 3x3 times");
+    expect(screen.getByText("Wednesday, October 23, 2024")).toBeInTheDocument();
+    expect(screen.getAllByText("18.37").length).toBeGreaterThan(0);
+  });
+
   it("challenges a friend with a link", async () => {
     const solve = { time: 21_000, penalty: null, scramble: "R U2 F'" };
     window.history.replaceState(null, "", makeLink(3, solve));
