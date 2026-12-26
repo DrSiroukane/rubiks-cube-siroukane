@@ -93,6 +93,37 @@ describe("the shape of a pyramid", () => {
     }
   });
 
+  it("has pieces with round edges, like a cube", () => {
+    const getPoints = ({ geometry }) => {
+      const { array } = geometry.getAttribute("position");
+      return Array.from({ length: array.length / 3 }, (_, index) =>
+        new THREE.Vector3().fromArray(array, index * 3)
+      );
+    };
+    const isInsideOut = ({ geometry }) => {
+      // Every triangle shows its outer side, away from the middle of the piece.
+      const points = getPoints({ geometry });
+      const middle = points
+        .reduce((sum, point) => sum.add(point), new THREE.Vector3())
+        .divideScalar(points.length);
+      return Array.from({ length: points.length / 3 }, (_, index) =>
+        points.slice(index * 3, index * 3 + 3)
+      ).some(([a, b, c]) => {
+        const normal = b.clone().sub(a).cross(c.clone().sub(a));
+        return normal.dot(a.clone().sub(middle)) < -1e-9;
+      });
+    };
+    expect(UI_PIECES.filter(isInsideOut)).toEqual([]);
+
+    // The tips do not reach as far as a sharp pyramid would.
+    const farthest = Math.max(
+      ...UI_PIECES.flatMap(getPoints).map((point) => point.length())
+    );
+    const sharpCorner = 1.52 * 3 * Math.sqrt(3 / 8);
+    expect(farthest).toBeLessThan(sharpCorner - 0.1);
+    expect(farthest).toBeGreaterThan(sharpCorner - 0.25);
+  });
+
   it.each(CAMERAS)("fits in the picture: %s", (_, camera) => {
     for (const { position } of STICKERS) {
       const { x, y } = toScreen(camera, position);

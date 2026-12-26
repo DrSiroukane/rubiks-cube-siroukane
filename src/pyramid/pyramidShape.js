@@ -116,15 +116,133 @@ const getSides = (points) => {
 
 // A very little bigger than its place, so that no light comes through between two pieces.
 const GROWTH = 0.003;
-const grow = (points) => {
-  const middle = getMiddle(points);
-  return points.map((point) => point.clone().lerp(middle, -GROWTH));
-};
 
-const RIM = 0.075 * UNIT;
-const ROUNDING = 0.07 * UNIT;
+// How far the flat part of each side is from its edges. It is as wide as on the pieces of
+// a cube, so that both look as if they were made in the same way.
+const RIM = 0.075;
+const ROUNDING = 0.08 * UNIT;
 const STEPS_OF_ROUNDING = 5;
 const ABOVE_BODY = 0.008 * UNIT;
+
+const getNormal = ([a, b, c]) =>
+  b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+
+// Some directions from one to another one.
+const makeArc = (from, to) =>
+  Array.from({ length: STEPS_OF_ROUNDING + 1 }, (_, step) =>
+    from
+      .clone()
+      .lerp(to, step / STEPS_OF_ROUNDING)
+      .normalize()
+  );
+
+// The two triangles between four points.
+const fill = (a, b, c, d) => [a, b, c, b, d, c];
+
+// The sides that meet at a corner, one next to the other, and from outside the way that
+// a clock does not go.
+const sortAround = (normals, outwards) => {
+  const [first] = normals;
+  const right = first
+    .clone()
+    .addScaledVector(outwards, -first.dot(outwards))
+    .normalize();
+  const up = outwards.clone().cross(right);
+  const getAngle = (normal) => Math.atan2(normal.dot(up), normal.dot(right));
+  return [...normals].sort((one, other) => getAngle(one) - getAngle(other));
+};
+
+// The lights around a cube make the round edges of its pieces a little brighter than the
+// flat sides. Here that is a part of the colours.
+const MAX_BRIGHTNESS = 1.5;
+
+const getBrightness = (normal, sides) =>
+  Math.min(
+    MAX_BRIGHTNESS,
+    1 / Math.max(...sides.map((side) => normal.dot(side.normal)))
+  );
+
+// A piece with round edges and corners, like those of a cube: triangles of
+// { point, brightness }. Each piece is a tetrahedron or an octahedron with equal edges, so a
+// smaller one inside, with a ball that rolls over it, has the same shape everywhere.
+const makeBody = (points) => {
+  const middle = getMiddle(points);
+  const sides = getSides(points).map((corners) => ({
+    corners,
+    normal: getNormal(corners),
+  }));
+  const neighbours = sides.flatMap((side, index) =>
+    sides.slice(index + 1).flatMap((other) => {
+      const shared = side.corners.filter((point) =>
+        other.corners.includes(point)
+      );
+      return shared.length === 2 ? [{ sides: [side, other], shared }] : [];
+    })
+  );
+  // The radius with which the flat part of a side begins at the rim.
+  const [one, other] = neighbours[0].sides;
+  const between = Math.PI - one.normal.angleTo(other.normal);
+  const radius = RIM * Math.tan(between / 2);
+  const distance = one.corners[0].clone().sub(middle).dot(one.normal);
+  const place = (point, normal) => ({
+    point: point
+      .clone()
+      .lerp(middle, radius / distance - GROWTH)
+      .addScaledVector(normal, radius),
+    brightness: getBrightness(normal, sides),
+  });
+
+  const flat = sides.flatMap(({ corners, normal }) =>
+    corners.map((corner) => place(corner, normal))
+  );
+  const edges = neighbours.flatMap(({ sides: [left, right], shared }) => {
+    const outwards = left.normal.clone().add(right.normal);
+    const [from, to] = shared;
+    const isTurned =
+      right.normal.clone().cross(left.normal).dot(to.clone().sub(from)) < 0;
+    const [start, end] = isTurned ? [to, from] : [from, to];
+    if (outwards.lengthSq() === 0) return [];
+    const arc = makeArc(left.normal, right.normal);
+    return arc
+      .slice(1)
+      .flatMap((normal, index) =>
+        fill(
+          place(start, arc[index]),
+          place(end, arc[index]),
+          place(start, normal),
+          place(end, normal)
+        )
+      );
+  });
+  const corners = points.flatMap((point) => {
+    const outwards = point.clone().sub(middle).normalize();
+    const around = sortAround(
+      sides
+        .filter((side) => side.corners.includes(point))
+        .map(({ normal }) => normal),
+      outwards
+    );
+    return around.flatMap((normal, index) => {
+      const outline = makeArc(normal, around[(index + 1) % around.length]);
+      const rays = outline.map((end) => makeArc(outwards, end));
+      return rays
+        .slice(1)
+        .flatMap((ray, number) =>
+          ray
+            .slice(1)
+            .flatMap((end, step) =>
+              fill(
+                place(point, rays[number][step]),
+                place(point, rays[number][step + 1]),
+                place(point, ray[step]),
+                place(point, end)
+              )
+            )
+        );
+    });
+  });
+  return [...flat, ...edges, ...corners];
+};
 
 // A sticker with round corners, as triangles around its middle.
 const makeSticker = (triangle, normal) => {
@@ -185,7 +303,7 @@ const PIECES = new Map(
     return [
       piece.id,
       {
-        body: getSides(grow(rows.map(getPoint))).flat(),
+        body: makeBody(rows.map(getPoint)),
         stickers: Object.entries(stickers).map(
           ([localFace, { triangle, normal }]) => ({
             localFace,
@@ -204,15 +322,16 @@ const makePieceGeometry = ({ id, faces }, getColor) => {
   const { body, stickers } = PIECES.get(id);
   const positions = [];
   const colors = [];
-  const add = (points, color) =>
-    points.forEach((point) => {
-      positions.push(point.x, point.y, point.z);
-      colors.push(color.r, color.g, color.b);
-    });
-  add(body, getColor("-"));
-  stickers.forEach(({ localFace, points }) =>
-    add(points, getColor(faces[localFace]))
-  );
+  const add = ({ x, y, z }, { r, g, b }, brightness = 1) => {
+    positions.push(x, y, z);
+    colors.push(r * brightness, g * brightness, b * brightness);
+  };
+  const bodyColor = getColor("-");
+  body.forEach(({ point, brightness }) => add(point, bodyColor, brightness));
+  stickers.forEach(({ localFace, points }) => {
+    const color = getColor(faces[localFace]);
+    points.forEach((point) => add(point, color));
+  });
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(
     "position",

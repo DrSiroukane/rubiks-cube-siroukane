@@ -73,7 +73,7 @@ Your progress is saved in the browser. A step with moves gets a tick when you ha
 The Pyraminx has its own files in `src/pyramid/`, so that the code of the cubes stays as it is. Where a cube has its size, it has the name `PYRAMID`.
 
 - `pyramidMoves.js` has the pieces and the moves, in the same form as those of a cube. The four corners are every second corner of a cube, and the six edges are in the middle of its faces, so a third of a turn only needs whole numbers. `U`, `L`, `R` and `B` turn a corner, a small letter only its tip, and `y` the whole pyramid. A turn only has `'` behind it, as two turns are one turn the other way.
-- `pyramidShape.js` is all that `three-app.js` asks when it does not show a cube: how the pieces look, where the arrows and signs go, what a swipe turns, and from where the camera looks.
+- `pyramidShape.js` is all that `three-app.js` asks when it does not show a cube: how the pieces look, where the arrows and signs go, what a swipe turns, and from where the camera looks. Each piece is a block of its own with round edges. The space between two stickers is as wide as on a cube, so that both look as if they were made in the same way.
 - `pyramidStages.js`, `pyramidSolver.js` and `pyramidLessons.js` have the four stages, a solution with a reason for each part, and the lessons. The words are in `src/lessons/enPyramid.js`, `frPyramid.js` and `arPyramid.js`.
 
 `pyramidLessons.test.js` checks that what the lessons say is true for the pyramid beside them.
