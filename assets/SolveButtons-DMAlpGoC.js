@@ -1,4 +1,4 @@
-import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr as l,_r as u,an as d,as as f,fn as p,in as m,k as h,kr as g,nn as _,rn as v,ss as y,tn as b,wr as x}from"./index-B_aDUGDV.js";var S=y(f(),1),C=c(),w=s.div`
+import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr as l,_r as u,an as d,as as f,fn as p,in as m,k as h,kr as g,nn as _,rn as v,ss as y,tn as b,wr as x}from"./index-dxKk_u39.js";var S=y(f(),1),C=c(),w=s.div`
   grid-area: cube;
   box-sizing: border-box;
   width: 100%;
@@ -203,16 +203,15 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
   }
 `,A=s.div`
   grid-area: buttons;
-  position: relative;
 
-  /* The way out of the inspection, in the place of the other buttons. */
+  /* The way out of the inspection. On the screen even where the page scrolls. */
   > [data-leave] {
     visibility: visible;
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     margin: auto;
     width: fit-content;
-    height: fit-content;
   }
 `,j={U:`#ffffff`,R:`#e00000`,F:`#009a00`,D:`#ffff00`,L:`#ff8c00`,B:`#0050ff`},M=[[3,0],[6,3],[3,3],[3,6],[0,3],[9,3]],N=({cubeSize:e,scramble:t,marked:n})=>{let r=S.useMemo(()=>p(e,t),[e,t]),i=3/e;return C.jsx(`svg`,{viewBox:`-0.1 -0.1 12.4 9.3`,role:`img`,"aria-label":u.picture,children:r.flatMap((t,r)=>{let[a,o]=M[r];return t.map((t,s)=>C.jsx(`rect`,{x:a*1.0266666666666666+s%e*i,y:o*1.0266666666666666+Math.floor(s/e)*i,width:.9*i,height:.9*i,rx:.1,stroke:`var(--sticker-line)`,strokeWidth:.06,fill:j[t],opacity:!n||n.includes(`${r} ${s}`)?1:.25},`${r} ${s}`))})})},P=s.div`
   grid-area: cube;
