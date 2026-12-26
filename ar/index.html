@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/rubiks-cube-siroukane/favicon.ico" sizes="any" />
+    <link rel="icon" href="/rubiks-cube-siroukane/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/rubiks-cube-siroukane/apple-touch-icon.png" />
+    <link rel="manifest" href="/rubiks-cube-siroukane/manifest.webmanifest" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#000000" />
+    <title>تعلّم حلّ مكعب روبيك خطوة بخطوة</title>
+    <meta name="description" content="تعلّم على مكعب ثلاثي الأبعاد يمكنك تدويره، من أول نظرة إلى المكعب حتى الحلّ السريع. دروس وتمارين ومساعدة في حلّ مكعبك المخلوط، من 2x2 إلى 5x5. مجاني، بلا إعلانات وبلا حساب." />
+    <link rel="canonical" href="https://drsiroukane.github.io/rubiks-cube-siroukane/ar/" />
+    <link rel="alternate" hreflang="en" href="https://drsiroukane.github.io/rubiks-cube-siroukane/" />
+    <link rel="alternate" hreflang="fr" href="https://drsiroukane.github.io/rubiks-cube-siroukane/fr/" />
+    <link rel="alternate" hreflang="ar" href="https://drsiroukane.github.io/rubiks-cube-siroukane/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://drsiroukane.github.io/rubiks-cube-siroukane/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar" />
+    <meta property="og:title" content="تعلّم حلّ مكعب روبيك خطوة بخطوة" />
+    <meta property="og:description" content="تعلّم على مكعب ثلاثي الأبعاد يمكنك تدويره، من أول نظرة إلى المكعب حتى الحلّ السريع. دروس وتمارين ومساعدة في حلّ مكعبك المخلوط، من 2x2 إلى 5x5. مجاني، بلا إعلانات وبلا حساب." />
+    <meta property="og:url" content="https://drsiroukane.github.io/rubiks-cube-siroukane/ar/" />
+    <meta property="og:image" content="https://drsiroukane.github.io/rubiks-cube-siroukane/share-ar.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"تعلّم حلّ مكعب روبيك خطوة بخطوة","description":"تعلّم على مكعب ثلاثي الأبعاد يمكنك تدويره، من أول نظرة إلى المكعب حتى الحلّ السريع. دروس وتمارين ومساعدة في حلّ مكعبك المخلوط، من 2x2 إلى 5x5. مجاني، بلا إعلانات وبلا حساب.","url":"https://drsiroukane.github.io/rubiks-cube-siroukane/ar/","inLanguage":["en","fr","ar"],"applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"}}</script>
+    <script>
+      // The same as in src/appearance.js, before anything is shown.
+      try {
+        const saved = localStorage.getItem("rubiks-cube-appearance");
+        const { theme } = JSON.parse(saved) ?? {};
+        const isLight =
+          theme === "light" ||
+          (theme === "system" &&
+            matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      } catch {
+        // Then it stays dark.
+      }
+    </script>
+    <style>html,body{overscroll-behavior:none;background-color:#000;margin:0;padding:0}[data-theme=light],[data-theme=light] body{background-color:#f1f4f9}button,a,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}#loading{text-align:center;color:#fff;flex-direction:column;justify-content:center;align-items:center;gap:20px;padding:16px;font:700 20px system-ui,sans-serif;display:flex;position:fixed;inset:0}[data-theme=light] #loading{color:#1c1c1c}#loading svg{width:72px;height:72px}#loading p{margin:0}#loading rect{opacity:.25;animation:1.4s ease-in-out infinite loading}@keyframes loading{50%{opacity:1}}@media (prefers-reduced-motion:reduce){#loading rect{opacity:1;animation:none}}#react-container:not(:empty)~#loading{display:none}</style>
+    <script type="module" crossorigin src="/rubiks-cube-siroukane/assets/index-BM4cilw-.js"></script>
+    <link rel="stylesheet" crossorigin href="/rubiks-cube-siroukane/assets/index-Cc1u8PTi.css">
+  </head>
+
+  <body>
+    <noscript>
+      <style>#loading{display:none}</style>
+      You need to enable JavaScript to run this app.
+    </noscript>
+    <div id="react-container"></div>
+    <div id="loading">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <rect
+          x="2"
+          y="2"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ffeb00"
+          style="animation-delay: 300ms"
+        />
+        <rect
+          x="34"
+          y="2"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#008a00"
+          style="animation-delay: 420ms"
+        />
+        <rect
+          x="66"
+          y="2"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#0a5cff"
+          style="animation-delay: 540ms"
+        />
+        <rect
+          x="2"
+          y="34"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ff2020"
+          style="animation-delay: 420ms"
+        />
+        <rect
+          x="34"
+          y="34"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ffeb00"
+          style="animation-delay: 540ms"
+        />
+        <rect
+          x="66"
+          y="34"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#008a00"
+          style="animation-delay: 660ms"
+        />
+        <rect
+          x="2"
+          y="66"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ff8c00"
+          style="animation-delay: 540ms"
+        />
+        <rect
+          x="34"
+          y="66"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ff2020"
+          style="animation-delay: 660ms"
+        />
+        <rect
+          x="66"
+          y="66"
+          width="28"
+          height="28"
+          rx="5"
+          fill="#ffeb00"
+          style="animation-delay: 780ms"
+        />
+      </svg>
+      <p></p>
+    </div>
+    <script>((pages) => {
+	let saved;
+	try {
+		saved = JSON.parse(localStorage.getItem("rubiks-cube-language"))?.language;
+	} catch {}
+	const language = [saved, location.pathname.split("/").at(-2)].concat(navigator.languages.map((code) => code.slice(0, 2).toLowerCase())).find((code) => Object.hasOwn(pages, code)) ?? "en";
+	const { title, short, isRightToLeft, files } = pages[language];
+	document.documentElement.lang = language;
+	document.documentElement.dir = isRightToLeft ? "rtl" : "ltr";
+	document.title = title;
+	document.querySelector("#loading p").textContent = short;
+	for (const href of files) {
+		const link = document.createElement("link");
+		Object.assign(link, {
+			rel: "modulepreload",
+			href
+		});
+		document.head.append(link);
+	}
+})({"en":{"title":"Learn to solve the Rubik’s Cube, step by step","short":"Learn to solve the cube","isRightToLeft":false,"files":["/rubiks-cube-siroukane/assets/en-DcKfYGhr.js"]},"fr":{"title":"Apprends à résoudre le Rubik’s Cube, étape par étape","short":"Apprends à résoudre le cube","isRightToLeft":false,"files":["/rubiks-cube-siroukane/assets/fr-wQvPKxtv.js"]},"ar":{"title":"تعلّم حلّ مكعب روبيك خطوة بخطوة","short":"تعلّم حلّ المكعب","isRightToLeft":true,"files":["/rubiks-cube-siroukane/assets/ar-BTbtp4er.js","/rubiks-cube-siroukane/assets/rightToLeft-DN8Z1Sa_.js"]}});</script>
+  </body>
+</html>
