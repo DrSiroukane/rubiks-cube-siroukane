@@ -63,7 +63,7 @@ On the main tabs, `StyledCards` puts cards beside each other. On a phone it is `
 Somebody who only wants to have a look does not wait for the whole app:
 
 - The first file has the home screen only. `src/screens.js` lists the other screens, such as the cube with three.js. They come right after the home screen is there, so opening one is usually instant. `src/laterScreen.jsx` shows a sign while one is on its way, and a button to try again without internet.
-- The computer solvers run beside the app, in a worker (`src/logic/askWorker.js`). The one of the 3x3 needs some seconds on a phone to get ready, and a lesson could not move in that time.
+- The computer solvers run beside the app, in a worker (`src/logic/askWorker.js`). The one of the 3x3 has to make its tables first, and a lesson could not move in that time.
 - The app needs four small things for its matrices, which are in `src/logic/matrices.js`. mathjs is only used to test them.
 - The words of the language are asked for before the app itself is there, by the script that `scripts/pagesPlugin.js` puts in the page.
 

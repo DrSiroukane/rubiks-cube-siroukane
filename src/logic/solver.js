@@ -1,8 +1,9 @@
-// The computer solver of the 3x3. Its first solution needs some seconds on a phone, so it
-// runs beside the app. Otherwise a lesson could not move when it opens.
+// Asks the computer solver of the 3x3. It has to make its tables first, so it runs beside
+// the app. Otherwise a lesson could not move when it opens.
 import { NoWorkerError, canUseWorker, makeAskWorker } from "./askWorker.js";
+import { getSolvedCube, makeMoves } from "./index.js";
 import { exportSolverFacelets } from "./moves3x3.js";
-import { formatSingmaster, parseSingmaster } from "./notation.js";
+import { parseSingmaster } from "./notation.js";
 
 const askWorker = makeAskWorker(
   () =>
@@ -35,9 +36,6 @@ export const initializeSolver = async () => {
   await ask("initialize");
 };
 
-export const solve3x3 = async (scrambleMoves) =>
-  parseSingmaster(await ask("solveMoves", formatSingmaster(scrambleMoves)));
-
 export const makeRandomScramble = () => ask("makeScramble");
 
 // The stickers in the order of exportSolverFacelets.
@@ -46,3 +44,6 @@ export const solveFacelets = async (facelets) =>
 
 // Solves a cube without knowing how it was scrambled.
 export const solveCube = (cube) => solveFacelets(exportSolverFacelets(cube));
+
+export const solve3x3 = async (scrambleMoves) =>
+  solveCube(makeMoves(scrambleMoves, getSolvedCube(3)));

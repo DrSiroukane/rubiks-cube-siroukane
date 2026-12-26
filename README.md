@@ -137,7 +137,7 @@ This project is based on [rubiks-cube](https://github.com/taylorjg/rubiks-cube) 
 
 The lessons, the step player, the solvers for each level and the phone layout were added by [DrSiroukane](https://github.com/DrSiroukane).
 
-It is built with [three.js](https://threejs.org/), [React](https://react.dev/), [MUI](https://mui.com/) and [rubik-solver](https://www.npmjs.com/package/rubik-solver).
+It is built with [three.js](https://threejs.org/), [React](https://react.dev/) and [MUI](https://mui.com/). The computer solver uses the [two-phase algorithm](https://kociemba.org/cube.htm) of Herbert Kociemba, and the tests compare it with [rubik-solver](https://www.npmjs.com/package/rubik-solver), which solved the cubes here before.
 
 ## Licence
 

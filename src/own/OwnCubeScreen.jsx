@@ -11,6 +11,7 @@ import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { prepareHugeInBackground } from "../lessons/hugeInBackground";
+import { initializeSolver } from "../logic/solver";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
 import { putTogether, swapSides } from "./arrange";
@@ -403,6 +404,7 @@ const OwnCubeScreen = ({ onBack, onOpenSolution }) => {
   // There is enough time for that while the user enters all the colours.
   useEffect(() => {
     if (cubeSize === 5) prepareHugeInBackground();
+    else initializeSolver();
   }, [cubeSize]);
 
   const solve = async () => {

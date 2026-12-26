@@ -43,7 +43,9 @@ The solutions of the lessons after _Your faster solve_ also put pairs in at the 
 1. **Phase 1** — bring the cube to a subset of states (oriented edges/corners).
 2. **Phase 2** — complete the solve using only moves that preserve that subset.
 
-The implementation is provided by [rubik-solver](https://www.npmjs.com/package/rubik-solver), a TypeScript port of the classic Kociemba search. Table initialisation takes about 1–2 seconds on first use; individual solves usually complete in under a second.
+It is in `src/logic/twoPhase.js`. The app used [rubik-solver](https://www.npmjs.com/package/rubik-solver) before, which needs about five times as long for its tables, and the learner had to wait for them at every visit. The tests still compare the two.
+
+The first solution has at most 22 moves. Then the search goes on for a moment, as fewer moves are easier to follow on a real cube. It ends up with about 20. It counts its steps and not the time, so the same cube always gets the same solution.
 
 For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the mixed cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
 
@@ -61,14 +63,14 @@ That takes one or two seconds on a computer, and several on a phone. The first t
 
 ## Scrambles
 
-| Cube size | Scramble                                                | Solution                                                                                                            |
-| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) via [rubik-solver](https://www.npmjs.com/package/rubik-solver) |
-| **2×2**   | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                                            |
-| **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person), or the [computer solver](#the-computer-solver)                  |
-| **5×5**   | Random slice moves                                      | The same as for the 4×4                                                                                             |
+| Cube size | Scramble                                                | Solution                                                                                           |
+| --------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **3×3**   | WCA-style face turns ([Singmaster notation](#notation)) | [Kociemba two-phase algorithm](#the-computer-solver) in `src/logic/twoPhase.js`                    |
+| **2×2**   | The same as for the 3×3                                 | [The shortest one](#the-computer-solver)                                                           |
+| **4×4**   | Random slice moves                                      | [The way of the lessons](#solutions-like-a-person), or the [computer solver](#the-computer-solver) |
+| **5×5**   | Random slice moves                                      | The same as for the 4×4                                                                            |
 
-For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 20–22 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
+For 3×3, the solver replays the scramble on an internal cube model, runs Kociemba search, and returns a move sequence (typically 19–21 face turns). Scrambles and solutions are logged to the browser console in Singmaster notation (e.g. `R U R' U'`).
 
 The playground only solves a 3×3. For the other sizes it plays the scramble backwards.
 
@@ -88,7 +90,7 @@ The [solve timer](timer.md) mixes in another way, in which every position of the
 ### Algorithms & solvers
 
 - [Kociemba's two-phase algorithm](https://kociemba.org/cube.htm)
-- [rubik-solver (npm)](https://www.npmjs.com/package/rubik-solver) — solver used by this project
+- [rubik-solver (npm)](https://www.npmjs.com/package/rubik-solver) — used in the tests
 
 ### Visualisation
 

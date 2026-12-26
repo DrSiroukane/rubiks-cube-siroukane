@@ -16,7 +16,6 @@
     "events": "^3.3.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "rubik-solver": "^0.1.2",
     "stylis": "^4.4.0",
     "three": "^0.187.0"
   },
@@ -49,6 +48,7 @@
     "jsdom": "^31.3.0",
     "mathjs": "^15.3.0",
     "prettier": "^3.10.3",
+    "rubik-solver": "^0.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },

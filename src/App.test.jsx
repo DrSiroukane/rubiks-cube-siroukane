@@ -3258,7 +3258,7 @@ describe("main menu", () => {
       target: { value: "computer" },
     });
     await waitFor(
-      () => expect(screen.getByText(/^Next move 1 of 8: R$/)).toBeVisible(),
+      () => expect(screen.getByText(/^Next move 1 of 1: R'$/)).toBeVisible(),
       { timeout: 15_000 }
     );
 
