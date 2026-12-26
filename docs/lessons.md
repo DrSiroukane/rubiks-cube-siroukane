@@ -219,7 +219,7 @@ When you change an English text, change it in the other languages too. The tests
 | Sheet                 | Pages | What is on it                                     |
 | --------------------- | ----- | ------------------------------------------------- |
 | 3×3, Level 1          | 2     | The whole beginner method                         |
-| 3×3, Level 2          | 1     | The last layer in four parts (2-look OLL and PLL) |
+| 3×3, Level 2          | 2     | Cross and pairs, then 2-look OLL and PLL          |
 | 3×3, Level 3          | 2     | The 21 PLL cases                                  |
 | 3×3, Level 4          | 3     | The 57 OLL cases                                  |
 | 3×3, extra: corners   | 2     | COLL                                              |
@@ -236,7 +236,7 @@ The beginner sheets of the 2×2, the 4×4 and the 5×5 work in the same way. Tho
 The others are lists of cases, in the order of their lessons: the picture, the name, the moves, and a box to tick on paper. Above them is only what is needed to use them: when, how to read the pictures, and what the letters mean.
 
 - `src/sheet/sheetStages.js` has the cases, and says which stages are on which page. So a page always ends where a part of the method ends. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
-- `src/sheet/otherStages.js` has the same for the other sizes, with `otherStages.test.js`.
+- `src/sheet/otherStages.js` has the same for the other sizes, and `fastStages.js` for the first page of Level 2, with `otherStages.test.js`.
 - `src/sheet/sheets.js` has all the sheets, and says which lessons of a list are on which page. The cases come from the [trainer](trainer.md), so a new case there only needs its lesson on a page. `CaseList.jsx` shows them.
 - `src/sheet/drawCube.js` draws a cube with flat shapes, so that it stays sharp on paper. The last layer uses the flat picture of the lessons (`src/FlatFigure.jsx`).
 - The words are in `src/lessons/enSheet.js` and the same files of the other languages.

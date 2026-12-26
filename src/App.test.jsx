@@ -4187,6 +4187,18 @@ describe("cheat sheet", () => {
       "Extra: Corners in one go (COLL)",
       "Extra: The last pair does more (Winter Variation)",
     ]);
+    // The first two layers have instructions, and the last one is a list.
+    fireEvent.change(picker, { target: { value: "lastLayer" } });
+    expect(getHeadings()).toEqual([
+      "White cross, straight down",
+      "Corner and edge pairs",
+      "Pairs from anywhere",
+      "Yellow cross, faster",
+      "The yellow face",
+      "The last corners",
+      "The last edges",
+    ]);
+    expect(screen.getAllByText(/^Tick the box/)).toHaveLength(1);
     fireEvent.change(picker, { target: { value: "lastPieces" } });
     expect(getHeadings()).toEqual([
       "The last corners",

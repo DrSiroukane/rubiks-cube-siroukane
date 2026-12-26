@@ -8,6 +8,7 @@ import {
   sortLetters,
   viewStickers,
 } from "../lessons/stages";
+import { FAST_STAGES } from "./fastStages";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages";
 
 const STAGES = [...MINI_STAGES, ...BIG_STAGES, ...HUGE_STAGES];
@@ -41,6 +42,22 @@ describe("the sheets of the other sizes", () => {
     for (const { id, size, goal } of stages) {
       const cube = getMovesOfSize(size).makeCube(goal.setup);
       expect([id, isStageReached(id, cube)]).toEqual([id, true]);
+    }
+  });
+});
+
+describe("the first two layers of Level 2", () => {
+  it("are done after the moves of each case", () => {
+    const { makeCube } = getMovesOfSize(3);
+    for (const { id, goal, cases } of FAST_STAGES) {
+      const stageId = id === "shortCross" ? "cross" : "pairs";
+      expect(isStageReached(stageId, makeCube(goal.setup))).toBe(true);
+      for (const { id: caseId, setup, moves } of cases) {
+        const key = `${id}/${caseId}`;
+        const isDone = (all) => isStageReached(stageId, makeCube(all));
+        expect([key, isDone(setup)]).toEqual([key, false]);
+        expect([key, isDone(`${setup} ${moves}`)]).toEqual([key, true]);
+      }
     }
   });
 });

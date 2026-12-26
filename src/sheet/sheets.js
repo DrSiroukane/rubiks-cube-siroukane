@@ -1,15 +1,18 @@
-// All the cheat sheets. That of the beginner method has stages with instructions. The
+// All the cheat sheets. Those of the beginner methods have stages with instructions. The
 // others are lists of cases, with the pictures and the moves of the trainer.
 import { TRAINER_GROUPS } from "../trainer/trainerCases.js";
+import { FAST_STAGES } from "./fastStages.js";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages.js";
 import { SHEET_PAGES } from "./sheetStages.js";
 
-// The lessons on each page, so that no page ends in the middle of one.
+// The lessons on each page, so that no page ends in the middle of one. before: a page with
+// instructions that comes first.
 const LISTS = [
   {
     id: "lastLayer",
     puzzle: 3,
     level: 2,
+    before: { id: "fastLayers", stages: FAST_STAGES },
     pages: [["fastYellowCross", "yellowFace", "lastCorners", "lastEdges"]],
   },
   {
@@ -93,13 +96,16 @@ const METHODS = [
 
 export const SHEETS = [
   ...METHODS,
-  ...LISTS.map(({ pages, without, ...list }) => ({
+  ...LISTS.map(({ before, pages, without, ...list }) => ({
     ...list,
     isList: true,
-    pages: pages.map((lessonIds, index) => ({
-      id: index,
-      groups: lessonIds.map((lessonId) => findGroup(lessonId, without)),
-    })),
+    pages: [
+      ...(before ? [before] : []),
+      ...pages.map((lessonIds, index) => ({
+        id: index,
+        groups: lessonIds.map((lessonId) => findGroup(lessonId, without)),
+      })),
+    ],
   })),
 ];
 
@@ -128,7 +134,7 @@ const OTHER_LETTERS = ["r", "l", "f", "M", "x", "y"];
 export const findOtherLetters = ({ letters, pages }) => {
   if (letters) return letters;
   const used = pages
-    .flatMap(({ groups }) => groups)
+    .flatMap(({ groups = [] }) => groups)
     .flatMap(({ cases }) => cases)
     .map(({ algorithm }) => algorithm)
     .join(" ");

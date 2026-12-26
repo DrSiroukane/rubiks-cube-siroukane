@@ -9,6 +9,7 @@ export const sheet = {
   pages: {
     firstLayers: "The first two layers",
     lastLayer: "The last layer",
+    fastLayers: "The first two layers",
     miniWhole: "The whole method",
     bigParts: "Make it as simple as a 3x3",
     bigEnd: "Solve it like a 3x3",
@@ -80,6 +81,10 @@ export const sheet = {
     lastLayer: [
       "The flat pictures show the top from above, with the front below. A yellow bar is a yellow sticker on the side.",
       "The sign ✓ is on a piece that is already correct. The arrows show the pieces that have to change places.",
+    ],
+    fastLayers: [
+      "The first two layers with far fewer turns than in Level 1. You should already be able to solve a cube.",
+      "Every picture shows the cube before the moves. Yellow stays on top, and grey stickers do not matter yet.",
     ],
     miniWhole: [
       "Hold the cube with yellow on top, until the end. “Turn the whole cube” means: yellow stays on top, and another side comes to the front.",
@@ -182,6 +187,46 @@ export const sheet = {
         "Now keep holding it like this. For the next corner, turn only the top.",
         "The cube looks broken in between. That is normal, if you always finish the four moves.",
         "At the end, turn only the top until all sides match. Your cube is solved!",
+      ],
+    },
+    shortCross: {
+      cases: {
+        middle: "In the middle layer, one turn each:",
+        flippedTop: "On top, with white in front:",
+        flippedBottom: "Below, with white in front:",
+      },
+      points: [
+        "Send the white edges straight to the bottom. That takes about 6 turns instead of 11.",
+        "White looks to the side, at the top or at the bottom? Send the edge through the middle layer.",
+        "They do not have to match at once. Going round to the right, the order is always green, orange, blue, red. Turn the bottom only once, at the end.",
+        "Before the first turn, find all four and plan the first two.",
+      ],
+    },
+    pairs: {
+      cases: {
+        joinedFront: "Joined, in front:",
+        joinedRight: "Joined, on the right:",
+        apartBack: "White on the right:",
+        apartLeft: "White in front:",
+      },
+      points: [
+        "A pair is a white corner and the edge with its two other colours. Hold its place below, in front on the right.",
+        "Joined means: next to each other, with the same colours on both sides.",
+        "In the other two pictures, the colours on top of the corner and the edge are different. The moves join them and put them in.",
+        "Turn only the top until it looks like one of the pictures. None fits? Look at the next part, or start with another pair.",
+      ],
+    },
+    freePairs: {
+      cases: {
+        whiteUp: "White on top:",
+        cornerIn: "The corner is already in:",
+        edgeIn: "The edge is already in:",
+        bothIn: "Both are in, but the edge is flipped:",
+      },
+      points: [
+        "These are longer, but always the same idea: take the pieces out, join them, and put them in.",
+        "A piece is stuck below at another place? Hold that place in front on the right. `R U R'` brings the piece to the top.",
+        "The other places work too, without turning the whole cube. A joined pair in front goes in on the left with `L' U L`. A joined pair at the back goes in with `R' U R` on the right, or with `L U' L'` on the left.",
       ],
     },
     miniLayer: {

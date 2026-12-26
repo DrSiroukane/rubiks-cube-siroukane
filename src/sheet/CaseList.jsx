@@ -4,12 +4,13 @@ import LessonText from "../LessonText";
 import RealName from "../home/RealName";
 import { findFigure, hasFigure } from "../lessons/caseFigure";
 import { getLessonName } from "../lessons/realNames";
-import { lessons as lessonTexts, trainer } from "../lessons/words";
+import { trainer } from "../lessons/words";
 import { invertAlgorithm, makeCube } from "../logic/moves3x3";
 import CaseIcon from "../trainer/CaseIcon";
 import { StyledGroup } from "./Sheet.styles";
 import { findColours } from "./caseColours";
 import { getShortName } from "./sheets";
+import { getPlainTitle } from "./titles";
 
 // Their yellow stickers look the same in several cases.
 const WITH_COLOURS = ["topCorners", "winterTop"];
@@ -26,15 +27,11 @@ const Picture = ({ sheetCase }) => {
   return <FlatFigure figure={figure} />;
 };
 
-// The title of a lesson without its number, as they are not in that order here.
-const getTitle = (lessonId) =>
-  lessonTexts[lessonId].title.replace(/^\d+\.\s/, "");
-
 // The cases of one lesson, with a box to tick on paper.
 const CaseList = ({ group: { lessonId, cases } }) => (
   <StyledGroup data-group>
     <h2>
-      {getTitle(lessonId)} <RealName>{getLessonName(lessonId)}</RealName>
+      {getPlainTitle(lessonId)} <RealName>{getLessonName(lessonId)}</RealName>
     </h2>
     <ul>
       {cases.map((sheetCase) => {

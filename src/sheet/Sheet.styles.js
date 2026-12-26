@@ -321,6 +321,9 @@ export const StyledCases = styled.div`
   [data-flat="true"] {
     ${FIGURE_LINES}
   }
+  [data-is-dense="true"] > section > & svg {
+    max-width: 5.5rem;
+  }
 
   @media (min-width: 48rem) {
     grid-column: auto;

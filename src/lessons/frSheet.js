@@ -8,6 +8,7 @@ export const sheet = {
   pages: {
     firstLayers: "Les deux premiers étages",
     lastLayer: "Le dernier étage",
+    fastLayers: "Les deux premiers étages",
     miniWhole: "Toute la méthode",
     bigParts: "Le rendre aussi simple qu'un 3x3",
     bigEnd: "Le résoudre comme un 3x3",
@@ -78,6 +79,10 @@ export const sheet = {
     lastLayer: [
       "Les dessins plats montrent le haut vu d'en haut, avec l'avant en bas. Une barre jaune est un autocollant jaune sur le côté.",
       "Le signe ✓ est sur une pièce qui est déjà bonne. Les flèches montrent les pièces qui doivent changer de place.",
+    ],
+    fastLayers: [
+      "Les deux premiers étages avec beaucoup moins de mouvements qu'au niveau 1. Tu devrais déjà savoir résoudre un cube.",
+      "Chaque dessin montre le cube avant les mouvements. Le jaune reste en haut, et les autocollants gris ne comptent pas encore.",
     ],
     miniWhole: [
       "Tiens le cube avec le jaune en haut, jusqu'à la fin. « Tourne tout le cube » veut dire : le jaune reste en haut, et un autre côté vient devant.",
@@ -179,6 +184,46 @@ export const sheet = {
         "Continue à tenir le cube comme ça. Pour le coin suivant, tourne seulement le haut.",
         "Entre-temps, le cube a l'air cassé. C'est normal, si tu termines toujours les quatre mouvements.",
         "À la fin, tourne seulement le haut jusqu'à ce que tous les côtés correspondent. Ton cube est résolu !",
+      ],
+    },
+    shortCross: {
+      cases: {
+        middle: "À l'étage du milieu, un tour chacune :",
+        flippedTop: "En haut, avec le blanc devant :",
+        flippedBottom: "En bas, avec le blanc devant :",
+      },
+      points: [
+        "Descends les arêtes blanches directement en bas. Cela prend environ 6 mouvements au lieu de 11.",
+        "Le blanc regarde sur le côté, en haut ou en bas ? Fais passer l'arête par l'étage du milieu.",
+        "Elles n'ont pas à correspondre tout de suite. En tournant vers la droite, l'ordre est toujours vert, orange, bleu, rouge. Tourne le bas une seule fois, à la fin.",
+        "Avant le premier mouvement, trouve les quatre et prévois les deux premières.",
+      ],
+    },
+    pairs: {
+      cases: {
+        joinedFront: "Formée, devant :",
+        joinedRight: "Formée, à droite :",
+        apartBack: "Blanc à droite :",
+        apartLeft: "Blanc devant :",
+      },
+      points: [
+        "Une paire, c'est un coin blanc et l'arête qui a ses deux autres couleurs. Tiens sa place en bas, devant à droite.",
+        "Formée veut dire : l'un à côté de l'autre, avec les mêmes couleurs des deux côtés.",
+        "Sur les deux autres dessins, le coin et l'arête ont des couleurs différentes en haut. Les mouvements les réunissent et les insèrent.",
+        "Tourne seulement le haut jusqu'à ce que ça ressemble à un des dessins. Aucun ne va ? Regarde la partie suivante, ou commence par une autre paire.",
+      ],
+    },
+    freePairs: {
+      cases: {
+        whiteUp: "Blanc en haut :",
+        cornerIn: "Le coin est déjà en bas :",
+        edgeIn: "L'arête est déjà en bas :",
+        bothIn: "Les deux y sont, mais l'arête est retournée :",
+      },
+      points: [
+        "C'est plus long, mais l'idée est toujours la même : sors les pièces, réunis-les, et insère-les.",
+        "Une pièce est coincée en bas à une autre place ? Tiens cette place devant à droite. `R U R'` amène la pièce en haut.",
+        "Les autres places marchent aussi, sans tourner tout le cube. Une paire formée devant va à gauche avec `L' U L`. Une paire formée derrière va à droite avec `R' U R`, ou à gauche avec `L U' L'`.",
       ],
     },
     miniLayer: {

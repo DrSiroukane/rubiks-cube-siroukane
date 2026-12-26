@@ -28,6 +28,7 @@ import {
 } from "./Sheet.styles";
 import { findKept } from "./sheetStages";
 import { findOtherLetters, getSheetsOf } from "./sheets";
+import { getPlainTitle } from "./titles";
 
 const PAGE = css`
   @page {
@@ -112,7 +113,7 @@ const Goal = ({ goal, size }) => {
   );
 };
 
-const Stage = ({ stage }) => {
+const Stage = ({ stage, title }) => {
   const { cases, points } = sheet.stages[stage.id];
   // Moves with a name are long, so they are not below a small picture.
   const mainMoves = [stage, ...stage.cases.filter(({ name }) => name)].filter(
@@ -122,7 +123,7 @@ const Stage = ({ stage }) => {
     <section>
       <Goal goal={stage.goal} size={stage.size} />
       <div>
-        <h2>{lessonTexts[stage.id].title}</h2>
+        <h2>{title}</h2>
         {mainMoves.map(({ moves, name }) => (
           <MainMoves key={moves} moves={moves} name={name} />
         ))}
@@ -213,18 +214,26 @@ const Legend = ({ texts }) => (
 
 const StagePage = ({ shown, page, index }) => (
   <>
-    {index === 0 && !shown.letters && <Key size={page.stages[0].size} />}
+    {index === 0 && !shown.isList && !shown.letters && (
+      <Key size={page.stages[0].size} />
+    )}
     <Legend texts={sheet.legends[page.id]} />
     {index === 0 && shown.letters && <Letters shown={shown} />}
     {page.stages.map((stage) => (
-      <Stage key={stage.id} stage={stage} />
+      <Stage
+        key={stage.id}
+        stage={stage}
+        title={
+          shown.isList ? getPlainTitle(stage.id) : lessonTexts[stage.id].title
+        }
+      />
     ))}
   </>
 );
 
 const ListPage = ({ shown, page, index }) => (
   <>
-    {index === 0 && (
+    {shown.pages.findIndex(({ groups }) => groups) === index && (
       <>
         <Legend texts={sheet.lists[shown.id]} />
         <Letters shown={shown} />
@@ -244,13 +253,17 @@ const hasRoom = ({ groups }) =>
 
 const Page = ({ shown, page, index }) => {
   const { isList, level, pages } = shown;
+  const isListPage = !page.stages;
   const Title = index === 0 ? "h1" : "p";
   return (
-    <StyledPage data-is-roomy={isList && hasRoom(page)}>
+    <StyledPage
+      data-is-roomy={isListPage && hasRoom(page)}
+      data-is-dense={isList && !isListPage}
+    >
       <StyledPageHeader>
         <Title>{ui.levels[level]}</Title>
         <RealName>{getLevelName(level)}</RealName>
-        {isList ? (
+        {isListPage ? (
           <span data-on-paper>{sheet.tick}</span>
         ) : (
           <span>{sheet.pages[page.id]}</span>
@@ -259,7 +272,7 @@ const Page = ({ shown, page, index }) => {
           {index + 1} / {pages.length}
         </span>
       </StyledPageHeader>
-      {isList ? (
+      {isListPage ? (
         <ListPage shown={shown} page={page} index={index} />
       ) : (
         <StagePage shown={shown} page={page} index={index} />
