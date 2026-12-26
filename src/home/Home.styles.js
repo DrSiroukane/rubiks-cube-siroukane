@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { DESKTOP, WIDE } from "../wide";
+import { DESKTOP, LARGE, WIDE } from "../wide";
 
 const RAIL = "5.5rem";
 const SIDEBAR = "15rem";
@@ -104,6 +104,12 @@ export const StyledHome = styled.div`
       }
     }
   }
+
+  ${LARGE} {
+    main {
+      max-width: 94rem;
+    }
+  }
 `;
 
 // The name of the app, where the menu is wide enough for it.
@@ -154,6 +160,32 @@ export const StyledCards = styled.div`
 
   ${DESKTOP} {
     gap: 1.25rem;
+  }
+`;
+
+// The cubes of the Learn tab. An open one comes first and takes a whole row, and the three
+// others share the next one.
+export const StyledPuzzles = styled(StyledCards)`
+  ${WIDE} {
+    > [data-wide="true"] ~ :last-child:nth-child(even) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  ${DESKTOP} {
+    &:has(> [data-wide="true"]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      > :last-child:nth-child(even) {
+        grid-column: auto;
+      }
+    }
+  }
+
+  ${LARGE} {
+    &:not(:has(> [data-wide="true"])) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 `;
 
@@ -224,6 +256,13 @@ export const StyledContinue = styled.div`
   }
 
   ${DESKTOP} {
+    justify-content: space-between;
+    padding-inline-end: 2.5rem;
+
+    /* Longer lines and buttons would not help anybody. */
+    > div {
+      max-width: 46rem;
+    }
     > svg {
       width: 9rem;
       height: 9rem;
@@ -250,7 +289,8 @@ export const StyledCardButtons = styled.div`
     display: flex;
     flex-wrap: wrap;
 
-    > * {
+    /* Twice, as it must count more than the full width of the buttons. */
+    && > * {
       flex: 1 1 auto;
       width: auto;
       white-space: nowrap;

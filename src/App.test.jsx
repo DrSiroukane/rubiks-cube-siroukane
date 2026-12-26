@@ -1055,6 +1055,58 @@ describe("lessons", () => {
       expect(screen.getByText("With the keyboard")).toBeVisible();
     });
 
+    it("shows the levels of a cube beside the lessons of one of them", () => {
+      openApp();
+      const getCubes = () =>
+        screen
+          .getAllByRole("heading", { level: 2 })
+          .map(({ textContent }) => textContent)
+          .filter((text) => text.endsWith(" cube") && text.includes("x"));
+      expect(getCubes()).toEqual([
+        "3x3 cube",
+        "2x2 cube",
+        "4x4 cube",
+        "5x5 cube",
+      ]);
+      showAllLessons();
+      const getLevel = (name) => screen.getByRole("button", { name });
+      const first = getLevel(/^Level 0: Know the cube/);
+      expect(first).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByText("1. White cross")).not.toBeInTheDocument();
+      fireEvent.click(getLevel(/^Level 1: Your first solve/));
+      expect(first).toHaveAttribute("aria-pressed", "false");
+      const lessons = within(
+        screen.getByRole("region", { name: "Level 1: Your first solve" })
+      );
+      expect(lessons.getByText("1. White cross")).toBeInTheDocument();
+      expect(lessons.queryByText("Meet the cube")).not.toBeInTheDocument();
+
+      // An open cube comes first, and only one of them is open.
+      fireEvent.click(screen.getByText("Show all 9 lessons"));
+      expect(getCubes()).toEqual([
+        "2x2 cube",
+        "3x3 cube",
+        "4x4 cube",
+        "5x5 cube",
+      ]);
+      expect(screen.getAllByText("Show less")).toHaveLength(1);
+      fireEvent.click(screen.getByText("Show less"));
+      expect(getCubes()[0]).toBe("3x3 cube");
+    });
+
+    it("shows the levels beside the exercises of one of them", () => {
+      openApp();
+      openTab("Practise");
+      fireEvent.click(screen.getByText(/^Show all \d+ exercises$/));
+      fireEvent.click(
+        screen.getByRole("button", { name: /^Level 2: Solve faster/ })
+      );
+      const exercises = within(
+        screen.getByRole("region", { name: "Level 2: Solve faster" })
+      );
+      expect(exercises.getAllByRole("button")).toHaveLength(19);
+    });
+
     it("tells which keys turn the cube, until there is a solution", async () => {
       await openScreen("3x3 cube", "?animationSpeed=100&scrambleMoves=3");
       expect(screen.getByText("turn a side")).toBeVisible();

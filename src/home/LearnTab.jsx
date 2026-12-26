@@ -42,7 +42,7 @@ import { getProgress, subscribeToProgress } from "../lessons/progress";
 import UsedBefore from "../drive/UsedBefore";
 import { SHEET_PUZZLES } from "../sheet/sheets";
 import ReviewCard from "../trainer/ReviewCard";
-import { useIsWide } from "../wide";
+import { useIsDesktop, useIsWide } from "../wide";
 import {
   StyledCardButtons,
   StyledCardColumn,
@@ -52,9 +52,11 @@ import {
   StyledFirstChoices,
   StyledPartHeader,
   StyledPuzzleHeader,
+  StyledPuzzles,
 } from "./Home.styles";
 import { hasProgress, subscribeToAll } from "./backup";
 import LessonPath from "./LessonPath";
+import LevelList from "./LevelList";
 import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
 import { getPuzzleName } from "./puzzleName";
@@ -182,11 +184,12 @@ const Path = ({
   />
 );
 
+const countDoneLessons = (lessons, doneSteps) =>
+  lessons.filter((lesson) => isLessonDone(lesson, doneSteps)).length;
+
 const Level = ({ level, isOpen, ...props }) => {
   const { lessons, doneSteps } = props;
-  const numDone = lessons.filter((lesson) =>
-    isLessonDone(lesson, doneSteps)
-  ).length;
+  const numDone = countDoneLessons(lessons, doneSteps);
   return (
     <Accordion defaultExpanded={isOpen} disableGutters elevation={0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -227,12 +230,14 @@ const PuzzleCard = ({
   lastLesson,
   nextLesson,
   doneSteps,
+  isOpen,
+  onToggle,
   onOpenStep,
   onOpenSheet,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const cardRef = useRef(null);
   const isWide = useIsWide();
+  const isDesktop = useIsDesktop();
   const levelsBefore = LEVELS_BEFORE[puzzle];
   const lessons = LESSONS.filter(({ level }) =>
     PUZZLE_LEVELS[puzzle].includes(level)
@@ -252,9 +257,9 @@ const PuzzleCard = ({
     doneSteps,
     onOpenStep,
   });
-  // On a wide screen, an open card takes a whole row, so it can go to another place.
+  // On a wide screen, an open card goes to another place.
   const toggle = () => {
-    flushSync(() => setIsOpen(!isOpen));
+    flushSync(onToggle);
     if (!isWide) return;
     cardRef.current.scrollIntoView?.({
       block: isOpen ? "nearest" : "start",
@@ -295,7 +300,26 @@ const PuzzleCard = ({
           <Path {...getPathOf(current.level)} shown={[current]} />
         </StyledCurrentLesson>
       )}
+      {isOpen && isDesktop && (
+        <LevelList
+          levels={PUZZLE_LEVELS[puzzle].map((level) => {
+            const ofLevel = getPathOf(level).lessons;
+            return {
+              level,
+              realName: getLevelName(level),
+              details: app.lessonsDone(
+                countDoneLessons(ofLevel, doneSteps),
+                ofLevel.length
+              ),
+            };
+          })}
+          firstLevel={current?.level}
+        >
+          {(level) => <Path {...getPathOf(level)} />}
+        </LevelList>
+      )}
       {isOpen &&
+        !isDesktop &&
         PUZZLE_LEVELS[puzzle].map((level) => (
           <Level
             key={level}
@@ -337,13 +361,37 @@ const LearnTab = ({ onOpenScreen, onOpenStep, onSelectTab }) => {
   const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
   const isFirstVisit = isEmpty && !lastStep;
 
-  const showCard = (puzzle) => (
+  const [openPuzzles, setOpenPuzzles] = useState([]);
+  const isWide = useIsWide();
+  // On a wide screen, only one card of a section is open, and it comes first.
+  const toggle = (puzzle, section) =>
+    setOpenPuzzles(
+      openPuzzles.includes(puzzle)
+        ? openPuzzles.filter((other) => other !== puzzle)
+        : [
+            ...openPuzzles.filter(
+              (other) => !isWide || !section.includes(other)
+            ),
+            puzzle,
+          ]
+    );
+  const sortCards = (section) =>
+    isWide
+      ? [
+          ...section.filter((puzzle) => openPuzzles.includes(puzzle)),
+          ...section.filter((puzzle) => !openPuzzles.includes(puzzle)),
+        ]
+      : section;
+
+  const showCard = (puzzle, _, section) => (
     <PuzzleCard
       key={puzzle}
       puzzle={puzzle}
       lastLesson={lastLesson}
       nextLesson={nextLesson}
       doneSteps={doneSteps}
+      isOpen={openPuzzles.includes(puzzle)}
+      onToggle={() => toggle(puzzle, section)}
       onOpenStep={onOpenStep}
       onOpenSheet={() => onOpenScreen(`sheet${puzzle}`)}
     />
@@ -369,7 +417,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep, onSelectTab }) => {
           <ReviewCard onStart={() => onOpenScreen("review")} />
         </StyledCardColumn>
       </StyledCards>
-      <StyledCards>{NORMAL_PUZZLES.map(showCard)}</StyledCards>
+      <StyledPuzzles>{sortCards(NORMAL_PUZZLES).map(showCard)}</StyledPuzzles>
       <StyledPartHeader>
         <Typography variant="h6" component="h2">
           {app.blindfolded}
@@ -378,7 +426,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep, onSelectTab }) => {
           {app.blindfoldedFor}
         </Typography>
       </StyledPartHeader>
-      <StyledCards>{BLIND_PUZZLES.map(showCard)}</StyledCards>
+      <StyledPuzzles>{sortCards(BLIND_PUZZLES).map(showCard)}</StyledPuzzles>
     </>
   );
 };

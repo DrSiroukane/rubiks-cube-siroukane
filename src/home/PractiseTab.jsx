@@ -15,8 +15,9 @@ import TimerCard from "../timer/TimerCard";
 import PairCard from "../trainer/PairCard";
 import TrainerCard from "../trainer/TrainerCard";
 import { chooseCubeSize } from "../trainer/trainerResults";
-import { WIDE } from "../wide";
+import { WIDE, useIsDesktop } from "../wide";
 import { StyledCards } from "./Home.styles";
+import LevelList from "./LevelList";
 import ShowAllButton from "./ShowAllButton";
 import StepRow from "./StepRow";
 
@@ -47,6 +48,15 @@ const ExerciseList = ({ steps, doneSteps, onOpenStep }) => (
   </List>
 );
 
+const getExercises = (level) =>
+  EXERCISES.filter(({ lesson }) => lesson.level === level);
+
+const describeExercises = (steps, doneSteps) =>
+  app.exercisesDone(
+    steps.filter(({ key }) => doneSteps.includes(key)).length,
+    steps.length
+  );
+
 const LevelExercises = ({ level, isOpen, ...props }) => {
   const { steps, doneSteps } = props;
   return (
@@ -55,10 +65,7 @@ const LevelExercises = ({ level, isOpen, ...props }) => {
         <div>
           <Typography>{ui.levels[level]}</Typography>
           <Typography variant="body2" color="text.secondary">
-            {app.exercisesDone(
-              steps.filter(({ key }) => doneSteps.includes(key)).length,
-              steps.length
-            )}
+            {describeExercises(steps, doneSteps)}
           </Typography>
         </div>
       </AccordionSummary>
@@ -93,6 +100,7 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
   const lastLevel = STEPS.find(({ key }) => key === lastStep)?.lesson.level;
   const next = findNextExercise(lastLevel, doneSteps);
   const [isOpen, setIsOpen] = useState(false);
+  const isDesktop = useIsDesktop();
 
   return (
     <>
@@ -117,7 +125,8 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
         />
       </StyledCards>
       <Typography color="text.secondary">{app.practiseIntro}</Typography>
-      <Card>
+      {/* Hidden parts would keep the exercises from staying in view. */}
+      <Card sx={{ overflow: "clip" }}>
         {!isOpen && next && (
           <>
             <Typography sx={{ p: 2, pb: 0.5 }}>
@@ -130,12 +139,30 @@ const PractiseTab = ({ onOpenScreen, onOpenStep }) => {
             />
           </>
         )}
+        {isOpen && isDesktop && (
+          <LevelList
+            levels={LEVELS.map((level) => ({
+              level,
+              details: describeExercises(getExercises(level), doneSteps),
+            }))}
+            firstLevel={next?.lesson.level}
+          >
+            {(level) => (
+              <ExerciseList
+                steps={getExercises(level)}
+                doneSteps={doneSteps}
+                onOpenStep={onOpenStep}
+              />
+            )}
+          </LevelList>
+        )}
         {isOpen &&
+          !isDesktop &&
           LEVELS.map((level) => (
             <LevelExercises
               key={level}
               level={level}
-              steps={EXERCISES.filter(({ lesson }) => lesson.level === level)}
+              steps={getExercises(level)}
               doneSteps={doneSteps}
               isOpen={level === next?.lesson.level}
               onOpenStep={onOpenStep}

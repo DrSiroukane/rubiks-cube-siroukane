@@ -33,6 +33,7 @@ You need the Node.js version in `.nvmrc`.
 | `src/Screen.styles.js`                  | The layout of the screens with a cube                                    |
 | `src/wide.js`                           | When a screen counts as wide, see [below](#phones-tablets-and-computers) |
 | `src/LessonContents.jsx`                | The lessons and steps beside the cube, on a computer                     |
+| `src/home/LevelList.jsx`                | The levels beside their lessons or exercises, on a computer              |
 | `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                         |
 | `src/navigation.js`                     | The open tab and screen, kept in the browser history                     |
 | `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)          |
@@ -47,12 +48,13 @@ The code of the original project is mostly in `src/three-app.js` and `src/logic/
 
 The styles are made for a phone first. `src/wide.js` has the sizes from which on something else comes on top, so that a change for a computer cannot reach a phone:
 
-| Name      | When                                                | What it is for                                                                  |
-| --------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `WIDE`    | A tablet or a computer                              | The tabs are at the side, cards are beside each other, and the words are larger |
-| `DESKTOP` | At least 1200 pixels wide                           | The tabs have more room, and a lesson has its contents beside the cube          |
-| `BESIDE`  | On its side: the cube, the timer and one's own cube | Two parts beside each other: what to look at, and what to do                    |
-| `UPRIGHT` | A tablet that is held upright                       | One part above the other, with a bigger cube than on a phone                    |
+| Name      | When                                                | What it is for                                                                      |
+| --------- | --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `WIDE`    | A tablet or a computer                              | The tabs are at the side, cards are beside each other, and the words are larger     |
+| `DESKTOP` | At least 1200 pixels wide                           | The tabs have more room, and a lesson has its contents beside the cube              |
+| `LARGE`   | 1600 pixels or more                                 | The pages use more of the width, and all four cubes of the Learn tab are in one row |
+| `BESIDE`  | On its side: the cube, the timer and one's own cube | Two parts beside each other: what to look at, and what to do                        |
+| `UPRIGHT` | A tablet that is held upright                       | One part above the other, with a bigger cube than on a phone                        |
 
 A phone that is held sideways is wide but low. It has `LOW` in `src/Screen.styles.js`, and none of these.
 
