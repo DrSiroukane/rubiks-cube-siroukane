@@ -4182,6 +4182,8 @@ describe("coach mode", () => {
       screen.getByRole("button", { name: "Show this lesson to a class" })
     );
     await screen.findByRole("button", { name: "Next" });
+    // The keys have to wait for the cube of the step.
+    await screen.findByText(/^Step \d+ of \d+$/);
     await wait(100);
   };
 
@@ -4192,6 +4194,12 @@ describe("coach mode", () => {
     screen.getByLabelText("Moves").querySelector('[aria-current="step"]')
       ?.textContent;
 
+  // Slow computers need more time for the moves and for another step.
+  const SLOW = { timeout: 5000 };
+  const seeMove = (move) => waitFor(() => expect(getMove()).toBe(move), SLOW);
+  const seeTitle = (title) =>
+    waitFor(() => expect(getTitle()).toBe(title), SLOW);
+
   it("goes through a step with the keys of a remote", async () => {
     await openCoach("corners/once");
     expect(getTitle()).toBe("Four moves to remember");
@@ -4200,36 +4208,32 @@ describe("coach mode", () => {
     expect(getWords()).toMatch(/^If white faces right/);
     press("PageDown");
     expect(getWords()).toBe("R brings the empty spot up.");
+    await seeMove("R");
     for (const next of ["U", "R'", "U'", undefined]) {
       press("PageDown");
-      await wait(80);
-      expect(getMove()).toBe(next);
+      await seeMove(next);
     }
     press("PageUp");
-    await wait(80);
-    expect(getMove()).toBe("U'");
+    await seeMove("U'");
     press("PageDown");
-    await wait(80);
+    await seeMove(undefined);
     press("PageDown");
-    await wait(100);
-    expect(getTitle()).toBe("White on top: three times");
+    await seeTitle("White on top: three times");
     // Back to the end of the words of the step before.
     press("PageUp");
-    await wait(100);
-    expect(getTitle()).toBe("Four moves to remember");
+    await seeTitle("Four moves to remember");
     expect(getWords()).toBe("R brings the empty spot up.");
   });
 
   it("jumps over steps, and plays all the moves", async () => {
     await openCoach("corners/once");
+    await seeMove("R");
     press(" ");
-    await waitFor(() => expect(getMove()).toBeUndefined(), { timeout: 3000 });
+    await seeMove(undefined);
     press("ArrowDown");
-    await wait(100);
-    expect(getTitle()).toBe("White on top: three times");
+    await seeTitle("White on top: three times");
     press("ArrowUp");
-    await wait(100);
-    expect(getTitle()).toBe("Four moves to remember");
+    await seeTitle("Four moves to remember");
   });
 
   it("asks the class, and shows the answer with the next press", async () => {
@@ -4241,18 +4245,27 @@ describe("coach mode", () => {
     expect(screen.getByText(/^The answer now lights up/)).toBeInTheDocument();
     const left = screen.getByText(/questions? to go$/).textContent;
     press("PageDown");
-    await wait(100);
-    expect(screen.getByText(/questions? to go$/).textContent).not.toBe(left);
+    await waitFor(
+      () =>
+        expect(screen.getByText(/questions? to go$/).textContent).not.toBe(
+          left
+        ),
+      SLOW
+    );
   });
 
   it("leaves the lessons of the coach as they are", async () => {
     await openCoach("corners/once");
     const before = getProgress();
-    for (let i = 0; i < 8; i++) {
+    press("PageDown");
+    press("PageDown");
+    await seeMove("R");
+    for (const next of ["U", "R'", "U'", undefined]) {
       press("PageDown");
-      await wait(80);
+      await seeMove(next);
     }
-    expect(getTitle()).toBe("White on top: three times");
+    press("PageDown");
+    await seeTitle("White on top: three times");
     expect(getProgress()).toEqual(before);
     fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
     // It opens where the coach was, and not where the class is.
