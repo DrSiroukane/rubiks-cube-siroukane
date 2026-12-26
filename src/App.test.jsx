@@ -137,6 +137,7 @@ vi.mock("@mui/icons-material", async () => ({
   Settings: (await import("@mui/icons-material/Settings")).default,
   SkipNext: (await import("@mui/icons-material/SkipNext")).default,
   SkipPrevious: (await import("@mui/icons-material/SkipPrevious")).default,
+  Slideshow: (await import("@mui/icons-material/Slideshow")).default,
   Star: (await import("@mui/icons-material/Star")).default,
   SwapHoriz: (await import("@mui/icons-material/SwapHoriz")).default,
   ThreeSixty: (await import("@mui/icons-material/ThreeSixty")).default,
@@ -4165,6 +4166,100 @@ describe("cheat sheet", () => {
     vi.unstubAllGlobals();
     fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
     expect(await screen.findByLabelText("Main menu")).toBeInTheDocument();
+  });
+});
+
+describe("coach mode", () => {
+  const press = (key) => fireEvent.keyDown(document, { key });
+
+  const openCoach = async (lastStep) => {
+    localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ lastStep, doneSteps: ["meet/faces"], aloneSteps: [] })
+    );
+    await openLessons("?animationSpeed=20");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show this lesson to a class" })
+    );
+    await screen.findByRole("button", { name: "Next" });
+    await wait(100);
+  };
+
+  const getTitle = () => screen.getByRole("heading", { level: 1 }).textContent;
+  const getWords = () =>
+    document.querySelector("[data-coach-words]").textContent;
+  const getMove = () =>
+    screen.getByLabelText("Moves").querySelector('[aria-current="step"]')
+      ?.textContent;
+
+  it("goes through a step with the keys of a remote", async () => {
+    await openCoach("corners/once");
+    expect(getTitle()).toBe("Four moves to remember");
+    expect(getWords()).toMatch(/is the most useful sequence/);
+    press("PageDown");
+    expect(getWords()).toMatch(/^If white faces right/);
+    press("PageDown");
+    expect(getWords()).toBe("R brings the empty spot up.");
+    for (const next of ["U", "R'", "U'", undefined]) {
+      press("PageDown");
+      await wait(80);
+      expect(getMove()).toBe(next);
+    }
+    press("PageUp");
+    await wait(80);
+    expect(getMove()).toBe("U'");
+    press("PageDown");
+    await wait(80);
+    press("PageDown");
+    await wait(100);
+    expect(getTitle()).toBe("White on top: three times");
+    // Back to the end of the words of the step before.
+    press("PageUp");
+    await wait(100);
+    expect(getTitle()).toBe("Four moves to remember");
+    expect(getWords()).toBe("R brings the empty spot up.");
+  });
+
+  it("jumps over steps, and plays all the moves", async () => {
+    await openCoach("corners/once");
+    press(" ");
+    await waitFor(() => expect(getMove()).toBeUndefined(), { timeout: 3000 });
+    press("ArrowDown");
+    await wait(100);
+    expect(getTitle()).toBe("White on top: three times");
+    press("ArrowUp");
+    await wait(100);
+    expect(getTitle()).toBe("Four moves to remember");
+  });
+
+  it("asks the class, and shows the answer with the next press", async () => {
+    await openCoach("meet/quiz");
+    press("PageDown");
+    expect(screen.getByText(/questions? to go$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^The answer now lights up/)).toBeNull();
+    press("PageDown");
+    expect(screen.getByText(/^The answer now lights up/)).toBeInTheDocument();
+    const left = screen.getByText(/questions? to go$/).textContent;
+    press("PageDown");
+    await wait(100);
+    expect(screen.getByText(/questions? to go$/).textContent).not.toBe(left);
+  });
+
+  it("leaves the lessons of the coach as they are", async () => {
+    await openCoach("corners/once");
+    const before = getProgress();
+    for (let i = 0; i < 8; i++) {
+      press("PageDown");
+      await wait(80);
+    }
+    expect(getTitle()).toBe("White on top: three times");
+    expect(getProgress()).toEqual(before);
+    fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
+    // It opens where the coach was, and not where the class is.
+    expect(
+      await screen.findByRole("heading", { name: "Four moves to remember" })
+    ).toBeInTheDocument();
+    expect(getProgress().lastStep).toBe("corners/once");
   });
 });
 

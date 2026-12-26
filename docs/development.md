@@ -25,6 +25,7 @@ You need the Node.js version in `.nvmrc`.
 | `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right |
 | `src/signs/`                            | The sign of each colour, on the cube and in the drawings          |
 | `src/timer/`                            | The [solve timer](timer.md) for a real cube                       |
+| `src/coach/`                            | [Coach mode](coach.md), which shows a lesson to a class           |
 | `src/sheet/`                            | The [cheat sheet](lessons.md#cheat-sheet), with its drawn cubes   |
 | `src/home/`                             | The four tabs of the main menu                                    |
 | `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)       |

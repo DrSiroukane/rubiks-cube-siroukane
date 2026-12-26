@@ -38,6 +38,14 @@ export const StyledScreen = styled.div`
       / minmax(0, 1fr) 27rem;
   }
 
+  /* For a whole room, so the words need as much room as the cube. */
+  &[data-layout="coach"] {
+    grid-template:
+      "bar bar" auto
+      "cube panel" minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
   ${NARROW} {
     &[data-layout] {
       grid-template:
@@ -128,6 +136,10 @@ export const StyledFigure = styled.div`
   }
   ${FIGURE_LINES}
 
+  [data-layout="coach"] & {
+    width: clamp(9rem, 14vw, 17rem);
+  }
+
   ${NARROW} {
     width: 84px;
     margin: 0 0.5rem;
@@ -160,6 +172,16 @@ export const StyledTopBar = styled.header`
       min-width: 2.75rem;
       min-height: 2.75rem;
     }
+  }
+`;
+
+// For a screen that others can see too. On a phone it would only take room.
+export const StyledOnlyWide = styled.span`
+  ${NARROW} {
+    display: none;
+  }
+  ${LOW} {
+    display: none;
   }
 `;
 

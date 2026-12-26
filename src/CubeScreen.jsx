@@ -9,6 +9,7 @@ import SettingsButton from "./SettingsButton";
 import SideButton from "./SideButton";
 import TopBar from "./TopBar";
 import { getAppearance, subscribeToAppearance } from "./appearance";
+import CoachPanel from "./coach/CoachPanel";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
 import { getSolveMethod } from "./solveMethods";
@@ -16,7 +17,8 @@ import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
 import { FreeTurnMode } from "./TurnMode";
 
-const getLayout = (playerEnabled, hasSidePanel) => {
+const getLayout = (playerEnabled, hasSidePanel, isCoach) => {
+  if (isCoach) return "coach";
   if (hasSidePanel) return "lessons";
   return playerEnabled ? "player" : undefined;
 };
@@ -55,15 +57,17 @@ const CubeScreen = ({
   showSettings,
   showLessons,
   puzzle,
+  isCoach = false,
   trainerSource,
   ownSetup,
   onOpenOwnCube,
+  onPresent,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(ownSetup);
-  const hasSidePanel = showLessons || Boolean(trainerSource);
+  const hasSidePanel = showLessons || isCoach || Boolean(trainerSource);
   // Only the free cubes have a choice.
   const [initialMethod] = useState(
     options.playerEnabled && !hasSidePanel
@@ -121,10 +125,13 @@ const CubeScreen = ({
     );
   }
 
-  const { title } = app.screens[screenId];
+  // A presentation says itself which lesson it is about.
+  const title = app.screens[screenId]?.title;
 
   return (
-    <StyledScreen data-layout={getLayout(options.playerEnabled, hasSidePanel)}>
+    <StyledScreen
+      data-layout={getLayout(options.playerEnabled, hasSidePanel, isCoach)}
+    >
       <div id="visualisation-container" ref={containerRef} />
       {threeAppActions ? (
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
@@ -134,8 +141,10 @@ const CubeScreen = ({
               puzzle={puzzle}
               onBack={backToMainMenu}
               onOpenOwnCube={onOpenOwnCube}
+              onPresent={onPresent}
             />
           )}
+          {isCoach && <CoachPanel puzzle={puzzle} onBack={backToMainMenu} />}
           {trainerSource && (
             <TrainerPanel source={trainerSource} onBack={backToMainMenu} />
           )}

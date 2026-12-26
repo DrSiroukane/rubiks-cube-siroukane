@@ -25,6 +25,11 @@ const MEMORY_HELP =
   "Les cases en dessous se remplissent à chaque mouvement juste. Bloqué ? L'ampoule montre le suivant.";
 
 export const ui = {
+  // A lesson for a whole room.
+  coach: {
+    open: "Montrer cette leçon à une classe",
+    tip: "Avance avec → ou une télécommande de présentation, recule avec ←. La barre d'espace joue tous les mouvements, F5 remplit l'écran.",
+  },
   lesson: "Leçon",
   levels: [
     "Niveau 0 : connaître le cube",

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  EmojiEvents as AloneIcon,
+  Slideshow as PresentIcon,
   Support as LostIcon,
 } from "@mui/icons-material";
-import { Button, TextField, Typography } from "@mui/material";
+import { Button, IconButton, Typography } from "@mui/material";
 import {
   StyledLessonText,
   StyledNote,
@@ -17,10 +17,10 @@ import WholeTask from "./blind/WholeTask";
 import CaseFigure from "./CaseFigure";
 import CubeMessage from "./CubeMessage";
 import { FocusButton, HintButton } from "./FocusButton";
+import { LessonPicker, StepButtons } from "./LessonNavigation";
 import LessonText, { LessonParagraphs } from "./LessonText";
 import MemoryRow from "./MemoryRow";
 import MoveList from "./MoveList";
-import { StyledMove, StyledSteps } from "./MovePlayer.styles";
 import PauseMeter from "./PauseMeter";
 import PlayerControls from "./PlayerControls";
 import PracticeStatus from "./PracticeStatus";
@@ -28,6 +28,7 @@ import QuestionBox from "./QuestionBox";
 import {
   StyledButtonRows,
   StyledControls,
+  StyledOnlyWide,
   StyledPanel,
   StyledRow,
   StyledStepInBar,
@@ -43,35 +44,20 @@ import { markPracticeDay } from "./home/practiceDays";
 import { findNames } from "./lessons/algorithmParts";
 import { lessons as lessonTexts, ui } from "./lessons/words";
 import {
-  LESSONS,
   BLIND_LEVELS,
   PUZZLE_LEVELS,
   getCubeSize,
-  getMovesOfSize,
   getPuzzleSteps,
   getStageLayers,
   isExercise,
   isGoalReached,
-  isLessonDone,
   isPractice,
   makeCase,
-  needsMiddle,
   turnsInnerLayers,
   solveFrom,
 } from "./lessons/lessons";
-import {
-  findLookPositions,
-  findLookPositionsOfPractice,
-} from "./lessons/lookRound";
-import {
-  ALL_LETTERS,
-  LETTER_SETS,
-  hasEdges,
-  isWhole,
-  writeOnCentres,
-} from "./lessons/blindLetters";
+import { hasEdges, isWhole } from "./lessons/blindLetters";
 import { makePairCase } from "./lessons/blindSolver";
-import { getClockOfStep } from "./lessons/clock";
 import { getGroupIndex } from "./lessons/moveGroups";
 import { makeQuestionCase } from "./lessons/questionCase";
 import {
@@ -92,10 +78,10 @@ import {
   HUGE_YAU_STAGES,
   YAU_STAGES,
   countStages,
-  makeStickerFilter,
 } from "./lessons/stages";
 import { canFocus, useHint, usePieceFocus } from "./pieceFocus";
 import { usePracticeKeys } from "./turnKeys";
+import { FRONT_LEVELS, findStartMode, useCaseOnCube } from "./useCaseOnCube";
 import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
@@ -124,20 +110,6 @@ const LEVEL_WITH_HINTS = 1;
 const hasWayBack = ({ id, lesson }) =>
   lesson.level === 1 && ["goal", "practice", "mixed", "full"].includes(id);
 
-// { A: "A", ... } for the letters of a step, which are a text or "all".
-const getLettersOfStep = ({ letters = "", lesson }, { setup }) => {
-  const shown = Object.fromEntries(
-    (letters === "all" ? ALL_LETTERS : [...letters]).map((letter) => [
-      letter,
-      letter,
-    ])
-  );
-  const { letterKind } = lesson;
-  if (!LETTER_SETS[letterKind]?.hasOnlyColours) return shown;
-  const { makeCube } = getMovesOfSize(getCubeSize(lesson));
-  return writeOnCentres(letterKind, shown, makeCube(setup), makeCube(""));
-};
-
 // What the panel is about. Beginners start an exercise with the light on, to get used
 // to what they have to look at. When they have solved it once, they try without it.
 const makeView = (
@@ -162,82 +134,6 @@ const makeView = (
   };
 };
 
-const LessonPicker = ({ levels, lessonId, doneSteps, onSelect }) => (
-  <TextField
-    id="lesson"
-    select
-    fullWidth
-    size="small"
-    variant="standard"
-    value={lessonId}
-    onChange={(event) => {
-      onSelect(event.target.value);
-      // Let the keyboard turn the cube again.
-      event.target.blur();
-    }}
-    slotProps={{
-      select: { native: true },
-      input: {
-        disableUnderline: true,
-        sx: { fontSize: "1.1rem", "& select": { minHeight: "2.75rem" } },
-      },
-      htmlInput: { "aria-label": ui.lesson },
-    }}
-  >
-    {levels.map((level) => (
-      <optgroup key={level} label={ui.levels[level]}>
-        {LESSONS.filter((lesson) => lesson.level === level).map((lesson) => (
-          <option key={lesson.id} value={lesson.id}>
-            {isLessonDone(lesson, doneSteps) ? "✓ " : ""}
-            {lessonTexts[lesson.id].title}
-          </option>
-        ))}
-      </optgroup>
-    ))}
-  </TextField>
-);
-
-const StepButtons = ({ steps, step, doneSteps, aloneSteps, onSelect }) => {
-  const { lesson } = step;
-  return (
-    <StyledSteps data-steps>
-      <Typography variant="caption">
-        {ui.step(step.number, lesson.steps.length)}
-      </Typography>
-      <div role="group" aria-label={ui.steps}>
-        {steps.map((other, index) => {
-          if (other.lesson !== lesson) return null;
-          const { title } = lessonTexts[lesson.id].steps[other.id];
-          const isDone = doneSteps.includes(other.key);
-          const isAlone = aloneSteps.includes(other.key);
-          const label = ui.goToStep(other.number, title);
-          const state = isAlone ? ui.alone.label : ui.done;
-          return (
-            <StyledMove
-              key={other.key}
-              type="button"
-              title={title}
-              aria-label={isDone ? `${label} (${state})` : label}
-              aria-current={other === step ? "step" : undefined}
-              data-state={isDone ? "done" : undefined}
-              data-alone={isAlone}
-              onClick={() => onSelect(index)}
-            >
-              {isAlone ? (
-                <AloneIcon fontSize="small" />
-              ) : isDone ? (
-                "✓"
-              ) : (
-                other.number
-              )}
-            </StyledMove>
-          );
-        })}
-      </div>
-    </StyledSteps>
-  );
-};
-
 const StageList = ({ cube, stages }) => {
   const numDone = countStages(cube, stages);
   return (
@@ -250,9 +146,6 @@ const StageList = ({ cube, stages }) => {
     </StyledStages>
   );
 };
-
-// Where beginners still have to get used to how the cube is held.
-const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
 
 // The turns that lead to the swap spot, and those of the swap.
 const BLIND_EDGE_LAYERS = "UDLRFBldMy";
@@ -269,12 +162,6 @@ const INNER_LAYERS = {
 const findBlindLayers = (lesson) => {
   if (turnsInnerLayers(lesson)) return INNER_LAYERS[lesson.letterKind];
   return hasEdges(lesson.letterKind) ? BLIND_EDGE_LAYERS : undefined;
-};
-
-// What a swipe turns at first.
-const findStartMode = (lesson) => {
-  if (turnsInnerLayers(lesson)) return "inner";
-  return needsMiddle(lesson) ? "layers" : "faces";
 };
 
 // The buttons of the furthest stage that this cube got to, up to the goal. The
@@ -295,7 +182,7 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
 };
 
 // puzzle: a size of cube, or another kind of lessons.
-const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
+const LessonPanel = ({ puzzle, onBack, onOpenOwnCube, onPresent }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const keys = usePracticeKeys();
@@ -325,8 +212,6 @@ const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
   );
   const { question } = currentCase;
   const isTask = Boolean(step.task) && !isShowingMoves;
-  const isStill = !isYourTurn && !hasMovesToWatch && !question && !isTask;
-  const tour = isStill ? (step.tour ?? "sway") : undefined;
   // With a cover, it only counts what the learner did after that.
   const [coveredView, setCoveredView] = useState(null);
   const isBeforeCover =
@@ -340,37 +225,13 @@ const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
     playerState.direction === 0 &&
     isGoalReached(step.goal, playerState.cube);
 
-  useEffect(() => {
-    threeAppActions.showCase({
-      id: view,
-      cubeSize,
-      setup: currentCase.setup,
-      moves: isYourTurn ? "" : currentCase.solution,
-      parts: isYourTurn ? [] : currentCase.parts,
-      isStickerShown: makeStickerFilter(currentCase.shown ?? step.shown),
-      isFromBelow: step.view === "below",
-      tour,
-      lookPositions: isYourTurn
-        ? findLookPositionsOfPractice(step)
-        : findLookPositions(step, currentCase),
-      // Only look around while watching, so that a swipe cannot spoil the moves.
-      canSwipe: isYourTurn && !step.hasCover,
-      canTap: Boolean(question),
-      clock: getClockOfStep(step, question),
-      letters: getLettersOfStep(step, currentCase),
-      letterKind,
-    });
-  }, [
-    threeAppActions,
+  useCaseOnCube({
     view,
-    currentCase,
-    isYourTurn,
     step,
-    tour,
-    question,
-    cubeSize,
-    letterKind,
-  ]);
+    isYourTurn,
+    // Only look around while watching, so that a swipe cannot spoil the moves.
+    canSwipe: isYourTurn && !step.hasCover,
+  });
 
   const isCovered = isYourTurn && coveredView === view && !isDone;
   useEffect(() => {
@@ -550,6 +411,16 @@ const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
                   />
                 )
               : hasMovesToWatch && <FocusButton />}
+            <StyledOnlyWide>
+              <IconButton
+                color="inherit"
+                aria-label={ui.coach.open}
+                title={ui.coach.open}
+                onClick={onPresent}
+              >
+                <PresentIcon />
+              </IconButton>
+            </StyledOnlyWide>
           </>
         }
       >

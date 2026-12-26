@@ -24,6 +24,11 @@ const MEMORY_HELP =
   "The places below fill in with every right move. Stuck? The light bulb shows the next one.";
 
 export const ui = {
+  // A lesson for a whole room.
+  coach: {
+    open: "Show this lesson to a class",
+    tip: "Go on with → or a presentation remote, back with ←. The space bar plays all the moves, F5 fills the screen.",
+  },
   lesson: "Lesson",
   levels: [
     "Level 0: Know the cube",

@@ -20,6 +20,14 @@ const SCREENS = [
     hasPlayer: true,
     hasLessons: true,
   })),
+  // A lesson for a whole room, on top of the lesson that was open.
+  ...PUZZLES.map((puzzle) => ({
+    id: `coach${puzzle}`,
+    puzzle,
+    cubeSize: getSizeOfPuzzle(puzzle),
+    hasPlayer: true,
+    isCoach: true,
+  })),
   { id: "trainer", cubeSize: 3, hasPlayer: true, trainerSource: "chosen" },
   { id: "review", cubeSize: 3, hasPlayer: true, trainerSource: "review" },
   { id: "pairs", cubeSize: 3, hasPlayer: true, trainerSource: "corners" },
@@ -100,9 +108,11 @@ const Screens = () => {
       showSettings={Boolean(screen.isExample)}
       showLessons={Boolean(screen.hasLessons)}
       puzzle={screen.puzzle}
+      isCoach={screen.isCoach}
       trainerSource={screen.trainerSource}
       ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
       onOpenOwnCube={openOwnCube}
+      onPresent={() => openScreen(`coach${screen.puzzle}`)}
       backToMainMenu={closeScreen}
     />
   ) : (

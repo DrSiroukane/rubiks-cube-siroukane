@@ -23,6 +23,7 @@ From your first look at a 3×3 cube to a fast solve, then the 2×2, 4×4 and 5×
 - **Practise** — solve random cases yourself, by swiping on the cube like on a real one. The app notices when you get it right, and helps from wherever you are. Some exercises ask for a move sequence from memory, and there is a trophy for a whole cube without any help.
 - **Solve your own cube** — show a real cube, from 2x2 to 5x5, to the camera, or type in its colours. The pictures stay on your device. The app says kindly if something cannot be right, and then shows how to solve it, step by step.
 - **Print the cheat sheet** — the whole beginner method on one sheet of paper with two sides, with pictures, moves and short points to remember. Keep it next to your cube, or hand it out as a coach.
+- **Teach a class** — on a computer or a projector, one button in the lesson shows it with a big cube and big words, one sentence at a time. A presentation remote goes through the words, the moves and the questions. See [how to present a lesson](docs/coach.md).
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh, from the first algorithm of a beginner on.
 - **Time yourself** — get a competition-style mix for your own cube, and see your best time and averages. After five solves it also tells you what to learn next.
 - **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. Choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
@@ -120,6 +121,7 @@ Then open the address that it shows.
 - [Algorithm trainer](docs/trainer.md) — how it picks cases and measures time
 - [My own cube](docs/own-cube.md) — typing in the colours of a real cube, and what can be wrong with them
 - [Backups in Google Drive](docs/drive.md) — how they work, and how to turn them on
+- [Coach mode](docs/coach.md) — how to show a lesson to a class
 - [Solve timer](docs/timer.md) — how it mixes, times and counts
 - [Step player](docs/step-player.md) — every control and keyboard shortcut
 - [Solving](docs/solving.md) — notation, and how each solver works
