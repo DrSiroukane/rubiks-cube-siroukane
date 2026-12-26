@@ -10,6 +10,15 @@ import {
 } from "vitest";
 import { isMiniSolved, makeCube } from "../logic/moves3x3.js";
 import { getBigMoves } from "../logic/bigMoves.js";
+import { viewStickers } from "../lessons/stages.js";
+import { findPyramidSpots } from "../pyramid/pyramidFacelets.js";
+import {
+  PYRAMID,
+  getSolvedPyramid,
+  isSolvedHoweverHeld,
+  makeCube as makePyramid,
+  turnPyramid,
+} from "../pyramid/pyramidMoves.js";
 import { timer as texts } from "../lessons/en.js";
 import { STEPS, getCubeSize } from "../lessons/lessons.js";
 import { getAdvice } from "./advice.js";
@@ -135,6 +144,42 @@ describe("mixes", () => {
       expect(isSolved).toBe(false);
     }
     expect(scrambles.size).toBe(10);
+  });
+
+  it("of a pyramid have 11 turns, and then the tips", async () => {
+    // Every position that is 5 turns or less away. The tips stay out of it.
+    const turns = [..."ULRB"].flatMap((letter) => [letter, `${letter}'`]);
+    const getKey = (view) =>
+      Object.entries(view)
+        .filter(([name]) => !name.startsWith("t"))
+        .map(([, sides]) => Object.values(sides).join(""))
+        .join();
+    const solved = viewStickers(getSolvedPyramid());
+    const near = new Set([getKey(solved)]);
+    let current = [solved];
+    for (let i = 0; i < 5; i++) {
+      current = current.flatMap((view) =>
+        turns
+          .map((turn) => turnPyramid(view, turn))
+          .filter((turned) => {
+            const isNew = !near.has(getKey(turned));
+            near.add(getKey(turned));
+            return isNew;
+          })
+      );
+    }
+
+    const scrambles = await Promise.all(
+      Array.from({ length: 50 }, () => makeTimerScramble(PYRAMID))
+    );
+    expect(new Set(scrambles).size).toBe(50);
+    for (const scramble of scrambles) {
+      expect(scramble).toMatch(
+        /^([ULRB]'? ){10}[ULRB]'?( u'?)?( l'?)?( r'?)?( b'?)?$/
+      );
+      expect(scramble).not.toMatch(/([ULRB])'? \1/);
+      expect(near).not.toContain(getKey(viewStickers(makePyramid(scramble))));
+    }
   });
 });
 
@@ -368,7 +413,12 @@ describe("what to learn next", () => {
     for (const size of TIMER_SIZES) {
       for (const seconds of [200, 60, 30, 10]) {
         const { step } = getAdvice(makeSolves(seconds), [], size);
-        expect(getCubeSize(step.lesson)).toBe(size);
+        if (size === PYRAMID && seconds < 30) {
+          // They know the only level that there is.
+          expect(step).toBeUndefined();
+        } else {
+          expect(getCubeSize(step.lesson)).toBe(size);
+        }
       }
     }
   });
@@ -405,6 +455,23 @@ describe("hint for the start", () => {
       ],
     ];
     expect(solved).toEqual(["U", "U", "U", "U"]);
+  });
+
+  it("puts the tips and the centres of a pyramid right", () => {
+    expect(planStart(PYRAMID, "").moves).toEqual([]);
+    const { moves, steps } = planStart(PYRAMID, "R l u'");
+    expect(moves).toHaveLength(3);
+    expect(steps.map(({ id, moves }) => [id, [...moves].sort()])).toEqual([
+      ["tips", ["l'", "u"]],
+      ["centres", ["R'"]],
+    ]);
+    const pyramid = makePyramid("R l u'");
+    expect(steps[1].marked).toEqual(findPyramidSpots(pyramid, ["DRF"]));
+    expect(steps[1].marked).toHaveLength(3);
+    expect(isSolvedHoweverHeld(makePyramid(`R l u' ${moves.join(" ")}`))).toBe(
+      true
+    );
+    expect(planStart(PYRAMID, "b").steps.map(({ id }) => id)).toEqual(["tips"]);
   });
 
   it("only says where to begin on a big cube", () => {
@@ -504,7 +571,10 @@ describe("what somebody types", () => {
     [4, "Rw2 u' R", "Rw2 Uw' R"],
     [5, "bLw", "Bw Lw"],
     [3, "", ""],
-  ])("is read as the turns of a %dx: %s", (size, text, turns) => {
+    [PYRAMID, "R U\u2019Lb l'", "R U' L b l'"],
+    [PYRAMID, "R2 u2' B'2", "R' u B"],
+    [PYRAMID, "R F", null],
+  ])("is read as the turns of a %s: %s", (size, text, turns) => {
     expect(readTurns(text, size).turns ?? null).toBe(turns);
   });
 
@@ -545,6 +615,10 @@ describe("challenge", () => {
       scramble: "R U2 Fw' B",
       time: 23_450,
     });
+    const ofPyramid = { ...solve, scramble: "R' U L u b'" };
+    expect(
+      readLink(new URL(makeLink(PYRAMID, ofPyramid, page)).search)
+    ).toMatchObject({ cubeSize: PYRAMID, scramble: "R' U L u b'" });
   });
 
   it.each([
@@ -583,7 +657,8 @@ describe("solves from another timer", () => {
     ["333", "Normal", 9990, DATE + 2, "F", 2, "two\nlines"],
     ["333", "One-handed", 30000, DATE + 3, "F", 0, ""],
     ["444", "Normal", 62800, DATE + 4, "Rw2 B Fw'", 0, ""],
-    ["pyra", "Normal", 8000, DATE + 5, "R L", 0, ""]
+    ["pyra", "Normal", 8000, DATE + 5, "R L' u", 0, ""],
+    ["clock", "Normal", 9000, DATE + 6, "", 0, ""]
   );
   const SOLVES = [
     { time: 20_240, penalty: null, scramble: "B2 L2 U'", date: DATE },
@@ -602,6 +677,14 @@ describe("solves from another timer", () => {
               penalty: null,
               scramble: "Rw2 B Fw'",
               date: DATE + 4,
+            },
+          ],
+          [PYRAMID]: [
+            {
+              time: 8000,
+              penalty: null,
+              scramble: "R L' u",
+              date: DATE + 5,
             },
           ],
         },
@@ -623,8 +706,8 @@ describe("solves from another timer", () => {
       3: [...solves[3], solves[3][0]],
     });
     expect(result).toEqual({
-      added: { 3: 3, 4: 1 },
-      numAdded: 4,
+      added: { 3: 3, 4: 1, [PYRAMID]: 1 },
+      numAdded: 5,
       numKnown: 0,
       numTooOld: 0,
     });
@@ -635,7 +718,7 @@ describe("solves from another timer", () => {
     expect(bringSolves(solves)).toMatchObject({
       added: {},
       numAdded: 0,
-      numKnown: 4,
+      numKnown: 5,
     });
     expect(getTimerSolves()).toHaveLength(4);
     expect(getTimerSolves()[0].penalty).toBe(DNF);
@@ -717,6 +800,8 @@ describe("saved solves", () => {
     expect(canMix(3, undefined)).toBe(false);
     expect(canMix(3, "Hello")).toBe(false);
     expect(canMix(4, "R Uw2 F'")).toBe(true);
+    expect(canMix(PYRAMID, "R U' l")).toBe(true);
+    expect(canMix(PYRAMID, "R F")).toBe(false);
   });
 
   it("can start again from zero, without losing the older ones", () => {

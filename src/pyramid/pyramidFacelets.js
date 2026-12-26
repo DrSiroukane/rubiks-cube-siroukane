@@ -267,18 +267,30 @@ export const findPyramidSetup = (stickers) => {
   return setup;
 };
 
+const KINDS_BY_LENGTH = { 2: "edge", 3: "centre", 4: "tip" };
+
+const getPlaceOfPiece = (name, sides) =>
+  PIECE_PLACES.get(getKey(KINDS_BY_LENGTH[name.length], Object.values(sides)));
+
 // The stickers of a pyramid of the app, in the order of this file.
 export const readPyramidStickers = (pyramid, isSwapped = false) => {
   const stickers = makeEmptyPyramid();
   Object.entries(viewStickers(pyramid)).forEach(([name, sides]) => {
-    const kinds = { 2: "edge", 3: "centre", 4: "tip" };
-    const faces = Object.values(sides);
-    const { spots } = PIECE_PLACES.get(getKey(kinds[name.length], faces));
+    const { spots } = getPlaceOfPiece(name, sides);
     Object.entries(sides).forEach(([letter, face]) => {
       stickers[spots[face]] = COLOURS[isSwapped ? swapColours(letter) : letter];
     });
   });
   return stickers;
+};
+
+// Where the stickers of these pieces are, named like in pyramidStages.js.
+export const findPyramidSpots = (pyramid, pieces) => {
+  const view = viewStickers(pyramid);
+  return pieces.flatMap((name) => {
+    const { spots } = getPlaceOfPiece(name, view[name]);
+    return Object.values(spots);
+  });
 };
 
 // Where each sticker of a side comes from if the side is turned once.

@@ -8,6 +8,8 @@ import {
 import { formatSingmaster, generateFaceTurnScramble } from "../logic/notation";
 import { makeRandomScramble } from "../logic/solver";
 import { solveMiniShortest } from "../lessons/miniShortest";
+import { PYRAMID, makeCube as makePyramid } from "../pyramid/pyramidMoves";
+import { makePyramidScramble } from "../pyramid/pyramidScramble";
 
 const NUM_TURNS = 25;
 
@@ -63,9 +65,11 @@ const MAKERS = {
   3: makeNormalScramble,
   4: () => makeRandomTurns(BIG_LAYERS, 40),
   5: () => makeRandomTurns(HUGE_LAYERS, 60),
+  [PYRAMID]: () => makePyramidScramble(),
 };
 
-export const TIMER_SIZES = Object.keys(MAKERS).map(Number);
+// The sizes of the cubes, and the pyramid.
+export const TIMER_SIZES = [2, 3, 4, 5, PYRAMID];
 
 export const makeTimerScramble = async (cubeSize) => MAKERS[cubeSize]();
 
@@ -73,7 +77,8 @@ export const makeTimerScramble = async (cubeSize) => MAKERS[cubeSize]();
 export const canMix = (cubeSize, scramble) => {
   if (!scramble) return false;
   try {
-    readFaces(cubeSize, scramble);
+    if (cubeSize === PYRAMID) makePyramid(scramble);
+    else readFaces(cubeSize, scramble);
     return true;
   } catch {
     return false;

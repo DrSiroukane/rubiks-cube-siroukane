@@ -3,6 +3,9 @@ import { findMiniLayer } from "../lessons/miniShortest.js";
 import { planShortCross } from "../lessons/shortCross.js";
 import { viewStickers } from "../lessons/stages.js";
 import { makeCube } from "../logic/moves3x3.js";
+import { findPyramidSpots } from "../pyramid/pyramidFacelets.js";
+import { PYRAMID, makeCube as makePyramid } from "../pyramid/pyramidMoves.js";
+import { solvePyramid } from "../pyramid/pyramidSolver.js";
 
 // A mix is made with white on top, and solved with white at the bottom. The cubes of the
 // app begin with white at the bottom.
@@ -54,8 +57,35 @@ const planLayer = (scramble) => ({
   ...findMiniLayer(makeCube(`${TURN_OVER} ${scramble}`)),
 });
 
+// The easy pieces, which hardly need any thinking. steps: the tips and then the lower
+// centres, each with the stickers to look at in the picture. Those that are right already
+// are left out.
+const planPyramid = (scramble) => {
+  const pyramid = makePyramid(scramble);
+  const parts = solvePyramid(pyramid, "pyraTips");
+  const steps = [
+    ["tips", "pyraTip"],
+    ["centres", "pyraCentre"],
+  ].map(([id, noteId]) => {
+    const own = parts.filter(({ note }) => note.id === noteId);
+    return {
+      id,
+      moves: own.map(({ moves }) => moves),
+      marked: findPyramidSpots(
+        pyramid,
+        own.flatMap(({ note }) => note.pieces)
+      ),
+    };
+  });
+  return {
+    kind: "pyramid",
+    moves: parts.map(({ moves }) => moves),
+    steps: steps.filter(({ moves }) => moves.length > 0),
+  };
+};
+
 // The first stage of a big cube is no matter of a few moves, so it has no hint.
-const PLANS = { 2: planLayer, 3: planCross };
+const PLANS = { 2: planLayer, 3: planCross, [PYRAMID]: planPyramid };
 
 export const planStart = (cubeSize, scramble) =>
   PLANS[cubeSize]?.(scramble) ?? { kind: "big" };

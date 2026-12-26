@@ -1,9 +1,11 @@
 import { Close as CloseIcon } from "@mui/icons-material";
 import { Button, IconButton, Typography } from "@mui/material";
 import { timer } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import CubeNet from "./CubeNet";
 import SolveButtons from "./SolveButtons";
 import TimerSheet from "./TimerSheet";
+import { PYRAMID_FONT } from "./Timer.styles";
 import { canChallenge } from "./challenge";
 import { formatDay, formatTimeOfDay } from "./timerDays";
 import { canMix } from "./timerScramble";
@@ -49,7 +51,14 @@ const Solve = ({
           <Typography component="h3" sx={{ fontWeight: 500 }}>
             {words.mix}
           </Typography>
-          <Typography dir="ltr" sx={{ wordSpacing: "0.3em" }}>
+          <Typography
+            dir="ltr"
+            sx={
+              cubeSize === PYRAMID
+                ? { fontFamily: PYRAMID_FONT }
+                : { wordSpacing: "0.3em" }
+            }
+          >
             {solve.scramble}
           </Typography>
           <div data-picture>

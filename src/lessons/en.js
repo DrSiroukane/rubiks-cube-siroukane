@@ -869,18 +869,21 @@ export const own = {
   changeColours: "Change colours",
 };
 
+const namePuzzle = (size) =>
+  size === "pyraminx" ? "Pyraminx" : `${size}x${size}`;
+
 export const timer = {
   title: "Solve timer",
-  titleOf: (size) => `${size}x${size} timer`,
+  titleOf: (size) => `${namePuzzle(size)} timer`,
   intro:
-    "Scramble your own cube, solve it, and see how fast you are. It keeps your best time and averages.",
+    "Scramble your own cube or pyramid, solve it, and see how fast you are. It keeps your best time and averages.",
   start: "Start the timer",
   summary: (count, best) =>
     `${count} ${count === 1 ? "solve" : "solves"} · Best: ${best}`,
 
   howToHold:
     "Hold your cube with white on top and green in front. Then do these moves, and compare it with the picture.",
-  scramble: "Scramble for your cube",
+  scramble: "Your scramble",
   mixing: "Scrambling…",
   picture:
     "The scrambled cube, folded open with white on top and green in front",
@@ -889,7 +892,8 @@ export const timer = {
   hints: {
     idle: "Hold here, then let go to start.",
     inspect: "Touch here to start the inspection.",
-    inspecting: "Look at your cube. Then hold here, and let go to start.",
+    inspecting:
+      "Look at it from all sides. Then hold here, and let go to start.",
     keyboard: "The space bar works too.",
     holding: "Keep holding…",
     ready: "Let go to start!",
@@ -912,10 +916,11 @@ export const timer = {
   // The page with all the times of one cube.
   times: {
     title: "All your times",
-    titleOf: (size) => `Your ${size}x${size} times`,
+    titleOf: (size) => `Your ${namePuzzle(size)} times`,
     open: (count) =>
       count === 1 ? "See your solve" : `See all ${count} solves`,
-    empty: "No times yet. Solve your cube with the timer, and it is kept here.",
+    empty:
+      "No times yet. Solve a scramble with the timer, and your time is kept here.",
     noDate: "Without a date",
     more: "Show older times",
 
@@ -925,7 +930,7 @@ export const timer = {
     typed: "typed in",
     correct: "Correct this solve",
     penalties:
-      "+2: two seconds are added, because one turn was missing at the end or the inspection took too long. DNF means “did not finish”: you stopped before the cube was solved.",
+      "+2: two seconds are added, because one turn was missing at the end or the inspection took too long. DNF means “did not finish”: you stopped before it was solved.",
     mix: "The scramble",
     noMix: "The scramble of this solve was not kept.",
     show: "Show me how to solve it",
@@ -954,6 +959,15 @@ export const timer = {
     title: "Hint for the start",
     next: "Next hint",
     whole: "Show me the whole solution",
+    pyramid: {
+      count: (count) =>
+        `Begin with the easy pieces: the tips, and the centres just below them. ${count} ${count === 1 ? "turn is" : "turns are"} enough to put them right. Do you see how?`,
+      done: "The tips are already right, and the yellow of the centres is below. So go on with the edges.",
+      tips: (moves) =>
+        `First the tips. Turn each one until it matches the centre below it: \`${moves}\`.`,
+      centres: (moves) =>
+        `Now the centres at the bottom. Turn their corners until their yellow is below: \`${moves}\`. Then go on with the edges.`,
+    },
     cross: {
       count: (count) =>
         `The white cross can be made in ${count} ${count === 1 ? "move" : "moves"}. Do you see how?`,
@@ -968,11 +982,24 @@ export const timer = {
       `On a ${size}x${size}, begin with the white centre: bring its ${(size - 2) ** 2} white pieces together on one side.`,
   },
 
+  // What is different for the pyramid.
+  pyramid: {
+    howToHold:
+      "Hold your pyramid with yellow at the bottom and green in front. Do these moves, and compare it with the picture. A small letter only turns the tip.",
+    picture:
+      "The scrambled pyramid, folded open with green in front and yellow at the bottom",
+    replay:
+      "To follow with your own pyramid, scramble it the same way first, with yellow at the bottom and green in front.",
+    useScramble:
+      "Type or paste the scramble for a Pyraminx. Hold it with yellow at the bottom and green in front.",
+    wrongMove: (part) =>
+      `“${part}” is no move of the pyramid. Use the letters U, L, R and B, or small ones for the tips, with ' behind them to turn back.`,
+  },
+
   // Before the solve, as at a competition.
   inspection: {
     title: "Inspection",
-    details:
-      "15 seconds to look at your cube before you start, like at a competition",
+    details: "15 seconds to look before you start, like at a competition",
     leave: "Cancel the inspection",
   },
 
@@ -1016,12 +1043,12 @@ export const timer = {
           : count === 1
             ? "1 solve was added, at its date."
             : `${count} solves were added, each at its date.`,
-      ofCube: (size, count) => `${size}x${size}: ${count}`,
+      ofCube: (size, count) => `${namePuzzle(size)}: ${count}`,
       known: (count) => `Already here: ${count}`,
       tooOld: (count) =>
-        `Left out: ${count} of the oldest ones. The timer keeps the last 5000 solves of each cube.`,
+        `Left out: ${count} of the oldest ones. The timer keeps the last 5000 solves of each puzzle.`,
       other: (count) =>
-        `Left out: ${count} of other puzzles, or of another category such as one-handed. This timer is for the 2x2 to the 5x5.`,
+        `Left out: ${count} of other puzzles, or of another category such as one-handed. This timer is for the 2x2 to the 5x5 and the Pyraminx.`,
       see: "See your times",
     },
     challenge: {
@@ -1056,7 +1083,7 @@ export const timer = {
 
   challenge: {
     message: (size, time) =>
-      `I solved this ${size}x${size} scramble in ${time}. Can you beat it?`,
+      `I solved this ${namePuzzle(size)} scramble in ${time}. Can you beat it?`,
     copied: "The link is copied. Now send it to your friend.",
     open: (time) =>
       `A friend solved this scramble in ${time}. Can you beat it?`,
@@ -1066,7 +1093,7 @@ export const timer = {
     notSolved: (time) => `Your friend solved it in ${time}.`,
     useMix: "Use the scramble of your friend",
     sendBack: "Send your time back",
-    learn: "New here? Learn to solve a cube",
+    learn: "New here? Learn how to solve it",
     close: "Close the challenge",
   },
 
@@ -1079,6 +1106,8 @@ export const timer = {
       "Now the number of moves counts. Putting the corners and the edges in together saves the most, and then the last layer.",
     moreAlgorithms:
       "You are fast. Every case that you solve with one algorithm instead of two saves a second or more.",
+    lookAhead:
+      "You know the moves. Now look for the next edge while your hands still turn. And before you start, plan the tips, the centres and the first edge.",
     bothLayers:
       "Now each stage should be one algorithm. Turning the whole top yellow at once, and then finishing both layers together, saves the most.",
     bigStages:

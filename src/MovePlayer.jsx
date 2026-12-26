@@ -112,7 +112,7 @@ const MovePlayer = ({
         )}
         {isReplay && hasSolution && playerState.position === 0 && (
           <Typography variant="body2" sx={{ textAlign: "center" }}>
-            {timer.times.replay}
+            {isPyramid ? timer.pyramid.replay : timer.times.replay}
           </Typography>
         )}
         {playerState.solutionParts.length > 0 && (

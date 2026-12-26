@@ -10,6 +10,7 @@ import { StyledRow, StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { getProgress } from "../lessons/progress";
 import { timer as texts } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { useWakeLock } from "../useWakeLock";
 import { formatTime } from "../trainer/stopwatch";
 import ChallengeNote from "./ChallengeNote";
@@ -20,6 +21,7 @@ import MoreSheet from "./MoreSheet";
 import ResultsTable from "./ResultsTable";
 import SolveButtons from "./SolveButtons";
 import {
+  PYRAMID_FONT,
   StyledButtons,
   StyledPad,
   StyledPicture,
@@ -244,7 +246,7 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
             />
           )}
           <Typography variant="body2" color="text.secondary">
-            {texts.howToHold}
+            {cubeSize === PYRAMID ? texts.pyramid.howToHold : texts.howToHold}
           </Typography>
           <Typography
             aria-label={texts.scramble}
@@ -254,6 +256,11 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
               fontSize: cubeSize > 3 ? "1rem" : "1.35rem",
               lineHeight: cubeSize > 3 ? 1.3 : 1.4,
               wordSpacing: "0.3em",
+              ...(cubeSize === PYRAMID && {
+                fontSize: "1.2rem",
+                fontFamily: PYRAMID_FONT,
+                wordSpacing: 0,
+              }),
             }}
           >
             {scramble ?? texts.mixing}

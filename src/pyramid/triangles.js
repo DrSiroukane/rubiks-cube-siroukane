@@ -26,6 +26,14 @@ export const toPoints = (points) =>
     .map((point) => point.map((value) => value.toFixed(3)).join())
     .join(" ");
 
+// The points of a triangle, smaller around its middle.
+const shrink = (points, size) => {
+  const middle = getMiddle(points);
+  return points.map((point) =>
+    point.map((value, axis) => middle[axis] + (value - middle[axis]) * size)
+  );
+};
+
 const turnOver = ([x, y]) => [x, SIDE_HEIGHT - y];
 
 const WHOLE = [
@@ -44,14 +52,26 @@ export const drawSide = (isUpsideDown, size) => {
       const middle = getMiddle(points);
       return {
         middle,
-        points: toPoints(
-          points.map((point) =>
-            point.map(
-              (value, axis) => middle[axis] + (value - middle[axis]) * size
-            )
-          )
-        ),
+        points: toPoints(shrink(points, size)),
       };
     }),
   };
+};
+
+// The same stickers between any three points: the corner alone, and those on the left and
+// on the right.
+export const drawSideBetween = ([alone, left, right], size) => {
+  const place = ([x, y]) => {
+    const down = y / SIDE_HEIGHT;
+    const toRight = (x - (SIDE_WIDTH / 2) * (1 - down)) / SIDE_WIDTH;
+    return [0, 1].map(
+      (axis) =>
+        alone[axis] * (1 - down) +
+        left[axis] * (down - toRight) +
+        right[axis] * toRight
+    );
+  };
+  return TRIANGLES.map((triangle) =>
+    toPoints(shrink(triangle.map(place), size))
+  );
 };

@@ -4299,8 +4299,7 @@ describe("solve timer", () => {
     Object.values(
       JSON.parse(window.localStorage.getItem("rubiks-cube-timer")).solves
     ).flat();
-  const getScramble = () =>
-    screen.getByLabelText("Scramble for your cube").textContent;
+  const getScramble = () => screen.getByLabelText("Your scramble").textContent;
 
   const openTimer = async (size = "3x3") => {
     openApp();
@@ -4576,17 +4575,19 @@ describe("solve timer", () => {
     const file = [
       '"333";"Normal";"20240";"1729685332788";"R U";"0";""',
       '"333";"Normal";"18370";"1729685432788";"F U";"0";""',
+      '"pyra";"Normal";"8540";"1741984574321";"R U\' l";"0";""',
       '"clock";"Normal";"9000";"1729685532788";"";"0";""',
     ].join("\n");
     choose(file);
-    await waitForText("2 solves were added, each at its date.");
+    await waitForText("3 solves were added, each at its date.");
     expect(screen.getByText("3x3: 2")).toBeInTheDocument();
+    expect(screen.getByText("Pyraminx: 1")).toBeInTheDocument();
     expect(screen.getByText(/^Left out: 1 of other puzzles/)).toBeVisible();
     fireEvent.click(screen.getByText("Undo"));
     expect(getSolves()).toEqual([]);
 
     choose(file);
-    await waitForText("2 solves were added, each at its date.");
+    await waitForText("3 solves were added, each at its date.");
     fireEvent.click(screen.getByText("See your times"));
     await waitForText("Your 3x3 times");
     expect(screen.getByText("Wednesday, October 23, 2024")).toBeInTheDocument();
@@ -4656,6 +4657,57 @@ describe("solve timer", () => {
     expect(screen.getByText(/^1 solve · Best: /)).toBeInTheDocument();
     fireEvent.click(screen.getAllByText("5x5", { selector: "button" })[1]);
     expect(screen.queryByText(/^1 solve · Best: /)).not.toBeInTheDocument();
+  });
+
+  it("times a pyramid too, with a hint and the way to solve it", async () => {
+    openApp();
+    openTab("Practise");
+    fireEvent.click(screen.getByLabelText("Pyramid (Pyraminx)"));
+    fireEvent.click(screen.getByText("Start the timer"));
+    await screen.findByLabelText(/^The scrambled pyramid/, {}, waitLong);
+    expect(screen.getByText("Pyraminx timer")).toBeInTheDocument();
+    expect(screen.getByText(/^Hold your pyramid with yellow/)).toBeVisible();
+    expect(getScramble()).toMatch(/^([ULRB]'? ){10}[ULRB]'?( [ulrb]'?){0,4}$/);
+
+    openMore("Use another scramble");
+    const field = screen.getByLabelText("The scramble");
+    fireEvent.change(field, { target: { value: "R F" } });
+    expect(screen.getByText(/“F” is no move of the pyramid/)).toBeVisible();
+    fireEvent.change(field, { target: { value: "R U'l" } });
+    fireEvent.click(screen.getByRole("button", { name: "Use this scramble" }));
+    await waitFor(() => expect(getScramble()).toBe("R U' l"));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(screen.getByText("Hint"));
+    const getHints = () => screen.getByRole("dialog").textContent;
+    expect(getHints()).toMatch(/2 turns are enough/);
+    fireEvent.click(screen.getByText("Next hint"));
+    expect(getHints()).toMatch(/First the tips.*l'/);
+    fireEvent.click(screen.getByText("Next hint"));
+    expect(getHints()).toMatch(/Now the centres at the bottom.*R'/);
+    expect(screen.queryByText("Next hint")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Show me the whole solution"));
+    await screen.findByText(/^To follow with your own pyramid/, {}, waitLong);
+    expect(countPieces()).toBe(14);
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    await screen.findByRole("timer");
+    expect(getScramble()).toBe("R U' l");
+  }, 60_000);
+
+  it("knows how to get faster with a pyramid, without a trainer", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({
+        cubeSize: "pyraminx",
+        solves: { pyraminx: Array(5).fill({ time: 9000, penalty: null }) },
+      })
+    );
+    openApp();
+    openTab("Practise");
+    expect(screen.getByText(/You know the moves\. Now look/)).toBeVisible();
+    expect(screen.queryByText("Train the cases")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Next: /)).not.toBeInTheDocument();
   });
 
   it("says what to learn next", async () => {

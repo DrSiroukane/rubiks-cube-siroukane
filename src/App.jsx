@@ -61,6 +61,12 @@ const SCREENS = [
   { id: "replay3", cubeSize: 3, hasPlayer: true, isReplay: true },
   { id: "replay4", cubeSize: 4, hasPlayer: true, isReplay: true },
   { id: "replay5", cubeSize: 5, hasPlayer: true, isReplay: true },
+  {
+    id: `replay${PYRAMID}`,
+    cubeSize: PYRAMID,
+    hasPlayer: true,
+    isReplay: true,
+  },
   ...SHEET_PUZZLES.map((puzzle) => ({
     id: `sheet${puzzle}`,
     puzzle,
@@ -127,9 +133,12 @@ const Screens = () => {
     openScreen("own");
   };
 
-  // A mix is made with white on top, and the cubes of the app begin with yellow on top.
+  // A mix is made with white on top, and the cubes of the app begin with yellow on top. A
+  // pyramid is held the same way in both.
   const openReplay = (cubeSize, scramble) =>
-    openScreen(`replay${cubeSize}`, { setup: `z2 ${scramble}` });
+    openScreen(`replay${cubeSize}`, {
+      setup: cubeSize === PYRAMID ? scramble : `z2 ${scramble}`,
+    });
 
   if (screen?.id === "timer") {
     return (

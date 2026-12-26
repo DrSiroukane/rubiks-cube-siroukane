@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { timer } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
+import PyramidNet from "./PyramidNet";
 import { readFaces } from "./timerScramble";
 
 // Scrambles are made with white on top and green in front.
@@ -25,7 +27,7 @@ const FACE_GAP = 0.08;
 
 // All six faces of the mixed cube, to compare with a real one. marked: the stickers to
 // look at, such as "0 5", for the face and the sticker. The others are pale then.
-const CubeNet = ({ cubeSize, scramble, marked }) => {
+const SixFaces = ({ cubeSize, scramble, marked }) => {
   const faces = useMemo(
     () => readFaces(cubeSize, scramble),
     [cubeSize, scramble]
@@ -54,5 +56,12 @@ const CubeNet = ({ cubeSize, scramble, marked }) => {
     </svg>
   );
 };
+
+const CubeNet = ({ cubeSize, ...props }) =>
+  cubeSize === PYRAMID ? (
+    <PyramidNet {...props} />
+  ) : (
+    <SixFaces cubeSize={cubeSize} {...props} />
+  );
 
 export default CubeNet;

@@ -9,11 +9,17 @@ import TimerSheet from "./TimerSheet";
 import { findEdgesInPicture, planStart } from "./startHint";
 import { readFaces } from "./timerScramble";
 
-const getTexts = ({ kind, moves, edges, front, face }, cubeSize) => {
+const getTexts = ({ kind, moves, edges, front, face, steps }, cubeSize) => {
   const words = timer.hint;
   if (kind === "big") return [words.big(cubeSize)];
   const { count, done } = words[kind];
   if (moves.length === 0) return [done];
+  if (steps) {
+    return [
+      count(moves.length),
+      ...steps.map((step) => words[kind][step.id](step.moves.join(" "))),
+    ];
+  }
   const note = {
     moves: moves.join(" "),
     pieces: edges,
@@ -26,6 +32,13 @@ const getTexts = ({ kind, moves, edges, front, face }, cubeSize) => {
   return [count(moves.length), first(note), turns(note)];
 };
 
+// Which stickers of the picture the last text is about.
+const findMarked = ({ edges, steps }, numShown, cubeSize, scramble) => {
+  if (numShown === 1) return undefined;
+  if (steps) return steps[numShown - 2].marked;
+  return edges && findEdgesInPicture(readFaces(cubeSize, scramble), edges);
+};
+
 // One thing at a time, so that somebody who finds the rest alone can stop here.
 const Hint = ({ cubeSize, scramble, onShowMix }) => {
   const words = timer.hint;
@@ -35,10 +48,7 @@ const Hint = ({ cubeSize, scramble, onShowMix }) => {
     [cubeSize, scramble]
   );
   const texts = getTexts(plan, cubeSize);
-  const marked =
-    numShown > 1 && plan.edges
-      ? findEdgesInPicture(readFaces(cubeSize, scramble), plan.edges)
-      : undefined;
+  const marked = findMarked(plan, numShown, cubeSize, scramble);
 
   return (
     <>

@@ -16,6 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import { timer } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import BringForm from "./BringForm";
 import CubeNet from "./CubeNet";
 import TimerSheet from "./TimerSheet";
@@ -38,6 +39,11 @@ const SubmitButton = (props) => (
   />
 );
 
+const describeWrong = (part, cubeSize) =>
+  cubeSize === PYRAMID
+    ? timer.pyramid.wrongMove(part)
+    : timer.extras.mix.wrong(part, cubeSize > 3);
+
 const MixForm = ({ cubeSize, onUse }) => {
   const words = timer.extras.mix;
   const [text, setText] = useState("");
@@ -49,7 +55,11 @@ const MixForm = ({ cubeSize, onUse }) => {
         if (turns) onUse(turns);
       }}
     >
-      <Typography variant="body2">{words.help(cubeSize)}</Typography>
+      <Typography variant="body2">
+        {cubeSize === PYRAMID
+          ? timer.pyramid.useScramble
+          : words.help(cubeSize)}
+      </Typography>
       <TextField
         autoFocus
         fullWidth
@@ -58,7 +68,7 @@ const MixForm = ({ cubeSize, onUse }) => {
         label={words.label}
         value={text}
         error={Boolean(wrong)}
-        helperText={wrong ? words.wrong(wrong, cubeSize > 3) : " "}
+        helperText={wrong ? describeWrong(wrong, cubeSize) : " "}
         onChange={(event) => setText(event.target.value)}
         slotProps={{
           htmlInput: {

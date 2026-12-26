@@ -55,6 +55,10 @@ export const StyledTimer = styled.div`
   }
 `;
 
+// A small l and a capital I look the same in the usual font, and l is a move of the
+// pyramid.
+export const PYRAMID_FONT = '"Roboto Mono", Menlo, Consolas, monospace';
+
 export const StyledScramble = styled.div`
   grid-area: scramble;
   text-align: center;

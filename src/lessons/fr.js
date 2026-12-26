@@ -882,18 +882,21 @@ export const own = {
   changeColours: "Changer les couleurs",
 };
 
+const namePuzzle = (size) =>
+  size === "pyraminx" ? "Pyraminx" : `${size}x${size}`;
+
 export const timer = {
   title: "Chronomètre",
-  titleOf: (size) => `Chronomètre ${size}x${size}`,
+  titleOf: (size) => `Chronomètre ${namePuzzle(size)}`,
   intro:
-    "Mélange ton propre cube, résous-le, et mesure ta vitesse. Ton record et tes moyennes sont gardés.",
+    "Mélange ton propre cube ou ta pyramide, et mesure le temps qu'il te faut pour la résolution. Ton record et tes moyennes sont gardés.",
   start: "Lancer le chronomètre",
   summary: (count, best) =>
     `${plural(count, "résolution", "résolutions")} · Record : ${best}`,
 
   howToHold:
     "Tiens ton cube avec le blanc en haut et le vert devant. Fais ces mouvements, puis compare avec l'image.",
-  scramble: "Mélange pour ton cube",
+  scramble: "Ton mélange",
   mixing: "Mélange…",
   picture: "Le cube mélangé, déplié avec le blanc en haut et le vert devant",
   newScramble: "Autre mélange",
@@ -901,7 +904,8 @@ export const timer = {
   hints: {
     idle: "Appuie ici, puis relâche pour démarrer.",
     inspect: "Touche ici pour commencer l'inspection.",
-    inspecting: "Regarde ton cube. Puis appuie ici, et relâche pour démarrer.",
+    inspecting:
+      "Regarde bien tous les côtés. Puis appuie ici, et relâche pour démarrer.",
     keyboard: "La barre d'espace marche aussi.",
     holding: "Garde appuyé…",
     ready: "Relâche pour démarrer !",
@@ -923,11 +927,11 @@ export const timer = {
 
   times: {
     title: "Tous tes temps",
-    titleOf: (size) => `Tes temps en ${size}x${size}`,
+    titleOf: (size) => `Tes temps en ${namePuzzle(size)}`,
     open: (count) =>
       count === 1 ? "Voir ta résolution" : `Voir les ${count} résolutions`,
     empty:
-      "Pas encore de temps. Résous ton cube avec le chronomètre, et il sera gardé ici.",
+      "Pas encore de temps. Résous un mélange avec le chronomètre, et ton temps sera gardé ici.",
     noDate: "Sans date",
     more: "Voir les temps plus anciens",
 
@@ -937,7 +941,7 @@ export const timer = {
     typed: "saisi à la main",
     correct: "Corriger cette résolution",
     penalties:
-      "+2 : on ajoute deux secondes, car il manquait un tour à la fin ou l'inspection a duré trop longtemps. DNF veut dire « did not finish », pas terminé : tu as arrêté avant d'avoir résolu le cube.",
+      "+2 : on ajoute deux secondes, car il manquait un tour à la fin ou l'inspection a duré trop longtemps. DNF veut dire « did not finish », pas terminé : tu as arrêté avant la fin de la résolution.",
     mix: "Le mélange",
     noMix: "Le mélange de cette résolution n'a pas été gardé.",
     show: "Montre-moi comment le résoudre",
@@ -964,6 +968,15 @@ export const timer = {
     title: "Indice pour commencer",
     next: "Indice suivant",
     whole: "Montre-moi toute la solution",
+    pyramid: {
+      count: (count) =>
+        `Commence par les pièces faciles : les pointes, et les centres juste en dessous. ${plural(count, "mouvement suffit", "mouvements suffisent")} pour bien les placer. Tu vois comment ?`,
+      done: "Les pointes sont déjà bien placées, et le jaune des centres est en bas. Continue donc avec les arêtes.",
+      tips: (moves) =>
+        `D'abord les pointes. Tourne chacune jusqu'à ce qu'elle aille avec le centre juste en dessous : \`${moves}\`.`,
+      centres: (moves) =>
+        `Maintenant les centres du bas. Tourne leurs coins jusqu'à ce que leur jaune soit en bas : \`${moves}\`. Continue ensuite avec les arêtes.`,
+    },
     cross: {
       count: (count) =>
         `La croix blanche peut se faire en ${plural(count, "mouvement", "mouvements")}. Tu vois comment ?`,
@@ -978,10 +991,22 @@ export const timer = {
       `Sur un ${size}x${size}, commence par le centre blanc : rassemble ses ${(size - 2) ** 2} pièces blanches sur une face.`,
   },
 
+  pyramid: {
+    howToHold:
+      "Tiens ta pyramide avec le jaune en bas et le vert devant. Fais ces mouvements, puis compare avec l'image. Une petite lettre ne tourne que la pointe.",
+    picture:
+      "La pyramide mélangée, dépliée avec le vert devant et le jaune en bas",
+    replay:
+      "Pour suivre avec ta propre pyramide, mélange-la d'abord de la même façon, avec le jaune en bas et le vert devant.",
+    useScramble:
+      "Écris ou colle le mélange pour un Pyraminx. Tiens-le avec le jaune en bas et le vert devant.",
+    wrongMove: (part) =>
+      `« ${part} » n'est pas un mouvement de la pyramide. Utilise les lettres U, L, R et B, ou les petites pour les pointes, suivies de ' pour tourner dans l'autre sens.`,
+  },
+
   inspection: {
     title: "Inspection",
-    details:
-      "15 secondes pour regarder ton cube avant de partir, comme en compétition",
+    details: "15 secondes pour regarder avant de partir, comme en compétition",
     leave: "Annuler l'inspection",
   },
 
@@ -1024,12 +1049,12 @@ export const timer = {
           : count === 1
             ? "1 résolution ajoutée, à sa date."
             : `${count} résolutions ajoutées, chacune à sa date.`,
-      ofCube: (size, count) => `${size}x${size} : ${count}`,
+      ofCube: (size, count) => `${namePuzzle(size)} : ${count}`,
       known: (count) => `Déjà ici : ${count}`,
       tooOld: (count) =>
-        `Laissées de côté : ${count} parmi les plus anciennes. Le chronomètre garde les 5000 dernières résolutions de chaque cube.`,
+        `Laissées de côté : ${count} parmi les plus anciennes. Le chronomètre garde les 5000 dernières résolutions de chaque puzzle.`,
       other: (count) =>
-        `Laissées de côté : ${count} d'autres puzzles, ou d'une autre catégorie comme « à une main ». Ce chronomètre est fait pour les cubes du 2x2 au 5x5.`,
+        `Laissées de côté : ${count} d'autres puzzles, ou d'une autre catégorie comme « à une main ». Ce chronomètre est fait pour les cubes du 2x2 au 5x5 et pour le Pyraminx.`,
       see: "Voir tes temps",
     },
     challenge: {
@@ -1064,7 +1089,7 @@ export const timer = {
 
   challenge: {
     message: (size, time) =>
-      `J'ai résolu ce mélange de ${size}x${size} en ${time}. Tu fais mieux ?`,
+      `J'ai résolu ce mélange de ${namePuzzle(size)} en ${time}. Tu fais mieux ?`,
     copied: "Le lien est copié. Envoie-le maintenant à ton ami.",
     open: (time) => `Un ami a résolu ce mélange en ${time}. Tu fais mieux ?`,
     faster: (time) => `Tu as été plus rapide que ton ami de ${time} !`,
@@ -1073,7 +1098,7 @@ export const timer = {
     notSolved: (time) => `Ton ami l'a résolu en ${time}.`,
     useMix: "Utiliser le mélange de ton ami",
     sendBack: "Envoyer ton temps en réponse",
-    learn: "Nouveau ici ? Apprends à résoudre un cube",
+    learn: "Nouveau ici ? Apprends comment on le résout",
     close: "Fermer le défi",
   },
 
@@ -1086,6 +1111,8 @@ export const timer = {
       "Maintenant, c'est le nombre de mouvements qui compte. Insérer les coins et les arêtes ensemble fait gagner le plus, et ensuite le dernier étage.",
     moreAlgorithms:
       "Tu es rapide. Chaque cas résolu avec un algorithme au lieu de deux fait gagner une seconde ou plus.",
+    lookAhead:
+      "Tu connais les mouvements. Cherche maintenant l'arête suivante pendant que tes mains tournent encore. Et avant de partir, prévois les pointes, les centres et la première arête.",
     bothLayers:
       "Maintenant, chaque étape devrait être un seul algorithme. Rendre tout le haut jaune d'un coup, puis finir les deux étages ensemble, fait gagner le plus.",
     bigStages:

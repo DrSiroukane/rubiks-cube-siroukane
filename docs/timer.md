@@ -2,12 +2,12 @@
 
 [← Back to the README](../README.md)
 
-The timer is on the **Practise** tab. It is for a real cube: a 2×2, 3×3, 4×4 or 5×5. Each cube has its own times and averages.
+The timer is on the **Practise** tab. It is for a real cube, a 2×2, 3×3, 4×4 or 5×5, and for a Pyraminx. Each of them has its own times and averages.
 
 ## How to use it
 
 1. Choose your cube and start the timer.
-2. Hold your cube with white on top and green in front, and do the turns on the screen. The picture shows how the cube should look after them.
+2. Hold your cube with white on top and green in front, and do the turns on the screen. A pyramid has yellow at the bottom and green in front. The picture shows how the cube should look after them.
 3. Hold the big area, or the space bar, until the numbers are green. Let go to start.
 4. Solve the cube. Touch anywhere, or press any key, to stop.
 
@@ -25,12 +25,15 @@ If you start after 15 seconds, the solve gets **+2**, and after 17 seconds it is
 
 ## Scrambles
 
-| Cube | How it is scrambled                                                         |
-| ---- | --------------------------------------------------------------------------- |
-| 2×2  | 100 random turns, then the shortest way to the same position: 4 to 11 turns |
-| 3×3  | A random position                                                           |
-| 4×4  | 40 random turns, of one or two layers                                       |
-| 5×5  | 60 random turns, of one or two layers                                       |
+| Puzzle   | How it is scrambled                                                         |
+| -------- | --------------------------------------------------------------------------- |
+| 2×2      | 100 random turns, then the shortest way to the same position: 4 to 11 turns |
+| 3×3      | A random position                                                           |
+| 4×4      | 40 random turns, of one or two layers                                       |
+| 5×5      | 60 random turns, of one or two layers                                       |
+| Pyraminx | A random position, always 11 turns away, and then the tips                  |
+
+Like at a competition, a pyramid that would only need 5 turns or fewer without its tips is not used.
 
 For the 3×3, every position of the cube is equally likely, like at a competition. The app picks a random position, solves it with the [computer solver](solving.md#the-computer-solver), and shows the solution backwards. That takes at most 22 turns. If the solver cannot be loaded, it uses 25 random turns instead.
 
@@ -58,7 +61,7 @@ The scramble stays when you open another page, so you can look at your times wit
 2. The edge to begin with. The picture shows where it is.
 3. The turns.
 
-For the 2×2, it is about a finished white side, with the right colours around it. For the 4×4 and the 5×5, it only says where to begin, as the first stage takes many more turns.
+For the 2×2, it is about a finished white side, with the right colours around it. For the pyramid, it is about the tips and then the lower centres, which the picture shows. For the 4×4 and the 5×5, it only says where to begin, as the first stage takes many more turns.
 
 **Show me the whole solution** opens the 3D cube with this scramble, like for the times below. The scramble is still there when you come back.
 
@@ -66,12 +69,12 @@ For the 2×2, it is about a finished white side, with the right colours around i
 
 **More**, at the top of the timer, has what is not needed for every solve:
 
-- **Use another scramble**: type or paste the moves, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here.
+- **Use another scramble**: type or paste the moves, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here. For the pyramid, a small letter is a tip.
 - **Type in a time**: from another timer or a watch. It can belong to the scramble on the screen, which then gives way to the next one.
-- **Bring your solves from another timer**: from the backup file of [Twisty Timer](https://github.com/aricneto/TwistyTimer), an app for Android. In that app, choose **Export/Import**, **Export** and **For backup** in the menu. Each solve comes with its scramble, its date and its penalty, and takes its place among the others. The same file can be read again later, and only adds what is new. Other puzzles, and other categories such as one-handed, are left out. The file stays on the device.
+- **Bring your solves from another timer**: from the backup file of [Twisty Timer](https://github.com/aricneto/TwistyTimer), an app for Android. In that app, choose **Export/Import**, **Export** and **For backup** in the menu. Each solve comes with its scramble, its date and its penalty, and takes its place among the others. The same file can be read again later, and only adds what is new. The solves of the Pyraminx come along too. Other puzzles, and other categories such as one-handed, are left out. The file stays on the device.
 - **Challenge a friend**: a link with the scramble and the time of your last solve. The page of each older time has this button too.
 
-The friend opens the link and gets the same scramble, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube, the time in hundredths of a second, and the moves with `-` for `'`. No server knows about it.
+The friend opens the link and gets the same scramble, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube (or `pyraminx`), the time in hundredths of a second, and the moves with `-` for `'`. No server knows about it.
 
 ## All your times
 
@@ -101,33 +104,35 @@ After five solves with a cube, the card on the **Practise** tab says what would 
 | 45 seconds or more    | The same from Level 2, as fewer moves count the most now                                   |
 | Less                  | The algorithms of Level 3 and Level 4, then the rest of Level 2, and the extra levels last |
 
-For the 2×2, it starts with the beginner lessons from 30 seconds, and with the faster method below that. For the 4×4 it does the same from 3 minutes, and for the 5×5 from 6 minutes.
+For the 2×2, it starts with the beginner lessons from 30 seconds, and with the faster method below that. For the 4×4 it does the same from 3 minutes, and for the 5×5 from 6 minutes. For the pyramid, it opens the lessons from 30 seconds. Below that it only gives advice, as there is no next level yet.
 
 The limits are in `src/timer/advice.js`.
 
 ## Files
 
-| File                          | Contents                                                    |
-| ----------------------------- | ----------------------------------------------------------- |
-| `src/timer/solveTimer.js`     | Holding, starting and stopping                              |
-| `src/timer/timerScramble.js`  | The moves to scramble each cube, and the colours after them |
-| `src/timer/timerStats.js`     | Best times and averages                                     |
-| `src/timer/timerSolves.js`    | What the browser remembers                                  |
-| `src/timer/TimerScreen.jsx`   | The screen                                                  |
-| `src/timer/currentMix.js`     | The scramble that waits while another page is open          |
-| `src/timer/inspection.js`     | The time before the start, and its penalties                |
-| `src/timer/startHint.js`      | The best way to begin with a scramble                       |
-| `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                               |
-| `src/timer/MoreSheet.jsx`     | Another scramble, a typed time, and the challenge           |
-| `src/timer/BringForm.jsx`     | The solves from the file of another timer                   |
-| `src/timer/twistyTimer.js`    | Reads that file                                             |
-| `src/timer/readTurns.js`      | Reads the turns and the times that somebody types           |
-| `src/timer/challenge.js`      | The link to a friend, and what came with one                |
-| `src/timer/TimesScreen.jsx`   | All the times, day by day                                   |
-| `src/timer/timerDays.js`      | Which solves belong to which day                            |
-| `src/timer/timerProgress.js`  | What the chart shows, and who was faster when               |
-| `src/timer/ProgressChart.jsx` | The sentence and the chart                                  |
-| `src/timer/SolveSheet.jsx`    | One solve, to look at it and to correct it                  |
-| `src/timer/advice.js`         | What to learn next                                          |
-| `src/timer/CubeNet.jsx`       | The picture of the scrambled cube                           |
-| `src/timer/TimerCard.jsx`     | The card on the Practise tab                                |
+| File                             | Contents                                                    |
+| -------------------------------- | ----------------------------------------------------------- |
+| `src/timer/solveTimer.js`        | Holding, starting and stopping                              |
+| `src/timer/timerScramble.js`     | The moves to scramble each cube, and the colours after them |
+| `src/timer/timerStats.js`        | Best times and averages                                     |
+| `src/timer/timerSolves.js`       | What the browser remembers                                  |
+| `src/timer/TimerScreen.jsx`      | The screen                                                  |
+| `src/timer/currentMix.js`        | The scramble that waits while another page is open          |
+| `src/timer/inspection.js`        | The time before the start, and its penalties                |
+| `src/timer/startHint.js`         | The best way to begin with a scramble                       |
+| `src/timer/HintSheet.jsx`        | Shows it, one thing at a time                               |
+| `src/timer/MoreSheet.jsx`        | Another scramble, a typed time, and the challenge           |
+| `src/timer/BringForm.jsx`        | The solves from the file of another timer                   |
+| `src/timer/twistyTimer.js`       | Reads that file                                             |
+| `src/timer/readTurns.js`         | Reads the turns and the times that somebody types           |
+| `src/timer/challenge.js`         | The link to a friend, and what came with one                |
+| `src/timer/TimesScreen.jsx`      | All the times, day by day                                   |
+| `src/timer/timerDays.js`         | Which solves belong to which day                            |
+| `src/timer/timerProgress.js`     | What the chart shows, and who was faster when               |
+| `src/timer/ProgressChart.jsx`    | The sentence and the chart                                  |
+| `src/timer/SolveSheet.jsx`       | One solve, to look at it and to correct it                  |
+| `src/timer/advice.js`            | What to learn next                                          |
+| `src/timer/CubeNet.jsx`          | The picture of the scrambled cube                           |
+| `src/timer/PyramidNet.jsx`       | The same for the pyramid                                    |
+| `src/pyramid/pyramidScramble.js` | The moves to scramble a pyramid                             |
+| `src/timer/TimerCard.jsx`        | The card on the Practise tab                                |

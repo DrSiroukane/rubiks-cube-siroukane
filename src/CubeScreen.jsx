@@ -78,7 +78,10 @@ const CubeScreen = ({
 }) => {
   // Before the first moves are written.
   setHasTips(options.cubeSize === PYRAMID);
-  setSwappedColours(screenId === `own${PYRAMID}` && isOwnPyramidSwapped());
+  setSwappedColours(
+    [`own${PYRAMID}`, `replay${PYRAMID}`].includes(screenId) &&
+      isOwnPyramidSwapped()
+  );
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(givenSetup);
