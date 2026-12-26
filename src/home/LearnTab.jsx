@@ -46,6 +46,7 @@ import {
   StyledPartHeader,
   StyledPuzzleHeader,
 } from "./Home.styles";
+import { hasProgress, subscribeToAll } from "./backup";
 import LessonPath from "./LessonPath";
 import LastDays from "./LastDays";
 import PuzzleIcon from "./PuzzleIcon";
@@ -323,7 +324,9 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
   const lastLesson =
     STEPS.find(({ key }) => key === lastStep)?.lesson ?? STEPS[0].lesson;
   const nextLesson = findNextLesson(lastLesson, doneSteps);
-  const isFirstVisit = !lastStep && doneSteps.length === 0;
+  // Also nothing from the timer or the trainer.
+  const isEmpty = !useSyncExternalStore(subscribeToAll, hasProgress);
+  const isFirstVisit = isEmpty && !lastStep;
 
   const showCard = (puzzle) => (
     <PuzzleCard
