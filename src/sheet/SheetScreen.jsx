@@ -5,6 +5,7 @@ import { Button, TextField } from "@mui/material";
 import FlatFigure from "../FlatFigure";
 import LessonText from "../LessonText";
 import TopBar from "../TopBar";
+import { getBlindWords } from "../blind/blindWords";
 import RealName from "../home/RealName";
 import { findFigure } from "../lessons/caseFigure";
 import { getSizeOfPuzzle, STEPS } from "../lessons/lessons";
@@ -256,7 +257,10 @@ const hasRoom = ({ groups }) =>
 // The sheets for solving blindfolded have the words of several levels.
 const getTitle = ({ puzzle, level, letterKind }) =>
   letterKind ? app.blindPuzzle(getSizeOfPuzzle(puzzle)) : ui.levels[level];
-const getName = ({ level, name }) => name ?? getLevelName(level);
+const getName = ({ level, name, letterKind, pairsOf }) =>
+  pairsOf
+    ? `${name} – ${getBlindWords(letterKind).kinds[pairsOf]}`
+    : (name ?? getLevelName(level));
 
 const Page = ({ shown, page, index }) => {
   const { isList, isDense, letterKind, pages } = shown;
@@ -328,7 +332,12 @@ const SheetScreen = ({ puzzle, onBack }) => {
     return (sheets.find(isFor) ?? sheets[0]).id;
   });
   const shown = sheets.find(({ id }) => id === sheetId);
-  useTitle(getTitle(shown));
+  // Several sheets for solving blindfolded have the same title.
+  useTitle(
+    shown.letterKind
+      ? `${getTitle(shown)} (${getName(shown)})`
+      : getTitle(shown)
+  );
   return (
     <StyledSheetScreen>
       <Global styles={PAGE} />

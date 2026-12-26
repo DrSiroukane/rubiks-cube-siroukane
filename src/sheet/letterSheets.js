@@ -21,8 +21,9 @@ import { invertAlgorithm } from "../logic/moves3x3.js";
 // plan: the words of what to do from the beginning to the end.
 // hasStillCorner: one corner shows how to hold the cube, so it is always right.
 // repairs: what comes after an odd number of letters.
-// examples: with these, two letters are solved at once (3-style). They are written out on
-// the first page, and the other pages have all the pairs.
+// pairsOf: here two letters of these pieces are solved at once (3-style). The first page
+// explains it, and the other one has all the pairs. Corners and edges are apart, as most
+// people learn one of them at a time.
 const SHEETS = {
   blindMini: {
     puzzle: "blind2",
@@ -53,17 +54,25 @@ const SHEETS = {
     plan: ["holdCentres", "follow", "loop", "remember", "solveWhole"],
     repairs: { edges: M2_REPAIR },
   },
-  blindPairs: {
+  blindCornerPairs: {
     puzzle: "blind3",
     level: 19,
-    levels: [19, 20],
     name: "3-style",
     letterKind: "bothM2",
-    // First the corners, as in the lessons.
-    pages: [[], ["corners"], ["edges"]],
-    plan: ["holdCentres", "follow", "loop", "remember", "solvePairs"],
+    pairsOf: "corners",
+    pages: [[], ["corners"]],
+    plan: ["holdCentres", "follow", "loop", "remember", "solveCornerPairs"],
+    repairs: {},
+  },
+  blindEdgePairs: {
+    puzzle: "blind3",
+    level: 20,
+    name: "3-style",
+    letterKind: "bothM2",
+    pairsOf: "edges",
+    pages: [[], ["edges"]],
+    plan: ["holdCentres", "follow", "loop", "remember", "solveEdgePairs"],
     repairs: { edges: M2_REPAIR },
-    examples: ["CG", "GC", "FV"],
   },
   blindBig: {
     puzzle: "blind4",
@@ -101,9 +110,36 @@ const countColumns = (letters) => {
 const getTrades = (partners = {}) =>
   Object.entries(partners).filter(([one, other]) => one < other);
 
-const makeExample = (letters) => {
-  const { before, parts } = getPair(letters);
-  return { letters, before, parts, groups: getPairGroups(letters) };
+const getKind = (name, letterKind) =>
+  isWhole(letterKind) ? getKindsOfWhole(letterKind)[name] : name;
+
+// letters: one pair, the same the other way round, and one that has to be prepared. The
+// first one is that of a lesson, so its words are there. shown: its three pieces.
+const EXAMPLES = {
+  corners: {
+    letters: ["CG", "GC", "FV"],
+    lessonId: "blindPairMeet",
+    shown: ["UBL", "UFR", "DFL"],
+  },
+  edges: {
+    letters: ["AJ", "JA", "HJ"],
+    lessonId: "blindEdgePairMeet",
+    shown: ["DF", "UB", "FR"],
+  },
+};
+
+const makeExamples = (name, letterKind) => {
+  const { letters: all, lessonId, shown } = EXAMPLES[name];
+  const kind = getKind(name, letterKind);
+  const examples = all.map((letters) => {
+    const { before, parts } = getPair(letters, kind);
+    return { letters, before, parts, groups: getPairGroups(letters, kind) };
+  });
+  // How the cube looks after each part of the first one.
+  const setups = examples[0].groups.map((_, index, groups) =>
+    invertAlgorithm(groups.slice(index + 1).join(" "))
+  );
+  return { examples, pictures: { lessonId, shown, setups } };
 };
 
 // Each algorithm once, under the letter that comes first in the alphabet. The other way
@@ -116,9 +152,6 @@ const makePairs = (kind) =>
       const { before, parts } = getPair(letters, kind);
       return { letters, before, parts };
     });
-
-const getKind = (name, letterKind) =>
-  isWhole(letterKind) ? getKindsOfWhole(letterKind)[name] : name;
 
 const makePairSection = (name, { letterKind, repairs }) => {
   const kind = getKind(name, letterKind);
@@ -155,24 +188,14 @@ const makeSection = (name, { letterKind, hasStillCorner, repairs }) => {
   };
 };
 
-// The first example in pictures: at the beginning, and after each part. The words are those
-// of the first lesson about it.
-export const PAIR_PICTURES = {
-  lessonId: "blindPairMeet",
-  shown: ["UBL", "UFR", "DFL"],
-  setups: getPairGroups("CG").map((_, index, groups) =>
-    invertAlgorithm(groups.slice(index + 1).join(" "))
-  ),
-};
-
 export const LETTER_SHEETS = Object.entries(SHEETS).map(([id, one]) => ({
   id,
   ...one,
-  examples: one.examples?.map(makeExample),
+  ...(one.pairsOf && makeExamples(one.pairsOf, one.letterKind)),
   pages: one.pages.map((names, index) => ({
     id: index,
     sections: names.map((name) =>
-      one.examples ? makePairSection(name, one) : makeSection(name, one)
+      one.pairsOf ? makePairSection(name, one) : makeSection(name, one)
     ),
   })),
 }));

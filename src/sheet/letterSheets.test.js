@@ -6,8 +6,8 @@ import { sheet } from "../lessons/words";
 import { LETTER_SHEETS, findRareLetters } from "./letterSheets";
 
 const getSections = ({ pages }) => pages.flatMap(({ sections }) => sections);
-const TABLES = LETTER_SHEETS.filter(({ examples }) => !examples);
-const PAIRS = LETTER_SHEETS.find(({ examples }) => examples);
+const TABLES = LETTER_SHEETS.filter(({ pairsOf }) => !pairsOf);
+const PAIRS = LETTER_SHEETS.filter(({ pairsOf }) => pairsOf);
 
 const undo = (moves) =>
   moves
@@ -97,8 +97,9 @@ describe("the sheets with letters", () => {
   );
 });
 
-describe("the sheet with pairs of letters", () => {
-  const tables = getSections(TABLES.find(({ id }) => id === "blindM2"));
+describe("the sheets with pairs of letters", () => {
+  const M2 = TABLES.find(({ id }) => id === "blindM2");
+  const tables = getSections(M2);
 
   // Both parts, then undo both, and around it what prepares them.
   const makePair = ({ before, parts: [one, other] }) =>
@@ -114,7 +115,7 @@ describe("the sheet with pairs of letters", () => {
   };
 
   it("has every pair once, in the order of the alphabet", () => {
-    const counts = getSections(PAIRS).map(({ kind, pairs }) => {
+    const counts = PAIRS.flatMap(getSections).map(({ kind, pairs }) => {
       const all = pairs.map(({ letters }) => letters);
       expect(all).toEqual([...new Set(all)].sort());
       expect(all.every(([one, other]) => one < other)).toBe(true);
@@ -127,7 +128,9 @@ describe("the sheet with pairs of letters", () => {
   });
 
   it("writes out its examples in the same way as it explains them", () => {
-    for (const { groups, letters, ...pair } of PAIRS.examples) {
+    const examples = PAIRS.flatMap((one) => one.examples);
+    expect(examples).toHaveLength(6);
+    for (const { groups, letters, ...pair } of examples) {
       const written = groups.join(" ");
       expect([letters, written]).toEqual([
         letters,
@@ -145,10 +148,12 @@ describe("the sheet with pairs of letters", () => {
     for (let i = 0; i < 15; i++) {
       const { setup, letters } = makeBlindCase({
         count: { edges, corners },
-        lesson: PAIRS,
+        lesson: M2,
       });
       const moves = ["edges", "corners"].flatMap((name) => {
-        const section = getSections(PAIRS).find((one) => one.name === name);
+        const section = PAIRS.flatMap(getSections).find(
+          (one) => one.name === name
+        );
         const table = tables.find((one) => one.name === name);
         const words = letters[name].join("").match(/..?/g);
         const solved = words.map((word) => {
@@ -164,7 +169,7 @@ describe("the sheet with pairs of letters", () => {
         const isOdd = letters[name].length % 2 === 1;
         return [...solved, isOdd ? (section.repair ?? "") : ""];
       });
-      expect([setup, isEverythingRight(PAIRS, [setup, ...moves])]).toEqual([
+      expect([setup, isEverythingRight(M2, [setup, ...moves])]).toEqual([
         setup,
         true,
       ]);

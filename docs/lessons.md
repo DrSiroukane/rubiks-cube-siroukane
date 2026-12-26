@@ -216,32 +216,33 @@ When you change an English text, change it in the other languages too. The tests
 
 **Cheat sheets to print**, in the card of a puzzle on the Learn tab, opens the sheets of that puzzle, starting with the one of the level where the learner is. The list at the top has the others, and the button beside it prints the sheet or saves it as a PDF. All pages fit on A4 and on letter paper, in all languages. On a phone, they adapt to the screen.
 
-| Sheet                    | Pages | What is on it                                       |
-| ------------------------ | ----- | --------------------------------------------------- |
-| 3×3, Level 1             | 2     | The whole beginner method                           |
-| 3×3, Level 2             | 2     | Cross and pairs, then 2-look OLL and PLL            |
-| 3×3, Level 3             | 2     | The 21 PLL cases                                    |
-| 3×3, Level 4             | 3     | The 57 OLL cases                                    |
-| 3×3, extra: corners      | 2     | COLL                                                |
-| 3×3, extra: last pair    | 2     | Winter Variation                                    |
-| 2×2, Level 1             | 1     | The whole beginner method                           |
-| 2×2, faster              | 1     | Ortega                                              |
-| 4×4, beginner            | 2     | Centres, edges, and the two cases a 3×3 never has   |
-| 4×4, faster              | 2     | Yau                                                 |
-| 5×5, beginner            | 2     | Centres, edges, and the cases of the last edges     |
-| 5×5, faster              | 2     | Yau                                                 |
-| 2×2 blindfolded          | 1     | The plan, the letters, and the turns for each       |
-| 3×3 blindfolded          | 1     | The same for corners and edges (Old Pochmann)       |
-| 3×3 blindfolded, M2      | 1     | The same with M2 for the edges                      |
-| 3×3 blindfolded, 3-style | 3     | How it works, and all pairs of corners and of edges |
-| 4×4 blindfolded          | 2     | The same for centres, half edges and corners        |
-| 5×5 blindfolded          | 3     | The same for all five kinds of pieces               |
+| Sheet                             | Pages | What is on it                                     |
+| --------------------------------- | ----- | ------------------------------------------------- |
+| 3×3, Level 1                      | 2     | The whole beginner method                         |
+| 3×3, Level 2                      | 2     | Cross and pairs, then 2-look OLL and PLL          |
+| 3×3, Level 3                      | 2     | The 21 PLL cases                                  |
+| 3×3, Level 4                      | 3     | The 57 OLL cases                                  |
+| 3×3, extra: corners               | 2     | COLL                                              |
+| 3×3, extra: last pair             | 2     | Winter Variation                                  |
+| 2×2, Level 1                      | 1     | The whole beginner method                         |
+| 2×2, faster                       | 1     | Ortega                                            |
+| 4×4, beginner                     | 2     | Centres, edges, and the two cases a 3×3 never has |
+| 4×4, faster                       | 2     | Yau                                               |
+| 5×5, beginner                     | 2     | Centres, edges, and the cases of the last edges   |
+| 5×5, faster                       | 2     | Yau                                               |
+| 2×2 blindfolded                   | 1     | The plan, the letters, and the turns for each     |
+| 3×3 blindfolded                   | 1     | The same for corners and edges (Old Pochmann)     |
+| 3×3 blindfolded, M2               | 1     | The same with M2 for the edges                    |
+| 3×3 blindfolded, 3-style: corners | 2     | How it works, and all pairs of corners            |
+| 3×3 blindfolded, 3-style: edges   | 2     | The same for the edges                            |
+| 4×4 blindfolded                   | 2     | The same for centres, half edges and corners      |
+| 5×5 blindfolded                   | 3     | The same for all five kinds of pieces             |
 
 The sheet of Level 1 shows the whole beginner method on two pages: the first two layers, and the last layer. It is made for somebody who sits alone with a real cube. The first page starts with what the letters mean, in pictures. Each stage shows how the cube looks when it is done, its cases, the main moves with the brackets and colours of the lessons, how often to make them, and a few points to remember. They always say whether to turn the whole cube or only the top, and a ✓ marks the pieces that are already correct. It is one sheet of paper with two sides, so a coach can hand it out.
 
 The beginner sheets of the 2×2, the 4×4 and the 5×5 work in the same way. Those of the big cubes expect that the reader can solve a 3×3, so they only explain the letters that are new. The faster ones start after the first two centres, which are solved as before.
 
-The blindfolded sheets have the plan from the first letter to the last turn, the cube folded open with all its letters, and a table for each kind of piece: which turns go there, the swap, and what comes after an odd number of letters. The sheet for 3-style has all the 378 pairs of corners and the 440 of edges. The other way round, a pair is the same with its parts exchanged, so each algorithm is there once, under the letter that comes first in the alphabet. A letter that is left at the end needs the M2 sheet.
+The blindfolded sheets have the plan from the first letter to the last turn, the cube folded open with all its letters, and a table for each kind of piece: which turns go there, the swap, and what comes after an odd number of letters. The sheets for 3-style have all the 378 pairs of corners and the 440 of edges, on two sheets, as most people learn one of them at a time. The other way round, a pair is the same with its parts exchanged, so each algorithm is there once, under the letter that comes first in the alphabet. A letter that is left at the end needs the M2 sheet.
 
 The others are lists of cases, in the order of their lessons: the picture, the name, the moves, and a box to tick on paper. Above them is only what is needed to use them: when, how to read the pictures, and what the letters mean.
 

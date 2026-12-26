@@ -14,7 +14,7 @@ import {
   StyledTrade,
 } from "./Sheet.styles";
 import CubePicture from "./CubePicture";
-import { PAIR_PICTURES, findRareLetters } from "./letterSheets";
+import { findRareLetters } from "./letterSheets";
 
 // What to do from the beginning to the end, next to all the letters.
 const Plan = ({ letterKind, plan }) => {
@@ -67,8 +67,7 @@ const Groups = ({ groups }) => (
   </Moves>
 );
 
-const PairPictures = () => {
-  const { lessonId, shown, setups } = PAIR_PICTURES;
+const PairPictures = ({ lessonId, shown, setups }) => {
   const { notes } = lessons[lessonId].steps.watch;
   return (
     <StyledPairPictures>
@@ -89,8 +88,8 @@ const PairPictures = () => {
   );
 };
 
-// How to use the two pages after this one.
-const PairGuide = ({ examples }) => {
+// How to use the page after this one.
+const PairGuide = ({ examples, pictures }) => {
   const { title, points, written } = sheet.blind.pairs;
   return (
     <StyledLetterTable data-group>
@@ -115,7 +114,7 @@ const PairGuide = ({ examples }) => {
           </li>
         ))}
       </ul>
-      <PairPictures />
+      <PairPictures {...pictures} />
     </StyledLetterTable>
   );
 };
@@ -202,30 +201,34 @@ const Section = ({ section, title }) => {
 };
 
 const LetterPage = ({ shown, page, index }) => {
-  const { letterKind, plan, examples } = shown;
+  const { letterKind, plan, pairsOf, examples, pictures } = shown;
   // Those of the corners of a 2x2 are the same as on a 3x3.
   const { kinds } = getBlindWords(letterKind === "mini" ? "both" : letterKind);
-  const AnySection = examples ? PairSection : Section;
+  const rareLetters = findRareLetters(shown);
+  const hasLegend = !pairsOf || rareLetters.length > 0;
+  const AnySection = pairsOf ? PairSection : Section;
   return (
     <>
       {index === 0 && (
         <>
           <Plan letterKind={letterKind} plan={plan} />
-          <StyledLetters>
-            {!examples && (
-              <li>
-                <LessonText>{sheet.blind.table}</LessonText>
-              </li>
-            )}
-            {findRareLetters(shown).map((letter) => (
-              <li key={letter}>
-                <LessonText>
-                  {`\`${letter}\` ${sheet.otherLetters[letter]}`}
-                </LessonText>
-              </li>
-            ))}
-          </StyledLetters>
-          {examples && <PairGuide examples={examples} />}
+          {hasLegend && (
+            <StyledLetters>
+              {!pairsOf && (
+                <li>
+                  <LessonText>{sheet.blind.table}</LessonText>
+                </li>
+              )}
+              {rareLetters.map((letter) => (
+                <li key={letter}>
+                  <LessonText>
+                    {`\`${letter}\` ${sheet.otherLetters[letter]}`}
+                  </LessonText>
+                </li>
+              ))}
+            </StyledLetters>
+          )}
+          {pairsOf && <PairGuide examples={examples} pictures={pictures} />}
         </>
       )}
       {page.sections.map((section) => (
