@@ -52,5 +52,12 @@ export const formatDay = (day, now = Date.now()) => {
   );
 };
 
+// Such as "25 Dec".
+export const formatShortDate = (date) =>
+  new Intl.DateTimeFormat(getLocale(), {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+
 export const formatTimeOfDay = (date) =>
   new Intl.DateTimeFormat(getLocale(), { timeStyle: "short" }).format(date);

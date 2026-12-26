@@ -39,6 +39,12 @@ import {
   readFaces,
 } from "./timerScramble.js";
 import {
+  getChange,
+  getChartPoints,
+  getChartScale,
+  thinOut,
+} from "./timerProgress.js";
+import {
   DNF,
   PLUS_TWO,
   formatResult,
@@ -333,6 +339,89 @@ describe("hint for the start", () => {
 
   it("only says where to begin on a big cube", () => {
     expect(planStart(5, "R")).toEqual({ kind: "big" });
+  });
+});
+
+describe("progress", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const NOW = 1000 * DAY;
+  const make = (seconds, daysAgo, count = 5) =>
+    Array(count).fill({
+      time: seconds * 1000,
+      penalty: null,
+      date: NOW - daysAgo * DAY,
+    });
+
+  it("compares this month with the last one", () => {
+    const getOf = (...lists) => getChange(lists.flat(), NOW);
+    expect(getOf(make(22, 40), make(20, 5))).toEqual({
+      since: "month",
+      change: "faster",
+      difference: 2000,
+    });
+    expect(getOf(make(20, 40), make(21, 5)).change).toBe("slower");
+    expect(getOf(make(20, 40), make(20.1, 5)).change).toBe("same");
+    // One that was not solved has no time.
+    expect(
+      getOf(make(22, 40), { ...make(9, 5, 1)[0], penalty: DNF }, make(20, 5))
+        .difference
+    ).toBe(2000);
+  });
+
+  it("compares with the beginning if there is no last month", () => {
+    expect(getChange(make(20, 5, 19), NOW)).toBeNull();
+    expect(getChange([...make(30, 3, 10), ...make(25, 1, 10)], NOW)).toEqual({
+      since: "start",
+      change: "faster",
+      difference: 5000,
+    });
+    // Older ones have no date.
+    expect(getChange(makeSolves(...Array(20).fill(20)), NOW).change).toBe(
+      "same"
+    );
+  });
+
+  it("has the records and the average for the chart", () => {
+    const points = getChartPoints(makeSolves(20, 25, DNF, 18, 19, 21, 18));
+    expect(points.map(({ time }) => time / 1000)).toEqual([
+      20, 25, 18, 19, 21, 18,
+    ]);
+    expect(points.map(({ isRecord }) => isRecord)).toEqual([
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(points.map(({ average }) => average)).toEqual([
+      null,
+      null,
+      null,
+      21_330,
+      21_670,
+      19_330,
+    ]);
+    expect(getChartScale(points)).toEqual({
+      min: 15_000,
+      max: 25_000,
+      lines: [15_000, 20_000, 25_000],
+    });
+    expect(getChartScale(getChartPoints(makeSolves(20, 20)))).toMatchObject({
+      min: 20_000,
+      max: 21_000,
+    });
+  });
+
+  it("keeps the records when there are many dots", () => {
+    const points = getChartPoints(
+      makeSolves(...Array.from({ length: 5000 }, (_, i) => (i === 777 ? 1 : 9)))
+    );
+    const shown = thinOut(points, 300);
+    expect(shown.length).toBeLessThan(305);
+    expect(shown.map(({ index }) => index)).toEqual(
+      expect.arrayContaining([0, 777, 4999])
+    );
   });
 });
 

@@ -980,6 +980,25 @@ export const timer = {
     },
   },
 
+  progress: {
+    month: {
+      faster: (time) => `Tu as gagné ${time} par rapport au mois dernier.`,
+      slower: (time) =>
+        `Le mois dernier, tu mettais ${time} de moins. C'est normal quand on apprend quelque chose de nouveau.`,
+      same: () => "Tu vas aussi vite que le mois dernier.",
+    },
+    start: {
+      faster: (time) => `Tu as gagné ${time} par rapport au début.`,
+      slower: (time) =>
+        `Au début, tu mettais ${time} de moins. C'est normal quand on apprend quelque chose de nouveau.`,
+      same: () => "Tu vas aussi vite qu'au début.",
+    },
+    chart: (count) =>
+      `Graphique de tes temps : ${plural(count, "résolution", "résolutions")}, de la première à la dernière`,
+    solve: "Une résolution",
+    record: "Record",
+  },
+
   seconds: (number) => `${number} s`,
 
   challenge: {

@@ -30,6 +30,10 @@
   /* Around the stickers of a picture. */
   --sticker-line: transparent;
 
+  /* In a chart, a little darker than elsewhere on black. */
+  --chart-line: #3d8fe8;
+  --chart-record: #2fae4e;
+
   /* How much of a phone the cube takes. */
   --cube-height: 34vh;
 
@@ -76,6 +80,8 @@
   --good: #1b8f3a;
   --bad: #c62828;
   --step-done: #2e9e4a;
+  --chart-line: #1565c0;
+  --chart-record: #1b8f3a;
 
   --part-plain: rgba(20, 40, 70, 0.65);
   --part-right-hand: #8e24aa;

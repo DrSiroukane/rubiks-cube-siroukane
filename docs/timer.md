@@ -68,6 +68,12 @@ Touch the results below the timer, or **All your times** on the card of the **Pr
 
 Touch a time to see when it was, with its mix and picture. There you can correct it like your last solve, also when it is an old one. **Show me how to solve it** opens the 3D cube with this mix, and solves it step by step. It uses the method that you chose for this cube on the **Solve** tab, and you can choose another one there.
 
+### Your progress
+
+From five solves on, there is a chart above the list: a pale dot for each solve, a line for the average of 12 (or of 5, with fewer than 24 solves), and a green dot for each record. Touch it, or move the mouse over it, to see a single solve. Very slow solves are at the top edge, so that one of them does not squeeze the rest. What was not solved has no dot.
+
+The sentence above the chart compares the last 30 days with the 30 days before. If one of them has fewer than five solves, it compares the last ten solves with the first ten.
+
 ### A new series
 
 **Start a new series** is below the results on the same page. Then the results start again from zero, such as after a new cube or a long break. Nothing is lost: **This series** and **All times** at the top choose what the page shows. A new record is still one of all your times.
@@ -90,22 +96,24 @@ The limits are in `src/timer/advice.js`.
 
 ## Files
 
-| File                         | Contents                                               |
-| ---------------------------- | ------------------------------------------------------ |
-| `src/timer/solveTimer.js`    | Holding, starting and stopping                         |
-| `src/timer/timerScramble.js` | The turns to mix each cube, and the colours after them |
-| `src/timer/timerStats.js`    | Best times and averages                                |
-| `src/timer/timerSolves.js`   | What the browser remembers                             |
-| `src/timer/TimerScreen.jsx`  | The screen                                             |
-| `src/timer/currentMix.js`    | The mix that waits while another page is open          |
-| `src/timer/startHint.js`     | The best way to begin with a mix                       |
-| `src/timer/HintSheet.jsx`    | Shows it, one thing at a time                          |
-| `src/timer/MoreSheet.jsx`    | Another mix, a typed time, and the challenge           |
-| `src/timer/readTurns.js`     | Reads the turns and the times that somebody types      |
-| `src/timer/challenge.js`     | The link to a friend, and what came with one           |
-| `src/timer/TimesScreen.jsx`  | All the times, day by day                              |
-| `src/timer/timerDays.js`     | Which solves belong to which day                       |
-| `src/timer/SolveSheet.jsx`   | One solve, to look at it and to correct it             |
-| `src/timer/advice.js`        | What to learn next                                     |
-| `src/timer/CubeNet.jsx`      | The picture of the mixed cube                          |
-| `src/timer/TimerCard.jsx`    | The card on the Practise tab                           |
+| File                          | Contents                                               |
+| ----------------------------- | ------------------------------------------------------ |
+| `src/timer/solveTimer.js`     | Holding, starting and stopping                         |
+| `src/timer/timerScramble.js`  | The turns to mix each cube, and the colours after them |
+| `src/timer/timerStats.js`     | Best times and averages                                |
+| `src/timer/timerSolves.js`    | What the browser remembers                             |
+| `src/timer/TimerScreen.jsx`   | The screen                                             |
+| `src/timer/currentMix.js`     | The mix that waits while another page is open          |
+| `src/timer/startHint.js`      | The best way to begin with a mix                       |
+| `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                          |
+| `src/timer/MoreSheet.jsx`     | Another mix, a typed time, and the challenge           |
+| `src/timer/readTurns.js`      | Reads the turns and the times that somebody types      |
+| `src/timer/challenge.js`      | The link to a friend, and what came with one           |
+| `src/timer/TimesScreen.jsx`   | All the times, day by day                              |
+| `src/timer/timerDays.js`      | Which solves belong to which day                       |
+| `src/timer/timerProgress.js`  | What the chart shows, and who was faster when          |
+| `src/timer/ProgressChart.jsx` | The sentence and the chart                             |
+| `src/timer/SolveSheet.jsx`    | One solve, to look at it and to correct it             |
+| `src/timer/advice.js`         | What to learn next                                     |
+| `src/timer/CubeNet.jsx`       | The picture of the mixed cube                          |
+| `src/timer/TimerCard.jsx`     | The card on the Practise tab                           |

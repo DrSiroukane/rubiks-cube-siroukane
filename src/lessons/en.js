@@ -969,6 +969,26 @@ export const timer = {
     },
   },
 
+  progress: {
+    // since: the 30 days before, or the first solves.
+    month: {
+      faster: (time) => `You are ${time} faster than last month.`,
+      slower: (time) =>
+        `Last month you were ${time} faster. That is normal while you learn something new.`,
+      same: () => "You are as fast as last month.",
+    },
+    start: {
+      faster: (time) => `You are ${time} faster than at the beginning.`,
+      slower: (time) =>
+        `At the beginning you were ${time} faster. That is normal while you learn something new.`,
+      same: () => "You are as fast as at the beginning.",
+    },
+    chart: (count) =>
+      `Chart of your times: ${count} solves, from the first to the last`,
+    solve: "One solve",
+    record: "Record",
+  },
+
   seconds: (number) => `${number} s`,
 
   challenge: {

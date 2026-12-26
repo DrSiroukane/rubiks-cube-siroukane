@@ -162,3 +162,75 @@ export const StyledSheet = styled.div`
     gap: 1rem;
   }
 `;
+
+// The dots are pale, as the line says more than a single solve.
+export const StyledChart = styled.section`
+  max-width: 32rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    /* A finger can move along the solves, and still scroll the page. */
+    touch-action: pan-y;
+  }
+
+  text {
+    font-size: 11px;
+    fill: var(--text);
+    opacity: 0.75;
+  }
+
+  [data-dot] {
+    fill: var(--text);
+    opacity: 0.3;
+  }
+
+  polyline {
+    fill: none;
+    stroke: var(--chart-line);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  [data-record] {
+    fill: var(--chart-record);
+    stroke: var(--screen);
+    stroke-width: 2;
+  }
+
+  /* What the signs mean, or the solve that is touched. */
+  p:last-child {
+    margin: 0.25rem 0 0;
+    min-height: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-key]::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    margin-inline-end: 0.4rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0.4;
+  }
+  [data-key="line"]::before {
+    width: 1rem;
+    height: 2px;
+    border-radius: 0;
+    background: var(--chart-line);
+    opacity: 1;
+  }
+  [data-key="record"]::before {
+    background: var(--chart-record);
+    opacity: 1;
+  }
+`;

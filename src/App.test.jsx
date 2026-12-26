@@ -4317,6 +4317,31 @@ describe("solve timer", () => {
     expect(getTime()).toBe("0.00");
   }, 60_000);
 
+  it("shows how the times change", async () => {
+    const solves = Array.from({ length: 20 }, (_, index) => ({
+      time: index < 10 ? 30_000 : 25_000,
+      penalty: null,
+      date: Date.now() - 1000 * (20 - index),
+    }));
+    window.localStorage.setItem(
+      "rubiks-cube-timer",
+      JSON.stringify({ solves })
+    );
+    openApp();
+    openTab("Practise");
+    fireEvent.click(screen.getByText("All your times"));
+    expect(
+      await screen.findByText("You are 5.00 s faster than at the beginning.")
+    ).toBeInTheDocument();
+    const chart = screen.getByLabelText(/^Chart of your times: 20 solves/);
+    chart.getBoundingClientRect = () => ({ left: 0, width: 360 });
+    fireEvent.pointerMove(chart, { clientX: 360 });
+    expect(screen.getByText("Average of 5:").textContent).toMatch(/25.00$/);
+    fireEvent.pointerLeave(chart);
+    expect(screen.getByText("Record")).toBeInTheDocument();
+    await goBack();
+  });
+
   const openMore = (row) => {
     fireEvent.click(screen.getByText("More"));
     fireEvent.click(screen.getByText(row));

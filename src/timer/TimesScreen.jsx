@@ -9,6 +9,7 @@ import {
 import { StyledScreen } from "../Screen.styles";
 import TopBar from "../TopBar";
 import { timer } from "../lessons/words";
+import ProgressChart from "./ProgressChart";
 import ResultsTable from "./ResultsTable";
 import SolveSheet from "./SolveSheet";
 import {
@@ -146,6 +147,7 @@ const TimesScreen = ({ openKey = null, onShowMix, onBack }) => {
               </ToggleButtonGroup>
             )}
             <ResultsTable solves={solves} />
+            <ProgressChart solves={solves} />
             {series.length > 0 && !isAll && (
               <div>
                 <Button sx={{ minHeight: 44 }} onClick={startNewSeries}>
