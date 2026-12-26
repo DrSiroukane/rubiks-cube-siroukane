@@ -46,7 +46,7 @@ export const bigLessons = {
         title: "Tourner deux couches",
         text: [
           "Certains tours prennent deux couches ensemble : `r`, ce sont les deux couches de droite, et `u` les deux du haut. Ils ont deux noms, r ou Rw, et u ou Uw. Choisis celui que tu préfères dans les réglages.",
-          "Avec le doigt, touche une couche intérieure : elle entraîne celle de l'extérieur. Touche une couche extérieure pour ne tourner que celle-là.",
+          "Avec le doigt ou la souris, commence sur une couche intérieure : elle entraîne celle de l'extérieur. Commence sur une couche extérieure pour ne tourner que celle-là.",
         ],
         notes: [
           "`r` tourne la moitié droite, comme `R`.",
@@ -336,7 +336,7 @@ export const bigLessons = {
         title: "Résous le cube entier",
         text: [
           "Voici un 4x4 mélangé. Prends ton temps : une première résolution peut durer une demi-heure. L'application retient ce que tu as appris, mais pas ce cube.",
-          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
+          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt ou la souris, sur le cube.",
         ],
       },
     },

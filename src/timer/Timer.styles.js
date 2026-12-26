@@ -157,8 +157,7 @@ export const StyledPad = styled.div`
     color: var(--good);
   }
 
-  &[data-phase="running"],
-  &[data-phase="stopped"] {
+  &[data-busy="true"] {
     border-color: transparent;
 
     > * {
@@ -225,4 +224,15 @@ export const StyledResults = styled.table`
 
 export const StyledButtons = styled.div`
   grid-area: buttons;
+  position: relative;
+
+  /* The way out of the inspection, in the place of the other buttons. */
+  > [data-leave] {
+    visibility: visible;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+  }
 `;

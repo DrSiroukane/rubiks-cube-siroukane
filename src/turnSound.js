@@ -29,10 +29,10 @@ const makeNoise = () => {
   return buffer;
 };
 
-const fadeOut = (volume, start) => {
+const fadeOut = (volume, start, length = LENGTH) => {
   const gain = context.createGain();
   gain.gain.setValueAtTime(volume, start);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + LENGTH);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
   gain.connect(context.destination);
   return gain;
 };
@@ -57,8 +57,22 @@ const play = () => {
   body.stop(start + LENGTH);
 };
 
-export const playTurnSound = () => {
-  if (isQuiet || !getAppearance().hasSound) return;
+// Loud enough to hear while the eyes are on a real cube.
+const BEEP = { hertz: 880, volume: 0.3, length: 0.15, every: 0.25 };
+
+const beep = (count) => {
+  for (let i = 0; i < count; i++) {
+    const start = context.currentTime + i * BEEP.every;
+    const tone = context.createOscillator();
+    tone.frequency.value = BEEP.hertz;
+    tone.connect(fadeOut(BEEP.volume, start, BEEP.length));
+    tone.start(start);
+    tone.stop(start + BEEP.length);
+  }
+};
+
+const playSound = (makeSound) => {
+  if (!getAppearance().hasSound) return;
   const { AudioContext } = window;
   // Browsers only allow it after a tap, and not every one has it.
   if (!AudioContext || navigator.userActivation?.hasBeenActive === false)
@@ -67,8 +81,14 @@ export const playTurnSound = () => {
     context ??= new AudioContext();
     noise ??= makeNoise();
     if (context.state === "suspended") context.resume();
-    play();
+    makeSound();
   } catch (error) {
     console.warn("No sound:", error);
   }
 };
+
+export const playTurnSound = () => {
+  if (!isQuiet) playSound(play);
+};
+
+export const playBeeps = (count) => playSound(() => beep(count));

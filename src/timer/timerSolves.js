@@ -5,6 +5,7 @@ import { DNF, PLUS_TWO } from "./timerStats.js";
 
 // starts: when the user began a new series with a cube, from the first to the last. The
 // solves before the last one stay in the list, but the results are only about the rest.
+// hasInspection: only there when the user switched it on.
 const EMPTY = { cubeSize: 3, solves: {}, starts: {} };
 const NO_SOLVES = [];
 const MAX_SOLVES = 5000;
@@ -36,7 +37,7 @@ const cleanStarts = (starts) =>
 const { get, save, subscribe, clean } = createSavedState(
   "rubiks-cube-timer",
   EMPTY,
-  ({ cubeSize, solves, starts }) => {
+  ({ cubeSize, solves, starts, hasInspection }) => {
     // It was a list when the timer was only for the 3x3.
     const lists = Array.isArray(solves) ? { 3: solves } : solves;
     return {
@@ -48,6 +49,7 @@ const { get, save, subscribe, clean } = createSavedState(
         ])
       ),
       starts: cleanStarts(starts),
+      ...(hasInspection === true && { hasInspection }),
     };
   }
 );
@@ -58,6 +60,11 @@ export const getTimerState = get;
 export const getTimerSize = () => get().cubeSize;
 
 export const chooseTimerSize = (cubeSize) => save({ ...get(), cubeSize });
+
+export const getHasInspection = () => get().hasInspection === true;
+
+export const chooseInspection = (hasInspection) =>
+  save({ ...get(), hasInspection });
 
 export const getTimerSolves = () => get().solves[getTimerSize()] ?? NO_SOLVES;
 
@@ -101,7 +108,7 @@ const saveSolves = (solves) =>
 export const subscribeToTimer = subscribe;
 
 // Times count in hundredths of a second, and the rest is left out.
-// more: such as isTyped, for a time from another timer.
+// more: such as isTyped, for a time from another timer, or a penalty.
 export const addSolve = (time, scramble, more) =>
   saveSolves(
     [

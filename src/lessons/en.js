@@ -85,7 +85,7 @@ export const ui = {
   watchForTick: "Watch it all to get the ✓",
   watched: "All watched",
   topFromAbove: "The top, seen from above",
-  turnMode: (name) => `What a swipe turns: ${name}`,
+  turnMode: (name) => `What a finger or the mouse turns: ${name}`,
   turnModes: {
     faces: "Faces only, the middle is locked",
     layers: "Any layer, also the middle",
@@ -98,7 +98,7 @@ export const ui = {
   },
   lockedHints: {
     faces: "The middle is locked. Tap the lock to open it.",
-    wide: "Swipe on an outer layer to turn two.",
+    wide: "Start on an outer layer to turn two.",
   },
   otherSide: "Look from the other side",
   // The light bulb while the app makes the moves.
@@ -211,7 +211,7 @@ export const ui = {
     show: "Show the keys that turn the cube",
     hide: "Hide the keys",
     wrong: (notation) =>
-      `The next move is ${notation}. To go another way, swipe on the cube.`,
+      `The next move is ${notation}. To go another way, turn the cube yourself.`,
   },
   turn: (notation) => `Turn ${notation}`,
   layers: {
@@ -859,6 +859,8 @@ export const timer = {
 
   hints: {
     idle: "Hold here, then let go to start.",
+    inspect: "Touch here to start the inspection.",
+    inspecting: "Look at your cube. Then hold here, and let go to start.",
     keyboard: "The space bar works too.",
     holding: "Keep holding…",
     ready: "Let go to start!",
@@ -894,7 +896,7 @@ export const timer = {
     typed: "typed in",
     correct: "Correct this solve",
     penalties:
-      "+2: one turn was missing at the end, so two seconds are added. DNF means “did not finish”: you stopped before the cube was solved.",
+      "+2: two seconds are added, because one turn was missing at the end or the inspection took too long. DNF means “did not finish”: you stopped before the cube was solved.",
     mix: "The scramble",
     noMix: "The scramble of this solve was not kept.",
     show: "Show me how to solve it",
@@ -935,6 +937,14 @@ export const timer = {
     },
     big: (size) =>
       `On a ${size}x${size}, begin with the white centre: bring its ${(size - 2) ** 2} white pieces together on one side.`,
+  },
+
+  // Before the solve, as at a competition.
+  inspection: {
+    title: "Inspection",
+    details:
+      "15 seconds to look at your cube before you start, like at a competition",
+    leave: "Cancel the inspection",
   },
 
   // What is not needed for every solve.
@@ -1392,7 +1402,7 @@ export const lessons = {
         title: "Your first turn",
         text: [
           "This cube is one move away from solved. You see the letter of that move below.",
-          "Swipe on the cube, as if you push that layer with your finger. Or tap the button with that letter.",
+          "Swipe on the cube, or drag with the mouse, as if you push that layer. Or use the button with that letter.",
           "Did you turn something else? Go back one move with the arrow, and try again.",
         ],
       },

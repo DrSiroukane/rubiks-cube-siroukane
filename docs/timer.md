@@ -13,6 +13,16 @@ The timer is on the **Practise** tab. It is for a real cube: a 2×2, 3×3, 4×4 
 
 The screen of a phone stays on while the timer is open, if the browser allows it.
 
+## Inspection
+
+At a competition, you may look at your cube for 15 seconds before you start. Switch on **Inspection** under **More**, and the timer works like that:
+
+1. Touch the big area, or press the space bar. The seconds count down.
+2. Look at your cube and plan the beginning. There is one beep after 8 seconds, and two after 12, when a judge would call out the time. The setting for the sound switches them off too.
+3. Hold, and let go to start, as always.
+
+If you start after 15 seconds, the solve gets **+2**, and after 17 seconds it is a **DNF**. **Cancel the inspection**, or the Escape key, goes back without a solve.
+
 ## Scrambles
 
 | Cube | How it is scrambled                                                         |
@@ -104,6 +114,7 @@ The limits are in `src/timer/advice.js`.
 | `src/timer/timerSolves.js`    | What the browser remembers                                  |
 | `src/timer/TimerScreen.jsx`   | The screen                                                  |
 | `src/timer/currentMix.js`     | The scramble that waits while another page is open          |
+| `src/timer/inspection.js`     | The time before the start, and its penalties                |
 | `src/timer/startHint.js`      | The best way to begin with a scramble                       |
 | `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                               |
 | `src/timer/MoreSheet.jsx`     | Another scramble, a typed time, and the challenge           |

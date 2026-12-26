@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   ChevronRight as ChevronRightIcon,
   Close as CloseIcon,
@@ -11,6 +11,7 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  Switch,
   TextField,
   Typography,
 } from "@mui/material";
@@ -18,6 +19,11 @@ import { timer } from "../lessons/words";
 import CubeNet from "./CubeNet";
 import TimerSheet from "./TimerSheet";
 import { readTime, readTurns } from "./readTurns";
+import {
+  chooseInspection,
+  getHasInspection,
+  subscribeToTimer,
+} from "./timerSolves";
 import { formatResult } from "./timerStats";
 
 const SubmitButton = (props) => (
@@ -120,6 +126,27 @@ const TimeForm = ({ hasMix, onAdd }) => {
   );
 };
 
+const ROW = { px: 0, minHeight: 64 };
+
+const InspectionSwitch = () => {
+  const hasInspection = useSyncExternalStore(
+    subscribeToTimer,
+    getHasInspection
+  );
+  const { title, details } = timer.inspection;
+  return (
+    <ListItemButton component="label" sx={ROW}>
+      <ListItemText primary={title} secondary={details} />
+      <Switch
+        edge="end"
+        checked={hasInspection}
+        onChange={(event) => chooseInspection(event.target.checked)}
+        slotProps={{ input: { "aria-label": title } }}
+      />
+    </ListItemButton>
+  );
+};
+
 // What is not needed for every solve. canSend: there is a solve to challenge a friend.
 const Extras = ({ cubeSize, hasMix, canSend, onUseMix, onAdd, onSend }) => {
   const words = timer.extras;
@@ -135,8 +162,9 @@ const Extras = ({ cubeSize, hasMix, canSend, onUseMix, onAdd, onSend }) => {
   ];
   return (
     <List disablePadding>
+      <InspectionSwitch />
       {rows.map(({ id, ...props }) => (
-        <ListItemButton key={id} {...props} sx={{ px: 0, minHeight: 64 }}>
+        <ListItemButton key={id} {...props} sx={ROW}>
           <ListItemText
             primary={words[id].title}
             secondary={

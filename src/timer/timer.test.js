@@ -13,6 +13,11 @@ import { getBigMoves } from "../logic/bigMoves.js";
 import { timer as texts } from "../lessons/en.js";
 import { STEPS, getCubeSize } from "../lessons/lessons.js";
 import { getAdvice } from "./advice.js";
+import {
+  countBeeps,
+  formatInspection,
+  getInspectionPenalty,
+} from "./inspection.js";
 import { HOLD_TIME, STOPPED_TIME, createSolveTimer } from "./solveTimer.js";
 import {
   addSavedSolves,
@@ -186,6 +191,68 @@ describe("solve timer", () => {
     start(timer);
     timer.cancel();
     expect(timer.getPhase()).toBe("running");
+  });
+
+  it("can have an inspection, which goes on until the start", () => {
+    const timer = createSolveTimer();
+    timer.press(true);
+    timer.release();
+    expect(timer.getPhase()).toBe("inspecting");
+    vi.advanceTimersByTime(9000);
+    // Too short, and taken back.
+    timer.press(true);
+    timer.release();
+    timer.press(true);
+    vi.advanceTimersByTime(HOLD_TIME);
+    timer.cancel();
+    expect(timer.getPhase()).toBe("inspecting");
+    expect(timer.getInspection()).toBe(9000 + HOLD_TIME);
+    start(timer);
+    expect(timer.getPhase()).toBe("running");
+    expect(timer.isInspecting()).toBe(false);
+    vi.advanceTimersByTime(20_000);
+    expect(timer.stop()).toBe(20_000);
+    expect(timer.getInspection()).toBe(9000 + 2 * HOLD_TIME);
+
+    // The next solve can be without one.
+    timer.release();
+    vi.advanceTimersByTime(STOPPED_TIME);
+    start(timer);
+    timer.stop();
+    expect(timer.getInspection()).toBeNull();
+  });
+
+  it("can leave the inspection without a solve", () => {
+    const timer = createSolveTimer();
+    timer.press(true);
+    timer.leaveInspection();
+    expect(timer.getPhase()).toBe("idle");
+    expect(timer.isInspecting()).toBe(false);
+  });
+});
+
+describe("inspection", () => {
+  it("has the penalties of a competition", () => {
+    expect(
+      [null, 0, 14_999, 15_000, 16_999, 17_000].map(getInspectionPenalty)
+    ).toEqual([null, null, null, PLUS_TWO, PLUS_TWO, DNF]);
+  });
+
+  it("counts down", () => {
+    expect([0, 1, 1000, 14_999, 15_000, 17_000].map(formatInspection)).toEqual([
+      "15",
+      "15",
+      "14",
+      "1",
+      PLUS_TWO,
+      DNF,
+    ]);
+  });
+
+  it("beeps after 8 and 12 seconds, once each", () => {
+    expect(countBeeps(7_950, 8_000)).toBe(1);
+    expect(countBeeps(8_000, 8_050)).toBe(0);
+    expect(countBeeps(11_990, 12_040)).toBe(2);
   });
 });
 

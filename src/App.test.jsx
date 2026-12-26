@@ -751,7 +751,9 @@ describe("move player", () => {
   it("lets the user choose what a swipe turns", async () => {
     mockSize();
     await openScreen("3x3 cube", "?animationSpeed=100");
-    const mode = screen.getByLabelText(/^What a swipe turns: Faces only/);
+    const mode = screen.getByLabelText(
+      /^What a finger or the mouse turns: Faces only/
+    );
     await swipe(185, 210, 0, -50);
     expect(screen.queryByLabelText("Moves")).not.toBeInTheDocument();
     expect(screen.getByText(/^The middle is locked/)).toBeInTheDocument();
@@ -785,7 +787,9 @@ describe("move player", () => {
 
   it("solves a 2x2 in three ways", async () => {
     await openScreen("2x2 cube", "?animationSpeed=100&scrambleMoves=10");
-    expect(screen.queryByLabelText(/^What a swipe turns/)).toBeNull();
+    expect(
+      screen.queryByLabelText(/^What a finger or the mouse turns/)
+    ).toBeNull();
     fireEvent.click(screen.getByText("Scramble"));
     await wait(300);
     expect(
@@ -825,7 +829,7 @@ describe("move player", () => {
     expect(countPieces()).toBe(NUM_PIECES[4]);
     // Its layers cannot be locked.
     expect(
-      screen.getByLabelText(/^What a swipe turns: Any layer/)
+      screen.getByLabelText(/^What a finger or the mouse turns: Any layer/)
     ).toBeInTheDocument();
     openKeys();
     fireEvent.click(screen.getByLabelText("Turn r"));
@@ -1516,7 +1520,8 @@ describe("lessons", () => {
 
   it("lets the learner choose what a swipe turns in an exercise", async () => {
     await openLesson("cross");
-    const findMode = () => screen.queryByLabelText(/^What a swipe turns/);
+    const findMode = () =>
+      screen.queryByLabelText(/^What a finger or the mouse turns/);
     // Not while the app makes the moves.
     expect(findMode()).not.toBeInTheDocument();
     for (let i = 0; i < 9; i++) click("Next");
@@ -4218,6 +4223,43 @@ describe("solve timer", () => {
     fireEvent.click(screen.getByText("Bring it back"));
     expect(getSolves()).toEqual([solve]);
     expect(getTime()).toBe("DNF");
+  });
+
+  it("lets the user look at the cube before a solve, and gives a penalty after 15 seconds", async () => {
+    await openTimer();
+    const setInspection = () => {
+      fireEvent.click(screen.getByText("More"));
+      fireEvent.click(screen.getByRole("switch", { name: "Inspection" }));
+      fireEvent.click(screen.getByLabelText("Close"));
+    };
+    const touch = () => {
+      fireEvent.pointerDown(getPad(), { button: 0 });
+      fireEvent.pointerUp(getPad());
+    };
+    setInspection();
+    await waitForText("Touch here to start the inspection.");
+    await wait(300);
+
+    // A touch is enough to begin, and one can still leave.
+    touch();
+    expect(getTime()).toBe("15");
+    fireEvent.click(screen.getByText("Cancel the inspection"));
+    expect(getTime()).toBe("0.00");
+    expect(getSolves()).toEqual([]);
+
+    touch();
+    const now = Date.now();
+    vi.spyOn(Date, "now").mockImplementation(() => now + 15_500);
+    await waitFor(() => expect(getTime()).toBe("+2"));
+    fireEvent.pointerDown(getPad(), { button: 0 });
+    await waitForText("Let go to start!");
+    fireEvent.pointerUp(getPad());
+    await waitForText("Touch anywhere to stop");
+    vi.spyOn(Date, "now").mockImplementation(() => now + 25_500);
+    fireEvent.pointerDown(document.body, { button: 0 });
+    fireEvent.pointerUp(document.body);
+    expect(getSolves()).toHaveLength(1);
+    expect(getSolves()[0]).toMatchObject({ time: 10_000, penalty: "+2" });
   });
 
   it("shows all the times, to correct them and to see how a scramble is solved", async () => {

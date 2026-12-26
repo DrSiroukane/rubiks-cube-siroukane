@@ -15,6 +15,7 @@ import { formatTime } from "../trainer/stopwatch";
 import ChallengeNote from "./ChallengeNote";
 import CubeNet from "./CubeNet";
 import HintSheet from "./HintSheet";
+import InspectionTime from "./InspectionTime";
 import MoreSheet from "./MoreSheet";
 import ResultsTable from "./ResultsTable";
 import SolveButtons from "./SolveButtons";
@@ -33,12 +34,14 @@ import {
   subscribeToChallenge,
 } from "./challenge";
 import { getMix, keepMix } from "./currentMix";
+import { getInspectionPenalty } from "./inspection";
 import { createSolveTimer } from "./solveTimer";
 import { markPracticeDay } from "../home/practiceDays";
 import { makeTimerScramble } from "./timerScramble";
 import {
   addSolve,
   deleteSolve,
+  getHasInspection,
   getSeriesSolves,
   getTimerSize,
   getTimerSolves,
@@ -74,6 +77,14 @@ const findAnswer = (challenge, solves) =>
 const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
   const [timer] = useState(() => createSolveTimer());
   const phase = useSyncExternalStore(timer.subscribe, timer.getPhase);
+  const isInspecting = useSyncExternalStore(
+    timer.subscribe,
+    timer.isInspecting
+  );
+  const hasInspection = useSyncExternalStore(
+    subscribeToTimer,
+    getHasInspection
+  );
   const cubeSize = useSyncExternalStore(subscribeToTimer, getTimerSize);
   const solves = useSyncExternalStore(subscribeToTimer, getTimerSolves);
   const series = useSyncExternalStore(subscribeToTimer, getSeriesSolves);
@@ -90,7 +101,7 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
   // A function, until the next solve.
   const [undo, setUndo] = useState(null);
   const [hasSolved, setHasSolved] = useState(false);
-  const isBusy = phase === "running" || phase === "stopped";
+  const isBusy = isInspecting || phase === "running" || phase === "stopped";
   const lastSolve = solves.at(-1);
 
   useWakeLock(true);
@@ -110,7 +121,7 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
     };
   }, [scramble, cubeSize]);
 
-  // more: only for a time that was typed.
+  // more: such as for a time that was typed.
   const finish = (time, mix, more) => {
     // The next solve is no longer about it.
     if (answer) closeChallenge();
@@ -129,7 +140,9 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
     const stop = () => {
       const time = timer.stop();
       if (time === null) return false;
-      onFinish(time, scramble);
+      onFinish(time, scramble, {
+        penalty: getInspectionPenalty(timer.getInspection()),
+      });
       return true;
     };
 
@@ -139,7 +152,8 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
       // Also so that the space bar does not press a button.
       if (isSpace || timer.getPhase() === "running") event.preventDefault();
       if (event.repeat || stop()) return;
-      if (isSpace && scramble) timer.press();
+      if (event.key === "Escape") timer.leaveInspection();
+      if (isSpace && scramble) timer.press(hasInspection);
     };
 
     const onKeyUp = (event) => {
@@ -166,16 +180,16 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
     entries.forEach((entry) => window.addEventListener(...entry, true));
     return () =>
       entries.forEach((entry) => window.removeEventListener(...entry, true));
-  }, [timer, scramble, isSheetOpen]);
+  }, [timer, scramble, isSheetOpen, hasInspection]);
 
   const onPadPointerDown = (event) => {
-    if (event.button === 0 && scramble) timer.press();
+    if (event.button === 0 && scramble) timer.press(hasInspection);
   };
 
   const getHint = () => {
     if (phase !== "idle") return texts.hints[phase];
     if (hasSolved && isNewBest(solves)) return texts.newBest;
-    return texts.hints.idle;
+    return hasInspection ? texts.hints.inspect : texts.hints.idle;
   };
 
   const remove = () => {
@@ -257,6 +271,7 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
         </StyledPicture>
         <StyledPad
           data-phase={phase}
+          data-busy={isBusy}
           data-testid="timer-pad"
           onPointerDown={onPadPointerDown}
           onContextMenu={(event) => event.preventDefault()}
@@ -264,6 +279,8 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
           <div role="timer" aria-label={texts.time} dir="ltr">
             {phase === "running" ? (
               <RunningTime timer={timer} />
+            ) : isInspecting ? (
+              <InspectionTime timer={timer} />
             ) : hasSolved && lastSolve ? (
               formatSolve(lastSolve)
             ) : (
@@ -283,6 +300,11 @@ const TimerScreen = ({ onOpenTimes, onShowMix, onLearn, onBack }) => {
           onOpen={onOpenTimes}
         />
         <StyledButtons>
+          {isInspecting && (
+            <Button data-leave onClick={timer.leaveInspection}>
+              {texts.inspection.leave}
+            </Button>
+          )}
           <StyledRow data-spread="true">
             <Button disabled={!scramble} onClick={() => setScramble(null)}>
               {texts.newScramble}

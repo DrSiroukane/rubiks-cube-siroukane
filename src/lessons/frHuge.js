@@ -34,7 +34,7 @@ export const hugeLessons = {
         title: "Les couches",
         text: [
           "`r` tourne les deux couches de droite et `l` les deux de gauche, comme sur un 4x4. `M`, c'est seulement la tranche du milieu, et elle va dans le même sens que `L`.",
-          "Avec le doigt, touche la tranche du milieu pour la tourner seule. La couche à côté d'une face entraîne cette face.",
+          "Avec le doigt ou la souris, commence sur la tranche du milieu pour la tourner seule. La couche à côté d'une face entraîne cette face.",
         ],
         notes: [
           "`r` tourne deux couches, comme `R`.",
@@ -324,7 +324,7 @@ export const hugeLessons = {
         title: "Résous le cube entier",
         text: [
           "Voici un 5x5 mélangé. Une première résolution peut prendre une heure, alors ne te presse pas. L'application retient ce que tu as appris, mais pas ce cube.",
-          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
+          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt ou la souris, sur le cube.",
         ],
       },
     },

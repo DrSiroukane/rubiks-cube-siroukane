@@ -86,7 +86,7 @@ export const ui = {
   watchForTick: "Regarde tout pour avoir la ✓",
   watched: "Tout est vu",
   topFromAbove: "Le haut, vu d'en haut",
-  turnMode: (name) => `Ce que tourne ton doigt : ${name}`,
+  turnMode: (name) => `Ce que tourne un doigt ou la souris : ${name}`,
   turnModes: {
     faces: "Seulement les faces, le milieu est bloqué",
     layers: "Toutes les couches, le milieu aussi",
@@ -99,7 +99,7 @@ export const ui = {
   },
   lockedHints: {
     faces: "Le milieu est bloqué. Touche le cadenas pour l'ouvrir.",
-    wide: "Glisse sur une couche extérieure pour en tourner deux.",
+    wide: "Commence sur une couche extérieure pour en tourner deux.",
   },
   otherSide: "Regarder de l'autre côté",
   // The light bulb while the app makes the moves.
@@ -210,7 +210,7 @@ export const ui = {
     show: "Afficher les touches qui tournent le cube",
     hide: "Cacher les touches",
     wrong: (notation) =>
-      `Le prochain mouvement est ${notation}. Pour faire autrement, glisse le doigt sur le cube.`,
+      `Le prochain mouvement est ${notation}. Pour faire autrement, tourne le cube toi-même.`,
   },
   turn: (notation) => `Tourner ${notation}`,
   layers: {
@@ -871,6 +871,8 @@ export const timer = {
 
   hints: {
     idle: "Appuie ici, puis relâche pour démarrer.",
+    inspect: "Touche ici pour commencer l'inspection.",
+    inspecting: "Regarde ton cube. Puis appuie ici, et relâche pour démarrer.",
     keyboard: "La barre d'espace marche aussi.",
     holding: "Garde appuyé…",
     ready: "Relâche pour démarrer !",
@@ -906,7 +908,7 @@ export const timer = {
     typed: "saisi à la main",
     correct: "Corriger cette résolution",
     penalties:
-      "+2 : il manquait un tour à la fin, on ajoute donc deux secondes. DNF veut dire « did not finish », pas terminé : tu as arrêté avant d'avoir résolu le cube.",
+      "+2 : on ajoute deux secondes, car il manquait un tour à la fin ou l'inspection a duré trop longtemps. DNF veut dire « did not finish », pas terminé : tu as arrêté avant d'avoir résolu le cube.",
     mix: "Le mélange",
     noMix: "Le mélange de cette résolution n'a pas été gardé.",
     show: "Montre-moi comment le résoudre",
@@ -945,6 +947,13 @@ export const timer = {
     },
     big: (size) =>
       `Sur un ${size}x${size}, commence par le centre blanc : rassemble ses ${(size - 2) ** 2} pièces blanches sur une face.`,
+  },
+
+  inspection: {
+    title: "Inspection",
+    details:
+      "15 secondes pour regarder ton cube avant de partir, comme en compétition",
+    leave: "Annuler l'inspection",
   },
 
   extras: {
@@ -1400,7 +1409,7 @@ export const lessons = {
         title: "Ton premier mouvement",
         text: [
           "Il manque un seul mouvement pour que ce cube soit résolu. Tu vois sa lettre ci-dessous.",
-          "Glisse le doigt sur le cube, comme si tu poussais cette couche. Ou touche le bouton avec cette lettre.",
+          "Glisse le doigt ou la souris sur le cube, comme si tu poussais cette couche. Ou utilise le bouton avec cette lettre.",
           "Tu as tourné autre chose ? Reviens d'un mouvement en arrière avec la flèche, et réessaie.",
         ],
       },

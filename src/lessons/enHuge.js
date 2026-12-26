@@ -37,7 +37,7 @@ export const hugeLessons = {
         title: "The layers",
         text: [
           "`r` turns the right two layers and `l` the left two, like on a 4x4. `M` is only the layer in the middle, and it goes the same way as `L`.",
-          "To swipe, touch the middle layer to turn it alone. The layer next to a face takes that face along.",
+          "With a finger or the mouse, start on the middle layer to turn it alone. The layer next to a face takes that face along.",
         ],
         notes: [
           "`r` turns two layers, like `R`.",
@@ -327,7 +327,7 @@ export const hugeLessons = {
         title: "Solve the whole cube",
         text: [
           "Here is a scrambled 5x5. A first solve can take an hour, so do not hurry. The app remembers what you learned, but not this cube.",
-          "The buttons show the moves that you need for the stage that you are in. All other moves work by swiping.",
+          "The buttons show the moves that you need for the stage that you are in. For all other moves, swipe on the cube or drag with the mouse.",
         ],
       },
     },

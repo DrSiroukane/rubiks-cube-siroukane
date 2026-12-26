@@ -48,7 +48,7 @@ export const bigLessons = {
         title: "Turn two layers",
         text: [
           "Some turns take two layers together: `r` is the right two layers, and `u` the upper two. They have two names, r or Rw, and u or Uw. Choose the one that you like in the settings.",
-          "To swipe, touch an inner layer: it takes the outer one along. Touch an outer layer to turn only that one.",
+          "With a finger or the mouse, start on an inner layer: it takes the outer one along. Start on an outer layer to turn only that one.",
         ],
         notes: [
           "`r` turns the right half, like `R`.",
@@ -338,7 +338,7 @@ export const bigLessons = {
         title: "Solve the whole cube",
         text: [
           "Here is a scrambled 4x4. Take your time: a first solve can take half an hour. The app remembers what you learned, but not this cube.",
-          "The buttons show the moves that you need for the stage that you are in. All other moves work by swiping.",
+          "The buttons show the moves that you need for the stage that you are in. For all other moves, swipe on the cube or drag with the mouse.",
         ],
       },
     },
