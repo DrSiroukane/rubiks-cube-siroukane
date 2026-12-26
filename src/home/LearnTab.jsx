@@ -69,6 +69,7 @@ const FirstCard = ({ onOpenStep, onOpenOwnCube, onTeach }) => (
     <StyledContinue>
       <PuzzleIcon puzzle={3} />
       <CardContent>
+        <Typography variant="overline">{app.name}</Typography>
         <Typography variant="h5" component="h2" sx={{ fontWeight: 700 }}>
           {app.firstVisit.title}
         </Typography>

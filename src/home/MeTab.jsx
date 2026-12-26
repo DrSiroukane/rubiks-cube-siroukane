@@ -135,6 +135,7 @@ const MeTab = ({ onSelectTab }) => {
             <Typography variant="h6" component="h2">
               {app.about}
             </Typography>
+            <Typography>{app.name}</Typography>
             <Typography variant="body2" color="text.secondary">
               {app.credits}
             </Typography>

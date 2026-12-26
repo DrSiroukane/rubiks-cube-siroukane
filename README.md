@@ -1,6 +1,8 @@
 <div align="center">
 
-# Learn to solve the cube
+# Cubeable
+
+**Learn to solve the cube, step by step**
 
 From your first look at a 3×3 cube to a fast solve, then the 2×2, 4×4 and 5×5, and even with your eyes closed, one step at a time, on a 3D cube that you can turn.
 

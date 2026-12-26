@@ -253,7 +253,7 @@ export const ui = {
 };
 
 export const app = {
-  name: "مكعب روبيك",
+  name: "Cubeable",
   loading: {
     title: "جارٍ التحميل…",
     failed:

@@ -2,7 +2,7 @@
 // are all the same app: / speaks the language of the browser, and /fr/ French.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { PAGE_WORDS } from "../src/lessons/pageWords.js";
+import { NAME, PAGE_WORDS } from "../src/lessons/pageWords.js";
 
 const SITE = "https://drsiroukane.github.io";
 const LANGUAGES = Object.keys(PAGE_WORDS);
@@ -18,7 +18,7 @@ const makeHead = (base, language) => {
   const about = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: title,
+    name: NAME,
     description,
     url,
     inLanguage: LANGUAGES,
@@ -37,6 +37,7 @@ const makeHead = (base, language) => {
     ),
     `<link rel="alternate" hreflang="x-default" href="${getUrl(base, "en")}" />`,
     `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${NAME}" />`,
     `<meta property="og:locale" content="${language}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,

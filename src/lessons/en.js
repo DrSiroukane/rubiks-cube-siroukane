@@ -257,7 +257,7 @@ export const ui = {
 
 // Everything around the lessons.
 export const app = {
-  name: "Rubik’s Cube",
+  name: "Cubeable",
   loading: {
     title: "Loading…",
     failed:

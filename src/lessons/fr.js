@@ -256,7 +256,7 @@ export const ui = {
 };
 
 export const app = {
-  name: "Rubik’s Cube",
+  name: "Cubeable",
   loading: {
     title: "Chargement…",
     failed:
