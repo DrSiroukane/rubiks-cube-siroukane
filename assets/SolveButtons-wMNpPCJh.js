@@ -1,4 +1,4 @@
-import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr as l,_r as u,an as d,as as f,fn as p,in as m,k as h,kr as g,nn as _,rn as v,ss as y,tn as b,wr as x}from"./index-dxKk_u39.js";var S=y(f(),1),C=c(),w=s.div`
+import{Ar as e,B as t,Er as n,Fi as r,Hr as i,Qi as a,Qr as o,Tr as s,Vr as c,Zi as l,an as u,en as d,in as f,k as p,ls as m,nn as h,on as g,pn as _,rn as v,ss as y,vr as b,wr as x}from"./index-B74B0k48.js";var S=m(y(),1),C=l(),w=a.div`
   grid-area: cube;
   box-sizing: border-box;
   width: 100%;
@@ -21,12 +21,12 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     visibility: hidden;
   }
 
-  ${x} {
+  ${s} {
     padding: 1.25rem 1.5rem;
     gap: 1rem;
   }
 
-  ${r} {
+  ${x} {
     max-width: 90rem;
     padding: 1.5rem 2rem;
     gap: 1.5rem 2.5rem;
@@ -38,7 +38,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
       / minmax(0, 1fr) min(27rem, 40vw);
   }
 
-  ${h} {
+  ${p} {
     max-width: none;
     gap: 0.25rem 1rem;
     grid-template:
@@ -47,15 +47,15 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
       "buttons buttons buttons" auto
       / minmax(0, 7fr) minmax(0, 5fr) minmax(0, 10fr);
   }
-`,T=s.div`
+`,T=a.div`
   grid-area: scramble;
   text-align: center;
 
-  ${h} {
+  ${p} {
     min-height: 0;
     overflow-y: auto;
   }
-`,E=s.div`
+`,E=a.div`
   display: flex;
   align-items: flex-start;
   margin-bottom: 0.5rem;
@@ -73,7 +73,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
   .MuiButton-root {
     margin-inline-start: -0.5rem;
   }
-`,D=s.div`
+`,D=a.div`
   grid-area: picture;
   position: relative;
   height: clamp(5.5rem, 17vh, 11rem);
@@ -85,7 +85,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     inset-inline-end: 0;
   }
 
-  ${r} {
+  ${x} {
     height: clamp(8rem, 26vh, 16rem);
   }
 
@@ -95,10 +95,10 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     height: 100%;
   }
 
-  ${h} {
+  ${p} {
     align-self: center;
   }
-`,O=s.div`
+`,O=a.div`
   grid-area: pad;
   min-width: 0;
   display: flex;
@@ -120,7 +120,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     font-variant-numeric: tabular-nums;
   }
 
-  ${r} {
+  ${x} {
     [role="timer"] {
       font-size: clamp(5rem, 13vw, 14rem);
     }
@@ -147,7 +147,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
       visibility: visible;
     }
   }
-`,k=s.table`
+`,k=a.table`
   grid-area: results;
   position: relative;
   width: 100%;
@@ -198,10 +198,10 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     }
   }
 
-  ${h} {
+  ${p} {
     font-size: 0.85rem;
   }
-`,A=s.div`
+`,A=a.div`
   grid-area: buttons;
 
   /* The way out of the inspection. On the screen even where the page scrolls. */
@@ -213,7 +213,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     margin: auto;
     width: fit-content;
   }
-`,j={U:`#ffffff`,R:`#e00000`,F:`#009a00`,D:`#ffff00`,L:`#ff8c00`,B:`#0050ff`},M=[[3,0],[6,3],[3,3],[3,6],[0,3],[9,3]],N=({cubeSize:e,scramble:t,marked:n})=>{let r=S.useMemo(()=>p(e,t),[e,t]),i=3/e;return C.jsx(`svg`,{viewBox:`-0.1 -0.1 12.4 9.3`,role:`img`,"aria-label":u.picture,children:r.flatMap((t,r)=>{let[a,o]=M[r];return t.map((t,s)=>C.jsx(`rect`,{x:a*1.0266666666666666+s%e*i,y:o*1.0266666666666666+Math.floor(s/e)*i,width:.9*i,height:.9*i,rx:.1,stroke:`var(--sticker-line)`,strokeWidth:.06,fill:j[t],opacity:!n||n.includes(`${r} ${s}`)?1:.25},`${r} ${s}`))})})},P=s.div`
+`,j={U:`#ffffff`,R:`#e00000`,F:`#009a00`,D:`#ffff00`,L:`#ff8c00`,B:`#0050ff`},M=[[3,0],[6,3],[3,3],[3,6],[0,3],[9,3]],N=({cubeSize:e,scramble:t,marked:n})=>{let r=S.useMemo(()=>_(e,t),[e,t]),i=3/e;return C.jsx(`svg`,{viewBox:`-0.1 -0.1 12.4 9.3`,role:`img`,"aria-label":b.picture,children:r.flatMap((t,r)=>{let[a,o]=M[r];return t.map((t,s)=>C.jsx(`rect`,{x:a*1.0266666666666666+s%e*i,y:o*1.0266666666666666+Math.floor(s/e)*i,width:.9*i,height:.9*i,rx:.1,stroke:`var(--sticker-line)`,strokeWidth:.06,fill:j[t],opacity:!n||n.includes(`${r} ${s}`)?1:.25},`${r} ${s}`))})})},P=a.div`
   grid-area: cube;
   min-height: 0;
   overflow-y: auto;
@@ -231,13 +231,13 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
       / minmax(0, 1fr);
   }
 
-  ${a} {
+  ${n} {
     > div {
       padding: 1.25rem 1.5rem 6rem;
     }
   }
 
-  ${r} {
+  ${x} {
     > div {
       max-width: 76rem;
       padding-inline: 2rem;
@@ -248,7 +248,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
         / min(24rem, 36vw) minmax(0, 1fr);
     }
   }
-`,F=s.div`
+`,F=a.div`
   grid-area: summary;
   display: flex;
   flex-direction: column;
@@ -259,11 +259,11 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     margin-inline-start: -0.5rem;
   }
 
-  ${r} {
+  ${x} {
     position: sticky;
     top: 1.25rem;
   }
-`,I=s.div`
+`,I=a.div`
   grid-area: list;
   display: grid;
   gap: 1.25rem;
@@ -291,7 +291,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
     gap: 0.5rem;
   }
-`,L=s.button`
+`,L=a.button`
   box-sizing: border-box;
   width: 100%;
   min-height: 2.75rem;
@@ -317,7 +317,7 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     outline: 3px solid var(--good);
     outline-offset: 2px;
   }
-`,R=s.div`
+`,R=a.div`
   padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
   display: grid;
   gap: 0.75rem;
@@ -358,11 +358,11 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     height: 100%;
   }
 
-  ${a} {
+  ${n} {
     padding: 1.25rem 1.5rem 2rem;
     gap: 1rem;
   }
-`,z=s.section`
+`,z=a.section`
   max-width: 32rem;
 
   svg {
@@ -431,4 +431,4 @@ import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr
     background: var(--chart-record);
     opacity: 1;
   }
-`,B=({label:e,isOpen:t,onClose:n,children:r})=>{let i=g();return C.jsx(o,{anchor:i?`right`:`bottom`,open:t,onClose:n,slotProps:{paper:{role:`dialog`,"aria-label":e,sx:i?{width:`26rem`}:{maxWidth:`40rem`,mx:`auto`,borderRadius:`1.5rem 1.5rem 0 0`}}},children:t&&C.jsx(R,{children:r})})},V=[5,12],H=({solves:e,hasOlder:t=!1,onOpen:r})=>{let a=S.useMemo(()=>[{title:u.time,last:e.length>0?_(e.at(-1)):b(null),best:b(m(e))},...V.map(t=>({title:u.averageOf(t),last:b(v(e,t)),best:b(d(e,t))}))],[e]);return C.jsxs(k,{children:[C.jsx(`thead`,{children:C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`col`,style:{textAlign:`start`},children:r&&(e.length>0||t)?C.jsxs(n,{component:`button`,type:`button`,onClick:r,children:[e.length>0?u.times.open(e.length):u.times.title,C.jsx(i,{fontSize:`small`,sx:{'[dir="rtl"] &':{transform:`scaleX(-1)`}}})]}):u.solves(e.length)}),C.jsx(`th`,{scope:`col`,children:u.last}),C.jsx(`th`,{scope:`col`,children:u.best})]})}),C.jsx(`tbody`,{children:a.map(({title:e,last:t,best:n})=>C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`row`,children:e}),C.jsx(`td`,{dir:`ltr`,children:t}),C.jsx(`td`,{dir:`ltr`,children:n})]},e))})]})},U=({solve:t,label:n,onDelete:r})=>{let i=(n,r)=>C.jsx(l,{variant:t.penalty===n?`contained`:`text`,"aria-pressed":t.penalty===n,onClick:()=>e(t,n),children:r});return C.jsxs(`div`,{role:`group`,"aria-label":n,children:[i(`+2`,u.plusTwo),i(`DNF`,u.notSolved),C.jsx(l,{color:`error`,onClick:r,children:u.delete})]})};export{I as a,P as c,E as d,O as f,w as h,z as i,N as l,T as m,H as n,F as o,D as p,B as r,L as s,U as t,A as u};
+`,B=({label:t,isOpen:n,onClose:r,children:a})=>{let o=e();return C.jsx(i,{anchor:o?`right`:`bottom`,open:n,onClose:r,slotProps:{paper:{role:`dialog`,"aria-label":t,sx:o?{width:`26rem`}:{maxWidth:`40rem`,mx:`auto`,borderRadius:`1.5rem 1.5rem 0 0`}}},children:n&&C.jsx(R,{children:a})})},V=[5,12],H=({solves:e,hasOlder:t=!1,onOpen:n})=>{let i=S.useMemo(()=>[{title:b.time,last:e.length>0?v(e.at(-1)):h(null),best:h(u(e))},...V.map(t=>({title:b.averageOf(t),last:h(f(e,t)),best:h(g(e,t))}))],[e]);return C.jsxs(k,{children:[C.jsx(`thead`,{children:C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`col`,style:{textAlign:`start`},children:n&&(e.length>0||t)?C.jsxs(c,{component:`button`,type:`button`,onClick:n,children:[e.length>0?b.times.open(e.length):b.times.title,C.jsx(r,{fontSize:`small`,sx:{'[dir="rtl"] &':{transform:`scaleX(-1)`}}})]}):b.solves(e.length)}),C.jsx(`th`,{scope:`col`,children:b.last}),C.jsx(`th`,{scope:`col`,children:b.best})]})}),C.jsx(`tbody`,{children:i.map(({title:e,last:t,best:n})=>C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`row`,children:e}),C.jsx(`td`,{dir:`ltr`,children:t}),C.jsx(`td`,{dir:`ltr`,children:n})]},e))})]})},U=({solve:e,label:t,onDelete:n})=>{let r=(t,n)=>C.jsx(o,{variant:e.penalty===t?`contained`:`text`,"aria-pressed":e.penalty===t,onClick:()=>d(e,t),children:n});return C.jsxs(`div`,{role:`group`,"aria-label":t,children:[r(`+2`,b.plusTwo),r(`DNF`,b.notSolved),C.jsx(o,{color:`error`,onClick:n,children:b.delete})]})};export{I as a,P as c,E as d,O as f,w as h,z as i,N as l,T as m,H as n,F as o,D as p,B as r,L as s,U as t,A as u};

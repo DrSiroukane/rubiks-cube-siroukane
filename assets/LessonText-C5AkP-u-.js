@@ -1,6 +1,6 @@
-import{Sr as e,Xi as t,Yi as n,as as r,fr as i,ss as a,tt as o,v as s,xr as c,zt as l}from"./index-dxKk_u39.js";var u=a(r(),1),d=t.span`
+import{Cr as e,Qi as t,Sr as n,Zi as r,ls as i,pr as a,ss as o,tt as s,v as c,zt as l}from"./index-B74B0k48.js";var u=i(o(),1),d=t.span`
   &[data-colour] {
-    ${s}
+    ${c}
     color: var(--part);
   }
 `,f=t.b`
@@ -135,4 +135,4 @@ import{Sr as e,Xi as t,Yi as n,as as r,fr as i,ss as a,tt as o,v as s,xr as c,zt
   li[data-done="false"] {
     opacity: 0.6;
   }
-`,_=n(),v=({children:e})=>{let t=l(e);return t.every(({notations:e})=>e.length===1)?o(e):t.map(({start:e,notations:n,times:r,colour:i},a)=>{let s=o(n.join(` `)),c=n.length>1&&t.length>1;return _.jsxs(u.Fragment,{children:[a>0&&` `,_.jsx(d,{"data-colour":i,children:c?`(${s})`:s}),r>1&&`×${r}`]},e)})},y=/^[\u00a0\u202f]?[.,:;!?)،؛؟]/,b=e=>e?.text.match(y)?.[0]??``,x=({parts:e})=>e.map(({text:t,isMoves:n,isLetter:r,colour:i,isKeyWord:a},o)=>n?_.jsx(`code`,{dir:`ltr`,children:_.jsx(v,{children:t})},o):r?_.jsxs(p,{children:[_.jsx(f,{children:t}),b(e[o+1])]},o):i?_.jsx(`b`,{"data-colour":i,children:t},o):a?_.jsx(`strong`,{children:t},o):e[o-1]?.isLetter?t.slice(b({text:t}).length):t),S=({children:t})=>_.jsx(x,{parts:e(t,i)}),C=({texts:e})=>c(e,i).map((e,t)=>_.jsx(`p`,{children:_.jsx(x,{parts:e})},t));export{g as a,h as i,S as n,m as r,C as t};
+`,_=r(),v=({children:e})=>{let t=l(e);return t.every(({notations:e})=>e.length===1)?s(e):t.map(({start:e,notations:n,times:r,colour:i},a)=>{let o=s(n.join(` `)),c=n.length>1&&t.length>1;return _.jsxs(u.Fragment,{children:[a>0&&` `,_.jsx(d,{"data-colour":i,children:c?`(${o})`:o}),r>1&&`×${r}`]},e)})},y=/^[\u00a0\u202f]?[.,:;!?)،؛؟]/,b=e=>e?.text.match(y)?.[0]??``,x=({parts:e})=>e.map(({text:t,isMoves:n,isLetter:r,colour:i,isKeyWord:a},o)=>n?_.jsx(`code`,{dir:`ltr`,children:_.jsx(v,{children:t})},o):r?_.jsxs(p,{children:[_.jsx(f,{children:t}),b(e[o+1])]},o):i?_.jsx(`b`,{"data-colour":i,children:t},o):a?_.jsx(`strong`,{children:t},o):e[o-1]?.isLetter?t.slice(b({text:t}).length):t),S=({children:t})=>_.jsx(x,{parts:e(t,a)}),C=({texts:e})=>n(e,a).map((e,t)=>_.jsx(`p`,{children:_.jsx(x,{parts:e})},t));export{g as a,h as i,S as n,m as r,C as t};
