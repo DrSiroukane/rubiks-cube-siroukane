@@ -53,6 +53,7 @@ import {
   TOP_TURNS_AND_HOLDS,
   join,
 } from "../lessons/solverTools.js";
+import { BASIC_CASES, makeBasicCube } from "./basicCases.js";
 
 // Each set has the id of the stage that it finishes.
 const SETS = {
@@ -126,7 +127,7 @@ export const PAIR_CASES = PAIR_KINDS.flatMap((letterKind) =>
   }))
 );
 
-export const ALL_CASES = [...TRAINER_CASES, ...PAIR_CASES];
+export const ALL_CASES = [...BASIC_CASES, ...TRAINER_CASES, ...PAIR_CASES];
 
 // The sets that are split into the packs of the lessons.
 const SET_PACKS = {
@@ -287,7 +288,8 @@ export const getSetups = ({ algorithm, stageId, cubeSize }) => {
 
 // Mixes the cube so that this case is left, seen from any side.
 export const makeTrainerCube = (trainerCase, random = Math.random) => {
-  const { stageId, cubeSize, letterKind } = trainerCase;
+  const { stageId, cubeSize, letterKind, step } = trainerCase;
+  if (step) return makeBasicCube(trainerCase);
   const setup = pickRandom(getSetups(trainerCase), random);
   const solve = PAIR_SOLVERS[letterKind] ?? SOLVERS[stageId] ?? solveFast;
   const parts = solve(getMovesOfSize(cubeSize).makeCube(setup), stageId);

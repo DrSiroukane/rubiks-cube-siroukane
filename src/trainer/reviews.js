@@ -1,6 +1,7 @@
 // Daily reviews: a case comes back just before it would be forgotten. Each time
 // it is solved without help, the time until the next review gets longer.
 import { createSavedState } from "../lessons/savedState.js";
+import { isBasicNeeded } from "./basicCases.js";
 import { ALL_CASES, getLessonStep } from "./trainerCases.js";
 
 // The days until the next review.
@@ -81,27 +82,43 @@ export const saveForgotten = (id, today = getDay()) =>
     firstDay: getReviews()[id]?.firstDay ?? today,
   });
 
-// A case is new when its lesson is practised, or when it was already trained.
-const isLearned = (id, doneSteps, results) => {
-  const [lessonId] = getLessonStep(id).split("/");
+// A case is new when its lesson is practised, or when it was already trained. Pairs of
+// letters only come from their own trainer, once they were solved there without help.
+const isLearned = ({ id, letters, step }, doneSteps, results) => {
+  if (letters) return Number.isFinite(results[id]?.best);
+  if (step) return isBasicNeeded({ step }, doneSteps);
+  // Beginners know this one too, but not yet the lesson that it is trained for.
+  const [lessonId] = (
+    id === "fastYellowCross/line" ? id : getLessonStep(id)
+  ).split("/");
   return Boolean(results[id]) || doneSteps.includes(`${lessonId}/practice`);
 };
+
+// These do not come back when they are not needed any more, or were never learned.
+const isStillKept = (reviewCase, doneSteps, results) =>
+  !(reviewCase.letters || reviewCase.step) ||
+  isLearned(reviewCase, doneSteps, results);
 
 // The cases to review today. The newest ones that were learned come first.
 export const getDueCases = (
   { reviews, doneSteps, results },
   today = getDay()
 ) => {
-  const due = CASE_IDS.filter((id) => reviews[id]?.dueDay <= today);
+  const due = ALL_CASES.filter(
+    (reviewCase) =>
+      reviews[reviewCase.id]?.dueDay <= today &&
+      isStillKept(reviewCase, doneSteps, results)
+  );
   const numStarted = Object.values(reviews).filter(
     ({ firstDay }) => firstDay === today
   ).length;
-  const newCases = CASE_IDS.filter(
-    (id) => !reviews[id] && isLearned(id, doneSteps, results)
+  const newCases = ALL_CASES.filter(
+    (reviewCase) =>
+      !reviews[reviewCase.id] && isLearned(reviewCase, doneSteps, results)
   )
     .reverse()
     .slice(0, Math.max(0, MAX_NEW_PER_DAY - numStarted));
-  return [...due, ...newCases];
+  return [...due, ...newCases].map(({ id }) => id);
 };
 
 // When to come back, if there is nothing left for today.

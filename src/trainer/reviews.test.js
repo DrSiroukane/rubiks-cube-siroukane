@@ -10,7 +10,10 @@ import {
   saveForgotten,
   saveReviewed,
 } from "./reviews.js";
-import { TRAINER_CASES } from "./trainerCases.js";
+import { STEPS, isGoalReached } from "../lessons/lessons.js";
+import { makeCube } from "../logic/moves3x3.js";
+import { BASIC_CASES, findBasicId } from "./basicCases.js";
+import { PAIR_CASES, TRAINER_CASES, makeTrainerCube } from "./trainerCases.js";
 
 const TODAY = 20_000;
 const JB = "lastPieces/jRight";
@@ -30,6 +33,67 @@ describe("reviews", () => {
       "lastPieces/jLeft",
       JB,
     ]);
+  });
+
+  it("bring back what a beginner learned", () => {
+    expect(BASIC_CASES.map(({ id }) => id)).toEqual([
+      "basics/rightHand",
+      "basics/edgeRight",
+      "basics/edgeLeft",
+      "basics/sandwich",
+      "basics/sune",
+      "basics/niklas",
+      "basics/lift",
+    ]);
+    expect(getDue(["corners/find"], TODAY)).toEqual([]);
+    expect(getDue(["corners/practice"], TODAY)).toEqual(["basics/rightHand"]);
+    expect(getDue(["yellowCross/practice"], TODAY)).toEqual([
+      "basics/sandwich",
+    ]);
+    saveReviewed("basics/rightHand", TODAY);
+    expect(getDue(["corners/practice"], TODAY)).toEqual([]);
+    expect(getDue(["corners/practice"], TODAY + 1)).toEqual([
+      "basics/rightHand",
+    ]);
+  });
+
+  it("stop with the beginner method when something faster replaces it", () => {
+    const beginner = STEPS.filter(({ lesson }) => lesson.level === 1).map(
+      ({ key }) => key
+    );
+    expect(getDue(beginner, TODAY)).toHaveLength(MAX_NEW_PER_DAY);
+    for (const { id } of BASIC_CASES) saveReviewed(id, TODAY);
+    expect(getDue(beginner, TODAY + 1)).toHaveLength(BASIC_CASES.length);
+    const faster = STEPS.filter(({ lesson }) => lesson.level <= 2).map(
+      ({ key }) => key
+    );
+    expect(
+      getDue(faster, TODAY + 1).filter((id) => id.startsWith("basics/"))
+    ).toEqual([]);
+  });
+
+  it("ask for the beginner algorithms in the way of their lesson", () => {
+    for (const basicCase of BASIC_CASES) {
+      const { setup, solution } = makeTrainerCube(basicCase);
+      const isDone = (moves) =>
+        isGoalReached(basicCase.stageId, makeCube(`${setup} ${moves}`));
+      expect(isDone(""), basicCase.id).toBe(false);
+      expect(isDone(solution), basicCase.id).toBe(true);
+      expect(findBasicId(basicCase.step, solution)).toBe(basicCase.id);
+    }
+  });
+
+  it("only bring pairs of letters that were solved in their trainer", () => {
+    const all = STEPS.map(({ key }) => key);
+    const [{ id }] = PAIR_CASES;
+    const isDue = (results, today) =>
+      getDue(all, today, results).some((due) =>
+        PAIR_CASES.some((pair) => pair.id === due)
+      );
+    // Asked by mistake, because a beginner lesson has the same name.
+    saveForgotten(id, TODAY);
+    expect(isDue({ [id]: { level: 0, best: null } }, TODAY + 1)).toBe(false);
+    expect(isDue({ [id]: { level: 0, best: 9000 } }, TODAY + 1)).toBe(true);
   });
 
   it("come back after 1, 3, 7 and more days", () => {

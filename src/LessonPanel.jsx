@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { EmojiEvents as AloneIcon } from "@mui/icons-material";
+import {
+  EmojiEvents as AloneIcon,
+  Support as LostIcon,
+} from "@mui/icons-material";
 import { Button, TextField, Typography } from "@mui/material";
 import {
   StyledLessonText,
@@ -97,6 +100,8 @@ import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
 import { useFrontLabel } from "./useFrontLabel";
+import { findBasicId } from "./trainer/basicCases";
+import { saveReviewed } from "./trainer/reviews";
 import { useWatched } from "./useWatched";
 import { writeMoves } from "./wideLetters";
 
@@ -113,6 +118,11 @@ const STAGES_BY_LEVEL = {
 };
 
 const LEVEL_WITH_HINTS = 1;
+
+// Where a beginner solves a real cube along with the lessons: at the beginning of each
+// stage, and in the exercises.
+const hasWayBack = ({ id, lesson }) =>
+  lesson.level === 1 && ["goal", "practice", "mixed", "full"].includes(id);
 
 // { A: "A", ... } for the letters of a step, which are a text or "all".
 const getLettersOfStep = ({ letters = "", lesson }, { setup }) => {
@@ -285,7 +295,7 @@ const BigTurnButtons = ({ playerState, step, ...props }) => {
 };
 
 // puzzle: a size of cube, or another kind of lessons.
-const LessonPanel = ({ puzzle, onBack }) => {
+const LessonPanel = ({ puzzle, onBack, onOpenOwnCube }) => {
   const threeAppActions = useThreeAppActions();
   const { settings, playerState } = usePlayer();
   const keys = usePracticeKeys();
@@ -386,6 +396,15 @@ const LessonPanel = ({ puzzle, onBack }) => {
     // Reading alone is not practice yet.
     if (isSolved || isWatched) markPracticeDay();
   }, [step, isDone, isQuizDone, isTaskDone, isWatched, isOnlyRead]);
+
+  // From memory in the lesson is the first review, so it comes back tomorrow.
+  const reviewedId =
+    isDone && !view.hadSolution && step.isMemory
+      ? findBasicId(step, currentCase.solution)
+      : undefined;
+  useEffect(() => {
+    if (reviewedId) saveReviewed(reviewedId);
+  }, [reviewedId, view]);
 
   // Only for the cube that it was asked for.
   const hintKey = `${step.key} ${currentCase.setup}`;
@@ -590,6 +609,16 @@ const LessonPanel = ({ puzzle, onBack }) => {
               cube={playerState.cube}
               stages={STAGES_BY_LEVEL[lesson.level] ?? STAGES}
             />
+          )}
+          {hasWayBack(step) && !isShowingMoves && (
+            <Button
+              size="small"
+              startIcon={<LostIcon />}
+              sx={{ alignSelf: "flex-start", flexShrink: 0 }}
+              onClick={onOpenOwnCube}
+            >
+              {ui.lostWithRealCube}
+            </Button>
           )}
         </StyledWords>
         <StyledControls>

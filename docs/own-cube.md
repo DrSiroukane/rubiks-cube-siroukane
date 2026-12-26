@@ -4,6 +4,8 @@
 
 On the **Solve** tab, **My own cube** takes the colours of a real cube and then shows how to solve it. It works from the 2×2 to the 5×5, with the usual colours: yellow opposite white, green opposite blue, orange opposite red.
 
+The lessons of Level 1 lead there too: **Lost with your real cube?** opens it for a 3×3, and the way back goes to the same step of the lesson.
+
 ## Typing in the colours
 
 The app asks for one side after the other: first around the cube, then the top and the bottom. For each side it says how to hold the cube. A tap on a colour fills the marked sticker and goes on to the next one. A tap on a sticker marks it, so that a mistake can be corrected. The number on each colour is how many of its stickers are left.

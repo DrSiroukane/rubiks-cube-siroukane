@@ -57,6 +57,7 @@ const CubeScreen = ({
   puzzle,
   trainerSource,
   ownSetup,
+  onOpenOwnCube,
   backToMainMenu,
 }) => {
   const containerRef = useRef(null);
@@ -129,7 +130,11 @@ const CubeScreen = ({
         <ThreeAppActionsProvider threeAppActions={threeAppActions}>
           {options.playerEnabled && <SideButton />}
           {showLessons && (
-            <LessonPanel puzzle={puzzle} onBack={backToMainMenu} />
+            <LessonPanel
+              puzzle={puzzle}
+              onBack={backToMainMenu}
+              onOpenOwnCube={onOpenOwnCube}
+            />
           )}
           {trainerSource && (
             <TrainerPanel source={trainerSource} onBack={backToMainMenu} />

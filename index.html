@@ -50,12 +50,133 @@
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
+
+      /* Something to see until the app is there. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 72px;
+        height: 72px;
+      }
+
+      #loading rect {
+        opacity: 0.25;
+        animation: loading 1.4s ease-in-out infinite;
+      }
+
+      @keyframes loading {
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #loading rect {
+          opacity: 1;
+          animation: none;
+        }
+      }
+
+      #react-container:not(:empty) ~ #loading {
+        display: none;
+      }
     </style>
   </head>
 
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <style>
+        #loading {
+          display: none;
+        }
+      </style>
+      You need to enable JavaScript to run this app.
+    </noscript>
     <div id="react-container"></div>
+    <svg id="loading" viewBox="0 0 96 96" aria-hidden="true">
+      <rect
+        x="2"
+        y="2"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ffeb00"
+        style="animation-delay: 300ms"
+      />
+      <rect
+        x="34"
+        y="2"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#008a00"
+        style="animation-delay: 420ms"
+      />
+      <rect
+        x="66"
+        y="2"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#0a5cff"
+        style="animation-delay: 540ms"
+      />
+      <rect
+        x="2"
+        y="34"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ff2020"
+        style="animation-delay: 420ms"
+      />
+      <rect
+        x="34"
+        y="34"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ffeb00"
+        style="animation-delay: 540ms"
+      />
+      <rect
+        x="66"
+        y="34"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#008a00"
+        style="animation-delay: 660ms"
+      />
+      <rect
+        x="2"
+        y="66"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ff8c00"
+        style="animation-delay: 540ms"
+      />
+      <rect
+        x="34"
+        y="66"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ff2020"
+        style="animation-delay: 660ms"
+      />
+      <rect
+        x="66"
+        y="66"
+        width="28"
+        height="28"
+        rx="5"
+        fill="#ffeb00"
+        style="animation-delay: 780ms"
+      />
+    </svg>
     <script type="module" src="/src/index.jsx"></script>
   </body>
 </html>

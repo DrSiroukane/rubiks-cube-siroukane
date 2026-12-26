@@ -143,14 +143,22 @@ describe("solving the half edges", () => {
       );
     const moves = getMoves(solve([])).split(" ");
     for (let made = 0; made <= moves.length; made++) {
-      const rest = getMoves(solve(moves.slice(0, made)));
-      expect(rest).toBe(moves.slice(made).join(" "));
+      const before = moves.slice(0, made);
+      const rest = getMoves(solve(before));
+      // It can be shorter, as the end of a letter and the start of the next one can undo
+      // each other.
+      const end = `${setup} ${before.join(" ")} ${rest}`.trim();
+      expect(turnColours(SOLVED, end), end).toBe(SOLVED);
+      expect(rest.split(" ").length, end).toBeLessThanOrEqual(
+        Math.max(1, moves.length - made)
+      );
     }
     // Half of a half turn.
     const index = moves.indexOf("2R2");
-    expect(getMoves(solve([...moves.slice(0, index), "2R"]))).toBe(
-      ["2R", ...moves.slice(index + 1)].join(" ")
-    );
+    const half = [...moves.slice(0, index), "2R"];
+    const end = `${setup} ${half.join(" ")} ${getMoves(solve(half))}`;
+    expect(getMoves(solve(half))).toMatch(/^2R /);
+    expect(turnColours(SOLVED, end), end).toBe(SOLVED);
   });
 
   it("goes back first after a wrong turn", () => {

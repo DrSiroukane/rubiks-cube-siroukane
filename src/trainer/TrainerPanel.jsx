@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Button, Typography } from "@mui/material";
 import CaseFigure from "../CaseFigure";
 import { FocusButton } from "../FocusButton";
+import { StyledLessonText } from "../LessonPanel.styles";
+import LessonText from "../LessonText";
+import MemoryRow from "../MemoryRow";
 import MoveList from "../MoveList";
 import PlayerControls from "../PlayerControls";
 import PracticeStatus from "../PracticeStatus";
@@ -21,7 +24,7 @@ import LetterMap from "../blind/LetterMap";
 import { useThreeAppActions } from "../context";
 import { markPracticeDay } from "../home/practiceDays";
 import { hasEdges } from "../lessons/blindLetters";
-import { review, trainer, ui } from "../lessons/words";
+import { lessons as lessonTexts, review, trainer, ui } from "../lessons/words";
 import {
   getLayersOfStage,
   isGoalReached,
@@ -36,12 +39,13 @@ import { useFrontLabel } from "../useFrontLabel";
 import { usePlayer } from "../usePlayer";
 import { getWatchingSpeed } from "../watching";
 import ReviewDone from "./ReviewDone";
+import { getBasicName } from "./basicCases";
 import { saveForgotten, saveReviewed } from "./reviews";
 import { createStopwatch, formatTime } from "./stopwatch";
 import {
+  ALL_CASES,
   MAX_LEVEL,
   findPairsToTrain,
-  isOfSize,
   makeTrainerCube,
   pickCase,
 } from "./trainerCases";
@@ -60,11 +64,15 @@ const EXTRA_TURNS = 4;
 // While the clock is running.
 const FAST = 150;
 
+const findCase = (id) => ALL_CASES.find((other) => other.id === id);
+
 // A review can have cases of two cubes. Stay with one of them as long as there is
 // another case of it.
 const preferSameCube = (ids, previousCase) => {
   if (!previousCase) return ids;
-  const sameCube = ids.filter(isOfSize(previousCase.cubeSize));
+  const sameCube = ids.filter(
+    (id) => findCase(id).cubeSize === previousCase.cubeSize
+  );
   return sameCube.some((id) => id !== previousCase.id) ? sameCube : ids;
 };
 
@@ -81,13 +89,22 @@ const getTitle = (source) =>
   ({ chosen: trainer.title, review: review.title })[source] ??
   trainer.pairs.titles[source];
 
-const getTexts = ({ id, stageId, letters, letterKind }) =>
-  letters
-    ? {
-        name: trainer.pairs.name(...letters),
-        goal: trainer.pairs.goals[letterKind],
-      }
-    : { name: trainer.cases[id], goal: trainer.goals[stageId] };
+const getTexts = ({ id, stageId, letters, letterKind, step }) => {
+  if (step) {
+    const { title, text } = lessonTexts[step.lesson.id].steps[step.id];
+    // One of two is asked for by its name.
+    return step.cases.length > 1
+      ? { name: ui.algorithms[getBasicName(id)] }
+      : { name: title, task: text[0] };
+  }
+  if (letters) {
+    return {
+      name: trainer.pairs.name(...letters),
+      goal: trainer.pairs.goals[letterKind],
+    };
+  }
+  return { name: trainer.cases[id], goal: trainer.goals[stageId] };
+};
 
 // Gives null when every review of today is done.
 const makeView = (source, previousCase) => {
@@ -118,7 +135,8 @@ const saveSolve = ({ trainerCase, cube, hadHelp }, notations, time) => {
   }
   const { isBest } = saveCleanSolve(trainerCase.id, time);
   saveReviewed(trainerCase.id);
-  return { time, message: isBest ? trainer.newBest : null };
+  const isRecord = isBest && !trainerCase.step;
+  return { time, message: isRecord ? trainer.newBest : null };
 };
 
 const CasePanel = ({ view, setView, source, onBack }) => {
@@ -129,7 +147,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
   const [clock, setClock] = useState({ time: 0 });
   const [result, setResult] = useState(null);
   const { trainerCase, isShowingMoves, hadHelp } = view;
-  const { id, stageId, cubeSize, letterKind } = trainerCase;
+  const { id, stageId, cubeSize, letterKind, step } = trainerCase;
   const isBig = cubeSize > 3;
   // The corners never need the middle layer.
   const hasMiddle = letterKind
@@ -151,7 +169,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
       setup: cube.setup,
       moves: isShowingMoves ? cube.solution : "",
       parts: isShowingMoves ? cube.parts : [],
-      isStickerShown: makeStickerFilter(getStage(stageId).shown),
+      isStickerShown: makeStickerFilter(step?.shown ?? getStage(stageId).shown),
       canSwipe: !isShowingMoves,
     });
     if (isShowingMoves) return;
@@ -188,7 +206,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
       threeAppActions.removePlayerChangedListener(onPlayerChanged);
       document.removeEventListener("visibilitychange", onVisibilityChanged);
     };
-  }, [threeAppActions, view, isShowingMoves, stageId, cubeSize]);
+  }, [threeAppActions, view, isShowingMoves, stageId, cubeSize, step]);
 
   usePieceFocus({
     cubeSize,
@@ -241,7 +259,7 @@ const CasePanel = ({ view, setView, source, onBack }) => {
       />
       <StyledPanel>
         <StyledWords>
-          {!isShowingMoves && !hadHelp && (
+          {!isShowingMoves && !hadHelp && !step && (
             <Typography
               role="timer"
               aria-label={trainer.time}
@@ -252,10 +270,15 @@ const CasePanel = ({ view, setView, source, onBack }) => {
             </Typography>
           )}
           <Typography variant="h6" component="h2" sx={{ textAlign: "center" }}>
-            {isDone || hadHelp ? texts.name : texts.goal}
+            {isDone || hadHelp || step ? texts.name : texts.goal}
           </Typography>
-          {hadHelp && !isDone && (
+          {hadHelp && !isDone && !step && (
             <Typography sx={{ textAlign: "center" }}>{texts.goal}</Typography>
+          )}
+          {texts.task && !isDone && !isShowingMoves && (
+            <StyledLessonText style={{ textAlign: "center" }}>
+              <LessonText>{texts.task}</LessonText>
+            </StyledLessonText>
           )}
           {isDone && (
             <>
@@ -275,11 +298,24 @@ const CasePanel = ({ view, setView, source, onBack }) => {
           {playerState.solutionParts.length > 0 && (
             <SolutionGuide playerState={playerState} />
           )}
-          <MoveList playerState={playerState} isOneRow={!isShowingMoves} />
+          {step && !isShowingMoves ? (
+            <MemoryRow
+              solution={view.cube.solution}
+              playerState={playerState}
+              isDone={isDone}
+              isInTitle
+            />
+          ) : (
+            <MoveList
+              playerState={playerState}
+              groups={step && [view.cube.solution]}
+              isOneRow={!isShowingMoves}
+            />
+          )}
           {!isShowingMoves && !isDone && keys.isOpen && (
             <TurnButtons
               isNarrow
-              hasFastLayers={!letterKind || hasMiddle}
+              hasFastLayers={!step && (!letterKind || hasMiddle)}
               turnMode={settings.turnMode}
               cubeSize={cubeSize}
               layers={isBig ? getLayersOfStage(stageId) : undefined}

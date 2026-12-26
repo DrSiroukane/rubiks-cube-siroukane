@@ -105,6 +105,8 @@ export const ui = {
     off: "The hint is off.",
   },
   // When an exercise was solved with the light on.
+  // Opens "My own cube".
+  lostWithRealCube: "Lost with your real cube?",
   withoutHint: "Well done! Now try another one without the light.",
   // A whole cube that was solved without the light and without its moves.
   alone: {

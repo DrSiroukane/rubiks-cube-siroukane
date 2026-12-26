@@ -129,6 +129,7 @@ vi.mock("@mui/icons-material", async () => ({
   PlayArrow: (await import("@mui/icons-material/PlayArrow")).default,
   Replay: (await import("@mui/icons-material/Replay")).default,
   School: (await import("@mui/icons-material/School")).default,
+  Support: (await import("@mui/icons-material/Support")).default,
   Refresh: (await import("@mui/icons-material/Refresh")).default,
   RotateRight: (await import("@mui/icons-material/RotateRight")).default,
   Settings: (await import("@mui/icons-material/Settings")).default,
@@ -935,6 +936,28 @@ describe("lessons", () => {
       target: { value: id },
     });
   };
+
+  it("helps with a real cube, and comes back to the same step", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-own",
+      JSON.stringify({ cubeSize: 4 })
+    );
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ lastStep: "middle/practice" })
+    );
+    await openLessons();
+    const title = "Practise: one edge";
+    expect(screen.getByText(title)).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Lost with your real cube?"));
+    await wait(100);
+    expect(screen.getByText("My own cube")).toBeInTheDocument();
+    expect(
+      JSON.parse(window.localStorage.getItem("rubiks-cube-own")).cubeSize
+    ).toBe(3);
+    fireEvent.click(screen.getByLabelText("Back to the menu"));
+    expect(await screen.findByText(title)).toBeInTheDocument();
+  });
 
   it("goes through every step and back", async () => {
     await openLessons();
@@ -2883,6 +2906,25 @@ describe("algorithm trainer", () => {
     expect(
       screen.getByText(/^All done for today! 1 case comes back tomorrow/)
     ).toBeInTheDocument();
+  });
+
+  it("repeats what a beginner learned, without a clock", async () => {
+    window.localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({ doneSteps: ["corners/practice"] })
+    );
+    mockRandom();
+    openApp("?animationSpeed=100");
+    fireEvent.click(screen.getByText("Start the review"));
+    await wait(100);
+    expect(screen.getByText("1 to go")).toBeInTheDocument();
+    expect(screen.getByText("From memory: the right hand")).toBeInTheDocument();
+    expect(screen.queryByRole("timer")).not.toBeInTheDocument();
+    expect(screen.getByText("?")).toBeInTheDocument();
+    await turn("R U R' U'");
+    expect(screen.getByText("Well done!")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Next"));
+    expect(screen.getByText("All done for today!")).toBeInTheDocument();
   });
 
   it("repeats cases of three cubes in one review", async () => {

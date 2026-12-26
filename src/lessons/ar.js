@@ -106,6 +106,8 @@ export const ui = {
       `هذا يبعدك عن الحل. ارجع بالحركة ${keepLeftToRight(notation)}`,
     off: "أُوقف التلميح.",
   },
+  // Opens "My own cube".
+  lostWithRealCube: "هل ضعت مع مكعبك الحقيقي؟",
   withoutHint: "أحسنت! جرّب الآن مكعبًا آخر دون الضوء.",
   // A whole cube that was solved without the light and without its moves.
   alone: {

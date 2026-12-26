@@ -106,6 +106,8 @@ export const ui = {
       `Ce n'était pas le bon chemin. Reviens avec ${notation}`,
     off: "L'indice est désactivé.",
   },
+  // Opens "My own cube".
+  lostWithRealCube: "Perdu avec ton vrai cube ?",
   withoutHint: "Bravo ! Essaie maintenant un autre cube sans la lumière.",
   // A whole cube that was solved without the light and without its moves.
   alone: {

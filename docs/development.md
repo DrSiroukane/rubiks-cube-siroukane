@@ -41,6 +41,8 @@ The code of the original project is mostly in `src/three-app.js` and `src/logic/
 
 ## Without internet
 
+Until the code of the app is there, `index.html` shows a small cube that glows, as the first visit can take some seconds on a slow connection.
+
 After the first visit, the app also opens without internet. `npm run build` writes `dist/sw.js` for that: `scripts/offlinePlugin.js` puts the list of files in front of `src/offline/serviceWorker.js`, a service worker. The browser runs it in the background, and it keeps the files on the device.
 
 - With internet, the page always comes from the site, so a new version shows at the next visit. The page on the device is only for when there is no internet, or no answer within three seconds.

@@ -5,7 +5,7 @@ import { PUZZLES, getPuzzle, getSizeOfPuzzle } from "./lessons/lessons";
 import { saveLastStep } from "./lessons/progress";
 import { useNavigation } from "./navigation";
 import OwnCubeScreen from "./own/OwnCubeScreen";
-import { getOwnCube } from "./own/ownCube";
+import { chooseOwnSize, getOwnCube } from "./own/ownCube";
 import TimerScreen from "./timer/TimerScreen";
 import UnsavedNotice from "./UnsavedNotice";
 import { useQueryParams } from "./useQueryParams";
@@ -68,6 +68,12 @@ const Screens = () => {
     openScreen(`learn${getPuzzle(step.lesson)}`);
   };
 
+  // On top of the lesson, so that the way back leads to the same step.
+  const openOwnCube = () => {
+    chooseOwnSize(screen.cubeSize);
+    openScreen("own");
+  };
+
   if (screen?.id === "timer") return <TimerScreen onBack={closeScreen} />;
 
   if (screen?.id === "own") {
@@ -93,6 +99,7 @@ const Screens = () => {
       puzzle={screen.puzzle}
       trainerSource={screen.trainerSource}
       ownSetup={screen.isOwn ? getOwnCube().setups[screen.cubeSize] : undefined}
+      onOpenOwnCube={openOwnCube}
       backToMainMenu={closeScreen}
     />
   ) : (
