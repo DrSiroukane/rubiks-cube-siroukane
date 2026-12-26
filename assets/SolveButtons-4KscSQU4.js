@@ -1,4 +1,4 @@
-import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr as l,Xt as u,br as d,en as f,is as p,k as m,ln as h,mr as g,nn as _,ns as v,qi as y,tn as b,xr as x}from"./index-BTgeBvn8.js";var S=p(v(),1),C=a(),w=y.div`
+import{$t as e,B as t,Br as n,Cr as r,Ni as i,Tr as a,Vr as o,Xi as s,Yi as c,Zr as l,_r as u,an as d,as as f,fn as p,in as m,k as h,kr as g,nn as _,rn as v,ss as y,tn as b,wr as x}from"./index-B_aDUGDV.js";var S=y(f(),1),C=c(),w=s.div`
   grid-area: cube;
   box-sizing: border-box;
   width: 100%;
@@ -26,7 +26,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     gap: 1rem;
   }
 
-  ${d} {
+  ${r} {
     max-width: 90rem;
     padding: 1.5rem 2rem;
     gap: 1.5rem 2.5rem;
@@ -38,7 +38,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
       / minmax(0, 1fr) min(27rem, 40vw);
   }
 
-  ${m} {
+  ${h} {
     max-width: none;
     gap: 0.25rem 1rem;
     grid-template:
@@ -47,15 +47,15 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
       "buttons buttons buttons" auto
       / minmax(0, 7fr) minmax(0, 5fr) minmax(0, 10fr);
   }
-`,T=y.div`
+`,T=s.div`
   grid-area: scramble;
   text-align: center;
 
-  ${m} {
+  ${h} {
     min-height: 0;
     overflow-y: auto;
   }
-`,E=y.div`
+`,E=s.div`
   display: flex;
   align-items: flex-start;
   margin-bottom: 0.5rem;
@@ -73,7 +73,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
   .MuiButton-root {
     margin-inline-start: -0.5rem;
   }
-`,D=y.div`
+`,D=s.div`
   grid-area: picture;
   position: relative;
   height: clamp(5.5rem, 17vh, 11rem);
@@ -85,7 +85,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     inset-inline-end: 0;
   }
 
-  ${d} {
+  ${r} {
     height: clamp(8rem, 26vh, 16rem);
   }
 
@@ -95,10 +95,10 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     height: 100%;
   }
 
-  ${m} {
+  ${h} {
     align-self: center;
   }
-`,O=y.div`
+`,O=s.div`
   grid-area: pad;
   min-width: 0;
   display: flex;
@@ -120,13 +120,13 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     font-variant-numeric: tabular-nums;
   }
 
-  ${d} {
+  ${r} {
     [role="timer"] {
       font-size: clamp(5rem, 13vw, 14rem);
     }
   }
 
-  ${n} {
+  ${t} {
     [data-keyboard] {
       display: none;
     }
@@ -140,15 +140,14 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     color: var(--good);
   }
 
-  &[data-phase="running"],
-  &[data-phase="stopped"] {
+  &[data-busy="true"] {
     border-color: transparent;
 
     > * {
       visibility: visible;
     }
   }
-`,k=y.table`
+`,k=s.table`
   grid-area: results;
   position: relative;
   width: 100%;
@@ -199,12 +198,23 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     }
   }
 
-  ${m} {
+  ${h} {
     font-size: 0.85rem;
   }
-`,A=y.div`
+`,A=s.div`
   grid-area: buttons;
-`,j={U:`#ffffff`,R:`#e00000`,F:`#009a00`,D:`#ffff00`,L:`#ff8c00`,B:`#0050ff`},M=[[3,0],[6,3],[3,3],[3,6],[0,3],[9,3]],N=({cubeSize:e,scramble:t,marked:n})=>{let r=S.useMemo(()=>h(e,t),[e,t]),i=3/e;return C.jsx(`svg`,{viewBox:`-0.1 -0.1 12.4 9.3`,role:`img`,"aria-label":g.picture,children:r.flatMap((t,r)=>{let[a,o]=M[r];return t.map((t,s)=>C.jsx(`rect`,{x:a*1.0266666666666666+s%e*i,y:o*1.0266666666666666+Math.floor(s/e)*i,width:.9*i,height:.9*i,rx:.1,stroke:`var(--sticker-line)`,strokeWidth:.06,fill:j[t],opacity:!n||n.includes(`${r} ${s}`)?1:.25},`${r} ${s}`))})})},P=y.div`
+  position: relative;
+
+  /* The way out of the inspection, in the place of the other buttons. */
+  > [data-leave] {
+    visibility: visible;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: fit-content;
+    height: fit-content;
+  }
+`,j={U:`#ffffff`,R:`#e00000`,F:`#009a00`,D:`#ffff00`,L:`#ff8c00`,B:`#0050ff`},M=[[3,0],[6,3],[3,3],[3,6],[0,3],[9,3]],N=({cubeSize:e,scramble:t,marked:n})=>{let r=S.useMemo(()=>p(e,t),[e,t]),i=3/e;return C.jsx(`svg`,{viewBox:`-0.1 -0.1 12.4 9.3`,role:`img`,"aria-label":u.picture,children:r.flatMap((t,r)=>{let[a,o]=M[r];return t.map((t,s)=>C.jsx(`rect`,{x:a*1.0266666666666666+s%e*i,y:o*1.0266666666666666+Math.floor(s/e)*i,width:.9*i,height:.9*i,rx:.1,stroke:`var(--sticker-line)`,strokeWidth:.06,fill:j[t],opacity:!n||n.includes(`${r} ${s}`)?1:.25},`${r} ${s}`))})})},P=s.div`
   grid-area: cube;
   min-height: 0;
   overflow-y: auto;
@@ -222,13 +232,13 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
       / minmax(0, 1fr);
   }
 
-  ${l} {
+  ${a} {
     > div {
       padding: 1.25rem 1.5rem 6rem;
     }
   }
 
-  ${d} {
+  ${r} {
     > div {
       max-width: 76rem;
       padding-inline: 2rem;
@@ -239,7 +249,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
         / min(24rem, 36vw) minmax(0, 1fr);
     }
   }
-`,F=y.div`
+`,F=s.div`
   grid-area: summary;
   display: flex;
   flex-direction: column;
@@ -250,11 +260,11 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     margin-inline-start: -0.5rem;
   }
 
-  ${d} {
+  ${r} {
     position: sticky;
     top: 1.25rem;
   }
-`,I=y.div`
+`,I=s.div`
   grid-area: list;
   display: grid;
   gap: 1.25rem;
@@ -282,7 +292,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
     gap: 0.5rem;
   }
-`,L=y.button`
+`,L=s.button`
   box-sizing: border-box;
   width: 100%;
   min-height: 2.75rem;
@@ -308,7 +318,7 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     outline: 3px solid var(--good);
     outline-offset: 2px;
   }
-`,R=y.div`
+`,R=s.div`
   padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
   display: grid;
   gap: 0.75rem;
@@ -349,11 +359,11 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     height: 100%;
   }
 
-  ${l} {
+  ${a} {
     padding: 1.25rem 1.5rem 2rem;
     gap: 1rem;
   }
-`,z=y.section`
+`,z=s.section`
   max-width: 32rem;
 
   svg {
@@ -422,4 +432,4 @@ import{$t as e,Ai as t,B as n,Er as r,Jr as i,Ki as a,Lr as o,Qt as s,Rr as c,Sr
     background: var(--chart-record);
     opacity: 1;
   }
-`,B=({label:e,isOpen:t,onClose:n,children:i})=>{let a=r();return C.jsx(c,{anchor:a?`right`:`bottom`,open:t,onClose:n,slotProps:{paper:{role:`dialog`,"aria-label":e,sx:a?{width:`26rem`}:{maxWidth:`40rem`,mx:`auto`,borderRadius:`1.5rem 1.5rem 0 0`}}},children:t&&C.jsx(R,{children:i})})},V=[5,12],H=({solves:n,hasOlder:r=!1,onOpen:i})=>{let a=S.useMemo(()=>[{title:g.time,last:n.length>0?e(n.at(-1)):s(null),best:s(b(n))},...V.map(e=>({title:g.averageOf(e),last:s(f(n,e)),best:s(_(n,e))}))],[n]);return C.jsxs(k,{children:[C.jsx(`thead`,{children:C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`col`,style:{textAlign:`start`},children:i&&(n.length>0||r)?C.jsxs(o,{component:`button`,type:`button`,onClick:i,children:[n.length>0?g.times.open(n.length):g.times.title,C.jsx(t,{fontSize:`small`,sx:{'[dir="rtl"] &':{transform:`scaleX(-1)`}}})]}):g.solves(n.length)}),C.jsx(`th`,{scope:`col`,children:g.last}),C.jsx(`th`,{scope:`col`,children:g.best})]})}),C.jsx(`tbody`,{children:a.map(({title:e,last:t,best:n})=>C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`row`,children:e}),C.jsx(`td`,{dir:`ltr`,children:t}),C.jsx(`td`,{dir:`ltr`,children:n})]},e))})]})},U=({solve:e,label:t,onDelete:n})=>{let r=(t,n)=>C.jsx(i,{variant:e.penalty===t?`contained`:`text`,"aria-pressed":e.penalty===t,onClick:()=>u(e,t),children:n});return C.jsxs(`div`,{role:`group`,"aria-label":t,children:[r(`+2`,g.plusTwo),r(`DNF`,g.notSolved),C.jsx(i,{color:`error`,onClick:n,children:g.delete})]})};export{I as a,P as c,E as d,O as f,w as h,z as i,N as l,T as m,H as n,F as o,D as p,B as r,L as s,U as t,A as u};
+`,B=({label:e,isOpen:t,onClose:n,children:r})=>{let i=g();return C.jsx(o,{anchor:i?`right`:`bottom`,open:t,onClose:n,slotProps:{paper:{role:`dialog`,"aria-label":e,sx:i?{width:`26rem`}:{maxWidth:`40rem`,mx:`auto`,borderRadius:`1.5rem 1.5rem 0 0`}}},children:t&&C.jsx(R,{children:r})})},V=[5,12],H=({solves:e,hasOlder:t=!1,onOpen:r})=>{let a=S.useMemo(()=>[{title:u.time,last:e.length>0?_(e.at(-1)):b(null),best:b(m(e))},...V.map(t=>({title:u.averageOf(t),last:b(v(e,t)),best:b(d(e,t))}))],[e]);return C.jsxs(k,{children:[C.jsx(`thead`,{children:C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`col`,style:{textAlign:`start`},children:r&&(e.length>0||t)?C.jsxs(n,{component:`button`,type:`button`,onClick:r,children:[e.length>0?u.times.open(e.length):u.times.title,C.jsx(i,{fontSize:`small`,sx:{'[dir="rtl"] &':{transform:`scaleX(-1)`}}})]}):u.solves(e.length)}),C.jsx(`th`,{scope:`col`,children:u.last}),C.jsx(`th`,{scope:`col`,children:u.best})]})}),C.jsx(`tbody`,{children:a.map(({title:e,last:t,best:n})=>C.jsxs(`tr`,{children:[C.jsx(`th`,{scope:`row`,children:e}),C.jsx(`td`,{dir:`ltr`,children:t}),C.jsx(`td`,{dir:`ltr`,children:n})]},e))})]})},U=({solve:t,label:n,onDelete:r})=>{let i=(n,r)=>C.jsx(l,{variant:t.penalty===n?`contained`:`text`,"aria-pressed":t.penalty===n,onClick:()=>e(t,n),children:r});return C.jsxs(`div`,{role:`group`,"aria-label":n,children:[i(`+2`,u.plusTwo),i(`DNF`,u.notSolved),C.jsx(l,{color:`error`,onClick:r,children:u.delete})]})};export{I as a,P as c,E as d,O as f,w as h,z as i,N as l,T as m,H as n,F as o,D as p,B as r,L as s,U as t,A as u};
