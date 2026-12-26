@@ -56,8 +56,26 @@ const Arrow = ({ from, to, isDouble }) => {
   );
 };
 
-// The top layer from above. figure: from findFigure.
-const FlatFigure = ({ figure: { size, stickers, arrows } }) => (
+// Says that a piece is already correct.
+const Tick = ({ column, row }) => (
+  <g data-tick transform={`translate(${column + 0.5} ${row + 0.5})`}>
+    <circle r={0.33} fill="#ffffff" stroke="#16202c" strokeWidth={0.05} />
+    <path
+      d="M-0.16,0.01 L-0.04,0.14 L0.17,-0.13"
+      style={{
+        fill: "none",
+        stroke: "#16202c",
+        strokeWidth: 0.09,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+      }}
+    />
+  </g>
+);
+
+// The top layer from above. figure: from findFigure. kept: the places of the pieces that
+// get a tick.
+const FlatFigure = ({ figure: { size, stickers, arrows }, kept = [] }) => (
   <svg
     viewBox={`-0.4 -0.4 ${size + 0.8} ${size + 0.8}`}
     role="img"
@@ -97,6 +115,9 @@ const FlatFigure = ({ figure: { size, stickers, arrows } }) => (
           <Arrow key={arrow.place} {...arrow} />
         ))}
       </g>
+    ))}
+    {kept.map((place) => (
+      <Tick key={`${place.column}${place.row}`} {...place} />
     ))}
   </svg>
 );

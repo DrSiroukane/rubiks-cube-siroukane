@@ -4153,6 +4153,8 @@ describe("cheat sheet", () => {
     expect(
       screen.getAllByRole("img", { name: "The top, seen from above" })
     ).toHaveLength(6);
+    // How the cube looks at the end of each stage.
+    expect(screen.getAllByRole("img", { name: /^Done/ })).toHaveLength(7);
     fireEvent.click(
       screen.getByRole("button", { name: "Print or save as PDF" })
     );

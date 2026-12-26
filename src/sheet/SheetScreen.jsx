@@ -11,6 +11,8 @@ import { makeCube } from "../logic/moves3x3";
 import CubePicture from "./CubePicture";
 import {
   StyledCases,
+  StyledGoal,
+  StyledKey,
   StyledLegend,
   StyledMainMoves,
   StyledPage,
@@ -18,7 +20,7 @@ import {
   StyledPrintRow,
   StyledSheetScreen,
 } from "./Sheet.styles";
-import { SHEET_PAGES } from "./sheetStages";
+import { SHEET_PAGES, findKept } from "./sheetStages";
 
 const PAGE = css`
   @page {
@@ -27,7 +29,7 @@ const PAGE = css`
 
   @media print {
     :root[data-theme],
-    body {
+    :root[data-theme] body {
       /* The edges of the paper are dark otherwise. */
       color-scheme: light;
       background: #ffffff;
@@ -45,7 +47,7 @@ const MainMoves = ({ moves, name }) => (
 );
 
 const Case = ({ stage, sheetCase, text }) => {
-  const { setup, shown, moves, times, isLeft } = sheetCase;
+  const { setup, shown, moves, name, times, isLeft } = sheetCase;
   const figure = useMemo(
     () => stage.isFlat && findFigure(makeCube(setup), stage.id),
     [stage, setup]
@@ -53,19 +55,30 @@ const Case = ({ stage, sheetCase, text }) => {
   return (
     <figure data-flat={stage.isFlat}>
       {figure ? (
-        <FlatFigure figure={figure} />
+        <FlatFigure figure={figure} kept={findKept(figure)} />
       ) : (
-        <CubePicture setup={setup} shown={shown} isLeft={isLeft} />
+        <CubePicture
+          setup={setup}
+          shown={shown}
+          isLeft={isLeft}
+          label={sheet.cube}
+        />
       )}
       <figcaption>
         {text}
+        {name && (
+          <>
+            {" "}
+            <b>{ui.algorithms[name]}</b>
+          </>
+        )}
         {times && (
           <>
             {" "}
             <b dir="ltr">×{times}</b>
           </>
         )}
-        {moves && (
+        {moves && !name && (
           <div>
             <Moves>{moves}</Moves>
           </div>
@@ -75,13 +88,30 @@ const Case = ({ stage, sheetCase, text }) => {
   );
 };
 
+const Goal = ({ goal }) => {
+  const text = goal.isBelow ? sheet.goalBelow : sheet.goal;
+  return (
+    <StyledGoal>
+      <CubePicture setup={goal.setup} shown={goal.shown} label={text} />
+      <figcaption>{text}</figcaption>
+    </StyledGoal>
+  );
+};
+
 const Stage = ({ stage }) => {
   const { cases, points } = sheet.stages[stage.id];
+  // Moves with a name are long, so they are not below a small picture.
+  const mainMoves = [stage, ...stage.cases].filter(
+    ({ moves, name }) => moves && name
+  );
   return (
     <section>
+      <Goal goal={stage.goal} />
       <div>
         <h2>{lessonTexts[stage.id].title}</h2>
-        {stage.moves && <MainMoves {...stage} />}
+        {mainMoves.map(({ moves, name }) => (
+          <MainMoves key={name} moves={moves} name={name} />
+        ))}
         <ul>
           {points.map((point) => (
             <li key={point}>
@@ -104,9 +134,38 @@ const Stage = ({ stage }) => {
   );
 };
 
-const Legend = () => (
+const SIDES = ["U", "D", "F", "B", "R", "L"];
+const SEEN_SIDES = ["U", "F", "R"];
+const RIGHT_LAYER = [
+  ...["R", "UR", "DR", "FR", "RB"],
+  ...["UFR", "URB", "DFR", "DRB"],
+];
+
+// What the letters mean, with pictures instead of long sentences.
+const Key = () => (
+  <StyledKey>
+    <CubePicture setup="" shown={SEEN_SIDES} hasLetters />
+    <ul>
+      {SIDES.map((side) => (
+        <li key={side}>
+          <LessonText>{`\`${side}\` ${sheet.letters[side]}`}</LessonText>
+        </li>
+      ))}
+    </ul>
+    {Object.entries(sheet.moves).map(([turn, text]) => (
+      <figure key={turn}>
+        <CubePicture setup="" shown={RIGHT_LAYER} turn={turn} />
+        <figcaption>
+          <LessonText>{text}</LessonText>
+        </figcaption>
+      </figure>
+    ))}
+  </StyledKey>
+);
+
+const Legend = ({ pageId }) => (
   <StyledLegend>
-    {sheet.legend.map((text) => (
+    {sheet.legends[pageId].map((text) => (
       <p key={text}>
         <LessonText>{text}</LessonText>
       </p>
@@ -125,7 +184,8 @@ const Page = ({ page, index }) => {
           {index + 1} / {SHEET_PAGES.length}
         </span>
       </StyledPageHeader>
-      {index === 0 && <Legend />}
+      {index === 0 && <Key />}
+      <Legend pageId={page.id} />
       {page.stages.map((stage) => (
         <Stage key={stage.id} stage={stage} />
       ))}

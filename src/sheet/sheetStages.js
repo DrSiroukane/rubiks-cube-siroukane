@@ -26,10 +26,19 @@ const makeTwisted = (first, second) => ({
   shown: getStage("twistCorners").shown,
 });
 
-// moves: of the whole stage, or of a case. name: of the moves. times: how often they are made. The figure is
-// a cube, or for some of the last layer its top from above.
+// White is below, so the cube is turned over to see it.
+const makeGoal = (id, isBelow) => ({
+  setup: isBelow ? "z2" : "",
+  shown: getStage(id).shown,
+  isBelow,
+});
+
+// goal: how the cube looks at the end of the stage. moves: of the whole stage, or of a
+// case. name: of the moves. times: how often they are made. The figure is a cube, or for
+// some of the last layer its top from above.
 const SHEET = {
   cross: {
+    goal: makeGoal("cross", true),
     cases: {
       up: { ...fromStep("cross/daisy") },
       down: {
@@ -40,6 +49,7 @@ const SHEET = {
     },
   },
   corners: {
+    goal: makeGoal("corners", true),
     moves: REPEATED,
     name: "rightHand",
     cases: {
@@ -49,34 +59,49 @@ const SHEET = {
     },
   },
   middle: {
+    goal: makeGoal("middle"),
     cases: {
-      right: { ...fromStep("middle/right"), moves: MIDDLE_RIGHT },
-      left: { ...fromStep("middle/left"), moves: MIDDLE_LEFT, isLeft: true },
+      right: {
+        ...fromStep("middle/right"),
+        moves: MIDDLE_RIGHT,
+        name: "edgeRight",
+      },
+      left: {
+        ...fromStep("middle/left"),
+        moves: MIDDLE_LEFT,
+        name: "edgeLeft",
+        isLeft: true,
+      },
     },
   },
   yellowCross: {
+    goal: makeGoal("yellowCross"),
     moves: YELLOW_CROSS,
     name: "sandwich",
     cases: {
       line: { ...fromStep("yellowCross/line"), times: 1 },
       angle: { ...fromStep("yellowCross/angle"), times: 2 },
-      dot: { ...fromStep("yellowCross/dot"), times: 1 },
+      dot: { ...fromStep("yellowCross/dot") },
     },
   },
   yellowEdges: {
+    goal: makeGoal("yellowEdges"),
     moves: YELLOW_EDGE,
     name: "sune",
     cases: {
       neighbours: { ...fromStep("yellowEdges/neighbours"), times: 1 },
-      opposite: { ...fromStep("yellowEdges/opposite"), times: 1 },
+      opposite: { ...fromStep("yellowEdges/opposite") },
     },
   },
   placeCorners: {
+    // Some corners may still be twisted.
+    goal: makeTwisted(2, 4),
     moves: CORNER_CYCLE,
     name: "niklas",
     cases: { cycle: { ...fromStep("placeCorners/cycle"), times: 1 } },
   },
   twistCorners: {
+    goal: makeGoal("twistCorners"),
     moves: CORNER_TWIST,
     name: "lift",
     hasCubes: true,
@@ -94,8 +119,9 @@ const PAGES = {
 };
 
 export const SHEET_STAGES = Object.entries(SHEET).map(
-  ([id, { moves, name, hasCubes, cases }]) => ({
+  ([id, { goal, moves, name, hasCubes, cases }]) => ({
     id,
+    goal,
     moves,
     name,
     isFlat: hasFigure(id) && !hasCubes,
@@ -110,3 +136,21 @@ export const SHEET_PAGES = Object.entries(PAGES).map(([id, stageIds]) => ({
   id,
   stages: SHEET_STAGES.filter((stage) => stageIds.includes(stage.id)),
 }));
+
+// The places of the pieces that are already correct, where the others have arrows. All
+// the arrows are between edges, or all between corners.
+export const findKept = ({ stickers, arrows }) => {
+  if (arrows.length === 0) return [];
+  const isEdge = ({ column, row }) => (column + row) % 2 === 1;
+  const isAt = (one, other) =>
+    one.column === other.column && one.row === other.row;
+  return stickers
+    .filter(
+      (sticker) =>
+        sticker.face === "U" &&
+        sticker.name !== "U" &&
+        isEdge(sticker) === isEdge(arrows[0].from) &&
+        !arrows.some(({ from, to }) => isAt(from, sticker) || isAt(to, sticker))
+    )
+    .map(({ column, row }) => ({ column, row }));
+};

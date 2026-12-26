@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { findFigure } from "../lessons/caseFigure";
-import { sortLetters, viewStickers } from "../lessons/stages";
+import {
+  getStage,
+  locateStickers,
+  sortLetters,
+  viewStickers,
+} from "../lessons/stages";
 import { lessons, sheet } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
 import { drawCube } from "./drawCube";
-import { SHEET_PAGES, SHEET_STAGES } from "./sheetStages";
+import { SHEET_PAGES, SHEET_STAGES, findKept } from "./sheetStages";
 
 const findCase = (stageId, caseId) => {
   const stage = SHEET_STAGES.find(({ id }) => id === stageId);
@@ -50,6 +55,33 @@ describe("the cheat sheet", () => {
   it("has every stage on one of its pages, in the right order", () => {
     expect(Object.keys(sheet.pages)).toEqual(SHEET_PAGES.map(({ id }) => id));
     expect(SHEET_PAGES.flatMap(({ stages }) => stages)).toEqual(SHEET_STAGES);
+  });
+
+  it("shows the end of each stage", () => {
+    for (const { id, goal } of SHEET_STAGES) {
+      const locations = locateStickers(makeCube(goal.setup));
+      expect([id, getStage(id).isReached(locations)]).toEqual([id, true]);
+    }
+  });
+
+  it("marks the pieces that are already correct", () => {
+    const find = (stageId, caseId) =>
+      findKept(findFigure(makeCube(findCase(stageId, caseId).setup), stageId));
+    const [back, left, right, front] = [
+      { column: 1, row: 0 },
+      { column: 0, row: 1 },
+      { column: 2, row: 1 },
+      { column: 2, row: 2 },
+    ];
+    const neighbours = find("yellowEdges", "neighbours");
+    expect(neighbours).toHaveLength(2);
+    expect(neighbours).toEqual(expect.arrayContaining([back, right]));
+    const opposite = find("yellowEdges", "opposite");
+    expect(opposite).toHaveLength(2);
+    expect(opposite).toEqual(expect.arrayContaining([left, right]));
+    expect(find("placeCorners", "cycle")).toEqual([front]);
+    // Without arrows there is nothing to tell apart.
+    expect(find("yellowCross", "line")).toEqual([]);
   });
 
   it("has the moves that solve the piece of the first two layers", () => {

@@ -78,8 +78,9 @@ export const StyledPage = styled(StyledLessonText)`
 
   > section {
     display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
     gap: 0.75rem;
-    align-items: center;
+    align-items: start;
     padding: 0.75rem 0;
     border-top: 1px solid var(--line);
     break-inside: avoid;
@@ -93,8 +94,9 @@ export const StyledPage = styled(StyledLessonText)`
 
     > section {
       flex: 1;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1.5rem;
+      grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: center;
     }
   }
 
@@ -110,8 +112,8 @@ export const StyledPage = styled(StyledLessonText)`
     /* Arabic letters go higher than their line, and must not end up on the page before. */
     padding: 2mm 0 0;
     box-shadow: none;
-    font-size: 11pt;
-    line-height: 1.35;
+    font-size: 10pt;
+    line-height: 1.3;
 
     & + & {
       break-before: page;
@@ -119,8 +121,9 @@ export const StyledPage = styled(StyledLessonText)`
 
     > section {
       flex: 1;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 6mm;
+      grid-template-columns: 18mm minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 4mm;
+      align-items: center;
       padding: 2mm 0;
     }
   }
@@ -161,6 +164,88 @@ export const StyledLegend = styled.div`
   }
 `;
 
+export const StyledKey = styled.div`
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+  padding-bottom: 0.6rem;
+
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 6rem;
+    margin: 0 auto;
+  }
+  > svg {
+    grid-column: span 3;
+    max-width: 8.5rem;
+  }
+  > ul {
+    grid-column: span 3;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.35rem 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  figure {
+    grid-column: span 2;
+    align-self: start;
+    margin: 0;
+    text-align: center;
+  }
+  figcaption {
+    font-size: 0.9em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 1.3fr 1.7fr repeat(3, 1.2fr);
+
+    > svg,
+    > ul,
+    figure {
+      grid-column: auto;
+    }
+  }
+
+  @media print {
+    grid-template-columns: 1.3fr 1.7fr repeat(3, 1.2fr);
+    padding-bottom: 2mm;
+
+    > svg,
+    > ul,
+    figure {
+      grid-column: auto;
+    }
+    svg {
+      max-width: 20mm;
+    }
+    > svg {
+      max-width: 30mm;
+    }
+  }
+`;
+
+// How it looks when the stage is done.
+export const StyledGoal = styled.figure`
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+  figcaption {
+    font-size: 0.8em;
+    line-height: 1.2;
+  }
+`;
+
 // The main moves are what somebody looks for.
 export const StyledMainMoves = styled.div`
   margin: 0.15rem 0;
@@ -170,6 +255,7 @@ export const StyledMainMoves = styled.div`
     font-size: 1.1em;
   }
   small {
+    display: inline-block;
     margin-inline-start: 0.5rem;
     font-size: 0.85em;
     font-weight: 400;
@@ -178,6 +264,8 @@ export const StyledMainMoves = styled.div`
 
 export const StyledCases = styled.div`
   display: grid;
+  /* On a phone, below the rest. */
+  grid-column: 1 / -1;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 0.5rem;
@@ -203,5 +291,12 @@ export const StyledCases = styled.div`
   }
   [data-flat="true"] {
     ${FIGURE_LINES}
+  }
+
+  @media (min-width: 48rem) {
+    grid-column: auto;
+  }
+  @media print {
+    grid-column: auto;
   }
 `;

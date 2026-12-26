@@ -41,6 +41,11 @@ const makeSquare = (face, centre, size, turn) => {
   });
 };
 
+// Where the arrow of a move of the right layer goes: up on the side in front.
+export const RIGHT_ARROW = [-1.15, 1.15].map((y) =>
+  project([1, y, HALF], TURN)
+);
+
 const findPlace = (faces) =>
   [0, 1, 2].map((axis) =>
     faces.reduce((sum, face) => sum + PLACES[face][axis], 0)
