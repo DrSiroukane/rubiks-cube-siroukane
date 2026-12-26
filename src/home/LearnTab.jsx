@@ -30,6 +30,7 @@ import {
 import { getLessonName, getLevelName } from "../lessons/realNames";
 import { getProgress, subscribeToProgress } from "../lessons/progress";
 import UsedBefore from "../drive/UsedBefore";
+import { SHEET_PUZZLES } from "../sheet/sheets";
 import ReviewCard from "../trainer/ReviewCard";
 import {
   StyledCurrentLesson,
@@ -164,9 +165,6 @@ const areLevelsDone = (levels, doneSteps) =>
     isLessonDone(lesson, doneSteps)
   );
 
-// The puzzle that has a cheat sheet.
-const SHEET_PUZZLE = 3;
-
 // Shows only the lesson to go on with, until the user wants to see all of them.
 const PuzzleCard = ({
   puzzle,
@@ -240,7 +238,7 @@ const PuzzleCard = ({
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
       />
-      {puzzle === SHEET_PUZZLE && (
+      {SHEET_PUZZLES.includes(puzzle) && (
         <Button
           fullWidth
           startIcon={<SheetIcon />}
@@ -271,7 +269,7 @@ const LearnTab = ({ onOpenScreen, onOpenStep }) => {
       nextLesson={nextLesson}
       doneSteps={doneSteps}
       onOpenStep={onOpenStep}
-      onOpenSheet={() => onOpenScreen("sheet")}
+      onOpenSheet={() => onOpenScreen(`sheet${puzzle}`)}
     />
   );
 

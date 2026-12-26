@@ -32,8 +32,15 @@ export const StyledSheetScreen = styled.div`
 
 export const StyledPrintRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  padding: 0.25rem 1rem 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem 1rem;
+
+  > div {
+    max-width: 100%;
+  }
 `;
 
 // On a wide screen it has the shape of a page of A4.
@@ -41,6 +48,7 @@ export const StyledPage = styled(StyledLessonText)`
   --text: #16202c;
   --line: #8b95a5;
   --soft: rgba(20, 40, 70, 0.1);
+  --accent: #1257a8;
   --part-plain: rgba(20, 40, 70, 0.65);
   --part-right-hand: #8e24aa;
   --part-left-hand: #00796b;
@@ -76,7 +84,11 @@ export const StyledPage = styled(StyledLessonText)`
     white-space: nowrap;
   }
 
-  > section {
+  [data-on-paper] {
+    display: none;
+  }
+
+  > section:not([data-group]) {
     display: grid;
     grid-template-columns: 4.5rem minmax(0, 1fr);
     gap: 0.75rem;
@@ -92,7 +104,7 @@ export const StyledPage = styled(StyledLessonText)`
     aspect-ratio: 210 / 297;
     padding: 2.5rem 3rem;
 
-    > section {
+    > section:not([data-group]) {
       flex: 1;
       grid-template-columns: 5rem minmax(0, 1.25fr) minmax(0, 1fr);
       gap: 1.25rem;
@@ -118,8 +130,11 @@ export const StyledPage = styled(StyledLessonText)`
     & + & {
       break-before: page;
     }
+    [data-on-paper] {
+      display: revert;
+    }
 
-    > section {
+    > section:not([data-group]) {
       flex: 1;
       grid-template-columns: 18mm minmax(0, 1.25fr) minmax(0, 1fr);
       gap: 4mm;
@@ -298,5 +313,109 @@ export const StyledCases = styled.div`
   }
   @media print {
     grid-column: auto;
+  }
+`;
+
+export const StyledLetters = styled.ul`
+  && {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    margin: 0;
+    padding: 0 0 0.6rem;
+    list-style: none;
+    font-size: 0.9em;
+  }
+`;
+
+// The cases of one lesson. They all have the same size, so that the eye finds them.
+export const StyledGroup = styled.section`
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+
+  && > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0.5rem 0 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    break-inside: avoid;
+  }
+  li > svg {
+    flex: none;
+    width: 4.25rem;
+    height: auto;
+    --sticker-line: #444c58;
+  }
+  ${FIGURE_LINES}
+  p {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  /* What is in brackets stays together. */
+  code {
+    white-space: normal;
+
+    span {
+      white-space: nowrap;
+    }
+  }
+
+  @media print {
+    display: flex;
+    flex-direction: column;
+    /* The space that is left goes to those with more rows. */
+    flex: auto;
+    padding: 1.5mm 0;
+
+    && > ul {
+      flex: 1;
+      align-content: space-evenly;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5mm 4mm;
+      padding: 1mm 0 0;
+    }
+    li {
+      gap: 2.5mm;
+      line-height: 1.2;
+    }
+    li > svg {
+      width: 16mm;
+    }
+    [data-is-roomy="true"] > & {
+      font-size: 11pt;
+
+      li > svg {
+        width: 20mm;
+      }
+      code {
+        padding-inline: 0.5mm;
+        font-size: 0.92em;
+      }
+    }
+    /* The box to tick. */
+    li > div {
+      flex: 1;
+      position: relative;
+      padding-inline-end: 4.5mm;
+    }
+    li > div::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline-end: 0;
+      width: 3mm;
+      height: 3mm;
+      border: 0.3mm solid var(--line);
+      border-radius: 0.6mm;
+    }
   }
 `;

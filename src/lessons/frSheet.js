@@ -1,5 +1,6 @@
 export const sheet = {
-  open: "Aide-mémoire du niveau 1",
+  open: "Aide-mémoires à imprimer",
+  choose: "Quelle feuille",
   title: "Aide-mémoire : ta première résolution",
   print: "Imprimer ou enregistrer en PDF",
   cube: "Le cube avant les mouvements",
@@ -21,6 +22,47 @@ export const sheet = {
     once: "`R` un quart de tour, comme une horloge vue de droite",
     back: "`R'` dans l'autre sens",
     twice: "`R2` deux fois",
+  },
+  otherLetters: {
+    r: "le côté droit et l'étage à côté, ensemble",
+    l: "le côté gauche et l'étage à côté, ensemble",
+    f: "l'avant et l'étage derrière, ensemble",
+    M: "la tranche entre gauche et droite, dans le sens de `L`",
+    x: "tout le cube, dans le sens de `R`",
+    y: "tout le cube, dans le sens de `U`",
+  },
+  tick: "Coche la case quand tu sais le faire sans regarder.",
+  lists: {
+    lastLayer: [
+      "Quand les deux premiers étages sont finis, ces quatre parties terminent le dernier. Fais-les l'une après l'autre.",
+      "Les dessins montrent le haut vu d'en haut, avec l'avant en bas. Tourne seulement le haut jusqu'à ce qu'il ressemble à l'un d'eux, puis fais les mouvements. Une barre jaune est un autocollant jaune sur le côté.",
+      "Une flèche montre une pièce qui doit changer de place. Avant les dernières arêtes, tourne seulement le haut jusqu'à ce que les coins correspondent à leurs centres. Puis tourne tout le cube jusqu'à ce qu'il ressemble au dessin.",
+    ],
+    lastPieces: [
+      "Quand tout le haut est jaune, l'un de ces 21 algorithmes fait le reste.",
+      "Les dessins montrent le haut vu d'en haut, avec l'avant en bas. Une flèche montre une pièce qui doit changer de place. Tes couleurs peuvent être différentes, mais les barres forment le même motif.",
+      "Tourne seulement le haut jusqu'à ce qu'il ressemble au dessin, fais les mouvements, puis tourne encore le haut jusqu'à ce que tous les côtés correspondent.",
+    ],
+    wholeTop: [
+      "Quand les deux premiers étages sont finis, l'un de ces 57 algorithmes rend tout le haut jaune.",
+      "Les dessins montrent le haut vu d'en haut, avec l'avant en bas. Une barre jaune est un autocollant jaune sur le côté, et le gris est une autre couleur.",
+      "Tourne seulement le haut jusqu'à ce qu'il ressemble au dessin, puis fais les mouvements.",
+    ],
+    topCorners: [
+      "Quand les deux premiers étages sont finis et qu'il y a une croix jaune en haut, l'un de ces algorithmes rend le haut jaune et met les coins à leur place. Il ne reste que les arêtes.",
+      "Cherche d'abord les autocollants jaunes, puis compare les barres à côté des coins. Tes couleurs peuvent être différentes. Le vert et le bleu sont opposés, l'orange et le rouge aussi. Toutes les autres sont voisines.",
+      "Aucun dessin ne va ? Alors les coins sont à leur place après l'algorithme que tu connais pour le haut jaune.",
+    ],
+    winterTop: [
+      "Quand il ne manque que la dernière paire, qu'elle est assemblée en haut et qu'il y a une croix jaune, l'un de ces algorithmes met la paire en place et rend tout le haut jaune.",
+      "Tourne seulement le haut jusqu'à ce que la paire soit devant à gauche. Sa place est en dessous, devant à droite.",
+      "Les noms disent où les trois autres coins montrent du jaune : devant à droite, puis derrière à droite, puis derrière à gauche.",
+    ],
+    mini: [
+      "Pour un 2x2 avec quatre autocollants blancs en bas. Les côtés ne doivent pas encore correspondre. Rends d'abord le haut jaune, puis finis tous les côtés.",
+      "Les dessins montrent le haut vu d'en haut, avec l'avant en bas. Tourne seulement le haut jusqu'à ce qu'il ressemble au dessin.",
+      "Avec deux rangées de barres, celles de l'intérieur sont l'étage du haut et celles de l'extérieur l'étage du bas. Deux couleurs égales côte à côte sont une paire. Tes couleurs peuvent être différentes.",
+    ],
   },
   legends: {
     firstLayers: [

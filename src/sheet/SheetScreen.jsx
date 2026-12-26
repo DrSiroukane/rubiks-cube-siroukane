@@ -1,26 +1,33 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Global, css } from "@emotion/react";
 import { Print as PrintIcon } from "@mui/icons-material";
-import { Button } from "@mui/material";
+import { Button, TextField } from "@mui/material";
 import FlatFigure from "../FlatFigure";
 import LessonText from "../LessonText";
 import TopBar from "../TopBar";
+import RealName from "../home/RealName";
 import { findFigure } from "../lessons/caseFigure";
+import { STEPS } from "../lessons/lessons";
+import { getProgress } from "../lessons/progress";
+import { getLevelName } from "../lessons/realNames";
 import { lessons as lessonTexts, sheet, ui } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
+import CaseList from "./CaseList";
 import CubePicture from "./CubePicture";
 import {
   StyledCases,
   StyledGoal,
   StyledKey,
   StyledLegend,
+  StyledLetters,
   StyledMainMoves,
   StyledPage,
   StyledPageHeader,
   StyledPrintRow,
   StyledSheetScreen,
 } from "./Sheet.styles";
-import { SHEET_PAGES, findKept } from "./sheetStages";
+import { findKept } from "./sheetStages";
+import { findOtherLetters, getSheetsOf } from "./sheets";
 
 const PAGE = css`
   @page {
@@ -163,9 +170,29 @@ const Key = () => (
   </StyledKey>
 );
 
-const Legend = ({ pageId }) => (
+// The same in a few lines, for who has read them often.
+const Letters = ({ shown }) => {
+  const { letters, moves, otherLetters } = sheet;
+  return (
+    <StyledLetters>
+      {[
+        ...SIDES.map((side) => `\`${side}\` ${letters[side]}`),
+        ...Object.values(moves),
+        ...findOtherLetters(shown).map(
+          (letter) => `\`${letter}\` ${otherLetters[letter]}`
+        ),
+      ].map((text) => (
+        <li key={text}>
+          <LessonText>{text}</LessonText>
+        </li>
+      ))}
+    </StyledLetters>
+  );
+};
+
+const Legend = ({ texts }) => (
   <StyledLegend>
-    {sheet.legends[pageId].map((text) => (
+    {texts.map((text) => (
       <p key={text}>
         <LessonText>{text}</LessonText>
       </p>
@@ -173,47 +200,137 @@ const Legend = ({ pageId }) => (
   </StyledLegend>
 );
 
-const Page = ({ page, index }) => {
+const StagePage = ({ page, index }) => (
+  <>
+    {index === 0 && <Key />}
+    <Legend texts={sheet.legends[page.id]} />
+    {page.stages.map((stage) => (
+      <Stage key={stage.id} stage={stage} />
+    ))}
+  </>
+);
+
+const ListPage = ({ shown, page, index }) => (
+  <>
+    {index === 0 && (
+      <>
+        <Legend texts={sheet.lists[shown.id]} />
+        <Letters shown={shown} />
+      </>
+    )}
+    {page.groups.map((group) => (
+      <CaseList key={group.lessonId} group={group} />
+    ))}
+  </>
+);
+
+// With few cases, all of them are bigger.
+const MAX_FOR_BIG = 14;
+
+const hasRoom = ({ groups }) =>
+  groups.flatMap(({ cases }) => cases).length <= MAX_FOR_BIG;
+
+const Page = ({ shown, page, index }) => {
+  const { isList, level, pages } = shown;
   const Title = index === 0 ? "h1" : "p";
   return (
-    <StyledPage>
+    <StyledPage data-is-roomy={isList && hasRoom(page)}>
       <StyledPageHeader>
-        <Title>{sheet.title}</Title>
-        <span>{sheet.pages[page.id]}</span>
+        <Title>{isList ? ui.levels[level] : sheet.title}</Title>
+        <span>
+          {isList ? (
+            <RealName>{getLevelName(level)}</RealName>
+          ) : (
+            sheet.pages[page.id]
+          )}
+        </span>
+        {isList && <span data-on-paper>{sheet.tick}</span>}
         <span dir="ltr">
-          {index + 1} / {SHEET_PAGES.length}
+          {index + 1} / {pages.length}
         </span>
       </StyledPageHeader>
-      {index === 0 && <Key />}
-      <Legend pageId={page.id} />
-      {page.stages.map((stage) => (
-        <Stage key={stage.id} stage={stage} />
-      ))}
+      {isList ? (
+        <ListPage shown={shown} page={page} index={index} />
+      ) : (
+        <StagePage page={page} index={index} />
+      )}
     </StyledPage>
   );
 };
 
-// The whole beginner method, to print or to keep next to the cube.
-const SheetScreen = ({ onBack }) => (
-  <StyledSheetScreen>
-    <Global styles={PAGE} />
-    <TopBar title={sheet.open} onBack={onBack} />
-    <StyledPrintRow>
-      <Button
-        variant="contained"
-        startIcon={<PrintIcon />}
-        sx={{ minHeight: 48 }}
-        onClick={() => window.print()}
-      >
-        {sheet.print}
-      </Button>
-    </StyledPrintRow>
-    <main data-theme="light">
-      {SHEET_PAGES.map((page, index) => (
-        <Page key={page.id} page={page} index={index} />
-      ))}
-    </main>
-  </StyledSheetScreen>
+const SheetPicker = ({ sheets, shown, onChoose }) => (
+  <TextField
+    id="sheet"
+    select
+    size="small"
+    label={sheet.choose}
+    value={shown.id}
+    onChange={(event) => onChoose(event.target.value)}
+    slotProps={{
+      select: { native: true },
+      htmlInput: { sx: { minHeight: "2rem" } },
+    }}
+  >
+    {sheets.map(({ id, level }) => (
+      <option key={id} value={id}>
+        {ui.levels[level]} ({getLevelName(level)})
+      </option>
+    ))}
+  </TextField>
 );
+
+// A browser takes the title of the page as the name of the PDF.
+const useTitle = (title) => {
+  useEffect(() => {
+    const before = document.title;
+    document.title = title;
+    return () => {
+      document.title = before;
+    };
+  }, [title]);
+};
+
+// What to print or to keep next to the cube. It opens with the sheet of the level where
+// the learner is.
+const SheetScreen = ({ puzzle, onBack }) => {
+  const sheets = getSheetsOf(puzzle);
+  const [sheetId, setSheetId] = useState(() => {
+    const { lastStep } = getProgress();
+    const lesson = STEPS.find(({ key }) => key === lastStep)?.lesson;
+    return (sheets.find(({ level }) => level === lesson?.level) ?? sheets[0])
+      .id;
+  });
+  const shown = sheets.find(({ id }) => id === sheetId);
+  useTitle(ui.levels[shown.level]);
+  return (
+    <StyledSheetScreen>
+      <Global styles={PAGE} />
+      <TopBar title={sheet.open} onBack={onBack} />
+      <StyledPrintRow>
+        {sheets.length > 1 && (
+          <SheetPicker sheets={sheets} shown={shown} onChoose={setSheetId} />
+        )}
+        <Button
+          variant="contained"
+          startIcon={<PrintIcon />}
+          sx={{ minHeight: 48 }}
+          onClick={() => window.print()}
+        >
+          {sheet.print}
+        </Button>
+      </StyledPrintRow>
+      <main data-theme="light">
+        {shown.pages.map((page, index) => (
+          <Page
+            key={`${sheetId} ${page.id}`}
+            shown={shown}
+            page={page}
+            index={index}
+          />
+        ))}
+      </main>
+    </StyledSheetScreen>
+  );
+};
 
 export default SheetScreen;

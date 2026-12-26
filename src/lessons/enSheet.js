@@ -1,6 +1,7 @@
 // The words of the cheat sheet. The names of the stages come from their lessons.
 export const sheet = {
-  open: "Cheat sheet for Level 1",
+  open: "Cheat sheets to print",
+  choose: "Which sheet",
   title: "Cheat sheet: your first solve",
   print: "Print or save as PDF",
   cube: "The cube before the moves",
@@ -19,6 +20,48 @@ export const sheet = {
     once: "`R` a quarter turn, like a clock seen from the right",
     back: "`R'` the other way",
     twice: "`R2` twice",
+  },
+  otherLetters: {
+    r: "the right side and the layer next to it, together",
+    l: "the left side and the layer next to it, together",
+    f: "the front and the layer behind it, together",
+    M: "the layer between left and right, in the direction of `L`",
+    x: "the whole cube, in the direction of `R`",
+    y: "the whole cube, in the direction of `U`",
+  },
+  tick: "Tick the box when you can do it without looking.",
+  // What to know for the lists of cases.
+  lists: {
+    lastLayer: [
+      "When the first two layers are done, these four parts finish the last one. Take them one after the other.",
+      "The pictures show the top from above, with the front below. Turn only the top until it looks like one of them, and then make the moves. A yellow bar is a yellow sticker on the side.",
+      "An arrow shows a piece that has to change its place. Before the last edges, turn only the top until the corners match their centres. Then turn the whole cube until it looks like the picture.",
+    ],
+    lastPieces: [
+      "When the whole top is yellow, one of these 21 algorithms does the rest.",
+      "The pictures show the top from above, with the front below. An arrow shows a piece that has to change its place. Your colours can be others, but the pattern of the bars is the same.",
+      "Turn only the top until it looks like the picture, make the moves, and turn the top again until all sides match.",
+    ],
+    wholeTop: [
+      "When the first two layers are done, one of these 57 algorithms makes the whole top yellow.",
+      "The pictures show the top from above, with the front below. A yellow bar is a yellow sticker on the side, and grey is any other colour.",
+      "Turn only the top until it looks like the picture, and then make the moves.",
+    ],
+    topCorners: [
+      "When the first two layers are done and there is a yellow cross on top, one of these makes the top yellow and brings the corners to their places. Only the edges are left.",
+      "First find the yellow stickers, then compare the bars next to the corners. Your colours can be others. Green and blue are opposite, and orange and red too. All the others are neighbours.",
+      "Does no picture fit? Then the corners are in their places after the algorithm that you know for the yellow top.",
+    ],
+    winterTop: [
+      "When only the last pair is missing, it is joined on top and there is a yellow cross, one of these puts the pair in and makes the whole top yellow.",
+      "Turn only the top until the pair is in front on the left. Its place is below, in front on the right.",
+      "The names say where the other three corners show yellow: in front on the right, then at the back on the right, then at the back on the left.",
+    ],
+    mini: [
+      "For a 2x2 with four white stickers below. The sides do not have to match yet. First make the top yellow, and then finish all the sides.",
+      "The pictures show the top from above, with the front below. Turn only the top until it looks like the picture.",
+      "With two rows of bars, the inner ones are the top layer and the outer ones the layer below. Two equal colours next to each other are a pair. Your colours can be others.",
+    ],
   },
   legends: {
     firstLayers: [

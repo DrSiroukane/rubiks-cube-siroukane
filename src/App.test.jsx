@@ -4130,16 +4130,22 @@ describe("solve timer", () => {
 });
 
 describe("cheat sheet", () => {
+  const openSheets = (puzzle = 0) =>
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Cheat sheets to print" })[puzzle]
+    );
+
+  const getHeadings = () =>
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map(({ firstChild }) => firstChild.textContent);
+
   it("opens from the Learn tab, can be printed, and goes back", async () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
     openApp();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Cheat sheet for Level 1" })
-    );
-    expect(
-      screen.getAllByRole("heading", { level: 2 }).map((e) => e.textContent)
-    ).toEqual([
+    openSheets();
+    expect(getHeadings()).toEqual([
       "1. White cross",
       "2. White corners",
       "3. Middle layer",
@@ -4166,6 +4172,60 @@ describe("cheat sheet", () => {
     vi.unstubAllGlobals();
     fireEvent.click(screen.getByRole("button", { name: "Back to the menu" }));
     expect(await screen.findByLabelText("Main menu")).toBeInTheDocument();
+  });
+
+  it("has one for each list of algorithms", () => {
+    openApp();
+    openSheets();
+    const before = document.title;
+    const picker = screen.getByLabelText("Which sheet");
+    expect([...picker.options].map(({ text }) => text)).toEqual([
+      "Level 1: Your first solve (Layer by layer)",
+      "Level 2: Solve faster (CFOP)",
+      "Level 3: Finish in one go (PLL)",
+      "Level 4: All yellow in one go (OLL)",
+      "Extra: Corners in one go (COLL)",
+      "Extra: The last pair does more (Winter Variation)",
+    ]);
+    fireEvent.change(picker, { target: { value: "lastPieces" } });
+    expect(getHeadings()).toEqual([
+      "The last corners",
+      "The last edges",
+      "Pack 1: one finished side",
+      "Pack 2: only corners",
+      "Pack 3: one pair or two",
+      "Pack 4: the first two Gs",
+      "Pack 5: the last two Gs",
+    ]);
+    expect(
+      screen.getAllByRole("img", { name: "The top, seen from above" })
+    ).toHaveLength(21);
+    // The PDF gets this name.
+    expect(document.title).toBe("Level 3: Finish in one go");
+    expect(document.title).not.toBe(before);
+  });
+
+  it("opens the sheet of the level where the learner is", () => {
+    localStorage.setItem(
+      "rubiks-cube-lessons",
+      JSON.stringify({
+        lastStep: "finishedSide/jRight",
+        doneSteps: [],
+        aloneSteps: [],
+      })
+    );
+    openApp();
+    openSheets();
+    expect(screen.getByLabelText("Which sheet")).toHaveValue("lastPieces");
+  });
+
+  it("shows both layers of a 2x2", () => {
+    openApp();
+    openSheets(1);
+    expect(getHeadings()).toEqual(["Yellow face", "All the sides"]);
+    // There is only one for a 2x2.
+    expect(screen.queryByLabelText("Which sheet")).toBeNull();
+    expect(screen.getByText("No pair in both layers")).toBeInTheDocument();
   });
 });
 
