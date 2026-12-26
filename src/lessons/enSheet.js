@@ -38,6 +38,45 @@ export const sheet = {
     M: "the middle layer between left and right, in the direction of `L`",
     x: "the whole cube, in the direction of `R`",
     y: "the whole cube, in the direction of `U`",
+    E: "the middle layer between top and bottom, in the direction of `D`",
+    "2R": "only the layer next to the right side, in the direction of `R`. `2L`, `2U`, `2D` and `2F` are the same on the other sides.",
+  },
+  // For the sheets with a table of letters.
+  blind: {
+    plan: {
+      holdCorner:
+        "Hold the cube with the white, blue and red corner below, at the back on the left, with white facing down. It stays like this until the end.",
+      holdCentres:
+        "Hold the cube with the yellow centre on top and the green one in front, until the end.",
+      follow:
+        "Look at the sticker at the start. Where does it belong? Write that letter. Go to that place, and read the next one there. Stop when you find a sticker of the start piece.",
+      loop: "Are other pieces still wrong? Go on with a letter of any wrong one. That round ends when you come back to the same piece, and you write that last letter too.",
+      remember:
+        "Make a word from every two letters, and a story from the words. Say it twice in your head, and close your eyes.",
+      solveMini: "For every letter: go there, make the swap, and go back.",
+      solveWhole:
+        "Remember the corners first, and then the edges. Solve them the other way round: the edges, the repair if their number is odd, and then the corners.",
+      solveBig:
+        "Remember the corners, the half edges, and then the centres. Solve them the other way round: the centres, the half edges, and then the corners.",
+      solveHuge:
+        "Remember the corners first, and the corner centres last. Solve them the other way round, in the order of these pages.",
+      count:
+        "Count the letters of each kind. After an odd number comes the repair of that kind.",
+    },
+    table:
+      "The tables show how to go there. Then make the swap, and go back: the same turns in the opposite order, each of them the other way. After `F R'`, that is `R F'`.",
+    places: (start, spot) =>
+      `The start is {${start}}, and the swap spot is {${spot}}.`,
+    notes: {
+      centres:
+        "The colour only tells you the side. Write a letter of that side where this colour is still missing. Is the start yellow too early? Go on at any wrong place, first on top.",
+      edgeCentres: "They follow the same rules as the corner centres.",
+    },
+    swap: "The swap:",
+    onlySwap: "only the swap",
+    own: "These have all their moves here, without the swap.",
+    trade: "As the second letter of a word, two of them trade their moves:",
+    repair: "After an odd number of letters:",
   },
   tick: "Tick the box when you can do it without looking.",
   // What to know for the lists of cases.

@@ -2,6 +2,7 @@
 // others are lists of cases, with the pictures and the moves of the trainer.
 import { TRAINER_GROUPS } from "../trainer/trainerCases.js";
 import { FAST_STAGES } from "./fastStages.js";
+import { LETTER_SHEETS } from "./letterSheets.js";
 import { BIG_STAGES, HUGE_STAGES, MINI_STAGES } from "./otherStages.js";
 import { SHEET_PAGES } from "./sheetStages.js";
 
@@ -96,6 +97,7 @@ const METHODS = [
 
 export const SHEETS = [
   ...METHODS,
+  ...LETTER_SHEETS,
   ...LISTS.map(({ before, pages, without, ...list }) => ({
     ...list,
     isList: true,

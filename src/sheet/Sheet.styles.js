@@ -436,3 +436,120 @@ export const StyledGroup = styled.section`
     }
   }
 `;
+
+// What to do, next to the cube with all its letters.
+export const StyledPlan = styled.div`
+  padding-bottom: 0.6rem;
+
+  ol {
+    margin: 0;
+    padding-inline-start: 1.4rem;
+  }
+  li {
+    margin-bottom: 0.2rem;
+  }
+  figure {
+    margin: 0.75rem 0 0;
+    --sticker-line: #444c58;
+  }
+  svg {
+    max-height: none;
+    margin-bottom: 0.25rem;
+  }
+  figcaption {
+    font-size: 0.9em;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+
+    figure {
+      margin: 0;
+    }
+  }
+  @media print {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 5mm;
+    align-items: center;
+    padding-bottom: 2mm;
+
+    figure {
+      margin: 0;
+    }
+  }
+`;
+
+// All the letters of one kind of piece.
+export const StyledLetterTable = styled.section`
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+
+  p {
+    margin: 0.2rem 0;
+  }
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+  && > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.3rem 0.75rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+  }
+  && > ul[data-is-wide] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    break-inside: avoid;
+  }
+  li code {
+    white-space: normal;
+
+    span {
+      white-space: nowrap;
+    }
+  }
+
+  @media print {
+    display: flex;
+    flex-direction: column;
+    flex: auto;
+    justify-content: center;
+    padding: 1.5mm 0;
+
+    && > ul {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1mm 2mm;
+      padding: 1.5mm 0;
+    }
+    && > ul[data-columns="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    && > ul[data-columns="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    && > ul[data-is-wide] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+`;
+
+// Two letters that trade their moves.
+export const StyledTrade = styled.span`
+  margin-inline-start: 0.6rem;
+  white-space: nowrap;
+`;

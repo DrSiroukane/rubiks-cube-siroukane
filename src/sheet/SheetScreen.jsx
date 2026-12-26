@@ -7,13 +7,14 @@ import LessonText from "../LessonText";
 import TopBar from "../TopBar";
 import RealName from "../home/RealName";
 import { findFigure } from "../lessons/caseFigure";
-import { STEPS } from "../lessons/lessons";
+import { getSizeOfPuzzle, STEPS } from "../lessons/lessons";
 import { getProgress } from "../lessons/progress";
 import { getLevelName } from "../lessons/realNames";
-import { lessons as lessonTexts, sheet, ui } from "../lessons/words";
+import { app, lessons as lessonTexts, sheet, ui } from "../lessons/words";
 import { makeCube } from "../logic/moves3x3";
 import CaseList from "./CaseList";
 import CubePicture from "./CubePicture";
+import LetterPage from "./LetterPage";
 import {
   StyledCases,
   StyledGoal,
@@ -251,9 +252,14 @@ const MAX_FOR_BIG = 14;
 const hasRoom = ({ groups }) =>
   groups.flatMap(({ cases }) => cases).length <= MAX_FOR_BIG;
 
+// The sheets for solving blindfolded have the words of several levels.
+const getTitle = ({ puzzle, level, letterKind }) =>
+  letterKind ? app.blindPuzzle(getSizeOfPuzzle(puzzle)) : ui.levels[level];
+const getName = ({ level, name }) => name ?? getLevelName(level);
+
 const Page = ({ shown, page, index }) => {
-  const { isList, level, pages } = shown;
-  const isListPage = !page.stages;
+  const { isList, letterKind, pages } = shown;
+  const isListPage = Boolean(page.groups);
   const Title = index === 0 ? "h1" : "p";
   return (
     <StyledPage
@@ -261,22 +267,17 @@ const Page = ({ shown, page, index }) => {
       data-is-dense={isList && !isListPage}
     >
       <StyledPageHeader>
-        <Title>{ui.levels[level]}</Title>
-        <RealName>{getLevelName(level)}</RealName>
-        {isListPage ? (
-          <span data-on-paper>{sheet.tick}</span>
-        ) : (
-          <span>{sheet.pages[page.id]}</span>
-        )}
+        <Title>{getTitle(shown)}</Title>
+        <RealName>{getName(shown)}</RealName>
+        {isListPage && <span data-on-paper>{sheet.tick}</span>}
+        {page.stages && <span>{sheet.pages[page.id]}</span>}
         <span dir="ltr">
           {index + 1} / {pages.length}
         </span>
       </StyledPageHeader>
-      {isListPage ? (
-        <ListPage shown={shown} page={page} index={index} />
-      ) : (
-        <StagePage shown={shown} page={page} index={index} />
-      )}
+      {isListPage && <ListPage shown={shown} page={page} index={index} />}
+      {page.stages && <StagePage shown={shown} page={page} index={index} />}
+      {letterKind && <LetterPage shown={shown} page={page} index={index} />}
     </StyledPage>
   );
 };
@@ -294,9 +295,9 @@ const SheetPicker = ({ sheets, shown, onChoose }) => (
       htmlInput: { sx: { minHeight: "2rem" } },
     }}
   >
-    {sheets.map(({ id, level }) => (
-      <option key={id} value={id}>
-        {ui.levels[level]} ({getLevelName(level)})
+    {sheets.map((one) => (
+      <option key={one.id} value={one.id}>
+        {getTitle(one)} ({getName(one)})
       </option>
     ))}
   </TextField>
@@ -320,11 +321,12 @@ const SheetScreen = ({ puzzle, onBack }) => {
   const [sheetId, setSheetId] = useState(() => {
     const { lastStep } = getProgress();
     const lesson = STEPS.find(({ key }) => key === lastStep)?.lesson;
-    return (sheets.find(({ level }) => level === lesson?.level) ?? sheets[0])
-      .id;
+    const isFor = ({ level, levels = [level] }) =>
+      levels.includes(lesson?.level);
+    return (sheets.find(isFor) ?? sheets[0]).id;
   });
   const shown = sheets.find(({ id }) => id === sheetId);
-  useTitle(ui.levels[shown.level]);
+  useTitle(getTitle(shown));
   return (
     <StyledSheetScreen>
       <Global styles={PAGE} />

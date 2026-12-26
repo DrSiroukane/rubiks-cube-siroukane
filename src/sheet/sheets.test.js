@@ -7,7 +7,9 @@ import { findColours } from "./caseColours";
 import { SHEETS, findOtherLetters, getSheetsOf, getShortName } from "./sheets";
 
 const LISTS = SHEETS.filter(({ isList }) => isList);
-const METHODS = SHEETS.filter(({ isList }) => !isList);
+const METHODS = SHEETS.filter(
+  ({ isList, letterKind }) => !isList && !letterKind
+);
 const getCases = ({ pages }) =>
   pages.flatMap(({ groups = [] }) => groups).flatMap(({ cases }) => cases);
 const countCases = (id) =>

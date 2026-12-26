@@ -4263,6 +4263,33 @@ describe("cheat sheet", () => {
   );
 });
 
+describe("cheat sheets for solving blindfolded", () => {
+  it("have the letters, the plan, and the turns for every letter", () => {
+    openApp();
+    // After those of the 3x3, 2x2, 4x4 and 5x5, and of the 2x2 blindfolded.
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Cheat sheets to print" })[5]
+    );
+    const picker = screen.getByLabelText("Which sheet");
+    expect([...picker.options].map(({ text }) => text)).toEqual([
+      "3x3 blindfolded (Old Pochmann)",
+      "3x3 blindfolded (M2)",
+    ]);
+    fireEvent.change(picker, { target: { value: "blindM2" } });
+    expect(
+      screen.getByRole("img", { name: "The letters of a solved cube" })
+    ).toBeInTheDocument();
+    const getNames = () =>
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map(({ textContent }) => textContent);
+    expect(getNames()).toEqual(["Edges", "Corners"]);
+    expect(screen.getByText("D' B D")).toBeInTheDocument();
+    expect(screen.getByText(/trade their moves/)).toBeInTheDocument();
+    expect(document.title).toBe("3x3 blindfolded");
+  });
+});
+
 describe("coach mode", () => {
   const press = (key) => fireEvent.keyDown(document, { key });
 

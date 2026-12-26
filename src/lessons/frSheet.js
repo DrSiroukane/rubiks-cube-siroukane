@@ -37,6 +37,46 @@ export const sheet = {
     M: "la tranche du milieu entre gauche et droite, dans le sens de `L`",
     x: "tout le cube, dans le sens de `R`",
     y: "tout le cube, dans le sens de `U`",
+    E: "la tranche du milieu entre haut et bas, dans le sens de `D`",
+    "2R": "seulement la tranche à côté du côté droit, dans le sens de `R`. `2L`, `2U`, `2D` et `2F` sont pareils sur les autres côtés.",
+  },
+  // For the sheets with a table of letters.
+  blind: {
+    plan: {
+      holdCorner:
+        "Tiens le cube avec le coin blanc, bleu et rouge en bas, derrière à gauche, le blanc vers le bas. Il reste ainsi jusqu'à la fin.",
+      holdCentres:
+        "Tiens le cube avec le centre jaune en haut et le vert devant, jusqu'à la fin.",
+      follow:
+        "Regarde l'autocollant au départ. Où doit-il aller ? Écris cette lettre. Va à cette place, et lis la suivante. Arrête-toi quand tu trouves un autocollant de la pièce de départ.",
+      loop: "D'autres pièces sont encore fausses ? Continue avec une lettre de n'importe laquelle. Ce tour finit quand tu reviens à la même pièce, et tu écris aussi cette dernière lettre.",
+      remember:
+        "Fais un mot avec deux lettres à la fois, et une histoire avec les mots. Dis-la deux fois dans ta tête, et ferme les yeux.",
+      solveMini: "Pour chaque lettre : vas-y, fais l'échange, et reviens.",
+      solveWhole:
+        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes, la réparation si leur nombre est impair, puis les coins.",
+      solveBig:
+        "Retiens les coins, les demi-arêtes, puis les centres. Résous-les dans l'autre sens : les centres, les demi-arêtes, puis les coins.",
+      solveHuge:
+        "Retiens d'abord les coins, et les centres de coin en dernier. Résous-les dans l'autre sens, dans l'ordre de ces pages.",
+      count:
+        "Compte les lettres de chaque sorte. Après un nombre impair vient la réparation de cette sorte.",
+    },
+    table:
+      "Les tableaux montrent comment y aller. Puis fais l'échange, et reviens : les mêmes mouvements dans l'ordre inverse, chacun dans l'autre sens. Après `F R'`, c'est `R F'`.",
+    places: (start, spot) =>
+      `Le départ est {${start}}, et la place d'échange est {${spot}}.`,
+    notes: {
+      centres:
+        "La couleur te dit seulement le côté. Écris une lettre de ce côté où cette couleur manque encore. Le départ est jaune trop tôt ? Continue à n'importe quelle place fausse, d'abord en haut.",
+      edgeCentres: "Ils suivent les mêmes règles que les centres de coin.",
+    },
+    swap: "L'échange :",
+    onlySwap: "seulement l'échange",
+    own: "Celles-ci ont tous leurs mouvements ici, sans l'échange.",
+    trade:
+      "Comme deuxième lettre d'un mot, deux d'entre elles échangent leurs mouvements :",
+    repair: "Après un nombre impair de lettres :",
   },
   tick: "Coche la case quand tu sais le faire sans regarder.",
   lists: {
