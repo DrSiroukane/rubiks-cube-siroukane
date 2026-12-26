@@ -74,8 +74,23 @@ const findStickers = (view, kind, isShown, last) =>
     // Next to the square, only what helps.
     .filter(({ face, letter }) => face === "U" || letter);
 
+// A corner and the edge next to it that both stay where they are.
+const countStillPairs = (pieces, moved) => {
+  const still = pieces
+    .map(({ place }) => place)
+    .filter((place) => !moved.some((one) => one.place === place));
+  const [corners, edges] = [3, 2].map((length) =>
+    still.filter((place) => place.length === length)
+  );
+  return edges.flatMap((edge) =>
+    corners.filter((corner) => [...edge].every((face) => corner.includes(face)))
+  ).length;
+};
+
 // The top may have to be turned as well. So this takes the turn after which the fewest
-// pieces are wrong, and of those the fewest corners. isTopFixed: it already has to be right.
+// pieces are wrong. If there are several, a pair that is ready stays still, as in the
+// pictures of a G everywhere, and then the fewest corners move. isTopFixed: the top
+// already has to be right.
 const findMoved = (view, names, isTopFixed) => {
   const pieces = names.map((name) => ({
     place: sortLetters(Object.values(view[name])),
@@ -87,7 +102,9 @@ const findMoved = (view, names, isTopFixed) => {
       .filter(({ place, home }) => place !== home)
   );
   const count = (moved) =>
-    10 * moved.length + moved.filter(({ place }) => place.length === 3).length;
+    100 * moved.length -
+    10 * countStillPairs(pieces, moved) +
+    moved.filter(({ place }) => place.length === 3).length;
   return options.reduce((best, moved) =>
     count(moved) < count(best) ? moved : best
   );

@@ -82,6 +82,34 @@ describe("the picture of the top", () => {
     }
   });
 
+  // Cubers know a G by its pair: it stays still, and three corners and three edges move
+  // around it. With two corners and four edges, nobody would know it again.
+  it.each([
+    ["gFront", [2, 2], [1, 2]],
+    ["gRightBack", [2, 0], [2, 1]],
+    ["gBack", [2, 0], [1, 0]],
+    ["gRightFront", [2, 2], [2, 1]],
+  ])("keeps the pair of %s still", (name, ...pair) => {
+    const { arrows } = findCase("lastPieces", LAST_PIECES[name]);
+    expect(arrows.map(({ isDouble }) => isDouble)).toEqual(
+      Array(6).fill(false)
+    );
+    const isCorner = ({ from }) => from.column !== 1 && from.row !== 1;
+    expect(arrows.filter(isCorner)).toHaveLength(3);
+    const starts = arrows.map(({ from }) => [from.column, from.row]);
+    for (const place of pair) expect(starts).not.toContainEqual(place);
+  });
+
+  it("draws Ga like other pages do", () => {
+    const { arrows } = findCase("lastPieces", LAST_PIECES.gFront);
+    const written = arrows.map(
+      ({ from, to }) => `${from.column}${from.row}>${to.column}${to.row}`
+    );
+    expect(written.sort()).toEqual(
+      ["00>20", "20>02", "02>00", "21>10", "10>01", "01>21"].sort()
+    );
+  });
+
   it("draws the last edges and the last corners", () => {
     const count = (stageId, algorithm) =>
       findCase(stageId, algorithm).arrows.map(({ isDouble }) => isDouble);
