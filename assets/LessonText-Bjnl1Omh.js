@@ -1,9 +1,9 @@
-import{Gi as e,Ki as t,Rt as n,_r as r,cr as i,es as a,ns as o,tt as s,v as c,vr as l}from"./index-C2PBIfhx.js";var u=o(a(),1),d=t.span`
+import{Ki as e,Rt as t,is as n,lr as r,ns as i,qi as a,tt as o,v as s,vr as c,yr as l}from"./index-Bbo7S46m.js";var u=n(i(),1),d=a.span`
   &[data-colour] {
-    ${c}
+    ${s}
     color: var(--part);
   }
-`,f=t.b`
+`,f=a.b`
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
@@ -15,9 +15,9 @@ import{Gi as e,Ki as t,Rt as n,_r as r,cr as i,es as a,ns as o,tt as s,v as c,vr
   color: #ffffff;
   font-size: 0.9em;
   line-height: 1;
-`,p=t.span`
+`,p=a.span`
   white-space: nowrap;
-`,m=t.div`
+`,m=a.div`
   line-height: 1.5;
 
   p {
@@ -113,7 +113,7 @@ import{Gi as e,Ki as t,Rt as n,_r as r,cr as i,es as a,ns as o,tt as s,v as c,vr
     max-width: 100%;
     box-sizing: border-box;
   }
-`,h=t.div`
+`,h=a.div`
   border-left: 3px solid var(--accent);
   padding: 0.25rem 0.75rem;
   min-height: 3rem;
@@ -125,7 +125,7 @@ import{Gi as e,Ki as t,Rt as n,_r as r,cr as i,es as a,ns as o,tt as s,v as c,vr
   &[data-status="wrong"] {
     border-color: var(--bad);
   }
-`,g=t.ol`
+`,g=a.ol`
   list-style: none;
   margin: 0;
   padding: 0;
@@ -135,4 +135,4 @@ import{Gi as e,Ki as t,Rt as n,_r as r,cr as i,es as a,ns as o,tt as s,v as c,vr
   li[data-done="false"] {
     opacity: 0.6;
   }
-`,_=e(),v=({children:e})=>{let t=n(e);return t.every(({notations:e})=>e.length===1)?s(e):t.map(({start:e,notations:n,times:r,colour:i},a)=>{let o=s(n.join(` `)),c=n.length>1&&t.length>1;return _.jsxs(u.Fragment,{children:[a>0&&` `,_.jsx(d,{"data-colour":i,children:c?`(${o})`:o}),r>1&&`×${r}`]},e)})},y=/^[\u00a0\u202f]?[.,:;!?)،؛؟]/,b=e=>e?.text.match(y)?.[0]??``,x=({parts:e})=>e.map(({text:t,isMoves:n,isLetter:r,colour:i,isKeyWord:a},o)=>n?_.jsx(`code`,{dir:`ltr`,children:_.jsx(v,{children:t})},o):r?_.jsxs(p,{children:[_.jsx(f,{children:t}),b(e[o+1])]},o):i?_.jsx(`b`,{"data-colour":i,children:t},o):a?_.jsx(`strong`,{children:t},o):e[o-1]?.isLetter?t.slice(b({text:t}).length):t),S=({children:e})=>_.jsx(x,{parts:l(e,i)}),C=({texts:e})=>r(e,i).map((e,t)=>_.jsx(`p`,{children:_.jsx(x,{parts:e})},t));export{g as a,h as i,S as n,m as r,C as t};
+`,_=e(),v=({children:e})=>{let n=t(e);return n.every(({notations:e})=>e.length===1)?o(e):n.map(({start:e,notations:t,times:r,colour:i},a)=>{let s=o(t.join(` `)),c=t.length>1&&n.length>1;return _.jsxs(u.Fragment,{children:[a>0&&` `,_.jsx(d,{"data-colour":i,children:c?`(${s})`:s}),r>1&&`×${r}`]},e)})},y=/^[\u00a0\u202f]?[.,:;!?)،؛؟]/,b=e=>e?.text.match(y)?.[0]??``,x=({parts:e})=>e.map(({text:t,isMoves:n,isLetter:r,colour:i,isKeyWord:a},o)=>n?_.jsx(`code`,{dir:`ltr`,children:_.jsx(v,{children:t})},o):r?_.jsxs(p,{children:[_.jsx(f,{children:t}),b(e[o+1])]},o):i?_.jsx(`b`,{"data-colour":i,children:t},o):a?_.jsx(`strong`,{children:t},o):e[o-1]?.isLetter?t.slice(b({text:t}).length):t),S=({children:e})=>_.jsx(x,{parts:l(e,r)}),C=({texts:e})=>c(e,r).map((e,t)=>_.jsx(`p`,{children:_.jsx(x,{parts:e})},t));export{g as a,h as i,S as n,m as r,C as t};
