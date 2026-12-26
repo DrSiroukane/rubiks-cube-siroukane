@@ -148,10 +148,14 @@ const PART_SOLVERS = {
 // No pyramid needs nearly this many parts.
 const MAX_PARTS = 40;
 
-export const solvePyramid = (pyramid, lastStage = PYRAMID_STAGES.at(-1).id) => {
+// startView: what viewStickers gives, or the same from the colours of a real pyramid.
+export const solvePyramidView = (
+  startView,
+  lastStage = PYRAMID_STAGES.at(-1).id
+) => {
   const numStages = PYRAMID_STAGES.findIndex(({ id }) => id === lastStage) + 1;
   const parts = [];
-  let view = viewStickers(pyramid);
+  let view = startView;
   for (;;) {
     const numDone = countStagesInView(view, PYRAMID_STAGES);
     if (numDone >= numStages) return parts;
@@ -164,3 +168,6 @@ export const solvePyramid = (pyramid, lastStage = PYRAMID_STAGES.at(-1).id) => {
     view = turnPyramid(view, part.moves);
   }
 };
+
+export const solvePyramid = (pyramid, lastStage) =>
+  solvePyramidView(viewStickers(pyramid), lastStage);

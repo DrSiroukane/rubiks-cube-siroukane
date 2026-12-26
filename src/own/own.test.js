@@ -27,9 +27,14 @@ import {
   clearStickers,
   findSetup,
   getOwnCube,
+  isOwnPyramidSwapped,
+  saveCube,
   saveSetup,
   setSticker,
+  setStickers,
 } from "./ownCube.js";
+import { readPyramidStickers } from "../pyramid/pyramidFacelets.js";
+import { PYRAMID, makeCube as makePyramid } from "../pyramid/pyramidMoves.js";
 import { putTogether, swapSides } from "./arrange.js";
 import { straighten, turnFace } from "./straighten.js";
 import { addWayBack, findSlips, matchSlips } from "./slips.js";
@@ -440,6 +445,36 @@ describe("what the browser remembers of it", () => {
     expect(getOwnCube().stickers[3][0]).toBe("L");
   });
 
+  it("keeps a pyramid beside the cubes, and how far it is", async () => {
+    const start = makePyramid("y L R' U B' u");
+    window.localStorage.setItem(
+      "rubiks-cube-own",
+      JSON.stringify({
+        cubeSize: PYRAMID,
+        // Orange and white are on no pyramid.
+        stickers: { [PYRAMID]: ["R", "D", ...readPyramidStickers(start)] },
+      })
+    );
+    expect(getOwnCube().cubeSize).toBe(PYRAMID);
+    expect(getOwnCube().stickers[PYRAMID]).toHaveLength(36);
+    expect(getOwnCube().stickers[PYRAMID].slice(0, 2)).toEqual([null, null]);
+    expect(getOwnCube().stickers[3]).toEqual(makeEmpty(3));
+
+    // Red and blue stay the other way round when the solution goes on.
+    setStickers(readPyramidStickers(start, true));
+    expect(isOwnPyramidSwapped()).toBe(true);
+    const setup = await findSetup(getOwnCube().stickers[PYRAMID], PYRAMID);
+    const next = makePyramid(`${setup} R`);
+    saveCube(next, `${setup} R`);
+    expect(getOwnCube().stickers[PYRAMID]).toEqual(
+      readPyramidStickers(next, true)
+    );
+    expect(getOwnCube().setups[PYRAMID]).toBe(`${setup} R`);
+    clearStickers();
+    expect(getOwnCube().stickers[PYRAMID]).toEqual(Array(36).fill(null));
+    chooseOwnSize(3);
+  });
+
   it("ignores what cannot be", () => {
     window.localStorage.setItem(
       "rubiks-cube-own",
@@ -453,7 +488,7 @@ describe("what the browser remembers of it", () => {
     expect(cubeSize).toBe(3);
     // The centre stays what it is.
     expect(stickers[3].slice(0, 5)).toEqual([null, "U", null, "U", "U"]);
-    expect(setups).toEqual({ 2: "", 3: "", 4: "", 5: "" });
+    expect(setups).toEqual({ 2: "", 3: "", 4: "", 5: "", pyraminx: "" });
     expect(stickers[4]).toEqual(makeEmpty(4));
     expect(COLOURS).toHaveLength(6);
   });

@@ -192,6 +192,23 @@ export const isSolvedHoweverHeld = (pyramid) => {
   );
 };
 
+const NUM_TURNS_OF_SCRAMBLE = 25;
+
+// Many corners in any order, but never the same one twice in a row, and then the tips.
+export const makeScramble = (random = Math.random) => {
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  const notations = [];
+  let last = null;
+  for (let count = 0; count < NUM_TURNS_OF_SCRAMBLE; count++) {
+    last = pick(CORNER_LETTERS.filter((letter) => letter !== last));
+    notations.push(`${last}${pick(["", "'"])}`);
+  }
+  const tips = CORNER_LETTERS.map((letter) =>
+    pick([null, letter.toLowerCase(), `${letter.toLowerCase()}'`])
+  );
+  return parseAlgorithm([...notations, ...tips.filter(Boolean)].join(" "));
+};
+
 // The same moves on the result of viewStickers: { DF: { D: "D", F: "F" }, ... }. The
 // names of the tips begin with a "t".
 

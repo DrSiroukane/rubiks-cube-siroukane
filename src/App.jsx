@@ -17,6 +17,7 @@ import {
 import { SHEET_PUZZLES } from "./sheet/sheets";
 import { chooseOwnSize, getOwnCube } from "./own/ownCube";
 import UnsavedNotice from "./UnsavedNotice";
+import { PYRAMID } from "./pyramid/pyramidMoves";
 import { useQueryParams } from "./useQueryParams";
 import { getWatchingSpeed } from "./watching";
 
@@ -69,11 +70,13 @@ const SCREENS = [
   { id: "cube3", cubeSize: 3, hasPlayer: true },
   { id: "cube4", cubeSize: 4, hasPlayer: true },
   { id: "cube5", cubeSize: 5, hasPlayer: true },
+  { id: `cube${PYRAMID}`, cubeSize: PYRAMID, hasPlayer: true },
   { id: "own" },
   { id: "own2", cubeSize: 2, hasPlayer: true, isOwn: true },
   { id: "own3", cubeSize: 3, hasPlayer: true, isOwn: true },
   { id: "own4", cubeSize: 4, hasPlayer: true, isOwn: true },
   { id: "own5", cubeSize: 5, hasPlayer: true, isOwn: true },
+  { id: `own${PYRAMID}`, cubeSize: PYRAMID, hasPlayer: true, isOwn: true },
   { id: "example", isExample: true },
 ];
 

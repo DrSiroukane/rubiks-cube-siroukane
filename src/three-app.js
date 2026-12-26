@@ -13,6 +13,7 @@ import { solveBigShortest } from "./lessons/bigShortest";
 import { solveHugeInBackground } from "./lessons/hugeInBackground";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
+import { getShownLetter } from "./pyramid/pyramidColours";
 import * as pyramidMoves from "./pyramid/pyramidMoves";
 import { createPyramidShape } from "./pyramid/pyramidShape";
 import { solvePyramid } from "./pyramid/pyramidSolver";
@@ -440,7 +441,14 @@ const threeApp = ({
     });
 
   const pickColorTable = () => {
-    if (shape) return PYRAMID_COLOR_TABLE;
+    if (shape) {
+      return Object.fromEntries(
+        Object.keys(PYRAMID_COLOR_TABLE).map((letter) => [
+          letter,
+          PYRAMID_COLOR_TABLE[getShownLetter(letter)],
+        ])
+      );
+    }
     return playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE;
   };
 
@@ -1181,16 +1189,20 @@ const threeApp = ({
     showSolutionByCheating(scrambleMoves);
   };
 
+  const makeScramble = () => {
+    if (shape) return pyramidMoves.makeScramble();
+    return getLogicSize() === 3
+      ? N.generateFaceTurnScramble(globals.scrambleMoves)
+      : L.generateRandomScramble(globals.cubeSize, globals.scrambleMoves);
+  };
+
   const scramble = () => {
     if (playerEnabled) loadPlayer([]);
-    const scrambleMoves =
-      getLogicSize() === 3
-        ? N.generateFaceTurnScramble(globals.scrambleMoves)
-        : L.generateRandomScramble(globals.cubeSize, globals.scrambleMoves);
+    const scrambleMoves = makeScramble();
     console.log(
       `random moves: ${getLogicSize() === 3 ? N.formatSingmaster(scrambleMoves) : scrambleMoves.map((move) => move.id).join(" ")}`
     );
-    globals.cube = L.makeMoves(scrambleMoves, L.getSolvedCube(getLogicSize()));
+    globals.cube = L.makeMoves(scrambleMoves, getSolvedPieces());
     resetUiPieces(globals.cube);
     globals.solutionTimeoutId = setTimeout(
       showSolution,

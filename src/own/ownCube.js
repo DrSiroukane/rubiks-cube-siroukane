@@ -9,6 +9,14 @@ import { exportFacelets } from "../logic/notation.js";
 import { formatMove, invertAlgorithm, makeCube } from "../logic/moves3x3.js";
 import { solveFacelets } from "../logic/solver.js";
 import {
+  PYRAMID_COLOURS,
+  findPyramidSetup,
+  hasSwappedColours,
+  makeEmptyPyramid,
+  readPyramidStickers,
+} from "../pyramid/pyramidFacelets.js";
+import { PYRAMID, makeCube as makePyramid } from "../pyramid/pyramidMoves.js";
+import {
   COLOURS,
   FACES,
   ROTATIONS,
@@ -20,20 +28,26 @@ import {
   readStickersHeldNormally,
 } from "./facelets.js";
 
-export const OWN_SIZES = [3, 2, 4, 5];
+export const OWN_SIZES = [3, 2, 4, 5, PYRAMID];
 
 const forEachSize = (getOne) =>
   Object.fromEntries(OWN_SIZES.map((size) => [size, getOne(size)]));
 
+const makeEmptyOf = (cubeSize) =>
+  cubeSize === PYRAMID ? makeEmptyPyramid() : makeEmpty(cubeSize);
+
+const getColoursOf = (cubeSize) =>
+  cubeSize === PYRAMID ? PYRAMID_COLOURS : COLOURS;
+
 const EMPTY = {
   cubeSize: OWN_SIZES[0],
-  stickers: forEachSize(makeEmpty),
+  stickers: forEachSize(makeEmptyOf),
   setups: forEachSize(() => ""),
 };
 
 const parseStickers = (saved, cubeSize) =>
-  makeEmpty(cubeSize).map((centre, index) =>
-    COLOURS.includes(saved?.[cubeSize]?.[index])
+  makeEmptyOf(cubeSize).map((centre, index) =>
+    getColoursOf(cubeSize).includes(saved?.[cubeSize]?.[index])
       ? (centre ?? saved[cubeSize][index])
       : centre
   );
@@ -41,7 +55,8 @@ const parseStickers = (saved, cubeSize) =>
 const parseSetup = (saved, cubeSize) => {
   const setup = saved?.[cubeSize];
   try {
-    if (cubeSize > 3) getBigMoves(cubeSize).parseAlgorithm(setup);
+    if (cubeSize === PYRAMID) makePyramid(setup);
+    else if (cubeSize > 3) getBigMoves(cubeSize).parseAlgorithm(setup);
     else makeCube(setup);
     return setup;
   } catch {
@@ -87,7 +102,11 @@ export const setStickers = (names) => {
 };
 
 export const clearStickers = () =>
-  saveOf("stickers", makeEmpty(get().cubeSize));
+  saveOf("stickers", makeEmptyOf(get().cubeSize));
+
+// Whether red and blue are the other way round on the user's pyramid.
+export const isOwnPyramidSwapped = () =>
+  hasSwappedColours(get().stickers[PYRAMID]);
 
 const readCentres = (rotation) => {
   const facelets = exportFacelets(makeCube(rotation));
@@ -114,6 +133,7 @@ const findBigSetup = (stickers, cubeSize) => {
 
 // The moves that mix a solved cube like this one: the way back from its solution.
 export const findSetup = async (stickers, cubeSize) => {
+  if (cubeSize === PYRAMID) return findPyramidSetup(stickers);
   if (cubeSize > 3) return findBigSetup(stickers, cubeSize);
   const facelets = completeFacelets(stickers, cubeSize);
   const isSolved = facelets === FACES.map((face) => face.repeat(9)).join("");
@@ -127,7 +147,7 @@ export const addSavedOwnCube = (value) => {
   const saved = clean(value);
   const current = get();
   const isEmpty = (size) =>
-    current.stickers[size].join() === makeEmpty(size).join();
+    current.stickers[size].join() === makeEmptyOf(size).join();
   const pick = (key) =>
     forEachSize((size) => (isEmpty(size) ? saved : current)[key][size]);
   save({ ...current, stickers: pick("stickers"), setups: pick("setups") });
@@ -139,6 +159,10 @@ export const saveSetup = (setup) => saveOf("setups", setup);
 export const saveCube = (cube, setup) => {
   saveSetup(setup);
   const { cubeSize } = getOwnCube();
+  if (cubeSize === PYRAMID) {
+    saveOf("stickers", readPyramidStickers(cube, isOwnPyramidSwapped()));
+    return;
+  }
   saveOf(
     "stickers",
     hasFixedCentres(cubeSize)

@@ -18,6 +18,7 @@ import { cornerCases, cornerExplanations, cornerLessons } from "./arCorners.js";
 import { topCases, topExplanations, topLessons } from "./arWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./arWinter.js";
 import {
+  ownPyramid,
   pyramidExplanations,
   pyramidLessons,
   pyramidQuestions,
@@ -37,6 +38,7 @@ export const ui = {
   keysHelp: {
     title: "بلوحة المفاتيح",
     turn: "تدوير جانب",
+    turnCorner: "تدوير زاوية",
     otherWay: "في الاتجاه الآخر",
     oneMove: "حركة واحدة إلى الخلف أو إلى الأمام",
     space: "المسافة",
@@ -130,6 +132,7 @@ export const ui = {
   },
   // Opens "My own cube".
   lostWithRealCube: "هل ضعت مع مكعبك الحقيقي؟",
+  lostWithRealPyramid: "هل ضعت مع هرمك الحقيقي؟",
   withoutHint: "أحسنت! جرّب الآن مكعبًا آخر دون الضوء.",
   // A whole cube that was solved without the light and without its moves.
   alone: {
@@ -196,8 +199,8 @@ export const ui = {
     solving: "جارٍ البحث عن حلّ…",
     // For the 5x5, on a phone.
     solvingLong: "قد يستغرق هذا نصف دقيقة في المرة الأولى.",
-    start: "اخلط المكعب، أو أدره بإصبعك",
-    startWithMouse: "اخلط المكعب، أو اسحب عليه بالفأرة لتديره",
+    start: "اخلط، أو أدر بإصبعك",
+    startWithMouse: "اخلط، أو اسحب بالفأرة لتدير",
     undoing: (number, total, notation) =>
       `التراجع عن الحركة ${number} من ${total}: ${keepLeftToRight(notation)}`,
     move: (number, total, notation) =>
@@ -465,12 +468,13 @@ export const app = {
     edgePairs: { title: "أزواج الأحرف: الحوافّ" },
     own: {
       title: "مكعبي أنا",
-      details: "أدخل ألوانه، وشاهد كيف يُحلّ خطوة بخطوة",
+      details: "أدخل ألوانه، وشاهد كيف يُحلّ خطوة بخطوة. وللهرم أيضًا.",
     },
     own2: { title: "مكعبي أنا" },
     own3: { title: "مكعبي أنا" },
     own4: { title: "مكعبي أنا" },
     own5: { title: "مكعبي أنا" },
+    ownpyraminx: { title: "هرمي أنا" },
     replay2: { title: "حلّ هذه الخلطة" },
     replay3: { title: "حلّ هذه الخلطة" },
     replay4: { title: "حلّ هذه الخلطة" },
@@ -482,6 +486,10 @@ export const app = {
     cube2: {
       title: "مكعب 2x2",
       details: "زوايا فقط: اخلطه وأدره، وشاهد كيف يُحلّ",
+    },
+    cubepyraminx: {
+      title: "الهرم (Pyraminx)",
+      details: "4 أوجه فقط: اخلطه وأدره، وشاهد كيف يُحلّ",
     },
     cube4: {
       title: "مكعب 4x4",
@@ -657,6 +665,7 @@ export const review = {
 };
 
 export const own = {
+  pyramid: ownPyramid,
   allSides: "كل الأوجه",
   sides: {
     F: "الأمام",

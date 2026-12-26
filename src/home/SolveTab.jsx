@@ -1,5 +1,6 @@
 import { Card, CardActionArea, Typography } from "@mui/material";
 import { app } from "../lessons/words";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { StyledPuzzleHeader, StyledTiles } from "./Home.styles";
 import PuzzleIcon from "./PuzzleIcon";
 
@@ -7,6 +8,7 @@ const ICON_SIZES = {
   own: 3,
   cube3: 3,
   cube2: 2,
+  [`cube${PYRAMID}`]: PYRAMID,
   cube4: 4,
   cube5: 5,
   example: 3,

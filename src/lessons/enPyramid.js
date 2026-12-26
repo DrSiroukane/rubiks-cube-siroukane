@@ -1,10 +1,11 @@
 // The English words of the lessons about a pyramid, which belong to en.js.
+import { getShownLetter } from "../pyramid/pyramidColours.js";
 import { quiz as quizOfCube } from "./enQuestions.js";
 
 const colours = { D: "yellow", F: "green", L: "red", R: "blue" };
 
 const nameColours = (piece) =>
-  [...piece].map((letter) => colours[letter]).join(" and ");
+  [...piece].map((letter) => colours[getShownLetter(letter)]).join(" and ");
 
 const KINDS = {
   4: "That is a tip: it sits at the very end of a corner.",
@@ -42,7 +43,7 @@ export const pyramidQuestions = {
 };
 
 const PUT_EDGE = ({ piece }) =>
-  `The gap is below in front, for the ${nameColours(piece)} edge. Turn the top until its ${colours[piece.replace("D", "")]} sticker faces you.`;
+  `The gap is below in front, for the ${nameColours(piece)} edge. Turn the top until its ${colours[getShownLetter(piece.replace("D", ""))]} sticker faces you.`;
 
 export const pyramidExplanations = {
   pyraTip: () =>
@@ -411,5 +412,48 @@ export const pyramidLessons = {
         ],
       },
     },
+  },
+};
+
+// Typing in the colours of a real pyramid. The rest is the same as for a cube.
+export const ownPyramid = {
+  sideTitle: (number, side) => `Side ${number} of 4: ${side}`,
+  howToHold: {
+    F: "The centres are the pieces just below the tips. One of them has no yellow: hold that corner on top. Any side can be the front, but remember it.",
+    R: "Turn the whole pyramid to the left, so that its right side faces you. The top stays on top.",
+    L: "Turn it to the left again. The top stays on top.",
+    D: "Go back to the front. Then tip the bottom towards you, so that one corner points down.",
+  },
+  confirmClear: "Remove all the colours of this pyramid?",
+  solveNow: "Compare it with your pyramid, and then solve it.",
+  problems: {
+    tooMany: (colour, count, needed) =>
+      `${colour} is there ${count} times, but it must be ${needed} times. Compare each side with your pyramid again.`,
+    noSuchPiece:
+      "The marked stickers have colours that are never together like this on one piece. Compare them with your pyramid again.",
+    twice:
+      "Two of the marked pieces have the same colours, but there is only one of each piece. Compare them with your pyramid again.",
+    flippedEdge:
+      "All the pieces are there, but one edge is the wrong way round, and no turn can do that. Compare the edges with your pyramid again. If they are right, somebody has taken the pyramid apart. Take out any edge, turn it round, and correct its colours here.",
+    swappedPieces:
+      "All the pieces are there, but two edges have changed places, and no turn can do that. Compare each side with your pyramid again. If all is right, somebody has taken the pyramid apart. Take out any two edges, swap them, and correct their colours here.",
+  },
+  finished: "This pyramid is solved. To solve another one, change the colours.",
+  check: {
+    title: "Does yours look like this?",
+    holdMiniAtStart:
+      "Hold your pyramid like this one. The corner on top is the one without yellow just below its tip. Then turn it until the front is the same.",
+    holdMini: "Hold your pyramid the same way as this one.",
+    look: "Compare all the sides that you see. The button beside the pyramid shows the others.",
+    broken:
+      "It looks scrambled now. That is normal here, and it comes back at the end. But yours must look the same.",
+    different: "It looks different",
+    endTitle: "Is yours solved too?",
+    solved: "Yes, solved!",
+    help: "Look at it again like this. Is it the same now? If you stopped in the middle, look at the last moves again.",
+    nowSame: "Now it is the same",
+    lostTitle: "Then we start from your pyramid",
+    lostWithoutCentres:
+      "That does not matter. Type in all the colours again, and the app finds the way from there.",
   },
 };

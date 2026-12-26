@@ -18,6 +18,7 @@ import { cornerCases, cornerExplanations, cornerLessons } from "./frCorners.js";
 import { topCases, topExplanations, topLessons } from "./frWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./frWinter.js";
 import {
+  ownPyramid,
   pyramidExplanations,
   pyramidLessons,
   pyramidQuestions,
@@ -36,6 +37,7 @@ export const ui = {
   keysHelp: {
     title: "Avec le clavier",
     turn: "tourner un côté",
+    turnCorner: "tourner un coin",
     otherWay: "dans l’autre sens",
     oneMove: "un mouvement en arrière ou en avant",
     space: "Espace",
@@ -130,6 +132,7 @@ export const ui = {
   },
   // Opens "My own cube".
   lostWithRealCube: "Perdu avec ton vrai cube ?",
+  lostWithRealPyramid: "Perdu avec ta vraie pyramide ?",
   withoutHint: "Bravo ! Essaie maintenant un autre cube sans la lumière.",
   // A whole cube that was solved without the light and without its moves.
   alone: {
@@ -196,9 +199,8 @@ export const ui = {
     solving: "Recherche d'une solution…",
     // For the 5x5, on a phone.
     solvingLong: "La première fois, cela peut prendre jusqu'à une demi-minute.",
-    start: "Mélange le cube, ou tourne-le avec le doigt",
-    startWithMouse:
-      "Mélange le cube, ou fais glisser la souris dessus pour le tourner",
+    start: "Mélange, ou tourne avec le doigt",
+    startWithMouse: "Mélange, ou fais glisser la souris dessus pour tourner",
     undoing: (number, total, notation) =>
       `Annulation du mouvement ${number} sur ${total} : ${notation}`,
     move: (number, total, notation) =>
@@ -486,12 +488,14 @@ export const app = {
     edgePairs: { title: "Paires de lettres : arêtes" },
     own: {
       title: "Mon propre cube",
-      details: "Entre ses couleurs, et vois comment le résoudre pas à pas",
+      details:
+        "Entre ses couleurs, et vois comment le résoudre pas à pas. Aussi pour une pyramide.",
     },
     own2: { title: "Mon propre cube" },
     own3: { title: "Mon propre cube" },
     own4: { title: "Mon propre cube" },
     own5: { title: "Mon propre cube" },
+    ownpyraminx: { title: "Ma propre pyramide" },
     replay2: { title: "Résoudre ce mélange" },
     replay3: { title: "Résoudre ce mélange" },
     replay4: { title: "Résoudre ce mélange" },
@@ -505,6 +509,11 @@ export const app = {
       title: "Cube 2x2",
       details:
         "Que des coins : mélange-le, tourne-le, et regarde comment on le résout",
+    },
+    cubepyraminx: {
+      title: "Pyramide (Pyraminx)",
+      details:
+        "Seulement 4 faces : mélange-la, tourne-la, et regarde comment on la résout",
     },
     cube4: {
       title: "Cube 4x4",
@@ -686,6 +695,7 @@ export const review = {
 };
 
 export const own = {
+  pyramid: ownPyramid,
   allSides: "Toutes les faces",
   sides: {
     F: "Avant",

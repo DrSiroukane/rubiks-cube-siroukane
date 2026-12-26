@@ -1,5 +1,7 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
-import { ui } from "./lessons/words";
+import PuzzleIcon from "./home/PuzzleIcon";
+import { app, ui } from "./lessons/words";
+import { PYRAMID } from "./pyramid/pyramidMoves";
 
 const CubeSizePicker = ({ sizes, value, onChange }) => (
   <ToggleButtonGroup
@@ -17,8 +19,13 @@ const CubeSizePicker = ({ sizes, value, onChange }) => (
         key={size}
         value={size}
         sx={{ minHeight: 44, textTransform: "none" }}
+        {...(size === PYRAMID && {
+          title: app.pyramid,
+          "aria-label": app.pyramid,
+          sx: { minHeight: 44, "& svg": { width: "1.5rem", height: "1.5rem" } },
+        })}
       >
-        {ui.cubeSize(size)}
+        {size === PYRAMID ? <PuzzleIcon puzzle={size} /> : ui.cubeSize(size)}
       </ToggleButton>
     ))}
   </ToggleButtonGroup>

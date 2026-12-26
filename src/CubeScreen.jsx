@@ -13,6 +13,8 @@ import CoachPanel from "./coach/CoachPanel";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
 import { getSolveMethod } from "./solveMethods";
+import { isOwnPyramidSwapped } from "./own/ownCube";
+import { setSwappedColours } from "./pyramid/pyramidColours";
 import { PYRAMID } from "./pyramid/pyramidMoves";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
@@ -76,6 +78,7 @@ const CubeScreen = ({
 }) => {
   // Before the first moves are written.
   setHasTips(options.cubeSize === PYRAMID);
+  setSwappedColours(screenId === `own${PYRAMID}` && isOwnPyramidSwapped());
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(givenSetup);

@@ -12,6 +12,8 @@ import TopBar from "../TopBar";
 import { Sign } from "../signs/Sign";
 import { prepareHugeInBackground } from "../lessons/hugeInBackground";
 import { initializeSolver } from "../logic/solver";
+import OwnPyramid from "../pyramid/OwnPyramid";
+import { PYRAMID } from "../pyramid/pyramidMoves";
 import { app, own } from "../lessons/words";
 import CameraScan from "./CameraScan";
 import { putTogether, swapSides } from "./arrange";
@@ -404,7 +406,7 @@ const OwnCubeScreen = ({ onBack, onOpenSolution }) => {
   // There is enough time for that while the user enters all the colours.
   useEffect(() => {
     if (cubeSize === 5) prepareHugeInBackground();
-    else initializeSolver();
+    else if (cubeSize !== PYRAMID) initializeSolver();
   }, [cubeSize]);
 
   const solve = async () => {
@@ -412,9 +414,11 @@ const OwnCubeScreen = ({ onBack, onOpenSolution }) => {
     onOpenSolution(cubeSize);
   };
 
+  const isPyramid = cubeSize === PYRAMID;
+  const { title } = app.screens[isPyramid ? `own${PYRAMID}` : "own"];
   return (
     <StyledScreen>
-      <TopBar title={app.screens.own.title} onBack={onBack} />
+      <TopBar title={title} onBack={onBack} />
       <StyledOwnCube>
         <StyledSize>
           <CubeSizePicker
@@ -423,12 +427,21 @@ const OwnCubeScreen = ({ onBack, onOpenSolution }) => {
             onChange={chooseOwnSize}
           />
         </StyledSize>
-        <EntryPanel
-          key={cubeSize}
-          stickers={stickers[cubeSize]}
-          cubeSize={cubeSize}
-          onSolve={solve}
-        />
+        {isPyramid ? (
+          <OwnPyramid
+            stickers={stickers[cubeSize]}
+            onChange={setStickers}
+            onClear={clearStickers}
+            onSolve={solve}
+          />
+        ) : (
+          <EntryPanel
+            key={cubeSize}
+            stickers={stickers[cubeSize]}
+            cubeSize={cubeSize}
+            onSolve={solve}
+          />
+        )}
       </StyledOwnCube>
     </StyledScreen>
   );

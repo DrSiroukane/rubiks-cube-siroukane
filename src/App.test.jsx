@@ -27,6 +27,12 @@ import { getBigMoves } from "./logic/bigMoves";
 import { invertAlgorithm, makeCube } from "./logic/moves3x3";
 import { findChecks } from "./own/checks";
 import { getSpots, isCentre, readStickers } from "./own/facelets";
+import {
+  PYRAMID_SIDES,
+  getPyramidSpots,
+  readPyramidStickers,
+} from "./pyramid/pyramidFacelets";
+import { makeCube as makePyramid } from "./pyramid/pyramidMoves";
 import AppearanceProvider from "./AppearanceProvider";
 import LanguageProvider from "./LanguageProvider";
 import {
@@ -822,7 +828,7 @@ describe("move player", () => {
   it("turns the halves of a 2x2, and has no middle", async () => {
     await openScreen("2x2 cube", "?animationSpeed=100");
     fireEvent.keyDown(document, { key: "m" });
-    expect(screen.getByText(/^Scramble the cube, or/)).toBeInTheDocument();
+    expect(screen.getByText(/^Scramble it, or/)).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "r" });
     fireEvent.keyDown(document, { key: "l", shiftKey: true });
     await wait(400);
@@ -2147,6 +2153,14 @@ describe("lessons", () => {
       );
     }, 20_000);
 
+    it("helps with a real pyramid", async () => {
+      await openPyramid("pyraBottom/practice");
+      click("Lost with your real pyramid?");
+      await wait(100);
+      expect(screen.getByText("My own pyramid")).toBeInTheDocument();
+      expect(screen.getByText("Side 1 of 4: Front")).toBeInTheDocument();
+    });
+
     it("shows how to finish", async () => {
       fake.cases = [];
       await openPyramid("pyraSolve/full");
@@ -3394,6 +3408,66 @@ describe("main menu", () => {
       await screen.findByLabelText("White, 0 left", {}, { timeout: 5_000 })
     ).toBeInTheDocument();
   }, 60_000);
+
+  it("solves the user's own pyramid from its colours", async () => {
+    const click = (text) => fireEvent.click(screen.getByText(text));
+    // One edge is missing below, and red and blue are the other way round.
+    const stickers = readPyramidStickers(makePyramid("L' U' L"), true);
+    const names = { U: "Yellow", F: "Green", L: "Red", B: "Blue" };
+    const paint = (colour) =>
+      fireEvent.click(
+        within(screen.getByRole("group", { name: "Colours" })).getByLabelText(
+          new RegExp(`^${names[colour]}`)
+        )
+      );
+    await openScreen("My own cube", "?animationSpeed=10");
+    fireEvent.click(screen.getByLabelText("Pyramid (Pyraminx)"));
+    expect(screen.getByText("My own pyramid")).toBeInTheDocument();
+    const sides = ["Front", "Right", "Left", "Bottom"];
+    for (const [index, side] of PYRAMID_SIDES.entries()) {
+      expect(
+        screen.getByText(`Side ${index + 1} of 4: ${sides[index]}`)
+      ).toBeInTheDocument();
+      getPyramidSpots(side).forEach((spot) => paint(stickers[spot]));
+      if (index < 3) click("Next side");
+    }
+    expect(screen.getByLabelText("Yellow, 0 left")).toBeInTheDocument();
+
+    // A mistake with one sticker, and then it is put right.
+    const first = names[stickers[getPyramidSpots("D")[0]]];
+    const other = first === "Green" ? "B" : "F";
+    fireEvent.click(screen.getByLabelText(`Sticker 1: ${first}`));
+    paint(other);
+    click("Solve it");
+    expect(document.body).toHaveTextContent(/is there 10 times/);
+    fireEvent.click(screen.getByLabelText(`Sticker 1: ${names[other]}`));
+    paint(stickers[getPyramidSpots("D")[0]]);
+    click("Solve it");
+    expect(
+      await screen.findByText("Does yours look like this?")
+    ).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("Hold your pyramid like this one.");
+    click("Yes, go on");
+    expect(screen.getByText(/^Next move 1 of/)).toBeInTheDocument();
+    expect(screen.queryByText("Scramble")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Method")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Play"));
+    expect(
+      await screen.findByText("Is yours solved too?", {}, { timeout: 10_000 })
+    ).toBeInTheDocument();
+    click("Yes, solved!");
+    expect(document.body).toHaveTextContent("This pyramid is solved.");
+  }, 40_000);
+
+  it("scrambles a pyramid, and shows how to solve it", async () => {
+    await openScreen("Pyramid (Pyraminx)", "?animationSpeed=60");
+    fireEvent.click(screen.getByText("Scramble"));
+    expect(
+      await screen.findByText(/^Next move 1 of/, {}, { timeout: 5_000 })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Stages" })).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("1. Tips and centres");
+  });
 
   it("counts the days of practice, and never takes one away", async () => {
     const write = (back) => {

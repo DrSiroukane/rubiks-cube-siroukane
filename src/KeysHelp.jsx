@@ -46,7 +46,7 @@ const Row = ({ keys, children }) => (
 // The keys that nobody would find otherwise. An arrow key goes the way that it shows,
 // also in a language that is written from right to left.
 // hasTurns: whether the cube can be turned now.
-const Help = ({ hasTurns = false }) => (
+const Help = ({ hasTurns = false, isPyramid = false }) => (
   <StyledKeys data-keys-help>
     <Typography variant="body2" component="h2" sx={{ fontWeight: 700 }}>
       {ui.keysHelp.title}
@@ -54,7 +54,9 @@ const Help = ({ hasTurns = false }) => (
     <dl>
       {hasTurns && (
         <>
-          <Row keys={["R", "U", "F"]}>{ui.keysHelp.turn}</Row>
+          <Row keys={["R", "U", isPyramid ? "L" : "F"]}>
+            {isPyramid ? ui.keysHelp.turnCorner : ui.keysHelp.turn}
+          </Row>
           <Row keys={["Shift", "R"]}>{ui.keysHelp.otherWay}</Row>
         </>
       )}

@@ -120,11 +120,19 @@ export const StyledNet = styled.div`
 export const StyledHowTo = styled.div`
   grid-area: words;
   text-align: center;
-  /* So that nothing below it jumps from side to side. */
-  min-height: 4.75rem;
+  display: flow-root;
 
+  /* So that nothing below it jumps from side to side. Not a min-height, as a row with
+     that gets too low for a long text when the screen is full. */
+  &::before {
+    content: "";
+    float: inline-start;
+    height: 4.75rem;
+  }
   @media (max-height: 700px) {
-    min-height: auto;
+    &::before {
+      height: 0;
+    }
   }
 
   &[data-wrong="true"] {
@@ -134,7 +142,9 @@ export const StyledHowTo = styled.div`
   }
 
   ${LOW} {
-    min-height: 0;
+    &::before {
+      height: 0;
+    }
   }
 `;
 
@@ -235,6 +245,19 @@ export const StyledColours = styled.div`
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
+
+  &[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    svg {
+      height: 1.75rem;
+    }
+    ${LOW} {
+      svg {
+        height: 1rem;
+      }
+    }
+  }
 
   button {
     ${STICKER}

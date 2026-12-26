@@ -1,11 +1,12 @@
 // The French words of the lessons about a pyramid, which belong to fr.js.
+import { getShownLetter } from "../pyramid/pyramidColours.js";
 import { quiz as quizOfCube } from "./frQuestions.js";
 
 const colours = { D: "jaune", F: "verte", L: "rouge", R: "bleue" };
 const colourOfSticker = { F: "vert", L: "rouge", R: "bleu" };
 
 const nameColours = (piece) =>
-  [...piece].map((letter) => colours[letter]).join(" et ");
+  [...piece].map((letter) => colours[getShownLetter(letter)]).join(" et ");
 
 const KINDS = {
   4: "C'est une pointe : elle est tout au bout d'un coin.",
@@ -44,7 +45,7 @@ export const pyramidQuestions = {
 };
 
 const PUT_EDGE = ({ piece }) =>
-  `L'emplacement vide est en bas devant, pour l'arête ${nameColours(piece)}. Tourne le haut jusqu'à ce que son autocollant ${colourOfSticker[piece.replace("D", "")]} soit face à toi.`;
+  `L'emplacement vide est en bas devant, pour l'arête ${nameColours(piece)}. Tourne le haut jusqu'à ce que son autocollant ${colourOfSticker[getShownLetter(piece.replace("D", ""))]} soit face à toi.`;
 
 export const pyramidExplanations = {
   pyraTip: () =>
@@ -419,5 +420,49 @@ export const pyramidLessons = {
         ],
       },
     },
+  },
+};
+
+// Typing in the colours of a real pyramid. The rest is the same as for a cube.
+export const ownPyramid = {
+  sideTitle: (number, side) => `Face ${number} sur 4 : ${side}`,
+  howToHold: {
+    F: "Les centres sont les pièces juste sous les pointes. L'un d'eux n'a pas de jaune : tiens ce coin en haut. Choisis une face comme avant, et retiens-la.",
+    R: "Tourne toute la pyramide vers la gauche, pour avoir sa face droite devant toi. Le haut reste en haut.",
+    L: "Tourne-la encore vers la gauche. Le haut reste en haut.",
+    D: "Reviens à l'avant. Puis bascule le bas vers toi, pour qu'un coin pointe vers le bas.",
+  },
+  confirmClear: "Effacer toutes les couleurs de cette pyramide ?",
+  solveNow: "Compare avec ta pyramide, puis lance la résolution.",
+  problems: {
+    tooMany: (colour, count, needed) =>
+      `${colour} : cette couleur est là ${count} fois, mais il en faut ${needed}. Compare encore chaque face avec ta pyramide.`,
+    noSuchPiece:
+      "Les autocollants marqués ont des couleurs qui ne sont jamais ensemble comme ça sur une pièce. Compare-les encore avec ta pyramide.",
+    twice:
+      "Deux des pièces marquées ont les mêmes couleurs, mais chaque pièce n'existe qu'une fois. Compare-les encore avec ta pyramide.",
+    flippedEdge:
+      "Toutes les pièces sont là, mais une arête est à l'envers, et aucun mouvement ne peut faire ça. Compare encore les arêtes avec ta pyramide. Si elles sont justes, quelqu'un a démonté la pyramide. Sors n'importe quelle arête, retourne-la, et corrige ses couleurs ici.",
+    swappedPieces:
+      "Toutes les pièces sont là, mais deux arêtes ont échangé leurs places, et aucun mouvement ne peut faire ça. Compare encore chaque face avec ta pyramide. Si tout est juste, quelqu'un a démonté la pyramide. Sors deux arêtes, échange-les, et corrige leurs couleurs ici.",
+  },
+  finished:
+    "Cette pyramide est résolue. Pour en résoudre une autre, change les couleurs.",
+  check: {
+    title: "La tienne est-elle comme celle-ci ?",
+    holdMiniAtStart:
+      "Tiens ta pyramide comme celle-ci. Le coin du haut est celui qui n'a pas de jaune juste sous sa pointe. Puis tourne-la jusqu'à ce que l'avant soit pareil.",
+    holdMini: "Tiens ta pyramide de la même façon que celle-ci.",
+    look: "Compare toutes les faces que tu vois. Le bouton à côté de la pyramide montre les autres.",
+    broken:
+      "Elle a l'air mélangée maintenant. C'est normal ici, et tout revient à la fin. Mais la tienne doit être pareille.",
+    different: "Elle est différente",
+    endTitle: "La tienne est-elle résolue aussi ?",
+    solved: "Oui, résolue !",
+    help: "Regarde-la encore une fois comme ça. Est-elle pareille maintenant ? Si tu t'es arrêté au milieu, regarde encore les derniers mouvements.",
+    nowSame: "Maintenant, elle est pareille",
+    lostTitle: "Alors on repart de ta pyramide",
+    lostWithoutCentres:
+      "Ce n'est pas grave. Entre encore toutes les couleurs, et l'application trouve le chemin à partir de là.",
   },
 };

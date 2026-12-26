@@ -19,6 +19,7 @@ import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./enWinter.js";
 import {
+  ownPyramid,
   pyramidExplanations,
   pyramidLessons,
   pyramidQuestions,
@@ -35,6 +36,7 @@ export const ui = {
   keysHelp: {
     title: "With the keyboard",
     turn: "turn a side",
+    turnCorner: "turn a corner",
     otherWay: "the other way",
     oneMove: "one move back or on",
     space: "Space",
@@ -129,6 +131,7 @@ export const ui = {
   // When an exercise was solved with the light on.
   // Opens "My own cube".
   lostWithRealCube: "Lost with your real cube?",
+  lostWithRealPyramid: "Lost with your real pyramid?",
   withoutHint: "Well done! Now try another one without the light.",
   // A whole cube that was solved without the light and without its moves.
   alone: {
@@ -199,8 +202,8 @@ export const ui = {
     solving: "Finding a solution…",
     // For the 5x5, on a phone.
     solvingLong: "This can take up to half a minute the first time.",
-    start: "Scramble the cube, or swipe to turn it",
-    startWithMouse: "Scramble the cube, or drag on it to turn it",
+    start: "Scramble it, or swipe to turn it",
+    startWithMouse: "Scramble it, or drag on it to turn it",
     undoing: (number, total, notation) =>
       `Undoing move ${number} of ${total}: ${notation}`,
     move: (number, total, notation) =>
@@ -475,12 +478,14 @@ export const app = {
     edgePairs: { title: "Pairs of letters: edges" },
     own: {
       title: "My own cube",
-      details: "Type in its colours, and see how to solve it step by step",
+      details:
+        "Type in its colours, and see how to solve it step by step. Also for a pyramid.",
     },
     own2: { title: "My own cube" },
     own3: { title: "My own cube" },
     own4: { title: "My own cube" },
     own5: { title: "My own cube" },
+    ownpyraminx: { title: "My own pyramid" },
     replay2: { title: "Solve this scramble" },
     replay3: { title: "Solve this scramble" },
     replay4: { title: "Solve this scramble" },
@@ -492,6 +497,10 @@ export const app = {
     cube2: {
       title: "2x2 cube",
       details: "Only corners: scramble it, turn it, and see how it is solved",
+    },
+    cubepyraminx: {
+      title: "Pyramid (Pyraminx)",
+      details: "Only 4 sides: scramble it, turn it, and see how it is solved",
     },
     cube4: {
       title: "4x4 cube",
@@ -673,6 +682,7 @@ export const review = {
 };
 
 export const own = {
+  pyramid: ownPyramid,
   allSides: "All sides",
   sides: {
     F: "Front",

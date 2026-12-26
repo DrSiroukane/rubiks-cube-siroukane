@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-On the **Solve** tab, **My own cube** takes the colours of a real cube and then shows how to solve it. It works from the 2×2 to the 5×5, with the usual colours: yellow opposite white, green opposite blue, orange opposite red.
+On the **Solve** tab, **My own cube** takes the colours of a real cube and then shows how to solve it. It works from the 2×2 to the 5×5 and for the [pyramid](#a-pyramid), with the usual colours: yellow opposite white, green opposite blue, orange opposite red.
 
 The lessons of Level 1 lead there too: **Lost with your real cube?** opens it for a 3×3, and the way back goes to the same step of the lesson.
 
@@ -15,6 +15,16 @@ Around the big side, four coloured edges show which centres are next to it, so t
 The small picture above shows all sides folded open. A tap on one of them goes there. The browser remembers the colours of each size.
 
 A 3×3 and a 5×5 are held with their centres in fixed places. A 2×2 has no centres, and those of a 4×4 can move, so any side can be the front.
+
+## A pyramid
+
+The last choice at the top is the Pyraminx. `OwnPyramid.jsx` asks for its four sides: around it first, and then the bottom, which is drawn upside down, as somebody sees it who tips it up from the front.
+
+Every centre stays at its corner. So the colour that a centre does not have belongs on the side opposite of that corner, and `pyramidFacelets.js` knows from the four centres which colour belongs where, however the pyramid is held. If yellow does not belong below, the app shows it held in the right way, and the first question says how. On some pyramids red and blue have changed places. That is seen from the centres too, and then the 3D pyramid and the words have them the other way round.
+
+If some sides were held in another way or came in another order, the app tries them all and puts them right, but only if there is a single way that fits. A tip or a centre can never be twisted wrongly, so only an edge can be flipped, or two edges swapped, on a pyramid that was put together wrongly.
+
+There is no camera for it yet, and no search for a single wrong move. If yours looks different, the app asks for the colours again.
 
 ## With the camera
 
@@ -86,20 +96,22 @@ At every check, the browser saves how far the cube is. After a phone call, the s
 
 ## Files
 
-| File                         | What it does                                                     |
-| ---------------------------- | ---------------------------------------------------------------- |
-| `src/own/facelets.js`        | The stickers, the checks, and the 2×2 as a 3×3                   |
-| `src/own/ownCube.js`         | What the browser remembers, and the moves that scramble the cube |
-| `src/own/OwnCubeScreen.jsx`  | The screen for the colours                                       |
-| `src/own/CameraScan.jsx`     | The camera, side after side                                      |
-| `src/own/HoldFrame.jsx`      | The coloured edges that show how to hold a side                  |
-| `src/own/CornerPictures.jsx` | The cube from two corners, to compare it                         |
-| `src/own/cornerSides.js`     | Which stickers are where in those pictures                       |
-| `src/own/straighten.js`      | Turns the sides that were held in another way                    |
-| `src/own/arrange.js`         | Moves the sides that were shown in another order                 |
-| `src/own/useCamera.js`       | Turns the camera on and off                                      |
-| `src/own/cameraColours.js`   | Names the colours that the camera sees                           |
-| `src/own/checks.js`          | Where to stop and compare                                        |
-| `src/own/slips.js`           | Finds the mistake, and the way back                              |
-| `src/own/useRealCube.js`     | What is asked, and what the answers do                           |
-| `src/own/RealCubeCheck.jsx`  | The questions                                                    |
+| File                             | What it does                                                     |
+| -------------------------------- | ---------------------------------------------------------------- |
+| `src/own/facelets.js`            | The stickers, the checks, and the 2×2 as a 3×3                   |
+| `src/own/ownCube.js`             | What the browser remembers, and the moves that scramble the cube |
+| `src/own/OwnCubeScreen.jsx`      | The screen for the colours                                       |
+| `src/own/CameraScan.jsx`         | The camera, side after side                                      |
+| `src/own/HoldFrame.jsx`          | The coloured edges that show how to hold a side                  |
+| `src/own/CornerPictures.jsx`     | The cube from two corners, to compare it                         |
+| `src/own/cornerSides.js`         | Which stickers are where in those pictures                       |
+| `src/own/straighten.js`          | Turns the sides that were held in another way                    |
+| `src/own/arrange.js`             | Moves the sides that were shown in another order                 |
+| `src/own/useCamera.js`           | Turns the camera on and off                                      |
+| `src/own/cameraColours.js`       | Names the colours that the camera sees                           |
+| `src/own/checks.js`              | Where to stop and compare                                        |
+| `src/own/slips.js`               | Finds the mistake, and the way back                              |
+| `src/own/useRealCube.js`         | What is asked, and what the answers do                           |
+| `src/own/RealCubeCheck.jsx`      | The questions                                                    |
+| `src/pyramid/OwnPyramid.jsx`     | The screen for the colours of a pyramid                          |
+| `src/pyramid/pyramidFacelets.js` | Its stickers, the checks, and the moves that scramble it         |

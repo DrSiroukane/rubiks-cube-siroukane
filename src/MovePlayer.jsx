@@ -16,6 +16,7 @@ import { useThreeAppActions } from "./context";
 import { prepareHugeInBackground } from "./lessons/hugeInBackground";
 import { own, timer, ui } from "./lessons/words";
 import { usePieceFocus } from "./pieceFocus";
+import { PYRAMID } from "./pyramid/pyramidMoves";
 import { getPlayerStatus } from "./playerStatus";
 import { METHODS, chooseSolveMethod } from "./solveMethods";
 import { useSolvingKeys } from "./turnKeys";
@@ -60,6 +61,7 @@ const MovePlayer = ({
   const { settings, playerState } = usePlayer();
   const isSolving = settings.scrambleEnabled;
   const { cubeSize } = settings;
+  const isPyramid = cubeSize === PYRAMID;
   const { hasSolution, notations, currentIndex } = playerState;
   const keys = useSolvingKeys(hasSolution);
   const realCube = useRealCube({ isOn: isOwnCube, cubeSize, playerState });
@@ -104,7 +106,9 @@ const MovePlayer = ({
           </Typography>
         )}
         {isOwnCube && playerState.isSolved && (
-          <Typography sx={{ textAlign: "center" }}>{own.finished}</Typography>
+          <Typography sx={{ textAlign: "center" }}>
+            {isPyramid ? own.pyramid.finished : own.finished}
+          </Typography>
         )}
         {isReplay && hasSolution && playerState.position === 0 && (
           <Typography variant="body2" sx={{ textAlign: "center" }}>
@@ -114,7 +118,7 @@ const MovePlayer = ({
         {playerState.solutionParts.length > 0 && (
           <SolutionGuide playerState={playerState} />
         )}
-        {!hasSolution && <KeysHelp hasTurns />}
+        {!hasSolution && <KeysHelp hasTurns isPyramid={isPyramid} />}
       </StyledWords>
       <StyledControls>
         <MoveList playerState={playerState} isTall={!keys.isOpen} />
