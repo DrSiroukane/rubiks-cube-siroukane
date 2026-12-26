@@ -119,7 +119,7 @@ export const coach = {
           task: "Finish the white layer. Is a corner stuck below? Bring it to the top first.",
           checks: [
             "All four corners are right, also at the sides.",
-            "They turn the whole cube to the next empty spot, and keep white below.",
+            "They turn the whole cube to the next empty slot, and keep white below.",
           ],
           help: "Let them show you one corner. Most mistakes are at the start: the corner is not above its own place yet.",
         },
@@ -202,8 +202,8 @@ export const coach = {
       goal: "Everybody has solved a whole cube, with or without the sheet.",
       rounds: [
         {
-          title: "From mixed to solved",
-          task: "Mix your cube well, and solve it. Look at your sheet when you do not know how to go on.",
+          title: "From scrambled to solved",
+          task: "Scramble your cube well, and solve it. Look at your sheet when you do not know how to go on.",
           checks: [
             "They know which part comes next.",
             "Ask which moves they already know without the sheet, and be glad with them.",
@@ -257,7 +257,7 @@ export const coach = {
         },
         {
           title: "A whole 2x2",
-          task: "Mix your 2x2 well, and solve it from the start.",
+          task: "Scramble your 2x2 well, and solve it from the start.",
           checks: [
             "They know which part comes next.",
             "Ask which moves they already know without the sheet, and be glad with them.",

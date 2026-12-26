@@ -15,7 +15,7 @@ const WORDS = {
     },
     keyWords: {
       centre: "(?:edge |corner )?centres?",
-      edge: "(?:half |middle )?edges?",
+      edge: "(?:half |middle )?edges?|wings?",
       corner: "corners?",
       layer: "layers?",
       sticker: "stickers?",

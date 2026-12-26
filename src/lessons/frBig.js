@@ -61,7 +61,7 @@ export const bigLessons = {
           "1. Construis les six centres.",
           "2. Assemble les deux moitiés de chaque arête.",
           "3. Maintenant, on dirait un 3x3 avec de gros centres et de longues arêtes. Ne tourne que les couches extérieures, et résous-le de la même façon.",
-          "À la fin, deux problèmes peuvent arriver qui n'existent pas sur un 3x3. Il y a un algorithme pour chacun.",
+          "À la fin, deux problèmes peuvent arriver qui n'existent pas sur un 3x3. Les cubeurs les appellent des parités, et il y a un algorithme pour chacune.",
         ],
       },
     },
@@ -193,7 +193,7 @@ export const bigLessons = {
       goal: {
         title: "Le but",
         text: [
-          "Il y a 24 demi-arêtes, et elles vont toujours par deux avec les deux mêmes couleurs. Maintenant, on les réunit.",
+          "Il y a 24 demi-arêtes, et elles vont toujours par deux avec les deux mêmes couleurs. Maintenant, on les réunit. Les cubeurs appellent ces moitiés des wings, et cette étape l'edge pairing.",
           "Tourner une seule face ne casse jamais un centre ni une paire. Tu peux donc tourner les faces autant que tu veux pour rapprocher deux moitiés.",
         ],
       },
@@ -269,7 +269,7 @@ export const bigLessons = {
         title: "Trois arêtes jaunes ?",
         text: [
           "Tu arrives à la croix jaune, et une ou trois arêtes sont jaunes en haut. Sur un 3x3, c'est toujours aucune, deux ou quatre.",
-          "Ici, l'arête de devant est à l'envers. Tu n'as rien fait de mal : ça arrive dans la moitié des résolutions, et tu ne peux pas le voir pendant que tu assembles les arêtes.",
+          "Ici, l'arête de devant est à l'envers. Tu n'as rien fait de mal : ça arrive dans la moitié des résolutions, et tu ne peux pas le voir pendant que tu assembles les arêtes. Les cubeurs appellent ça l'OLL parity.",
         ],
       },
       moves: {
@@ -303,7 +303,7 @@ export const bigLessons = {
         text: [
           "Tout est bon, mais deux arêtes ont changé de place : devant et derrière. Sur un 3x3, c'est impossible.",
           "Avec la méthode débutant, tu le remarques un peu plus tôt : tu places les coins jaunes, et exactement deux sont bons. Ou aucun n'est bon, même après avoir fait les mouvements une fois.",
-          "Ça aussi, ça arrive dans la moitié des résolutions.",
+          "Ça aussi, ça arrive dans la moitié des résolutions. Les cubeurs appellent ça la PLL parity.",
         ],
       },
       moves: {
@@ -336,7 +336,7 @@ export const bigLessons = {
         title: "Résous le cube entier",
         text: [
           "Voici un 4x4 mélangé. Prends ton temps : une première résolution peut durer une demi-heure. L'application retient ce que tu as appris, mais pas ce cube.",
-          "Les boutons montrent les tours dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
+          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
         ],
       },
     },

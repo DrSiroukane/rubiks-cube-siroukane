@@ -63,7 +63,7 @@ export const bigLessons = {
           "1. Build the six centres.",
           "2. Join the two halves of every edge.",
           "3. Now it looks like a 3x3 with big centres and long edges. Turn only the outer layers, and solve it like one.",
-          "Two things can go wrong at the end that never happen on a 3x3. There is one algorithm for each.",
+          "Two things can go wrong at the end that never happen on a 3x3. Cubers call them parity, and there is one algorithm for each.",
         ],
       },
     },
@@ -133,7 +133,7 @@ export const bigLessons = {
       mixed: {
         title: "Practise: both centres",
         text: [
-          "This cube is fully mixed. Find the face with the most white pieces, hold it on top, and add the others.",
+          "This cube is fully scrambled. Find the face with the most white pieces, hold it on top, and add the others.",
           "Then turn the cube over with `x2`, and build yellow on top.",
         ],
       },
@@ -195,7 +195,7 @@ export const bigLessons = {
       goal: {
         title: "The goal",
         text: [
-          "There are 24 half edges, and always two of them have the same two colours. Now we join them.",
+          "There are 24 half edges, and always two of them have the same two colours. Now we join them. Cubers call the halves wings, and this stage edge pairing.",
           "Turning a single face never breaks a centre or a pair. So you can turn the faces as much as you like to bring two halves together.",
         ],
       },
@@ -271,7 +271,7 @@ export const bigLessons = {
         title: "Three yellow edges?",
         text: [
           "You reach the yellow cross, and one or three edges are yellow on top. On a 3x3 it is always none, two or four.",
-          "Here the edge in front is upside down. You did nothing wrong: it happens in half of all solves, and you cannot see it while you pair the edges.",
+          "Here the edge in front is upside down. You did nothing wrong: it happens in half of all solves, and you cannot see it while you pair the edges. Cubers call it OLL parity.",
         ],
       },
       moves: {
@@ -305,7 +305,7 @@ export const bigLessons = {
         text: [
           "Everything is right, but two edges have changed places: in front and at the back. On a 3x3 this is impossible.",
           "With the beginner method you notice it a little earlier: you place the yellow corners, and exactly two are right. Or none is right, even after you did the moves once.",
-          "This also happens in half of all solves.",
+          "This also happens in half of all solves. Cubers call it PLL parity.",
         ],
       },
       moves: {
@@ -337,8 +337,8 @@ export const bigLessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "Here is a mixed 4x4. Take your time: a first solve can take half an hour. The app remembers what you learned, but not this cube.",
-          "The buttons show the turns that you need for the stage that you are in. All other turns work by swiping.",
+          "Here is a scrambled 4x4. Take your time: a first solve can take half an hour. The app remembers what you learned, but not this cube.",
+          "The buttons show the moves that you need for the stage that you are in. All other moves work by swiping.",
         ],
       },
     },

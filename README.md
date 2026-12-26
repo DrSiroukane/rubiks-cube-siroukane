@@ -27,8 +27,8 @@ From your first look at a 3×3 cube to a fast solve, then the 2×2, 4×4 and 5×
 - **Print cheat sheets** — the whole beginner method of each cube, from 2×2 to 5×5, on one sheet of paper, all the algorithms of the other levels with their pictures and a box to tick, and the letters and turns for solving blindfolded. Keep them next to your cube, or hand them out as a coach. See [the cheat sheets](docs/lessons.md#cheat-sheets).
 - **Teach a class** — a coach gets other pages than a learner, with ready-made sessions for the 3×3 and the 2×2: what to show on the big screen, what everybody then tries on a real cube with a clock, and what to look at on each cube. Every other lesson can be shown too, with a big cube and big words, one sentence at a time. A presentation remote goes through it all. See [how to teach a class](docs/coach.md).
 - **Train** — solve algorithm cases of every cube, from the 2x2 to the 5x5, against the clock. The ones you find hard come back more often, and a short daily review keeps the others fresh, from the first algorithm of a beginner on.
-- **Time yourself** — get a competition-style mix for your own cube, and see your best time, your averages and a chart of your progress. Stuck at the start? A hint says one thing at a time. Every time can be corrected, and its mix solved step by step on the 3D cube. Send a mix with your time to a friend, and see who is faster. After five solves it also tells you what to learn next. See [the timer](docs/timer.md).
-- **Solve** — mix a cube from 2×2 to 5×5 and walk through the solution, forward and back. Choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
+- **Time yourself** — get a competition-style scramble for your own cube, and see your best time, your averages and a chart of your progress. Stuck at the start? A hint says one thing at a time. Every time can be corrected, and its scramble solved step by step on the 3D cube. Send a scramble with your time to a friend, and see who is faster. After five solves it also tells you what to learn next. See [the timer](docs/timer.md).
+- **Solve** — scramble a cube from 2×2 to 5×5 and walk through the solution, forward and back. Choose the beginner method, a faster one or the computer's short way. The 3×3 also has an expert one. Choose what a swipe turns: only the faces, any layer, or two layers together.
 - **Choose your language** — English, French or Arabic, with the button at the top. The app starts in the language of your browser.
 - **On any screen** — made for one hand on a phone. A tablet has the cube above or beside the words, and a computer also has a list of the lessons and steps, to jump to any of them.
 - **Make it easy to read** — light or dark colours, or the same as your phone, larger text, and signs on the stickers for people who see some colours alike. The gear at the top has them all, and switches off the soft click of each turn.
@@ -76,7 +76,7 @@ Blindfolded, for people who can already solve a cube, first with a 2×2:
 
 | Level | Goal    | What you learn                                                                                           |
 | ----- | ------- | -------------------------------------------------------------------------------------------------------- |
-| **1** | Letters | A letter for every sticker, and how to follow them through a mixed 2×2                                   |
+| **1** | Letters | A letter for every sticker, and how to follow them through a scrambled 2×2                               |
 | **2** | A 2×2   | One algorithm that solves one corner at a time, how to remember the letters, and a solve without looking |
 
 Then with a 3×3, which needs the letters and the corners of the 2×2:
@@ -84,7 +84,7 @@ Then with a 3×3, which needs the letters and the corners of the 2×2:
 | Level | Goal          | What you learn                                                                             |
 | ----- | ------------- | ------------------------------------------------------------------------------------------ |
 | **1** | The edges     | The same way for the edges of a 3×3, with an algorithm of Level 2 and about twelve letters |
-| **2** | The surprises | The corners of a 3×3, and what to repair after an odd number of letters                    |
+| **2** | The surprises | The corners of a 3×3, and the parity after an odd number of letters                        |
 | **3** | A whole 3×3   | Two lists of letters in your head, and a whole 3×3 without looking                         |
 | **+** | Faster edges  | Optional: the M2 method, where the swap for the edges is one move instead of 14            |
 | **+** | Two corners   | Optional: 3-style for the corners, where one short algorithm solves two letters            |
@@ -92,18 +92,18 @@ Then with a 3×3, which needs the letters and the corners of the 2×2:
 
 And with a 4×4, which needs M2:
 
-| Level | Goal           | What you learn                                                                                               |
-| ----- | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| **1** | The half edges | One letter for each of the 24 half edges, moves that you mostly know from M2, and how to remember 22 letters |
-| **2** | The centres    | The letters of the corners again, with `U2` as the swap, and a free choice between places of the same colour |
-| **3** | The whole 4×4  | One after the other: centres, half edges and corners, with a repair for each odd number                      |
+| Level | Goal          | What you learn                                                                                               |
+| ----- | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| **1** | The wings     | One letter for each of the 24 wings, moves that you mostly know from M2, and how to remember 22 letters      |
+| **2** | The centres   | The letters of the corners again, with `U2` as the swap, and a free choice between places of the same colour |
+| **3** | The whole 4×4 | One after the other: centres, wings and corners, with a parity algorithm for each odd number                 |
 
 And with a 5×5:
 
-| Level | Goal             | What you learn                                                                                      |
-| ----- | ---------------- | --------------------------------------------------------------------------------------------------- |
-| **1** | The edge centres | The only new kind of piece: the letters of the edges, with moves that are nearly those of the 4×4   |
-| **2** | The whole 5×5    | Five kinds of pieces, one after the other, with moves and repairs that you know from M2 and the 4×4 |
+| Level | Goal             | What you learn                                                                                                |
+| ----- | ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| **1** | The edge centres | The only new kind of piece: the letters of the edges, with moves that are nearly those of the 4×4             |
+| **2** | The whole 5×5    | Five kinds of pieces, one after the other, with moves and parity algorithms that you know from M2 and the 4×4 |
 
 ## Run it yourself
 
@@ -125,7 +125,7 @@ Then open the address that it shows.
 - [My own cube](docs/own-cube.md) — typing in the colours of a real cube, and what can be wrong with them
 - [Backups in Google Drive](docs/drive.md) — how they work, and how to turn them on
 - [Coach mode](docs/coach.md) — ready-made sessions, and how to show a lesson to a class
-- [Solve timer](docs/timer.md) — how it mixes, times and counts
+- [Solve timer](docs/timer.md) — how it scrambles, times and counts
 - [Step player](docs/step-player.md) — every control and keyboard shortcut
 - [Solving](docs/solving.md) — notation, and how each solver works
 - [URL options](docs/url-options.md) — change the speed, the size and more

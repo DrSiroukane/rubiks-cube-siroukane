@@ -53,47 +53,47 @@ export const sheet = {
       holdCentres:
         "Hold the cube with the yellow centre on top and the green one in front, until the end.",
       follow:
-        "Look at the sticker at the start. Where does it belong? Write that letter. Go to that place, and read the next one there. Stop when you find a sticker of the start piece.",
-      loop: "Are other pieces still wrong? Go on with a letter of any wrong one. That round ends when you come back to the same piece, and you write that last letter too.",
+        "Look at the sticker at the buffer, the place where you begin. Where does it belong? Write that letter. Go to that place, and read the next one there. Stop when you find a sticker of the buffer.",
+      loop: "Are other pieces still wrong? Go on with a letter of any wrong one. That cycle ends when you come back to the same piece, and you write that last letter too.",
       remember:
         "Make a word from every two letters, and a story from the words. Say it twice in your head, and close your eyes.",
       solveMini: "For every letter: go there, make the swap, and go back.",
       solveWhole:
-        "Remember the corners first, and then the edges. Solve them the other way round: the edges, the repair if their number is odd, and then the corners.",
+        "Remember the corners first, and then the edges. Solve them the other way round: the edges, the parity algorithm if their number is odd, and then the corners.",
       solveBig:
-        "Remember the corners, the half edges, and then the centres. Solve them the other way round: the centres, the half edges, and then the corners.",
+        "Remember the corners, the wings, and then the centres. Solve them the other way round: the centres, the wings, and then the corners.",
       solveHuge:
         "Remember the corners first, and the corner centres last. Solve them the other way round, in the order of these pages.",
       count:
-        "Count the letters of each kind. After an odd number comes the repair of that kind.",
+        "Count the letters of each kind. After an odd number comes the parity algorithm of that kind.",
       solveCornerPairs:
-        "Remember the corners first, and then the edges. Solve them the other way round: the edges, the repair if their number is odd, and then the corners in pairs.",
+        "Remember the corners first, and then the edges. Solve them the other way round: the edges, the parity algorithm if their number is odd, and then the corners in pairs.",
       solveEdgePairs:
-        "Remember the corners first, and then the edges. Solve them the other way round: the edges in pairs, the repair if their number is odd, and then the corners.",
+        "Remember the corners first, and then the edges. Solve them the other way round: the edges in pairs, the parity algorithm if their number is odd, and then the corners.",
     },
     pairs: {
       title: "Two letters with one algorithm",
       points: [
         "Between the square brackets are two parts. Make the first one and then the second one. Then undo the first one, and undo the second one.",
-        "Moves before the brackets prepare it. Make them first, and undo them at the very end.",
+        "Moves before the brackets are the setup. Make them first, and undo them at the very end.",
         "Each algorithm is in the list once, under the letter that comes first in the alphabet. Is your word the other way round? Exchange the two parts in the brackets.",
         "Do not learn moves, look for the idea. One part is a single move: the turn. It takes one of the three pieces to the place of another. The other part is the fetch, which brings the third one there.",
         "One letter left at the end, two letters of the same piece, or a word that you do not know yet? Solve it letter by letter, with the tables of the M2 sheet.",
-        "Are exactly three pieces wrong at the end? A pair went the wrong way round. Almost everything is mixed? A part was not undone.",
-        "Learn at most five new pairs a day, and mix a cube every day.",
+        "Are exactly three pieces wrong at the end? A pair went the wrong way round. Almost everything is scrambled? A part was not undone.",
+        "Learn at most five new pairs a day, and scramble a cube every day.",
       ],
       written: "How to read them",
-      start: (start) => `The start is {${start}}.`,
+      start: (start) => `The buffer is {${start}}.`,
       table:
         "Make both parts, and then undo both, in the same order. For the letters the other way round, exchange the parts.",
     },
     table:
       "The tables show how to go there. Then make the swap, and go back: the same turns in the opposite order, each of them the other way. After `F R'`, that is `R F'`.",
     places: (start, spot) =>
-      `The start is {${start}}, and the swap spot is {${spot}}.`,
+      `The buffer is {${start}}, and the swap spot is {${spot}}.`,
     notes: {
       centres:
-        "The colour only tells you the side. Write a letter of that side where this colour is still missing. Is the start yellow too early? Go on at any wrong place, first on top.",
+        "The colour only tells you the side. Write a letter of that side where this colour is still missing. Is the buffer yellow too early? Go on at any wrong place, first on top.",
       edgeCentres: "They follow the same rules as the corner centres.",
     },
     swap: "The swap:",
@@ -148,7 +148,7 @@ export const sheet = {
       "The sign ✓ is on a piece that is already correct. The arrows show the pieces that have to change places.",
     ],
     fastLayers: [
-      "The first two layers with far fewer turns than in Level 1. You should already be able to solve a cube.",
+      "The first two layers with far fewer moves than in Level 1. You should already be able to solve a cube.",
       "Every picture shows the cube before the moves. Yellow stays on top, and grey stickers do not matter yet.",
     ],
     miniWhole: [
@@ -161,7 +161,7 @@ export const sheet = {
       "Every picture shows the cube before the moves. Grey stickers do not matter yet.",
     ],
     bigEnd: [
-      "From now on turn only single sides, as on a 3x3. Two things can go wrong here that never happen on a 3x3, and each has its own moves.",
+      "From now on turn only single sides, as on a 3x3. Two things can go wrong here that never happen on a 3x3: OLL parity and PLL parity. Each has its own moves.",
     ],
     hugeParts: [
       "First make the 5x5 as simple as a 3x3: complete the centres, and then join the three parts of every edge. It helps if you know the 4x4.",

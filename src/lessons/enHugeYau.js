@@ -53,7 +53,7 @@ export const hugeYauLessons = {
       idea: {
         title: "The way of the 4x4",
         text: [
-          "The faster way of the 4x4 works here too: three white edges come before the other centres. You need about 340 turns instead of 430. It has the same name too: the Yau method.",
+          "The faster way of the 4x4 works here too: three white edges come before the other centres. You need about 340 moves instead of 430. It has the same name too: the Yau method.",
           "It helps a lot if you know the faster 4x4 lessons and Level 2 of the 3x3. Then only a few things here are new.",
         ],
       },
@@ -343,7 +343,7 @@ export const hugeYauLessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "Here is a mixed 5x5. Do the stages one after the other, and look for the next pieces while you turn.",
+          "Here is a scrambled 5x5. Do the stages one after the other, and look for the next pieces while you turn.",
           "Below you see how many moves you made, and your longest pause.",
         ],
       },

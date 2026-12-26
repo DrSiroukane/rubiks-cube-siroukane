@@ -36,7 +36,7 @@ There is only what the class needs: a big cube, the title, one sentence at a tim
 
 **Questions**: the first press asks, and the class answers. Tap the piece that they say, or press again to light up the answer. One more press asks the next question.
 
-**Exercises**: turn the cube with the mouse, a finger or the letters, or let somebody from the class do it. The light bulb shows which pieces come next, **Show me** solves it from there, and **Try another** mixes a new one. Going on leads to the next step.
+**Exercises**: turn the cube with the mouse, a finger or the letters, or let somebody from the class do it. The light bulb shows which pieces come next, **Show me** solves it from there, and **Try another** scrambles a new one. Going on leads to the next step.
 
 Nothing of this counts for you: no ticks, no days of practice, and your own lesson stays where it was.
 

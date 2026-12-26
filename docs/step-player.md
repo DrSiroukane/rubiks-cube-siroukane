@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-On every cube screen but the playground, **Scramble** mixes the cube and finds a solution, then waits for you to go through it at your own pace. The 3×3 has four methods:
+On every cube screen but the playground, **Scramble** scrambles the cube and finds a solution, then waits for you to go through it at your own pace. The 3×3 has four methods:
 
 - **Beginner** — the seven stages of Level 1 of the [lessons](lessons.md), with the reason for each part and buttons to jump to a stage. It takes about 170 moves.
 - **Faster** — the same with the six stages of Level 2, in about 75 moves.

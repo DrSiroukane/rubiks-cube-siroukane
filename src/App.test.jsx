@@ -979,7 +979,7 @@ describe("lessons", () => {
     openApp();
     const title = "Solve your first cube";
     expect(screen.getByText(title)).toBeInTheDocument();
-    fireEvent.click(screen.getByText("My cube is mixed up"));
+    fireEvent.click(screen.getByText("My cube is scrambled"));
     expect(await screen.findByText("My own cube")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText("Back to the menu"));
     expect(await screen.findByText(title)).toBeInTheDocument();
@@ -2587,7 +2587,7 @@ describe("blindfolded course", () => {
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
   });
 
-  it("has a section for the half edges of a 4x4", async () => {
+  it("has a section for the wings of a 4x4", async () => {
     openApp();
     const getSection = () =>
       within(
@@ -2606,7 +2606,7 @@ describe("blindfolded course", () => {
     expect(getSection().queryByText(/up to M2/)).toBeNull();
   });
 
-  it("follows the half edges of a 4x4", async () => {
+  it("follows the wings of a 4x4", async () => {
     const letters = await openStep("blindHalfFollow", 4);
     expect(countPieces()).toBe(NUM_PIECES[4]);
     expect(getGreyPieces()).toHaveLength(8);
@@ -2615,17 +2615,17 @@ describe("blindfolded course", () => {
     expect(screen.queryByLabelText("Write U")).not.toBeInTheDocument();
     expect(screen.getAllByLabelText(/^Write [A-X]$/)).toHaveLength(23);
     write(letters);
-    expect(getMessage()).toMatch(/^All right!.* half edges/);
+    expect(getMessage()).toMatch(/^All right!.* wings/);
     expect(isTicked("blindHalfFollow/write")).toBe(true);
-    click("Watch the half edges get solved");
+    click("Watch the wings get solved");
     await wait(100);
     expect(screen.getByLabelText("Moves")).toBeInTheDocument();
-    // Only two half edges stand out.
+    // Only two wings stand out.
     expect(getLitPieces()).toHaveLength(2);
   });
 
   it(
-    "turns one inner layer alone for the half edges",
+    "turns one inner layer alone for the wings",
     async () => {
       const letters = await openStep("blindHalfSolve", 5);
       click("Cover the cube");
@@ -2687,7 +2687,7 @@ describe("blindfolded course", () => {
     click("Cover the cube");
     await wait(100);
     write(centres);
-    click("Now the half edges");
+    click("Now the wings");
     write(halves.slice(0, -1));
     click("Now the corners");
     write(corners);
@@ -2698,13 +2698,13 @@ describe("blindfolded course", () => {
     click("Look again");
     click("Cover the cube");
     write(centres);
-    click("Now the half edges");
+    click("Now the wings");
     write(halves);
     click("Now the corners");
     write(corners);
     click("Check my letters");
     expect(getMessage()).toMatch(
-      /^You did it! Letters for the half edges: 5\. Letters for the corners: 3\./
+      /^You did it! Letters for the wings: 5\. Letters for the corners: 3\./
     );
     expect(isTicked("blindBigWhole/odd")).toBe(true);
     click("Watch the cube get solved");
@@ -2735,7 +2735,7 @@ describe("blindfolded course", () => {
     write(letters.centres);
     click("Now the edge centres");
     write(letters.edgeCentres);
-    click("Now the half edges");
+    click("Now the wings");
     write(letters.halves);
     click("Now the middle edges");
     // The start is on one piece with two letters.
@@ -2745,9 +2745,7 @@ describe("blindfolded course", () => {
     click("Now the corners");
     write(letters.corners);
     click("Check my letters");
-    expect(getMessage()).toMatch(
-      /^You did it! Letters for the half edges: 5\./
-    );
+    expect(getMessage()).toMatch(/^You did it! Letters for the wings: 5\./);
     expect(isTicked("blindHugeWhole/odd")).toBe(true);
   });
 
@@ -2766,13 +2764,9 @@ describe("blindfolded course", () => {
     2 * TURNING_TIME
   );
 
-  it("has buttons for both repairs of a whole 4x4", async () => {
+  it("has buttons for both parity algorithms of a whole 4x4", async () => {
     await openStep("blindBigPlan", 4);
-    for (const name of [
-      "Repair half edges",
-      "Swap corners",
-      "Repair corners",
-    ]) {
+    for (const name of ["Parity: wings", "Swap corners", "Parity: corners"]) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
     // Every layer can turn alone.
@@ -2792,7 +2786,7 @@ describe("blindfolded course", () => {
 
   it("has buttons for the long algorithms, but M2 is only one key", async () => {
     await openStep("blindFastWhole", 3);
-    expect(screen.getByText("Repair")).toBeInTheDocument();
+    expect(screen.getByText("Parity")).toBeInTheDocument();
     expect(screen.getByText("Swap corners")).toBeInTheDocument();
     expect(screen.queryByText("Swap edges")).toBeNull();
   });
@@ -2994,7 +2988,7 @@ describe("blindfolded course", () => {
       press(edgeTurns);
       click("Swap edges");
       press(invertAlgorithm(edgeTurns));
-      click("Repair");
+      click("Parity");
       press(cornerTurns);
       click("Swap corners");
       press(invertAlgorithm(cornerTurns));
@@ -3190,7 +3184,7 @@ describe("algorithm trainer", () => {
     await openTrainer(["yellowFace/sune"]);
     await turn(`U U' U U' U U' ${SUNE}`);
     expect(screen.getByText("Well done!")).toBeInTheDocument();
-    expect(screen.getByText(/^Solved in 14 turns/)).toBeInTheDocument();
+    expect(screen.getByText(/^Solved in 14 moves/)).toBeInTheDocument();
     expect(getResults()).toEqual({});
   });
 
@@ -4172,7 +4166,7 @@ describe("solve timer", () => {
       JSON.parse(window.localStorage.getItem("rubiks-cube-timer")).solves
     ).flat();
   const getScramble = () =>
-    screen.getByLabelText("Turns to mix your cube").textContent;
+    screen.getByLabelText("Scramble for your cube").textContent;
 
   const openTimer = async (size = "3x3") => {
     openApp();
@@ -4180,7 +4174,11 @@ describe("solve timer", () => {
     // The first one is in the card of the trainer.
     fireEvent.click(screen.getAllByText(size, { selector: "button" }).at(-1));
     fireEvent.click(screen.getByText("Start the timer"));
-    await screen.findByLabelText(/^The mixed cube/, {}, { timeout: 15_000 });
+    await screen.findByLabelText(
+      /^The scrambled cube/,
+      {},
+      { timeout: 15_000 }
+    );
     // The screen only listens to the first touch or key a moment later.
     await wait(100);
   };
@@ -4211,7 +4209,7 @@ describe("solve timer", () => {
     expect(getTime()).toBe((getSolves()[0].time / 1000).toFixed(2));
     expect(getScramble()).not.toBe(scramble);
 
-    fireEvent.click(screen.getByText("Not solved"));
+    fireEvent.click(screen.getByText("DNF"));
     expect(getTime()).toBe("DNF");
     const [solve] = getSolves();
     fireEvent.click(screen.getByText("Delete"));
@@ -4222,7 +4220,7 @@ describe("solve timer", () => {
     expect(getTime()).toBe("DNF");
   });
 
-  it("shows all the times, to correct them and to see how a mix is solved", async () => {
+  it("shows all the times, to correct them and to see how a scramble is solved", async () => {
     const makeSolve = (time, scramble, date) => ({
       time,
       penalty: null,
@@ -4250,7 +4248,7 @@ describe("solve timer", () => {
     const getTile = (name) => screen.queryByRole("button", { name });
     const getSheet = () => screen.queryByRole("dialog", { name: "One solve" });
     fireEvent.click(getTile("31.00"));
-    fireEvent.click(within(getSheet()).getByText("+2 s"));
+    fireEvent.click(within(getSheet()).getByText("+2"));
     expect(getSolves()[1].penalty).toBe("+2");
     expect(within(getSheet()).getByText("33.00+")).toBeInTheDocument();
     fireEvent.click(within(getSheet()).getByText("Delete"));
@@ -4270,7 +4268,7 @@ describe("solve timer", () => {
     fireEvent.click(getTile("32.00"));
     fireEvent.click(screen.getByText("Show me how to solve it"));
     await screen.findByText(/^To follow with your own cube/, {}, waitLong);
-    expect(screen.getByText("Solve this mix")).toBeInTheDocument();
+    expect(screen.getByText("Solve this scramble")).toBeInTheDocument();
     expect(screen.queryByText("Mix")).not.toBeInTheDocument();
 
     // Back to the same time.
@@ -4282,7 +4280,7 @@ describe("solve timer", () => {
 
     // The results start from zero, and the older times are still there.
     expect(screen.queryByText("All times")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("Start a new series"));
+    fireEvent.click(screen.getByText("Start a new session"));
     expect(screen.getByText("0 solves")).toBeInTheDocument();
     expect(getTile("32.00")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("All times"));
@@ -4301,7 +4299,7 @@ describe("solve timer", () => {
     fireEvent.click(screen.getByText("Hint"));
     // Its colours are elements of their own.
     const getHints = () => screen.getByRole("dialog").textContent;
-    expect(getHints()).toMatch(/The white cross can be made in \d turns/);
+    expect(getHints()).toMatch(/The white cross can be made in \d moves?/);
     expect(getHints()).not.toMatch(/Turn the whole cube over/);
     fireEvent.click(screen.getByText("Next hint"));
     fireEvent.click(screen.getByText("Next hint"));
@@ -4336,9 +4334,11 @@ describe("solve timer", () => {
     const chart = screen.getByLabelText(/^Chart of your times: 20 solves/);
     chart.getBoundingClientRect = () => ({ left: 0, width: 360 });
     fireEvent.pointerMove(chart, { clientX: 360 });
-    expect(screen.getByText("Average of 5:").textContent).toMatch(/25.00$/);
+    expect(screen.getByText("Average of 5 (Ao5):").textContent).toMatch(
+      /25.00$/
+    );
     fireEvent.pointerLeave(chart);
-    expect(screen.getByText("Record")).toBeInTheDocument();
+    expect(screen.getByText("Personal best (PB)")).toBeInTheDocument();
     await goBack();
   });
 
@@ -4347,13 +4347,14 @@ describe("solve timer", () => {
     fireEvent.click(screen.getByText(row));
   };
 
-  it("takes a mix and a time from somewhere else", async () => {
+  it("takes a scramble and a time from somewhere else", async () => {
     await openTimer();
-    openMore("Use another mix");
-    const field = screen.getByLabelText("The turns");
+    openMore("Use another scramble");
+    const field = screen.getByLabelText("The scramble");
     fireEvent.change(field, { target: { value: "R U Q" } });
-    expect(screen.getByText(/“Q” is no turn of this cube/)).toBeVisible();
-    const useMix = () => screen.getByRole("button", { name: "Use this mix" });
+    expect(screen.getByText(/“Q” is no move of this cube/)).toBeVisible();
+    const useMix = () =>
+      screen.getByRole("button", { name: "Use this scramble" });
     expect(useMix()).toBeDisabled();
     // The space bar is for the text, and not for the timer.
     expect(fireEvent.keyDown(field, { code: "Space" })).toBe(true);
@@ -4377,7 +4378,7 @@ describe("solve timer", () => {
     await waitFor(() => expect(getScramble()).not.toBe("R U2 F"));
 
     // One without a mix leaves the one on the screen as it is.
-    await screen.findByLabelText(/^The mixed cube/, {}, waitLong);
+    await screen.findByLabelText(/^The scrambled cube/, {}, waitLong);
     const scramble = getScramble();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     openMore("Type in a time");
@@ -4400,14 +4401,14 @@ describe("solve timer", () => {
         <App />
       </React.StrictMode>
     );
-    const isAsked = /^A friend solved this mix in 21.00/;
+    const isAsked = /^A friend solved this scramble in 21.00/;
     expect(await screen.findByText(isAsked, {}, waitLong)).toBeInTheDocument();
     expect(getScramble()).toBe("R U2 F'");
     expect(screen.getByText(/^New here/)).toBeInTheDocument();
 
     // The mix of the friend comes back after another one.
-    fireEvent.click(screen.getByText("New mix"));
-    fireEvent.click(screen.getByText("Use the mix of your friend"));
+    fireEvent.click(screen.getByText("New scramble"));
+    fireEvent.click(screen.getByText("Use the scramble of your friend"));
     expect(getScramble()).toBe("R U2 F'");
 
     openMore("Type in a time");
@@ -4428,7 +4429,7 @@ describe("solve timer", () => {
 
     // It is about this solve, also when that is corrected.
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    fireEvent.click(screen.getByText("+2 s"));
+    fireEvent.click(screen.getByText("+2"));
     expect(screen.getByText("Your friend was 0.50 s faster.")).toBeVisible();
     fireEvent.click(screen.getByLabelText("Close the challenge"));
     expect(screen.queryByText(/^Your friend was/)).not.toBeInTheDocument();
@@ -4473,7 +4474,7 @@ describe("solve timer", () => {
 
   it("works with the space bar, also after a button was used", async () => {
     await openTimer();
-    const button = screen.getByText("New mix");
+    const button = screen.getByText("New scramble");
     button.focus();
     fireEvent.keyDown(button, { code: "Space" });
     button.blur();
@@ -4729,7 +4730,7 @@ describe("coach mode", () => {
     press("PageDown");
     expect(getWords()).toMatch(/^If white faces right/);
     press("PageDown");
-    expect(getWords()).toBe("R brings the empty spot up.");
+    expect(getWords()).toBe("R brings the empty slot up.");
     await seeMove("R");
     for (const next of ["U", "R'", "U'", undefined]) {
       press("PageDown");
@@ -4744,7 +4745,7 @@ describe("coach mode", () => {
     // Back to the end of the words of the step before.
     press("PageUp");
     await seeTitle("Four moves to remember");
-    expect(getWords()).toBe("R brings the empty spot up.");
+    expect(getWords()).toBe("R brings the empty slot up.");
   });
 
   it("jumps over steps, and plays all the moves", async () => {

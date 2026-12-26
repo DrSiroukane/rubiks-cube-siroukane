@@ -13,9 +13,9 @@ The timer is on the **Practise** tab. It is for a real cube: a 2×2, 3×3, 4×4 
 
 The screen of a phone stays on while the timer is open, if the browser allows it.
 
-## Mixes
+## Scrambles
 
-| Cube | How it is mixed                                                             |
+| Cube | How it is scrambled                                                         |
 | ---- | --------------------------------------------------------------------------- |
 | 2×2  | 100 random turns, then the shortest way to the same position: 4 to 11 turns |
 | 3×3  | A random position                                                           |
@@ -26,19 +26,19 @@ For the 3×3, every position of the cube is equally likely, like at a competitio
 
 ## Results
 
-| Result            | Meaning                                                                  |
-| ----------------- | ------------------------------------------------------------------------ |
-| **Time**          | Your last solve, and your best one                                       |
-| **Average of 5**  | The last 5 solves without the fastest and the slowest one, and your best |
-| **Average of 12** | The same for 12 solves                                                   |
+| Result                   | Meaning                                                                  |
+| ------------------------ | ------------------------------------------------------------------------ |
+| **Time**                 | Your last solve, and your best one                                       |
+| **Average of 5 (Ao5)**   | The last 5 solves without the fastest and the slowest one, and your best |
+| **Average of 12 (Ao12)** | The same for 12 solves                                                   |
 
 You can change your last solve:
 
-- **+2 s** adds two seconds. At a competition you get this when one turn is missing at the end.
-- **Not solved** keeps the solve without a time. It is shown as **DNF**, "did not finish", and counts as the slowest one. An average with two of them is a DNF too.
+- **+2** adds two seconds. At a competition you get this when one turn is missing at the end.
+- **DNF**, "did not finish", keeps the solve without a time, and counts as the slowest one. An average with two of them is a DNF too.
 - **Delete** removes it. **Bring it back** undoes that until your next solve.
 
-The mix stays when you open another page, so you can look at your times with a mixed cube in your hands.
+The scramble stays when you open another page, so you can look at your times with a scrambled cube in your hands.
 
 ## A hint for the start
 
@@ -50,33 +50,33 @@ The mix stays when you open another page, so you can look at your times with a m
 
 For the 2×2, it is about a finished white side, with the right colours around it. For the 4×4 and the 5×5, it only says where to begin, as the first stage takes many more turns.
 
-**Show me the whole solution** opens the 3D cube with this mix, like for the times below. The mix is still there when you come back.
+**Show me the whole solution** opens the 3D cube with this scramble, like for the times below. The scramble is still there when you come back.
 
-## Another mix, another timer, and a friend
+## Another scramble, another timer, and a friend
 
 **More**, at the top of the timer, has what is not needed for every solve:
 
-- **Use another mix**: type or paste the turns, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here.
-- **Type in a time**: from another timer or a watch. It can belong to the mix on the screen, which then gives way to the next one.
-- **Challenge a friend**: a link with the mix and the time of your last solve. The page of each older time has this button too.
+- **Use another scramble**: type or paste the moves, such as those of a friend. The picture shows at once how the cube will look. Spaces may be missing, and `r` is the same as `Rw`. A 2×2 and a 3×3 only have turns of one layer here.
+- **Type in a time**: from another timer or a watch. It can belong to the scramble on the screen, which then gives way to the next one.
+- **Challenge a friend**: a link with the scramble and the time of your last solve. The page of each older time has this button too.
 
-The friend opens the link and gets the same mix, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube, the time in hundredths of a second, and the turns with `-` for `'`. No server knows about it.
+The friend opens the link and gets the same scramble, without an account. After the solve, the timer says who was faster, and the friend can send their time back in the same way. Everything is in the link itself, such as `?challenge=3.2345.R2U-F2`: the cube, the time in hundredths of a second, and the moves with `-` for `'`. No server knows about it.
 
 ## All your times
 
 Touch the results below the timer, or **All your times** on the card of the **Practise** tab. The times are there day by day, the last ones first, and the fastest one of each day has a green line.
 
-Touch a time to see when it was, with its mix and picture. There you can correct it like your last solve, also when it is an old one. **Show me how to solve it** opens the 3D cube with this mix, and solves it step by step. It uses the method that you chose for this cube on the **Solve** tab, and you can choose another one there.
+Touch a time to see when it was, with its scramble and picture. There you can correct it like your last solve, also when it is an old one. **Show me how to solve it** opens the 3D cube with this scramble, and solves it step by step. It uses the method that you chose for this cube on the **Solve** tab, and you can choose another one there.
 
 ### Your progress
 
-From five solves on, there is a chart above the list: a pale dot for each solve, a line for the average of 12 (or of 5, with fewer than 24 solves), and a green dot for each record. Touch it, or move the mouse over it, to see a single solve. Very slow solves are at the top edge, so that one of them does not squeeze the rest. What was not solved has no dot.
+From five solves on, there is a chart above the list: a pale dot for each solve, a line for the average of 12 (or of 5, with fewer than 24 solves), and a green dot for each personal best (PB). Touch it, or move the mouse over it, to see a single solve. Very slow solves are at the top edge, so that one of them does not squeeze the rest. What was not solved has no dot.
 
 The sentence above the chart compares the last 30 days with the 30 days before. If one of them has fewer than five solves, it compares the last ten solves with the first ten.
 
-### A new series
+### A new session
 
-**Start a new series** is below the results on the same page. Then the results start again from zero, such as after a new cube or a long break. Nothing is lost: **This series** and **All times** at the top choose what the page shows. A new record is still one of all your times.
+**Start a new session** is below the results on the same page. Then the results start again from zero, such as after a new cube or a long break. Nothing is lost: **This session** and **All times** at the top choose what the page shows. A new personal best is still one of all your times.
 
 The browser remembers the last 5000 solves of each cube. **Clear progress** on the **Me** tab removes them.
 
@@ -96,24 +96,24 @@ The limits are in `src/timer/advice.js`.
 
 ## Files
 
-| File                          | Contents                                               |
-| ----------------------------- | ------------------------------------------------------ |
-| `src/timer/solveTimer.js`     | Holding, starting and stopping                         |
-| `src/timer/timerScramble.js`  | The turns to mix each cube, and the colours after them |
-| `src/timer/timerStats.js`     | Best times and averages                                |
-| `src/timer/timerSolves.js`    | What the browser remembers                             |
-| `src/timer/TimerScreen.jsx`   | The screen                                             |
-| `src/timer/currentMix.js`     | The mix that waits while another page is open          |
-| `src/timer/startHint.js`      | The best way to begin with a mix                       |
-| `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                          |
-| `src/timer/MoreSheet.jsx`     | Another mix, a typed time, and the challenge           |
-| `src/timer/readTurns.js`      | Reads the turns and the times that somebody types      |
-| `src/timer/challenge.js`      | The link to a friend, and what came with one           |
-| `src/timer/TimesScreen.jsx`   | All the times, day by day                              |
-| `src/timer/timerDays.js`      | Which solves belong to which day                       |
-| `src/timer/timerProgress.js`  | What the chart shows, and who was faster when          |
-| `src/timer/ProgressChart.jsx` | The sentence and the chart                             |
-| `src/timer/SolveSheet.jsx`    | One solve, to look at it and to correct it             |
-| `src/timer/advice.js`         | What to learn next                                     |
-| `src/timer/CubeNet.jsx`       | The picture of the mixed cube                          |
-| `src/timer/TimerCard.jsx`     | The card on the Practise tab                           |
+| File                          | Contents                                                    |
+| ----------------------------- | ----------------------------------------------------------- |
+| `src/timer/solveTimer.js`     | Holding, starting and stopping                              |
+| `src/timer/timerScramble.js`  | The moves to scramble each cube, and the colours after them |
+| `src/timer/timerStats.js`     | Best times and averages                                     |
+| `src/timer/timerSolves.js`    | What the browser remembers                                  |
+| `src/timer/TimerScreen.jsx`   | The screen                                                  |
+| `src/timer/currentMix.js`     | The scramble that waits while another page is open          |
+| `src/timer/startHint.js`      | The best way to begin with a scramble                       |
+| `src/timer/HintSheet.jsx`     | Shows it, one thing at a time                               |
+| `src/timer/MoreSheet.jsx`     | Another scramble, a typed time, and the challenge           |
+| `src/timer/readTurns.js`      | Reads the turns and the times that somebody types           |
+| `src/timer/challenge.js`      | The link to a friend, and what came with one                |
+| `src/timer/TimesScreen.jsx`   | All the times, day by day                                   |
+| `src/timer/timerDays.js`      | Which solves belong to which day                            |
+| `src/timer/timerProgress.js`  | What the chart shows, and who was faster when               |
+| `src/timer/ProgressChart.jsx` | The sentence and the chart                                  |
+| `src/timer/SolveSheet.jsx`    | One solve, to look at it and to correct it                  |
+| `src/timer/advice.js`         | What to learn next                                          |
+| `src/timer/CubeNet.jsx`       | The picture of the scrambled cube                           |
+| `src/timer/TimerCard.jsx`     | The card on the Practise tab                                |

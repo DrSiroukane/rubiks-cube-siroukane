@@ -47,7 +47,7 @@ It is in `src/logic/twoPhase.js`. The app used [rubik-solver](https://www.npmjs.
 
 The first solution has at most 22 moves. Then the search goes on for a moment, as fewer moves are easier to follow on a real cube. It ends up with about 20. It counts its steps and not the time, so the same cube always gets the same solution.
 
-For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the mixed cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
+For a 2×2, `src/lessons/miniShortest.js` finds the shortest solution, which never needs more than 11 moves. It searches from the scrambled cube and from the solved cube at the same time, until they meet. That takes a few milliseconds.
 
 For a 4×4, `src/lessons/bigShortest.js` finds about 60 turns in about half a second on a computer. First it makes the 4×4 into a 3×3 in about 38 turns, and Kociemba's algorithm does the rest:
 
@@ -76,7 +76,7 @@ The playground only solves a 3×3. For the other sizes it plays the scramble bac
 
 If the solver fails, the app falls back to reversing the scramble.
 
-The [solve timer](timer.md) mixes in another way, in which every position of the cube is equally likely.
+The [solve timer](timer.md) scrambles in another way, in which every position of the cube is equally likely.
 
 ## Links
 

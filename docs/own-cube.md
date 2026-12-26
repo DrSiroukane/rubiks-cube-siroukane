@@ -32,7 +32,7 @@ One hand holds the cube, and the other one the phone. So the button to take a pi
 
 A side can have all the right colours and still not fit, because it was held turned. So the coloured edges are around the picture of the camera too, with words on the one on top, such as "Yellow on top".
 
-People still hold it in another way, for example when the cube lies on a table. After the last side, `straighten` tries all 4,096 ways to turn the six sides. It keeps the one where the fewest pieces are impossible, and the screen says which sides were turned. For a well mixed cube there is nearly always only one way, even if the camera got one or two colours wrong, or about four on a big cube. A cube with only a few turns can fit in several ways, so the user still compares the cube. **Solve it** tries the same for colours that were typed in.
+People still hold it in another way, for example when the cube lies on a table. After the last side, `straighten` tries all 4,096 ways to turn the six sides. It keeps the one where the fewest pieces are impossible, and the screen says which sides were turned. For a well scrambled cube there is nearly always only one way, even if the camera got one or two colours wrong, or about four on a big cube. A cube with only a few turns can fit in several ways, so the user still compares the cube. **Solve it** tries the same for colours that were typed in.
 
 ### Sides in another order
 
@@ -68,7 +68,7 @@ The last check only fails for a mistake in the colours, or for a cube that someb
 
 ## The solution
 
-The [computer solver](solving.md#the-computer-solver) finds a solution first. Its moves backwards mix a solved cube in the same way, and the [step player](step-player.md) starts from there. So every method of the app works on this cube, and the beginner method with its reasons comes first.
+The [computer solver](solving.md#the-computer-solver) finds a solution first. Its moves backwards scramble a solved cube in the same way, and the [step player](step-player.md) starts from there. So every method of the app works on this cube, and the beginner method with its reasons comes first.
 
 For a 4×4 and a 5×5, the faster method of the lessons finds the way back, because it needs no tables. That takes a moment and has some hundred moves, which nobody has to make.
 
@@ -86,20 +86,20 @@ At every check, the browser saves how far the cube is. After a phone call, the s
 
 ## Files
 
-| File                         | What it does                                                |
-| ---------------------------- | ----------------------------------------------------------- |
-| `src/own/facelets.js`        | The stickers, the checks, and the 2×2 as a 3×3              |
-| `src/own/ownCube.js`         | What the browser remembers, and the moves that mix the cube |
-| `src/own/OwnCubeScreen.jsx`  | The screen for the colours                                  |
-| `src/own/CameraScan.jsx`     | The camera, side after side                                 |
-| `src/own/HoldFrame.jsx`      | The coloured edges that show how to hold a side             |
-| `src/own/CornerPictures.jsx` | The cube from two corners, to compare it                    |
-| `src/own/cornerSides.js`     | Which stickers are where in those pictures                  |
-| `src/own/straighten.js`      | Turns the sides that were held in another way               |
-| `src/own/arrange.js`         | Moves the sides that were shown in another order            |
-| `src/own/useCamera.js`       | Turns the camera on and off                                 |
-| `src/own/cameraColours.js`   | Names the colours that the camera sees                      |
-| `src/own/checks.js`          | Where to stop and compare                                   |
-| `src/own/slips.js`           | Finds the mistake, and the way back                         |
-| `src/own/useRealCube.js`     | What is asked, and what the answers do                      |
-| `src/own/RealCubeCheck.jsx`  | The questions                                               |
+| File                         | What it does                                                     |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `src/own/facelets.js`        | The stickers, the checks, and the 2×2 as a 3×3                   |
+| `src/own/ownCube.js`         | What the browser remembers, and the moves that scramble the cube |
+| `src/own/OwnCubeScreen.jsx`  | The screen for the colours                                       |
+| `src/own/CameraScan.jsx`     | The camera, side after side                                      |
+| `src/own/HoldFrame.jsx`      | The coloured edges that show how to hold a side                  |
+| `src/own/CornerPictures.jsx` | The cube from two corners, to compare it                         |
+| `src/own/cornerSides.js`     | Which stickers are where in those pictures                       |
+| `src/own/straighten.js`      | Turns the sides that were held in another way                    |
+| `src/own/arrange.js`         | Moves the sides that were shown in another order                 |
+| `src/own/useCamera.js`       | Turns the camera on and off                                      |
+| `src/own/cameraColours.js`   | Names the colours that the camera sees                           |
+| `src/own/checks.js`          | Where to stop and compare                                        |
+| `src/own/slips.js`           | Finds the mistake, and the way back                              |
+| `src/own/useRealCube.js`     | What is asked, and what the answers do                           |
+| `src/own/RealCubeCheck.jsx`  | The questions                                                    |

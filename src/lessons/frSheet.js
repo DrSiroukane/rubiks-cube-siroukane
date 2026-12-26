@@ -52,29 +52,29 @@ export const sheet = {
       holdCentres:
         "Tiens le cube avec le centre jaune en haut et le vert devant, jusqu'à la fin.",
       follow:
-        "Regarde l'autocollant au départ. Où doit-il aller ? Écris cette lettre. Va à cette place, et lis la suivante. Arrête-toi quand tu trouves un autocollant de la pièce de départ.",
-      loop: "D'autres pièces sont encore fausses ? Continue avec une lettre de n'importe laquelle. Ce tour finit quand tu reviens à la même pièce, et tu écris aussi cette dernière lettre.",
+        "Regarde l'autocollant au buffer, la place où tu commences. Où doit-il aller ? Écris cette lettre. Va à cette place, et lis la suivante. Arrête-toi quand tu trouves un autocollant du buffer.",
+      loop: "D'autres pièces sont encore fausses ? Continue avec une lettre de n'importe laquelle. Ce cycle finit quand tu reviens à la même pièce, et tu écris aussi cette dernière lettre.",
       remember:
         "Fais un mot avec deux lettres à la fois, et une histoire avec les mots. Dis-la deux fois dans ta tête, et ferme les yeux.",
       solveMini: "Pour chaque lettre : vas-y, fais l'échange, et reviens.",
       solveWhole:
-        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes, la réparation si leur nombre est impair, puis les coins.",
+        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes, la parité si leur nombre est impair, puis les coins.",
       solveBig:
         "Retiens les coins, les demi-arêtes, puis les centres. Résous-les dans l'autre sens : les centres, les demi-arêtes, puis les coins.",
       solveHuge:
         "Retiens d'abord les coins, et les centres de coin en dernier. Résous-les dans l'autre sens, dans l'ordre de ces pages.",
       count:
-        "Compte les lettres de chaque sorte. Après un nombre impair vient la réparation de cette sorte.",
+        "Compte les lettres de chaque sorte. Après un nombre impair vient la parité de cette sorte.",
       solveCornerPairs:
-        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes, la réparation si leur nombre est impair, puis les coins par paires.",
+        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes, la parité si leur nombre est impair, puis les coins par paires.",
       solveEdgePairs:
-        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes par paires, la réparation si leur nombre est impair, puis les coins.",
+        "Retiens d'abord les coins, puis les arêtes. Résous-les dans l'autre sens : les arêtes par paires, la parité si leur nombre est impair, puis les coins.",
     },
     pairs: {
       title: "Deux lettres avec un seul algorithme",
       points: [
         "Entre les crochets, il y a deux parties. Fais la première, puis la deuxième. Ensuite défais la première, et défais la deuxième.",
-        "Les mouvements avant les crochets préparent. Fais-les d'abord, et défais-les tout à la fin.",
+        "Les mouvements avant les crochets sont le setup. Fais-les d'abord, et défais-les tout à la fin.",
         "Chaque algorithme est une seule fois dans la liste, sous la lettre qui vient en premier dans l'alphabet. Ton mot est dans l'autre sens ? Échange les deux parties entre les crochets.",
         "N'apprends pas des mouvements, cherche l'idée. Une partie est un seul mouvement : le tour. Il amène une des trois pièces à la place d'une autre. L'autre partie est la pêche, qui y amène la troisième.",
         "Il reste une lettre à la fin, les deux lettres sont de la même pièce, ou tu ne connais pas encore le mot ? Résous lettre par lettre, avec les tableaux de la feuille M2.",
@@ -82,17 +82,17 @@ export const sheet = {
         "Apprends au plus cinq nouvelles paires par jour, et mélange un cube chaque jour.",
       ],
       written: "Comment les lire",
-      start: (start) => `Le départ est {${start}}.`,
+      start: (start) => `Le buffer est {${start}}.`,
       table:
         "Fais les deux parties, puis défais-les toutes les deux, dans le même ordre. Pour les lettres dans l'autre sens, échange les parties.",
     },
     table:
       "Les tableaux montrent comment y aller. Puis fais l'échange, et reviens : les mêmes mouvements dans l'ordre inverse, chacun dans l'autre sens. Après `F R'`, c'est `R F'`.",
     places: (start, spot) =>
-      `Le départ est {${start}}, et la place d'échange est {${spot}}.`,
+      `Le buffer est {${start}}, et la place d'échange est {${spot}}.`,
     notes: {
       centres:
-        "La couleur te dit seulement le côté. Écris une lettre de ce côté où cette couleur manque encore. Le départ est jaune trop tôt ? Continue à n'importe quelle place fausse, d'abord en haut.",
+        "La couleur te dit seulement le côté. Écris une lettre de ce côté où cette couleur manque encore. Le buffer est jaune trop tôt ? Continue à n'importe quelle place fausse, d'abord en haut.",
       edgeCentres: "Ils suivent les mêmes règles que les centres de coin.",
     },
     swap: "L'échange :",
@@ -160,7 +160,7 @@ export const sheet = {
       "Chaque dessin montre le cube avant les mouvements. Les autocollants gris ne comptent pas encore.",
     ],
     bigEnd: [
-      "À partir de maintenant, ne tourne que des côtés seuls, comme sur un 3x3. Deux choses peuvent mal tourner ici, qui n'arrivent jamais sur un 3x3, et chacune a ses propres mouvements.",
+      "À partir de maintenant, ne tourne que des côtés seuls, comme sur un 3x3. Deux choses peuvent mal tourner ici, qui n'arrivent jamais sur un 3x3 : OLL parity et PLL parity. Chacune a ses propres mouvements.",
     ],
     hugeParts: [
       "Rends d'abord le 5x5 aussi simple qu'un 3x3 : complète les centres, puis réunis les trois parties de chaque arête. Connaître le 4x4 aide beaucoup.",

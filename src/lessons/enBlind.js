@@ -31,7 +31,7 @@ export const blindUi = {
     `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other two colours of its corner tell you the place.`,
   readAgain: "Not that one. Read the letter on the corner that lights up.",
   newLoop:
-    "The start corner is here, but other corners are still wrong. Write a letter of any wrong corner.",
+    "The buffer is here, but other corners are still wrong. Write a letter of any wrong corner.",
   alreadyRight: "That corner is already right. Choose one that is still wrong.",
   allRight: "All right! With these letters, the cube gets solved.",
   withHelp:
@@ -44,7 +44,7 @@ export const blindUi = {
   wrongLetter: (number, wrong, right) =>
     `Letter ${number} is not right. You wrote {${wrong}}, but that sticker belongs at {${right}}.`,
   wrongLoop: (number) =>
-    `Letter ${number} is not right. The start corner was at home there, so a letter of a wrong corner had to come next.`,
+    `Letter ${number} is not right. The buffer was at home there, so a letter of a wrong corner had to come next.`,
   tooMany: (number) =>
     `The cube was already solved before letter ${number}. Leave out what comes after that.`,
   missing: "Right so far, but some letters are missing at the end.",
@@ -77,35 +77,34 @@ export const blindUi = {
       `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other colour of its edge tells you the place.`,
     readAgain: "Not that one. Read the letter on the edge that lights up.",
     newLoop:
-      "The start edge is here, but other edges are still wrong. Write a letter of any wrong edge.",
+      "The buffer is here, but other edges are still wrong. Write a letter of any wrong edge.",
     alreadyRight: "That edge is already right. Choose one that is still wrong.",
     allRight: "All right! With these letters, the edges get solved.",
     solved: "You did it! With your letters, the edges get solved.",
     wrongLoop: (number) =>
-      `Letter ${number} is not right. The start edge was at home there, so a letter of a wrong edge had to come next.`,
+      `Letter ${number} is not right. The buffer was at home there, so a letter of a wrong edge had to come next.`,
     tooMany: (number) =>
       `The edges were already solved before letter ${number}. Leave out what comes after that.`,
     watch: "Watch the edges get solved",
   },
 
-  // What is different for the half edges of a 4x4.
+  // What is different for the wings of a 4x4.
   halves: {
     mapText:
       "Each side goes round like a clock. Every edge has one letter on each of its sides, always on the second half. Yellow is on top and green is in front.",
     notThere: (place) =>
-      `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other colour of its half edge tells you the edge.`,
-    readAgain: "Not that one. Read the letter on the half edge that lights up.",
+      `Not there. The colour of the sticker at {${place}} is the side where it belongs. The other colour of its wing tells you the edge.`,
+    readAgain: "Not that one. Read the letter on the wing that lights up.",
     newLoop:
-      "The start half edge is here, but others are still wrong. Write the letter of any wrong half edge.",
-    alreadyRight:
-      "That half edge is already right. Choose one that is still wrong.",
-    allRight: "All right! With these letters, the half edges get solved.",
-    solved: "You did it! With your letters, the half edges get solved.",
+      "The buffer is here, but others are still wrong. Write the letter of any wrong wing.",
+    alreadyRight: "That wing is already right. Choose one that is still wrong.",
+    allRight: "All right! With these letters, the wings get solved.",
+    solved: "You did it! With your letters, the wings get solved.",
     wrongLoop: (number) =>
-      `Letter ${number} is not right. The start half edge was at home there, so the letter of a wrong one had to come next.`,
+      `Letter ${number} is not right. The buffer was at home there, so the letter of a wrong one had to come next.`,
     tooMany: (number) =>
-      `The half edges were already solved before letter ${number}. Leave out what comes after that.`,
-    watch: "Watch the half edges get solved",
+      `The wings were already solved before letter ${number}. Leave out what comes after that.`,
+    watch: "Watch the wings get solved",
   },
 
   // What is different for the centres of a 4x4.
@@ -121,7 +120,7 @@ export const blindUi = {
     readAgain:
       "Not that one. Look at the colour of the piece that lights up. It belongs on that side, at a place that has another colour.",
     newLoop:
-      "The start is yellow, but other places are still wrong. Write the letter of any wrong place, first one on top.",
+      "The buffer is yellow, but other places are still wrong. Write the letter of any wrong place, first one on top.",
     alreadyRight:
       "Not that one. Choose a place that has a wrong colour, but not yellow.",
     allRight: "All right! With these letters, the centres get solved.",
@@ -129,7 +128,7 @@ export const blindUi = {
     wrongLetter: (number, wrong, right) =>
       `Letter ${number} is not right. You wrote {${wrong}}, but that piece could go to {${right}}, for example.`,
     wrongLoop: (number) =>
-      `Letter ${number} is not right. The start was yellow there, so the letter of a wrong place had to come next, but not of one with yellow.`,
+      `Letter ${number} is not right. The buffer was yellow there, so the letter of a wrong place had to come next, but not of one with yellow.`,
     tooMany: (number) =>
       `The centres were already solved before letter ${number}. Leave out what comes after that.`,
     watch: "Watch the centres get solved",
@@ -152,28 +151,28 @@ export const blindUi = {
     look: "Follow the corners first, and then the edges. Remember both. Then cover the cube.",
     edges: "The cube is covered. First write the letters of the edges.",
     corners: "Now write the letters of the corners.",
-    goTo: { halves: "Now the half edges", corners: "Now the corners" },
+    goTo: { halves: "Now the wings", corners: "Now the corners" },
     solvedOdd: (count) =>
-      `You did it! Letters for the edges: ${count}. An odd number, so the repair comes too.`,
+      `You did it! Letters for the edges: ${count}. An odd number, so the parity algorithm comes too.`,
     solvedEven: (count) =>
-      `You did it! Letters for the edges: ${count}. An even number needs no repair.`,
+      `You did it! Letters for the edges: ${count}. An even number, so there is no parity.`,
     swapEdges: "Swap edges",
-    repair: "Repair",
+    repair: "Parity",
     swapCorners: "Swap corners",
   },
 
   // And for a whole 4x4.
   big: {
     mapText:
-      "Corners, half edges and centres have the same letters. Those of each kind go round the side like a clock.",
-    kinds: { centres: "Centres", halves: "Half edges", corners: "Corners" },
-    look: "Follow the corners first, then the half edges, and then the centres. Remember all three. Then cover the cube.",
+      "Corners, wings and centres have the same letters. Those of each kind go round the side like a clock.",
+    kinds: { centres: "Centres", halves: "Wings", corners: "Corners" },
+    look: "Follow the corners first, then the wings, and then the centres. Remember all three. Then cover the cube.",
     centres: "The cube is covered. First write the letters of the centres.",
-    halves: "Now write the letters of the half edges.",
+    halves: "Now write the letters of the wings.",
     solvedCounts: (halves, corners) =>
-      `You did it! Letters for the half edges: ${halves}. Letters for the corners: ${corners}. After an odd number comes the repair.`,
-    repairHalves: "Repair half edges",
-    repairCorners: "Repair corners",
+      `You did it! Letters for the wings: ${halves}. Letters for the corners: ${corners}. After an odd number comes the parity algorithm.`,
+    repairHalves: "Parity: wings",
+    repairCorners: "Parity: corners",
   },
 
   // For the edge centres of a 5x5, on top of the words for the centres.
@@ -190,31 +189,31 @@ export const blindUi = {
   // And for a whole 5x5.
   huge: {
     mapText:
-      "Every kind of piece has the same letters: corners, middle edges, half edges, corner centres and edge centres. Those of each kind go round the side like a clock.",
+      "Every kind of piece has the same letters: corners, middle edges, wings, corner centres and edge centres. Those of each kind go round the side like a clock.",
     kinds: {
       centres: "Corner centres",
       edgeCentres: "Edge centres",
-      halves: "Half edges",
+      halves: "Wings",
       edges: "Middle edges",
       corners: "Corners",
     },
-    look: "Follow the corners, the middle edges, the half edges, the edge centres and the corner centres. Remember all five. Then cover the cube.",
+    look: "Follow the corners, the middle edges, the wings, the edge centres and the corner centres. Remember all five. Then cover the cube.",
     centres:
       "The cube is covered. First write the letters of the corner centres.",
     edgeCentres: "Now write the letters of the edge centres.",
-    halves: "Now write the letters of the half edges.",
+    halves: "Now write the letters of the wings.",
     edges: "Now write the letters of the middle edges.",
     goTo: {
       edgeCentres: "Now the edge centres",
-      halves: "Now the half edges",
+      halves: "Now the wings",
       edges: "Now the middle edges",
       corners: "Now the corners",
     },
     solvedCounts: (halves, corners) =>
-      `You did it! Letters for the half edges: ${halves}. Letters for the corners: ${corners}. After an odd number comes the repair.`,
-    repairHalves: "Repair half edges",
-    repairMiddle: "Repair middle",
-    repairCorners: "Repair corners",
+      `You did it! Letters for the wings: ${halves}. Letters for the corners: ${corners}. After an odd number comes the parity algorithm.`,
+    repairHalves: "Parity: wings",
+    repairMiddle: "Parity: middle",
+    repairCorners: "Parity: corners",
   },
 };
 
@@ -226,16 +225,9 @@ const REASONS = {
   sameEdge: "Both letters belong to the same edge, so they go with M2.",
 };
 
-const PIECES = {
-  corners: "corner",
-  halves: "half edge",
-  centres: "centre piece",
-  edgeCentres: "edge centre",
-};
-
 export const blindExplanations = {
   oddLetters: ({ count }) =>
-    `Letters for the edges: ${count}. That is an odd number, so the repair comes now, before the corners.`,
+    `Letters for the edges: ${count}. That is an odd number, so the parity algorithm comes now, before the corners.`,
   holdForLetters: () =>
     "Turn the whole cube back first, with yellow on top and green in front. The letters only fit when you hold it like that.",
   // With M2, for the edges that are in the middle layer.
@@ -248,31 +240,31 @@ export const blindExplanations = {
     ]
       .filter(Boolean)
       .join(" "),
-  // On a 4x4, for the half edges that are in the right inner layer.
+  // On a 4x4, for the wings that are in the right inner layer.
   innerLetter: ({ letter, moved }) =>
     moved
       ? `{${letter}} is the second letter of a word, so the inner layer is turned over. Make the moves of {${moved}}.`
       : `{${letter}} is in the right inner layer, so it has moves of its own.`,
-  // And for the two centre pieces next to the start.
+  // And for the two centre pieces next to the buffer.
   topLetter: ({ letter, moved }) =>
     moved
       ? `{${letter}} is the second letter of a word, so the top is turned half around. Make the moves of {${moved}}.`
-      : `{${letter}} is on top next to the start, so it has moves of its own.`,
+      : `{${letter}} is on top next to the buffer, so it has moves of its own.`,
   lastTurn: () =>
     "The number of letters was odd, so the top is still turned half around. One more `U2` brings it back.",
   halfRepair: () =>
-    "The half edges had an odd number of letters. So `2R2` turns the inner layer back, and the rest of the repair exchanges the last two half edges.",
+    "The wings had an odd number of letters. So `2R2` turns the inner layer back, and the rest of the parity algorithm exchanges the last two wings.",
   cornerRepair: () =>
-    "The corners had an odd number of letters, so two edges on top are still exchanged. This repair puts them right.",
+    "The corners had an odd number of letters, so two edges on top are still exchanged. This parity algorithm puts them right.",
   turnedMiddle: () =>
-    "The edges had an odd number of letters, so the middle layer is still turned over. The repair comes now, before the corners.",
+    "The edges had an odd number of letters, so the middle layer is still turned over. The parity algorithm comes now, before the corners.",
   lostTurn: () =>
     "One of your turns did not go back, so one more exchange is needed. These moves put the last edges right.",
   // Two corners at once: 3-style.
   letterPair: ({ letters: [one, other], before, turn, fetch, isTurnFirst }) =>
     [
       `{${one}} and {${other}}:`,
-      before ? `\`${before}\` prepares. Then` : "",
+      before ? `\`${before}\` is the setup. Then` : "",
       isTurnFirst
         ? `the turn \`${turn}\`, the fetch \`${fetch}\`,`
         : `the fetch \`${fetch}\`, the turn \`${turn}\`,`,
@@ -280,11 +272,11 @@ export const blindExplanations = {
     ]
       .filter(Boolean)
       .join(" "),
-  blindLetter: ({ kind, letter, moves, move, isFirst, reason }) =>
+  blindLetter: ({ letter, moves, move, isFirst, reason }) =>
     [
       REASONS[reason],
       isFirst
-        ? `The start ${PIECES[kind] ?? "edge"} is at home, so this letter begins a new loop.`
+        ? "The buffer is at home, so this letter begins a new cycle."
         : "",
       moves
         ? `{${letter}}: \`${moves}\` brings that place to the swap spot. Then comes the swap, and \`${move}\` goes back.`
@@ -325,14 +317,14 @@ export const makeBlindQuestions = (nameColours) => ({
   },
   halfLetter: {
     ask: ({ letter }) =>
-      `Tap the half edge sticker {${letter}}. If you cannot see it, drag the cube.`,
+      `Tap the wing sticker {${letter}}. If you cannot see it, drag the cube.`,
     right: ({ letter }) => `Right! That is {${letter}}.`,
     wrong:
       "Not that one. Now you see which letter it is. Go round the side like a clock: the letter is always on the second half of an edge.",
   },
   halfBelongs: {
     ask: ({ piece }) =>
-      `A ${nameColours(piece)} half edge lights up. Look at its sticker with the {?}. Tap the half edge where that sticker belongs.`,
+      `A ${nameColours(piece)} wing lights up. Look at its sticker with the {?}. Tap the wing where that sticker belongs.`,
     right: ({ letter }) => `Right! It belongs at {${letter}}.`,
     wrong:
       "Not there. The colour of the sticker is the side, and the other colour is the edge. Going round that side like a clock, it is the second half of the edge.",
@@ -374,7 +366,7 @@ export const blindLessons = {
       idea: {
         title: "Solving without looking",
         text: [
-          "You look at a mixed cube and remember a few letters. Then you close your eyes and solve it. You do not need a special memory for that.",
+          "You look at a scrambled cube and remember a few letters. Then you close your eyes and solve it. You do not need a special memory for that.",
           "The trick: you solve one piece at a time, always with the same algorithm. It leaves all the other pieces alone. So you always know what the cube looks like, without seeing it.",
           "You should already be able to solve a cube with your eyes open. We begin with a 2x2, as it only has corners. The corners of a 3x3 work in the same way.",
         ],
@@ -469,16 +461,16 @@ export const blindLessons = {
       chain: {
         title: "From one letter to the next",
         text: [
-          "Begin at {A}, on top at the back on the left. The sticker there belongs at {M}. Your first letter is {M}.",
+          "Begin at {A}, on top at the back on the left. Cubers call the piece where you begin the buffer. The sticker there belongs at {M}. Your first letter is {M}.",
           "Now go to that place, in front on the right. The sticker at that spot belongs at {I}. That is your second letter.",
-          "Go on like this until you find a sticker of the corner {A}, {E}, {R}. Then you are back at the start. The letters here are {M}, {I}, {T}.",
+          "Go on like this until you find a sticker of the corner {A}, {E}, {R}. Then you are back at the buffer. The letters here are {M}, {I}, {T}.",
         ],
       },
       guided: {
         title: "Write them yourself",
         text: [
           "One corner lights up, and one of its stickers has its letter. Write that letter. Then the light goes to the place with that letter, and there you read the next one.",
-          "{A}, {E} and {R} are not on the keys. They belong to the start corner, and there you stop.",
+          "{A}, {E} and {R} are not on the keys. They belong to the buffer, and there you stop.",
         ],
       },
       colours: {
@@ -496,7 +488,7 @@ export const blindLessons = {
         title: "Two corners change places",
         text: [
           "One algorithm is enough for all the corners. It swaps the sticker at {A} with the one at {P}, and leaves the other corners alone. We call it the swap.",
-          "The corner with {A} is the start corner: every corner passes through there. {P} is the swap spot. It is on the right side, below in front.",
+          "The corner with {A} is the buffer: every corner passes through there. {P} is the swap spot. It is on the right side, below in front.",
           "Cubers call this way Old Pochmann, after Stefan Pochmann, who showed it to everyone.",
         ],
       },
@@ -528,7 +520,7 @@ export const blindLessons = {
       one: {
         title: "There, swap, and back",
         text: [
-          "The swap only works at {P}. So bring the place of your letter to {P} first, make the swap, and go back the same way.",
+          "The swap only works at {P}. So bring the place of your letter to {P} first, make the swap, and go back the same way. Cubers call the moves to get there the setup.",
           "This is the letter {M}. The corner at {A} belongs there.",
         ],
         notes: [
@@ -552,7 +544,7 @@ export const blindLessons = {
       rule: {
         title: "Only right, front and bottom",
         text: [
-          "To go there, use only `R`, `F` and `D`. They never move the start corner with {A}, and it has to stay where it is.",
+          "To go there, use only `R`, `F` and `D`. They never move the buffer with {A}, and it has to stay where it is.",
           "You do not need a list of turns to learn. Look at your letter and find out how it gets to {P}. One or two turns are always enough.",
         ],
         notes: [
@@ -571,38 +563,38 @@ export const blindLessons = {
     },
   },
   blindLoops: {
-    title: "Back at the start too early",
+    title: "Back at the buffer too early",
     steps: {
       early: {
-        title: "The start corner is at home",
+        title: "The buffer is at home",
         text: [
-          "Here the start corner is right from the beginning: {A} is at its own place. But two other corners are swapped, so you are not done.",
-          "Choose any corner that is still wrong, and write one of its letters, such as {C}. Follow the letters from there, as always.",
+          "Here the buffer is right from the beginning: {A} is at its own place. But two other corners are swapped, so you are not done.",
+          "Choose any corner that is still wrong, and write one of its letters, such as {C}. Follow the letters from there, as always. Cubers call that a new cycle.",
           "This time you stop when you come back to the corner where you began, and you write that last letter too. Here that makes {C}, {O}, {C}.",
         ],
       },
       again: {
-        title: "Watch the loop",
+        title: "Watch the cycle",
         text: [
-          "The first letter takes the start corner away from its home. That is why its place is needed once more at the end.",
+          "The first letter takes the buffer away from its home. That is why its place is needed once more at the end.",
         ],
         notes: [
-          "{C}: the start corner goes away, and the wrong corner comes to the start.",
+          "{C}: the buffer goes away, and the wrong corner comes to the place of the buffer.",
           "{O}: that corner goes to its final place.",
-          "{C}: the last corner goes to its place, and the start corner is at home again.",
+          "{C}: the last corner goes to its place, and the buffer is at home again.",
         ],
       },
       twisted: {
         title: "In the right place, but twisted",
         text: [
-          "A corner can be in its final place with its colours on the wrong sides. The corner in front on the right is like that here, and the start corner too.",
-          "It is a loop with two letters. Write one letter of the twisted corner, such as {C}. The sticker at that spot belongs at {J}. So the letters are {C}, {J}, and both corners are right.",
+          "A corner can be in its final place with its colours on the wrong sides. The corner in front on the right is like that here, and the buffer too.",
+          "It is a cycle with two letters. Write one letter of the twisted corner, such as {C}. The sticker at that spot belongs at {J}. So the letters are {C}, {J}, and both corners are right.",
         ],
       },
       write: {
-        title: "Practise: more than one loop",
+        title: "Practise: more than one cycle",
         text: [
-          "In these cubes you come back to the start corner too early. Then write a letter of any wrong corner, and go on until all of them are right.",
+          "In these cubes you come back to the buffer too early. Then write a letter of any wrong corner, and go on until all of them are right.",
         ],
       },
     },
@@ -615,7 +607,7 @@ export const blindLessons = {
         text: [
           "Letters alone are hard to remember, and pictures are easy. So take two letters at a time, and make a word with them: {C} {T} is a cat, and {D} {G} is a dog.",
           "Then make one small story of the words: the cat sits on the dog. The sillier the picture, the better you remember it.",
-          "In the beginning, you can also write the letters on paper, and only close your eyes for the turns. And if another way suits you better, use that one. Only the letters matter.",
+          "In the beginning, you can also write the letters on paper, and only close your eyes for the turns. And if another way suits you better, use that one. Only the letters matter. Cubers call this part of a solve the memo.",
         ],
       },
       four: {
@@ -642,7 +634,7 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now the cube is mixed in any way. Think of the start corner: if you come back to it too early, begin again with a letter of a wrong corner.",
+          "Now the cube is scrambled in any way. Think of the buffer: if you come back to it too early, begin again with a letter of a wrong corner.",
         ],
       },
       turns: {
@@ -655,7 +647,7 @@ export const blindLessons = {
       real: {
         title: "With a real 2x2",
         text: [
-          "Mix your cube. Hold it with the white, blue and red corner below at the back on the left, with white facing down. It stays there until the end.",
+          "Scramble your cube. Hold it with the white, blue and red corner below at the back on the left, with white facing down. It stays there until the end.",
           "Follow the letters and say your words twice in your head. Then close your eyes and begin. Go slowly: nobody is counting the seconds.",
           "Did it go wrong? That happens to everyone. Mostly it was a turn that did not go back. Try the same with your eyes open, letter by letter, and you will find it.",
           "A different colour in that corner is no problem either. What matters is that you always hold your cube in the same way.",
@@ -706,11 +698,11 @@ export const blindLessons = {
     title: "Follow the edges",
     steps: {
       chain: {
-        title: "The start is B",
+        title: "The buffer is B",
         text: [
           "For the edges, you begin at {B}, on top on the right. The sticker there belongs at {J}. That is your first letter.",
           "Go to that place, in front on the right. The sticker there belongs at {C}. And the one at {C} belongs at {O}, on the right side below.",
-          "At {O} you find a sticker of the start edge, which has {B} and {M}. So you stop. The letters are {J}, {C}, {O}.",
+          "At {O} you find a sticker of the buffer, which has {B} and {M}. So you stop. The letters are {J}, {C}, {O}.",
         ],
       },
       quiz: {
@@ -723,7 +715,7 @@ export const blindLessons = {
         title: "Write them yourself",
         text: [
           "One edge lights up, and one of its stickers has its letter. Write it. Then the light goes to the place with that letter.",
-          "{B} and {M} are not on the keys, as they belong to the start edge.",
+          "{B} and {M} are not on the keys, as they belong to the buffer.",
         ],
       },
       colours: {
@@ -733,14 +725,14 @@ export const blindLessons = {
       flipped: {
         title: "In the right place, but flipped",
         text: [
-          "An edge can be in its final place with its two colours the wrong way round. The edge on top in front is like that here, and the start edge too.",
-          "You know this from the twisted corners: it is a loop with two letters. Write one letter of the flipped edge, such as {C}. The sticker there belongs at {I}. So the letters are {C}, {I}.",
+          "An edge can be in its final place with its two colours the wrong way round. The edge on top in front is like that here, and the buffer too.",
+          "You know this from the twisted corners: it is a cycle with two letters. Write one letter of the flipped edge, such as {C}. The sticker there belongs at {I}. So the letters are {C}, {I}.",
         ],
       },
       write: {
-        title: "Practise: more than one loop",
+        title: "Practise: more than one cycle",
         text: [
-          "Here you come back to the start edge too early. Then write a letter of any wrong edge, and go on until all of them are right. On a 3x3 that happens often.",
+          "Here you come back to the buffer too early. Then write a letter of any wrong edge, and go on until all of them are right. On a 3x3 that happens often.",
         ],
       },
     },
@@ -751,7 +743,7 @@ export const blindLessons = {
       goal: {
         title: "Two edges change places",
         text: [
-          "The edges have a swap of their own. It swaps the sticker at {B} with the one at {D}. So {B} is the start, and {D}, on top on the left, is the swap spot.",
+          "The edges have a swap of their own. It swaps the sticker at {B} with the one at {D}. So {B} is the buffer, and {D}, on top on the left, is the swap spot.",
           "It also swaps the two corners on top on the right. Never mind: the next letter swaps them back. That is why the corners are grey in the exercises, and only the edges count.",
         ],
       },
@@ -849,7 +841,7 @@ export const blindLessons = {
       rule: {
         title: "Only left and bottom",
         text: [
-          "To go there, use only `L`, `l`, `D` and `d`. They never move the start edge at {B}, or the two corners beside it.",
+          "To go there, use only `L`, `l`, `D` and `d`. They never move the buffer at {B}, or the two corners beside it.",
           "So there is no list to learn. Look at your letter, and find out how it gets to {D}. If you forget to go back, everything after it is wrong, so say it in your head: there, swap, back.",
         ],
         notes: [
@@ -886,7 +878,7 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now the edges are mixed in any way. Think of the start edge: if you come back to it too early, begin again with a letter of a wrong edge.",
+          "Now the edges are scrambled in any way. Think of the buffer: if you come back to it too early, begin again with a letter of a wrong edge.",
         ],
       },
       turns: {
@@ -899,9 +891,9 @@ export const blindLessons = {
       real: {
         title: "With a real 3x3",
         text: [
-          "Mix your cube. Hold it with yellow on top and green in front until the end. Follow the letters of the edges, and say your words twice in your head.",
+          "Scramble your cube. Hold it with yellow on top and green in front until the end. Follow the letters of the edges, and say your words twice in your head.",
           "Then close your eyes, and solve letter by letter. Take a short break after each word, so that you do not lose your place.",
-          "Open your eyes: every edge now fits the centres. The corners are still mixed, and that is right.",
+          "Open your eyes: every edge now fits the centres. The corners are still scrambled, and that is right.",
           "Did it go wrong? Try the same with your eyes open, and look at the edges after each letter: one more has to be right.",
         ],
       },
@@ -913,7 +905,7 @@ export const blindLessons = {
       same: {
         title: "Almost nothing new",
         text: [
-          "The corners of a 3x3 have the letters that you know from the 2x2. The start is {A}, the swap spot is {P}, and the turns for each letter are the same too.",
+          "The corners of a 3x3 have the letters that you know from the 2x2. The buffer is {A}, the swap spot is {P}, and the turns for each letter are the same too.",
           "Now the edges are grey. Hold the cube with yellow on top and green in front. The centres always tell you where a colour belongs.",
         ],
       },
@@ -938,7 +930,7 @@ export const blindLessons = {
       write: {
         title: "Practise: all the corners",
         text: [
-          "Now the corners of a 3x3 are mixed in any way. Begin at {A}, and follow them until all of them are right. That often takes 7 or 8 letters.",
+          "Now the corners of a 3x3 are scrambled in any way. Begin at {A}, and follow them until all of them are right. That often takes 7 or 8 letters.",
         ],
       },
       edges: {
@@ -962,9 +954,9 @@ export const blindLessons = {
         ],
       },
       moves: {
-        title: "The repair",
+        title: "The parity algorithm",
         text: [
-          "One algorithm puts these four pieces right. We call it the repair. Cubers call the whole problem parity.",
+          "One algorithm puts these four pieces right. Cubers call this problem parity, so this is the parity algorithm.",
           "Did you do Level 3 of the 3x3? Then you know these moves as an R perm. Only the turns of the top at the beginning and at the end are different.",
         ],
         notes: [
@@ -977,7 +969,7 @@ export const blindLessons = {
         ],
       },
       memory: {
-        title: "From memory: the repair",
+        title: "From memory: the parity algorithm",
         text: [
           "About every second cube needs it, and your eyes will be closed. So make it now without reading the moves. Stuck? The light bulb shows the next one.",
         ],
@@ -985,20 +977,20 @@ export const blindLessons = {
       watch: {
         title: "When does it come?",
         text: [
-          "Always at the same moment: after the last edge, and before the first corner. So count the letters of the edges. With an odd number, make the repair. With an even number, go straight on to the corners.",
+          "Always at the same moment: after the last edge, and before the first corner. So count the letters of the edges. With an odd number, do the parity algorithm. With an even number, go straight on to the corners.",
           "Here the edges need one letter, {L}, and the corners need one letter, {M}.",
         ],
         notes: [
           "{L}: the last edge goes to its place. But two corners on the right have changed places.",
-          "The repair: these two corners are back, and now two edges on top are exchanged.",
+          "The parity algorithm: these two corners are back, and now two edges on top are exchanged.",
           "{M}: the corner goes to its place, and its swap puts the two edges back. Solved!",
         ],
       },
       practice: {
-        title: "Practise: edge, repair, corner",
+        title: "Practise: edge, parity, corner",
         text: [
           "Only one letter for the edges, and one for the corners. Read the first on the sticker in the edge place {B}, and the second on the sticker in the corner place {A}.",
-          "Go there, swap and go back with the edge. Then comes the repair, and then the corner. The buttons make the long algorithms for you.",
+          "Go there, swap and go back with the edge. Then comes the parity algorithm, and then the corner. The buttons make the long algorithms for you.",
         ],
       },
     },
@@ -1011,13 +1003,13 @@ export const blindLessons = {
         text: [
           "You remember the corners first, and then the edges. But you solve them the other way round: first the edges, and then the corners.",
           "Why? You looked at the edges last, so they are still fresh in your head when you close your eyes. The corners have fewer letters, and they can wait.",
-          "The whole plan: remember the corners, remember the edges, close your eyes. Solve the edges, make the repair if their number is odd, and solve the corners.",
+          "The whole plan: remember the corners, remember the edges, close your eyes. Solve the edges, do the parity algorithm if their number is odd, and solve the corners.",
         ],
       },
       watch: {
         title: "A whole cube with four letters",
         text: [
-          "Here the edges need {L} and {V}. That is an even number, so there is no repair. The corners need {M} and {O}.",
+          "Here the edges need {L} and {V}. That is an even number, so there is no parity. The corners need {M} and {O}.",
         ],
         notes: [
           "{L}: the first edge goes to its place.",
@@ -1056,29 +1048,29 @@ export const blindLessons = {
       odd: {
         title: "With an odd number",
         text: [
-          "Now the corners need 3 letters, and the edges need 5. So a repair comes after the edges. You do not write it: you only have to count.",
+          "Now the corners need 3 letters, and the edges need 5. So a parity algorithm comes after the edges. You do not write it: you only have to count.",
         ],
       },
       full: {
         title: "Any cube",
         text: [
-          "Now the cube is mixed in any way. That is about 20 letters, so take your time. If you come back to the start piece too early, begin again with a letter of a wrong one.",
+          "Now the cube is scrambled in any way. That is about 20 letters, so take your time. If you come back to the buffer too early, begin again with a letter of a wrong one.",
           "If your letters are right here, you know all that a blindfolded solve needs.",
         ],
       },
       turns: {
         title: "Turn it yourself, without seeing it",
         text: [
-          "Remember the four letters, and cover the cube. Then solve the edges, make the repair if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
+          "Remember the four letters, and cover the cube. Then solve the edges, do the parity algorithm if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
           "The buttons make the long algorithms for you. With a real cube, your hands do that.",
         ],
       },
       real: {
         title: "With a real 3x3",
         text: [
-          "Mix your cube. Hold it with yellow on top and green in front until the end. Follow the corners, then the edges, and count the letters of the edges.",
-          "Say both stories twice in your head, and close your eyes. The edges, the repair if their number is odd, the corners. Take a breath after each letter.",
-          "Did it go wrong? Look at what is left. If only two corners and two edges are wrong, the repair was missing. If almost everything is mixed, one of your turns did not go back.",
+          "Scramble your cube. Hold it with yellow on top and green in front until the end. Follow the corners, then the edges, and count the letters of the edges.",
+          "Say both stories twice in your head, and close your eyes. The edges, the parity algorithm if their number is odd, the corners. Take a breath after each letter.",
+          "Did it go wrong? Look at what is left. If only two corners and two edges are wrong, the parity algorithm was missing. If almost everything is scrambled, one of your turns did not go back.",
           "Most first tries go wrong, and that is normal. But one day you open your eyes, and the cube is solved. You will not forget that moment.",
         ],
       },
@@ -1100,13 +1092,13 @@ export const blindLessons = {
         text: [
           "Your swap for the edges has 14 moves, and a cube needs it about 12 times. There is a faster way, which cubers call M2. Its swap is only one move.",
           "You do not need it to solve a cube without looking. It is for later, when your solves work and you want them to be shorter.",
-          "Most things stay the same: the letters, the stories, and there, swap, back. Nothing changes for the corners. Only the start and the swap spot of the edges are new.",
+          "Most things stay the same: the letters, the stories, and there, swap, back. Nothing changes for the corners. Only the buffer and the swap spot of the edges are new.",
         ],
       },
       move: {
         title: "The new swap",
         text: [
-          "`M2` is half a turn of the middle layer, the one between left and right. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the new start, and {A} is the new swap spot.",
+          "`M2` is half a turn of the middle layer, the one between left and right. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the new buffer, and {A} is the new swap spot.",
           "Two other edges and four centres go along. Never mind: the next `M2` brings all of them back.",
         ],
         notes: [
@@ -1114,7 +1106,7 @@ export const blindLessons = {
         ],
       },
       guided: {
-        title: "The start is U",
+        title: "The buffer is U",
         text: [
           "Every sticker keeps its letter. But now you begin at the white and green edge, below in front. It has {U} and {K}, so these two are not on the keys. {U} is on the bottom, so drag the cube to see it.",
           "Read the letter on the edge that lights up, and write it. Then go to the place with that letter, as before.",
@@ -1123,7 +1115,7 @@ export const blindLessons = {
       write: {
         title: "Practise: follow the edges",
         text: [
-          "Now only the colours help you. Begin at {U}. If you come back to the start edge too early, go on with a letter of any wrong edge.",
+          "Now only the colours help you. Begin at {U}. If you come back to the buffer too early, go on with a letter of any wrong edge.",
         ],
       },
     },
@@ -1290,7 +1282,7 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now the edges are mixed in any way. Only one thing is still made easy for you: the number of letters is always even. What to do with an odd number comes in the next lesson.",
+          "Now the edges are scrambled in any way. Only one thing is still made easy for you: the number of letters is always even. What to do with an odd number comes in the next lesson.",
         ],
       },
       turns: {
@@ -1303,7 +1295,7 @@ export const blindLessons = {
       real: {
         title: "With a real 3x3",
         text: [
-          "Mix your cube, and hold it with yellow on top and green in front until the end. Follow the edges from {U}, and count the letters. For now, choose a mix with an even number.",
+          "Scramble your cube, and hold it with yellow on top and green in front until the end. Follow the edges from {U}, and count the letters. For now, choose a scramble with an even number.",
           "For `M2`, push the middle layer twice with a finger from behind. Is that hard? Turn the two right layers together by half a turn, and then only the right side by half a turn.",
           "Then close your eyes, and solve letter by letter. At the end, every edge fits the centres.",
           "Did it go wrong? Try the same with your eyes open. Mostly it was a letter of the middle layer that had to trade.",
@@ -1315,48 +1307,48 @@ export const blindLessons = {
     title: "A whole 3x3 with M2",
     steps: {
       watch: {
-        title: "A shorter repair",
+        title: "A shorter parity algorithm",
         text: [
-          "After an odd number of letters for the edges, the middle layer is still turned over. The repair of M2 puts it right: `D' L2 D`, then `M2`, then `D' L2 D` again. That is only 7 moves.",
+          "After an odd number of letters for the edges, the middle layer is still turned over. The parity algorithm of M2 puts it right: `D' L2 D`, then `M2`, then `D' L2 D` again. That is only 7 moves.",
           "It comes at the same moment as before: after the last edge, and before the first corner. The corners stay as you know them.",
         ],
         notes: [
           "{J}: the last edge goes to its place. But the middle layer is turned over.",
-          "The repair: the middle layer is right again, and now two edges on top are exchanged.",
+          "The parity algorithm: the middle layer is right again, and now two edges on top are exchanged.",
           "{M}: the corner goes to its place, and its swap puts the two edges back. Solved!",
         ],
       },
       memory: {
-        title: "From memory: the repair",
+        title: "From memory: the parity algorithm",
         text: [
-          "The middle layer of this cube is turned over. Make the repair without reading the moves. Stuck? The light bulb shows the next one.",
+          "The middle layer of this cube is turned over. Do the parity algorithm without reading the moves. Stuck? The light bulb shows the next one.",
         ],
       },
       practice: {
-        title: "Practise: edge, repair, corner",
+        title: "Practise: edge, parity, corner",
         text: [
           "Only one letter for the edges, and one for the corners. Read the first on the sticker in the edge place {U}, on the bottom, and the second on the sticker in the corner place {A}.",
-          "First the edge with `M2`, then the repair, and then the corner. The buttons make the long algorithms for you.",
+          "First the edge with `M2`, then the parity algorithm, and then the corner. The buttons make the long algorithms for you.",
         ],
       },
       full: {
         title: "Any cube",
         text: [
-          "Now the cube is mixed in any way, and the number of letters can be odd too. Follow the corners from {A}, and then the edges from {U}.",
+          "Now the cube is scrambled in any way, and the number of letters can be odd too. Follow the corners from {A}, and then the edges from {U}.",
         ],
       },
       turns: {
         title: "Turn it yourself, without seeing it",
         text: [
-          "Remember the four letters, and cover the cube. Then solve the edges with `M2`, make the repair if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
+          "Remember the four letters, and cover the cube. Then solve the edges with `M2`, do the parity algorithm if their number is odd, and solve the corners. When the whole cube is solved, the colours come back.",
         ],
       },
       real: {
         title: "With a real 3x3",
         text: [
-          "Mix your cube, and hold it with yellow on top and green in front until the end. Follow the corners from {A}, then the edges from {U}, and count the letters of the edges.",
-          "Close your eyes: the edges, the repair if their number is odd, the corners.",
-          "Did it go wrong? Look at the centres. If yellow is not on top any more, an `M2` or the repair was missing. If they are right, one of your turns did not go back.",
+          "Scramble your cube, and hold it with yellow on top and green in front until the end. Follow the corners from {A}, then the edges from {U}, and count the letters of the edges.",
+          "Close your eyes: the edges, the parity algorithm if their number is odd, the corners.",
+          "Did it go wrong? Look at the centres. If yellow is not on top any more, an `M2` or the parity algorithm was missing. If they are right, one of your turns did not go back.",
         ],
       },
       next: {
@@ -1376,7 +1368,7 @@ export const blindLessons = {
         text: [
           "The old way takes up to 21 moves for every letter of the corners. There is a much shorter way: one small algorithm of about 9 moves solves two letters at once. Cubers call it 3-style.",
           "You do not need it to solve a cube without looking. But almost all of its algorithms come from one idea. So you do not learn them by heart: you learn to find them.",
-          "The letters, the stories and the start corner stay as they are. Take your time with this level. It is the last big step of the corners.",
+          "The letters, the stories and the buffer stay as they are. Take your time with this level. It is the last big step of the corners.",
         ],
       },
       cycle: {
@@ -1389,14 +1381,14 @@ export const blindLessons = {
       watch: {
         title: "The turn and the fetch",
         text: [
-          "The algorithm for {C} and {G} only has two parts. The turn is one move: it takes the start corner from {A} to {C}. The fetch is three moves: it brings the corner from {G} up to {C}.",
-          "Make both parts, and then undo both, in the same order. Everything comes back, except for our three corners.",
+          "The algorithm for {C} and {G} only has two parts. The turn is one move: it takes the buffer from {A} to {C}. The fetch is three moves: it brings the corner from {G} up to {C}.",
+          "Make both parts, and then undo both, in the same order. Everything comes back, except for our three corners. Cubers call this a commutator, the turn the interchange, and the fetch the insertion.",
         ],
         notes: [
-          "The turn: `U2` takes the start corner to {C}, where it belongs.",
-          "The fetch: `R' D R` brings the corner from {G} up to {C}. The start corner waits below.",
+          "The turn: `U2` takes the buffer to {C}, where it belongs.",
+          "The fetch: `R' D R` brings the corner from {G} up to {C}. The buffer waits below.",
           "Undo the turn: `U2` takes the fetched corner to {A}, where it belongs.",
-          "Undo the fetch: `R' D' R` puts the start corner back at {C}, and the last corner at {G}. Solved!",
+          "Undo the fetch: `R' D' R` puts the buffer back at {C}, and the last corner at {G}. Solved!",
         ],
       },
       first: {
@@ -1418,7 +1410,7 @@ export const blindLessons = {
           "The bottom makes the difference: `D` brings {G}, `D'` brings {P}, and `D2` brings {S}. Here it is {S}.",
         ],
         notes: [
-          "The turn: `U2` takes the start corner to {C}.",
+          "The turn: `U2` takes the buffer to {C}.",
           "The fetch: `R' D2 R` brings the corner from {S} up to {C}.",
           "Undo the turn.",
           "Undo the fetch, and all three are solved.",
@@ -1430,7 +1422,7 @@ export const blindLessons = {
           "You can also come from the front side: `F`, then the bottom, then `F'`. `D` brings {K}, `D'` brings {T}, and `D2` brings {H}. Here it is {K}.",
         ],
         notes: [
-          "The turn: `U2` takes the start corner to {C}.",
+          "The turn: `U2` takes the buffer to {C}.",
           "The fetch: `F D F'` brings the corner from {K} up to {C}.",
           "Undo the turn.",
           "Undo the fetch, and all three are solved.",
@@ -1446,11 +1438,11 @@ export const blindLessons = {
       others: {
         title: "First B or D",
         text: [
-          "For {B} the turn is `U`, and for {D} it is `U'`: always the one that takes the start corner there. Then fetch to that place, from one of its two sides.",
+          "For {B} the turn is `U`, and for {D} it is `U'`: always the one that takes the buffer there. Then fetch to that place, from one of its two sides.",
           "To {B}, you fetch with `R` from the right or with `B'` from the back. To {D}, you fetch with `L` from the left or with `F'` from the front. This is {B} and {O}.",
         ],
         notes: [
-          "The turn: `U` takes the start corner to {B}.",
+          "The turn: `U` takes the buffer to {B}.",
           "The fetch: `R D R'` brings the corner from {O} up to {B}.",
           "Undo the turn: `U'`.",
           "Undo the fetch, and all three are solved.",
@@ -1463,10 +1455,10 @@ export const blindLessons = {
           "The turn now goes from the first letter to {A}: `U'` for {B}, `U2` for {C}, and `U` for {D}. You need this for {B} with {P} or {S}, and for {D} with {H} or {K}.",
         ],
         notes: [
-          "The fetch: `B D' B'` brings the corner from {L} up to {A}. The start corner waits below.",
+          "The fetch: `B D' B'` brings the corner from {L} up to {A}. The buffer waits below.",
           "The turn: `U2` takes the corner from {C} to {A}.",
           "Undo the fetch: `B D B'` takes that corner down to {L}, where it belongs.",
-          "Undo the turn: `U2` takes the start corner to {C}. Solved!",
+          "Undo the turn: `U2` takes the buffer to {C}. Solved!",
         ],
       },
       practice: {
@@ -1513,7 +1505,7 @@ export const blindLessons = {
       nine: {
         title: "Nine letters near A",
         text: [
-          "The top can take the start corner to {B}, {C} and {D}. But the left side and the back can take it along too. The left side takes it to {I} with `L`, to {U} with `L2`, and to {S} with `L'`.",
+          "The top can take the buffer to {B}, {C} and {D}. But the left side and the back can take it along too. The left side takes it to {I} with `L`, to {U} with `L2`, and to {S} with `L'`.",
           "The back takes it to {H} with `B`, to {W} with `B2`, and to {N} with `B'`. So nine letters are only one turn away from {A}.",
           "Is one of your two letters among these nine? Then you know the turn, and the rest is a fetch.",
         ],
@@ -1525,7 +1517,7 @@ export const blindLessons = {
           "This is {I} and {J}. The turn is `L`, and the fetch is `U' R' U`.",
         ],
         notes: [
-          "The turn: `L` takes the start corner to {I}.",
+          "The turn: `L` takes the buffer to {I}.",
           "The fetch: `U' R' U` brings the corner from {J} to {I}.",
           "Undo the turn: `L'`.",
           "Undo the fetch, and all three are solved.",
@@ -1538,7 +1530,7 @@ export const blindLessons = {
           "It is hard to see what happens at the back. Drag the cube a little while you learn it.",
         ],
         notes: [
-          "The turn: `B'` takes the start corner to {N}.",
+          "The turn: `B'` takes the buffer to {N}.",
           "The fetch: `R' F R` brings the corner from {D} to {N}.",
           "Undo the turn: `B`.",
           "Undo the fetch, and all three are solved.",
@@ -1547,7 +1539,7 @@ export const blindLessons = {
       practice: {
         title: "Practise: left and back",
         text: [
-          "Read both letters. Which one is near {A}? Take the turn that brings the start corner there. Then look for the fetch, with its middle on the opposite side.",
+          "Read both letters. Which one is near {A}? Take the turn that brings the buffer there. Then look for the fetch, with its middle on the opposite side.",
           "If the near letter is the second one, exchange the two parts. Stuck? The light bulb shows the next move.",
         ],
       },
@@ -1559,24 +1551,24 @@ export const blindLessons = {
       between: {
         title: "From one letter to the other",
         text: [
-          "{G} and {K} are both far from {A}. But one turn takes {G} to {K}: it is `D`. So that is the turn, and now you fetch the start corner.",
+          "{G} and {K} are both far from {A}. But one turn takes {G} to {K}: it is `D`. So that is the turn, and now you fetch the buffer.",
           "So always look at all three places: {A}, the first letter and the second letter. Is there one turn between any two of them?",
         ],
         notes: [
           "The turn: `D` takes the corner from {G} to {K}, where it belongs.",
-          "The fetch: `R U2 R'` brings the start corner down to {K}.",
-          "Undo the turn: `D'` takes the start corner to {G}, where it belongs.",
+          "The fetch: `R U2 R'` brings the buffer down to {K}.",
+          "Undo the turn: `D'` takes the buffer to {G}, where it belongs.",
           "Undo the fetch, and all three are solved.",
         ],
       },
       before: {
-        title: "One move to prepare",
+        title: "A setup move",
         text: [
-          "Is there no such turn at all? Then make one move first, so that you get a pair that you know. `R`, `F` and `D` are the best ones, as they never move the start corner.",
+          "Is there no such turn at all? Then make one setup move first, so that you get a pair that you know. `R`, `F` and `D` are the best ones, as they never move the buffer.",
           "Here the letters are {F} and {V}. `F` takes {F} to {C}, and {V} to {G}. So solve {C} and {G}, and undo the first move at the end.",
         ],
         notes: [
-          "`F` prepares: now the letters are {C} and {G}.",
+          "`F` is the setup move: now the letters are {C} and {G}.",
           "The turn: `U2`.",
           "The fetch: `R' D R`.",
           "Undo the turn.",
@@ -1585,7 +1577,7 @@ export const blindLessons = {
         ],
       },
       practice: {
-        title: "Practise: prepare it first",
+        title: "Practise: with a setup move",
         text: [
           "Here one turn of `R`, `F` or `D` always gives you a pair with the top. Look where it takes both letters. At the end, do not forget to undo it.",
         ],
@@ -1594,7 +1586,7 @@ export const blindLessons = {
         title: "The moves for any two letters",
         text: [
           "Write any two letters, and you get their moves. Come back here when you solve a real cube and do not find a way.",
-          "A few pairs need two or three moves to prepare. Leave those for the end, and solve them the old way until then.",
+          "A few pairs need two or three setup moves. Leave those for the end, and solve them the old way until then.",
         ],
       },
     },
@@ -1633,7 +1625,7 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now the corners are mixed in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
+          "Now the corners are scrambled in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
         ],
       },
       turns: {
@@ -1651,11 +1643,11 @@ export const blindLessons = {
       watch: {
         title: "Everything together",
         text: [
-          "First the edges with `M2`, and the repair if their number is odd. Then the corners, two by two. If one letter is left, it goes the old way.",
+          "First the edges with `M2`, and the parity algorithm if their number is odd. Then the corners, two by two. If one letter is left, it goes the old way.",
         ],
         notes: [
           "{J}: the only letter of the edges.",
-          "The repair, because one is an odd number.",
+          "The parity algorithm, because one is an odd number.",
           "{C} and {G} with one algorithm.",
           "{M} is left, so it goes the old way. The last two edges are right again too.",
         ],
@@ -1669,7 +1661,7 @@ export const blindLessons = {
       turns: {
         title: "Turn it yourself, without seeing it",
         text: [
-          "Remember the letters, and cover the cube. First the edges, then the repair if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
+          "Remember the letters, and cover the cube. First the edges, then the parity algorithm if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
         ],
       },
       real: {
@@ -1677,7 +1669,7 @@ export const blindLessons = {
         text: [
           "Do not wait until you know all the pairs. Solve the words that you know in the new way, and the others in the old way, letter by letter. Both fit together in one solve.",
           "While you remember the corners, already think of the turn and the fetch of each word. Then your hands know what to do when your eyes are closed.",
-          "Did it go wrong? If exactly three corners are wrong, a pair went the wrong way round. If almost everything is mixed, one part was not undone.",
+          "Did it go wrong? If exactly three corners are wrong, a pair went the wrong way round. If almost everything is scrambled, one part was not undone.",
         ],
       },
       daily: {
@@ -1705,20 +1697,20 @@ export const blindLessons = {
         text: [
           "With M2, most letters of the edges take 7 moves. Now one algorithm of about 9 moves solves two letters at once, as with the corners. Cubers call it 3-style for the edges.",
           "The idea is the same as before: a turn, a fetch, and then undo both. If that is new to you, begin with the level about two corners.",
-          "The start is still {U}, as with M2. You do not need this level to solve a cube without looking. It is there to make your solves shorter.",
+          "The buffer is still {U}, as with M2. You do not need this level to solve a cube without looking. It is there to make your solves shorter.",
         ],
       },
       watch: {
         title: "The turn is M2",
         text: [
-          "The letters are {A} and {J}. The turn is `M2`, as it takes the start edge from {U} to {A}. The fetch brings the edge from {J} to {A}.",
+          "The letters are {A} and {J}. The turn is `M2`, as it takes the buffer from {U} to {A}. The fetch brings the edge from {J} to {A}.",
           "You know this fetch: `U R U'` are the moves that you make for {J} with M2. So if the first letter is {A}, you already know nearly all the fetches.",
         ],
         notes: [
-          "The turn: `M2` takes the start edge to {A}, where it belongs.",
-          "The fetch: `U R U'` brings the edge from {J} to {A}. The start edge waits on the right.",
+          "The turn: `M2` takes the buffer to {A}, where it belongs.",
+          "The fetch: `U R U'` brings the edge from {J} to {A}. The buffer waits on the right.",
           "Undo the turn: `M2` takes the fetched edge down to {U}, where it belongs.",
-          "Undo the fetch: `U R' U'` puts the start edge back at {A}, and the last edge at {J}. Solved!",
+          "Undo the fetch: `U R' U'` puts the buffer back at {A}, and the last edge at {J}. Solved!",
         ],
       },
       first: {
@@ -1762,7 +1754,7 @@ export const blindLessons = {
       three: {
         title: "Three letters in the middle layer",
         text: [
-          "The middle layer can take the start edge to three places: to {A} with `M2`, to {I} with `M'`, and to {S} with `M`. {I} is in front, at the top. {S} is at the back, at the bottom.",
+          "The middle layer can take the buffer to three places: to {A} with `M2`, to {I} with `M'`, and to {S} with `M`. {I} is in front, at the top. {S} is at the back, at the bottom.",
           "The second letter is on the left or on the right. So the fetch is made with the outer sides only, and the middle layer is the turn.",
         ],
       },
@@ -1772,7 +1764,7 @@ export const blindLessons = {
           "The turn is `M'`. This is {I} and {N}, and the fetch is `U' R' U`: the top takes the place {I} to the right side, `R'` puts the edge in, and the top brings it back.",
         ],
         notes: [
-          "The turn: `M'` takes the start edge up to {I}.",
+          "The turn: `M'` takes the buffer up to {I}.",
           "The fetch: `U' R' U` brings the edge from {N} to {I}.",
           "Undo the turn: `M` takes that edge down to {U}.",
           "Undo the fetch, and all three are solved.",
@@ -1795,11 +1787,11 @@ export const blindLessons = {
       back: {
         title: "Fetch to S",
         text: [
-          "Now the turn is `M`, and the start edge goes to {S}, at the back below. Everything is as with {I}, but the bottom does the work of the top, and the back does the work of the front.",
+          "Now the turn is `M`, and the buffer goes to {S}, at the back below. Everything is as with {I}, but the bottom does the work of the top, and the back does the work of the front.",
           "This is {S} and {N}, and the fetch is `D' R D`.",
         ],
         notes: [
-          "The turn: `M` takes the start edge back to {S}.",
+          "The turn: `M` takes the buffer back to {S}.",
           "The fetch: `D' R D` brings the edge from {N} to {S}.",
           "Undo the turn: `M'` takes that edge to {U}.",
           "Undo the fetch, and all three are solved.",
@@ -1832,7 +1824,7 @@ export const blindLessons = {
       six: {
         title: "Six more letters near U",
         text: [
-          "The front can take the start edge along too: to {F} with `F`, to {C} with `F2`, and to {P} with `F'`.",
+          "The front can take the buffer along too: to {F} with `F`, to {C} with `F2`, and to {P} with `F'`.",
           "The bottom takes it to {V} with `D`, to {W} with `D2`, and to {X} with `D'`. With {A}, {I} and {S}, nine letters are now only one turn away from {U}.",
           "Before, the middle layer was the turn. Here it is in the fetch instead.",
         ],
@@ -1844,8 +1836,8 @@ export const blindLessons = {
           "So the fetch is `D M' D'`: `D` brings {G} to the front, and `M'` takes it up to {C}.",
         ],
         notes: [
-          "The turn: `F2` takes the start edge up to {C}.",
-          "The fetch: `D M' D'` brings the edge from {G} to {C}. The start edge waits on top, at the back.",
+          "The turn: `F2` takes the buffer up to {C}.",
+          "The fetch: `D M' D'` brings the edge from {G} to {C}. The buffer waits on top, at the back.",
           "Undo the turn: `F2` takes that edge down to {U}.",
           "Undo the fetch, and all three are solved.",
         ],
@@ -1857,10 +1849,10 @@ export const blindLessons = {
           "The top brings {B}, {D}, {E} and {M}: `U` or `U'`, then the middle layer, then the top back. For {R}, {T} and {W} at the back, the middle layer goes first: `M B M'` brings {R}.",
         ],
         notes: [
-          "The fetch: `U' M2 U` brings the edge from {B} to {U}. The start edge waits on top.",
+          "The fetch: `U' M2 U` brings the edge from {B} to {U}. The buffer waits on top.",
           "The turn: `F'` takes the edge from {F} to {U}.",
           "Undo the fetch: `U' M2 U` takes that edge to {B}, where it belongs.",
-          "Undo the turn: `F` takes the start edge to {F}. Solved!",
+          "Undo the turn: `F` takes the buffer to {F}. Solved!",
         ],
       },
       frontPractice: {
@@ -1877,10 +1869,10 @@ export const blindLessons = {
           "For {V} and {X}, that is how the top brings {E} and {M}. The back brings {H}, {N}, {R} and {T} in the way you know: `B` or `B'`, the middle layer, and the back again.",
         ],
         notes: [
-          "The fetch: `M' U M` brings the edge from {M} to {U}. The start edge waits on top.",
+          "The fetch: `M' U M` brings the edge from {M} to {U}. The buffer waits on top.",
           "The turn: `D` takes the edge from {X} to {U}.",
           "Undo the fetch: `M' U' M` takes that edge to {M}, where it belongs.",
-          "Undo the turn: `D'` takes the start edge to {X}. Solved!",
+          "Undo the turn: `D'` takes the buffer to {X}. Solved!",
         ],
       },
       belowPractice: {
@@ -1903,24 +1895,24 @@ export const blindLessons = {
       between: {
         title: "From one letter to the other",
         text: [
-          "{M} and {O} are both far from {U}. But one turn takes {M} to {O}: it is `R2`. So that is the turn, and now you fetch the start edge.",
+          "{M} and {O} are both far from {U}. But one turn takes {M} to {O}: it is `R2`. So that is the turn, and now you fetch the buffer.",
           "So always look at all three places: {U}, the first letter and the second letter. Is there one turn between any two of them?",
         ],
         notes: [
-          "The fetch: `U M' U'` brings the start edge to {M}, where it belongs.",
+          "The fetch: `U M' U'` brings the buffer to {M}, where it belongs.",
           "The turn: `R2` takes it on to {O}, and the edge from {O} comes to {M}.",
           "Undo the fetch: `U M U'` takes that edge to {U}, where it belongs.",
-          "Undo the turn: `R2` puts the start edge back at {M}, and the last edge at {O}. Solved!",
+          "Undo the turn: `R2` puts the buffer back at {M}, and the last edge at {O}. Solved!",
         ],
       },
       before: {
-        title: "One move to prepare",
+        title: "A setup move",
         text: [
-          "Is there no such turn at all? Then make one move first, so that you get a pair that you know. `U`, `R` and `L` are the best ones, as they never move the start edge.",
+          "Is there no such turn at all? Then make one setup move first, so that you get a pair that you know. `U`, `R` and `L` are the best ones, as they never move the buffer.",
           "Here the letters are {E} and {J}. `U'` takes {E} to {I}, and {J} stays where it is. So solve {I} and {J}, and undo the first move at the end.",
         ],
         notes: [
-          "`U'` prepares: now the letters are {I} and {J}.",
+          "`U'` is the setup move: now the letters are {I} and {J}.",
           "The turn: `M'`.",
           "The fetch: `D F' D'`.",
           "Undo the turn.",
@@ -1929,7 +1921,7 @@ export const blindLessons = {
         ],
       },
       practice: {
-        title: "Practise: prepare it first",
+        title: "Practise: with a setup move",
         text: [
           "Here one turn of `U`, `R` or `L` always gives you a pair that you know. Look where it takes both letters: is one of them near {U} then? At the end, do not forget to undo it.",
         ],
@@ -1966,7 +1958,7 @@ export const blindLessons = {
       full: {
         title: "Any edges",
         text: [
-          "Now the edges are mixed in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
+          "Now the edges are scrambled in any way. Follow them, remember the letters, and write them from memory. Then watch: how does each word get solved?",
         ],
       },
       turns: {
@@ -1984,12 +1976,12 @@ export const blindLessons = {
       watch: {
         title: "Everything together",
         text: [
-          "First the edges, two by two. If one letter is left, it goes with M2, and then comes the repair that you know. After that the corners, also two by two.",
+          "First the edges, two by two. If one letter is left, it goes with M2, and then comes the parity algorithm that you know. After that the corners, also two by two.",
         ],
         notes: [
           "{A} and {J} with one algorithm.",
           "{T} is left, so it goes with M2.",
-          "The repair, because the edges had an odd number of letters.",
+          "The parity algorithm, because the edges had an odd number of letters.",
           "{C} and {G} with one algorithm.",
           "{M} is left, so it goes the old way. The last two edges are right again too.",
         ],
@@ -2003,7 +1995,7 @@ export const blindLessons = {
       turns: {
         title: "Turn it yourself, without seeing it",
         text: [
-          "Remember the letters, and cover the cube. First the edges in pairs, then the repair if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
+          "Remember the letters, and cover the cube. First the edges in pairs, then the parity algorithm if their number is odd, and then the corners in pairs. When the whole cube is solved, the colours come back.",
         ],
       },
       real: {
@@ -2037,15 +2029,15 @@ export const blindLessons = {
       plan: {
         title: "One kind after the other",
         text: [
-          "A 4x4 has 24 centre pieces, 24 half edges and 8 corners. Without looking, you never join them. You solve one kind after the other, letter by letter, as on a 3x3.",
-          "This level is about the half edges, so the corners are grey, and the centres are already solved. Hold the cube with yellow on top and green in front.",
+          "A 4x4 has 24 centre pieces, 24 wings and 8 corners. A wing is one half of an edge. Without looking, you never join the halves. You solve one kind after the other, letter by letter, as on a 3x3.",
+          "This level is about the wings, so the corners are grey, and the centres are already solved. Hold the cube with yellow on top and green in front.",
           "You need M2 for this, from the course for the 3x3 blindfolded. Nearly all of its moves come back here.",
         ],
       },
       one: {
-        title: "One letter for each half edge",
+        title: "One letter for each wing",
         text: [
-          "A 3x3 has 12 edges with two letters each. A 4x4 has 24 half edges, and each of them has only one letter. So these are the same letters again, from {A} to {X}.",
+          "A 3x3 has 12 edges with two letters each. A 4x4 has 24 wings, and each of them has only one letter. So these are the same letters again, from {A} to {X}.",
           "Look straight at a side, and go round it like a clock. The letter is always on the second half of an edge: on top on the right, then on the right below, then below on the left, then on the left on top.",
         ],
       },
@@ -2059,20 +2051,20 @@ export const blindLessons = {
       quiz: {
         title: "Can you find the letter?",
         text: [
-          "The letters are hidden. Tap the half edge with the letter, on the side where the letter is. Drag the cube to see the other sides.",
+          "The letters are hidden. Tap the wing with the letter, on the side where the letter is. Drag the cube to see the other sides.",
         ],
       },
     },
   },
   blindHalfFollow: {
-    title: "Follow the half edges",
+    title: "Follow the wings",
     steps: {
       chain: {
-        title: "The start is U, as with M2",
+        title: "The buffer is U, as with M2",
         text: [
           "{U} is on the bottom, in front, on the right half. Drag the cube to see it. The sticker there belongs at {J}. That is your first letter.",
           "Go to {J}. The sticker there belongs at {T}. The one at {T} belongs at {C}, and the one at {C} belongs at {M}.",
-          "At {M} you find the start half edge, which belongs at {U}. So you stop. The letters are {J}, {T}, {C}, {M}.",
+          "At {M} you find the buffer, which belongs at {U}. So you stop. The letters are {J}, {T}, {C}, {M}.",
         ],
       },
       quiz: {
@@ -2084,14 +2076,14 @@ export const blindLessons = {
       guided: {
         title: "Write them yourself",
         text: [
-          "A half edge lights up and shows its letter. Write it. Then the light goes to the place with that letter.",
-          "Only {U} is missing on the keys, as the start has just one letter now.",
+          "A wing lights up and shows its letter. Write it. Then the light goes to the place with that letter.",
+          "Only {U} is missing on the keys, as the buffer has just one letter now.",
         ],
       },
       write: {
-        title: "Practise: two loops",
+        title: "Practise: two cycles",
         text: [
-          "Now only the colours help you. Here you come back to the start too early. Then write the letter of any wrong half edge. That loop ends when the same letter comes again.",
+          "Now only the colours help you. Here you come back to the buffer too early. Then write the letter of any wrong wing. That cycle ends when the same letter comes again.",
         ],
       },
     },
@@ -2115,11 +2107,11 @@ export const blindLessons = {
       move: {
         title: "The swap: 2R2",
         text: [
-          "`2R2` is half a turn of the right inner layer. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the start, and {A} is the swap spot, just as with M2.",
-          "Two other half edges and four centre pieces go along. The next `2R2` brings them back.",
+          "`2R2` is half a turn of the right inner layer. It exchanges {U}, below in front, with {A}, on top at the back. So {U} is the buffer, and {A} is the swap spot, just as with M2.",
+          "Two other wings and four centre pieces go along. The next `2R2` brings them back.",
         ],
         notes: [
-          "`2R2`: the half edges at {U} and {A} have changed places. The centres show that the inner layer is turned over.",
+          "`2R2`: the wings at {U} and {A} have changed places. The centres show that the inner layer is turned over.",
         ],
       },
       same: {
@@ -2248,7 +2240,7 @@ export const blindLessons = {
           "`U R2 U'`: as with {V}.",
           "`2R`: the inner layer turns once.",
           "`U R2 U'` again.",
-          "`2R' D'`: the end, and both half edges are solved.",
+          "`2R' D'`: the end, and both wings are solved.",
         ],
       },
       practice: {
@@ -2260,19 +2252,19 @@ export const blindLessons = {
     },
   },
   blindHalfSolve: {
-    title: "All the half edges",
+    title: "All the wings",
     steps: {
       short: {
         title: "A short one: eight letters",
         text: [
           "Follow the letters from {U}, make a word from every two of them, and cover the cube. Then write them from memory.",
-          "After that, watch how the half edges get solved.",
+          "After that, watch how the wings get solved.",
         ],
       },
       walk: {
         title: "A walk through your home",
         text: [
-          "All the half edges need about 22 letters. That is too much for one story. But there is an old trick for long lists: a walk that you know well.",
+          "All the wings need about 22 letters. That is too much for one story. But there is an old trick for long lists: a walk that you know well. It is called a memory palace.",
           "Think of five places in your home, always in the same order. For example the bed, the window, the table, the kitchen and the front door.",
           "Make a small story from every four letters, and put it at one place: something odd happens on your bed, and something else at the window. Later you walk past the places again, and see the stories there.",
           "The next time, you use the same places with new stories. The new ones take the place of the old ones by themselves.",
@@ -2285,9 +2277,9 @@ export const blindLessons = {
         ],
       },
       full: {
-        title: "All 24 half edges",
+        title: "All 24 wings",
         text: [
-          "Now all the half edges are mixed. Expect about 22 letters and more than one loop. Take your walk with you.",
+          "Now all the wings are scrambled. Expect about 22 letters and more than one cycle. Take your walk with you.",
           "Only one thing is made easy for you: the number of letters is always even.",
         ],
       },
@@ -2301,9 +2293,9 @@ export const blindLessons = {
       real: {
         title: "With a real 4x4",
         text: [
-          "Mix your cube, and solve the six centres with your eyes open, as you know it. Hold it with yellow on top and green in front until the end.",
-          "Follow the half edges from {U}, and count the letters. Then close your eyes, and solve letter by letter. For `2R2`, make `r2 R2`: half a turn of the two right layers, and then of the right side alone.",
-          "With an even number of letters, every half edge is right at the end. After an odd number, two half edges and four centre pieces are still wrong. That is no mistake: they need a repair, which belongs to a whole 4x4.",
+          "Scramble your cube, and solve the six centres with your eyes open, as you know it. Hold it with yellow on top and green in front until the end.",
+          "Follow the wings from {U}, and count the letters. Then close your eyes, and solve letter by letter. For `2R2`, make `r2 R2`: half a turn of the two right layers, and then of the right side alone.",
+          "With an even number of letters, every wing is right at the end. After an odd number, two wings and four centre pieces are still wrong. That is no mistake: they need a parity algorithm, which belongs to a whole 4x4.",
           "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
         ],
       },
@@ -2339,11 +2331,11 @@ export const blindLessons = {
     title: "Follow the centres",
     steps: {
       chain: {
-        title: "The start is A",
+        title: "The buffer is A",
         text: [
           "{A} is on top, at the back on the left. The sticker there is red, so it belongs on the left side. There, only {E} is not red yet. That is your first letter.",
           "At {E} there is a green one. In front, only {J} is not green. At {J} there is an orange one, and on the right only {O} is wrong. At {O} there is a blue one, and at the back only {S} is wrong.",
-          "At {S} you find a yellow one. It belongs on top, where the start is, and nothing else is wrong. So you stop. The letters are {E}, {J}, {O}, {S}.",
+          "At {S} you find a yellow one. It belongs on top, where the buffer is, and nothing else is wrong. So you stop. The letters are {E}, {J}, {O}, {S}.",
         ],
       },
       choose: {
@@ -2354,7 +2346,7 @@ export const blindLessons = {
         ],
       },
       yellow: {
-        title: "When the start is yellow",
+        title: "When the buffer is yellow",
         text: [
           "Here the sticker at {A} is yellow, so it is at home already. But not everything is right yet. Then begin at any wrong place, first at one on top: {C} is green. So the letters are {C} and then {J}.",
           "At {J} there is a yellow one. The whole top is right now, but on the left {E} is still orange. So write {E}. The orange one belongs at {O}, and the red one there goes back to {E}. So you write {C}, {J}, {E}, {O}, {E}.",
@@ -2371,13 +2363,13 @@ export const blindLessons = {
         title: "Write them yourself",
         text: [
           "A centre piece lights up. Look at its colour, and write a letter of that side where this colour is still missing. Then the light goes to that place.",
-          "Only {A} is missing on the keys, as it is the start.",
+          "Only {A} is missing on the keys, as it is the buffer.",
         ],
       },
       write: {
-        title: "Practise: two loops",
+        title: "Practise: two cycles",
         text: [
-          "Now only the colours help you. Here the start is yellow too early. Then begin again at any wrong place, first on top.",
+          "Now only the colours help you. Here the buffer is yellow too early. Then begin again at any wrong place, first on top.",
         ],
       },
     },
@@ -2388,7 +2380,7 @@ export const blindLessons = {
       layers: {
         title: "More inner layers",
         text: [
-          "You know `2R` and `2L` from the half edges. Here you need the inner layer next to the top, to the bottom and to the front: `2U`, `2D` and `2F`. Each of them turns like the side next to it.",
+          "You know `2R` and `2L` from the wings. Here you need the inner layer next to the top, to the bottom and to the front: `2U`, `2D` and `2F`. Each of them turns like the side next to it.",
           "On a real cube, turn two layers together, and then the outer one back. So `2U` is `u U'`.",
         ],
         notes: [
@@ -2516,13 +2508,13 @@ export const blindLessons = {
       belowPractice: {
         title: "Practise: the bottom",
         text: [
-          "Only {V}, {U}, {W} and {X}. The piece of the start is white here. Which turn of the bottom brings the wrong place to {V}?",
+          "Only {V}, {U}, {W} and {X}. The piece of the buffer is white here. Which turn of the bottom brings the wrong place to {V}?",
         ],
       },
       top: {
         title: "The last two: B and D",
         text: [
-          "{B} and {D} are on top, next to the start, so they have moves of their own. You only need them when the start is yellow and one of these two places is wrong. This is {B}, and then {J}.",
+          "{B} and {D} are on top, next to the buffer, so they have moves of their own. You only need them when the buffer is yellow and one of these two places is wrong. This is {B}, and then {J}.",
           "Learn {B} in pieces: in with `2F'`, then `U`, three turns, `U'`, the same three turns backwards, out with `2F`, and `U2`. For {D}, begin with `2R`: `2R U' 2F 2U 2F' U 2F 2U' 2F' 2R' U2`.",
         ],
         notes: [
@@ -2541,14 +2533,14 @@ export const blindLessons = {
       topPractice: {
         title: "Practise: B or D first",
         text: [
-          "The start is yellow. Look which place on top is wrong: {B} on the right at the back, or {D} on the left in front? After that comes one more letter that you know.",
+          "The buffer is yellow. Look which place on top is wrong: {B} on the right at the back, or {D} on the left in front? After that comes one more letter that you know.",
         ],
       },
       trade: {
         title: "B and D trade",
         text: [
           "After one letter, the top is turned half around. So if {B} is the second letter of a word, make the moves of {D}. If {D} is the second letter, make the moves of {B}.",
-          "It is the same rule as with {I} and {S} of the half edges. Here the letters are {E}, {B}, {J}.",
+          "It is the same rule as with {I} and {S} of the wings. Here the letters are {E}, {B}, {J}.",
         ],
         notes: [
           "{E} is the first letter, as always.",
@@ -2584,7 +2576,7 @@ export const blindLessons = {
       full: {
         title: "All 24 centre pieces",
         text: [
-          "Now all the centres are mixed. Expect about 18 letters. Take your walk with you, with four letters at each place.",
+          "Now all the centres are scrambled. Expect about 18 letters. Take your walk with you, with four letters at each place.",
           "Before you begin, look for places that already have the right colour. They need no letter.",
         ],
       },
@@ -2598,45 +2590,45 @@ export const blindLessons = {
       real: {
         title: "With a real 4x4",
         text: [
-          "A 4x4 has no fixed centres, so a corner tells you how to hold it. Mix your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. Now yellow belongs on top and green in front.",
+          "A 4x4 has no fixed centres, so a corner tells you how to hold it. Scramble your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. Now yellow belongs on top and green in front.",
           "Follow the centres from {A}, and count the letters. Then close your eyes, and solve letter by letter. For an inner layer, turn two layers, and then the outer one back.",
-          "At the end every side has one colour in the middle. The edges and corners are still mixed. They do not matter here.",
+          "At the end every side has one colour in the middle. The edges and corners are still scrambled. They do not matter here.",
           "Did it go wrong? Try the same with your eyes open first. Mostly a turn did not go back.",
         ],
       },
     },
   },
   blindBigRepairs: {
-    title: "The repairs",
+    title: "Parity",
     steps: {
       why: {
         title: "When a number is odd",
         text: [
-          "You can solve the centres, the half edges and the corners now, each kind alone. Only two things are missing for a whole 4x4: what an odd number of letters leaves behind.",
-          "For the centres you know it already: one more `U2`. The half edges and the corners need a longer repair. On a 3x3 both are odd together, so one repair is enough. On a 4x4 each of them can be odd alone, so there are two repairs.",
+          "You can solve the centres, the wings and the corners now, each kind alone. Only two things are missing for a whole 4x4: what an odd number of letters leaves behind.",
+          "For the centres you know it already: one more `U2`. The wings and the corners need a longer parity algorithm. On a 3x3 both are odd together, so one is enough. On a 4x4 each of them can be odd alone, so there are two.",
           "You need each of them in about half of your cubes. Learn them well, one after the other.",
         ],
       },
       halves: {
-        title: "After the half edges",
+        title: "After the wings",
         text: [
-          "After an odd number of half edges, the right inner layer is still turned over. First turn it back with `2R2`. Then only {U} and {A} are exchanged, and the rest of the repair puts these two right.",
+          "After an odd number of wings, the right inner layer is still turned over. First turn it back with `2R2`. Then only {U} and {A} are exchanged, and the rest of the parity algorithm puts these two right.",
           "Three turns bring them together, twelve moves exchange them, and three turns go back. Learn the twelve in four parts. The left inner layer makes a quarter turn three times, then the right one goes up and down, and the left one ends with half a turn.",
         ],
         notes: [
-          "`2R2`: the inner layer is right again. Now only two half edges are exchanged.",
+          "`2R2`: the inner layer is right again. Now only two wings are exchanged.",
           "`D' L' F` brings both of them into the right inner layer on top.",
           "Part one: `2L' U2 2L' U2`.",
           "Part two: `F2 2L' F2`.",
           "Part three: `2R U2 2R' U2`.",
-          "Part four: `2L2`. The two half edges have changed places.",
-          "`F' L D` goes back, and all the half edges are right.",
+          "Part four: `2L2`. The two wings have changed places.",
+          "`F' L D` goes back, and all the wings are right.",
         ],
       },
       halvesMemory: {
-        title: "From memory: the half edges",
+        title: "From memory: the wings",
         text: [
-          "Make the repair without reading the moves: `2R2`, three turns, four parts, and three turns back. Stuck? The light bulb shows the next one.",
+          "Do the parity algorithm without reading the moves: `2R2`, three turns, four parts, and three turns back. Stuck? The light bulb shows the next one.",
         ],
       },
       corners: {
@@ -2667,21 +2659,21 @@ export const blindLessons = {
       order: {
         title: "Which comes first?",
         text: [
-          "You solve the centres first, then the half edges, and at last the corners. In this order nothing that is done gets lost: at the end of each kind, all that was right is right again.",
-          "You remember them the other way round: first the corners, then the half edges, and the centres at last. So the centres are the freshest in your head when you close your eyes.",
-          "The whole plan: the centres, and `U2` if their number is odd. The half edges, and their repair if their number is odd. The corners, and their repair if their number is odd.",
+          "You solve the centres first, then the wings, and at last the corners. In this order nothing that is done gets lost: at the end of each kind, all that was right is right again.",
+          "You remember them the other way round: first the corners, then the wings, and the centres at last. So the centres are the freshest in your head when you close your eyes.",
+          "The whole plan: the centres, and `U2` if their number is odd. The wings, and their parity algorithm if their number is odd. The corners, and their parity algorithm if their number is odd.",
         ],
       },
       watch: {
         title: "A whole cube with five letters",
         text: [
-          "Here the centres need {E}, the half edges {J} and {T}, and the corners {M} and {O}. Watch what stays the same after each letter.",
+          "Here the centres need {E}, the wings {J} and {T}, and the corners {M} and {O}. Watch what stays the same after each letter.",
         ],
         notes: [
           "{E}: the last centre piece goes to its side.",
           "One letter is odd, so `U2` turns the top back. All the centres are right.",
-          "{J}: now the half edges. The first one goes to its place.",
-          "{T}: the second one too. Two letters are even, so there is no repair.",
+          "{J}: now the wings. The first one goes to its place.",
+          "{T}: the second one too. Two letters are even, so there is no parity.",
           "{M}: at last the corners.",
           "{O}: the last corner goes to its place, and the cube is solved.",
         ],
@@ -2689,16 +2681,16 @@ export const blindLessons = {
       walks: {
         title: "Two walks and a story",
         text: [
-          "A whole 4x4 needs about 47 letters: 18 for the centres, 21 for the half edges and 8 for the corners. That sounds like a lot. But it is only two walks and one short story.",
-          "Take the walk through your home for the half edges. Think of another one for the centres, such as the way to a friend or through your school. The four words of the corners are one story.",
+          "A whole 4x4 needs about 47 letters: 18 for the centres, 21 for the wings and 8 for the corners. That sounds like a lot. But it is only two walks and one short story.",
+          "Take the walk through your home for the wings. Think of another one for the centres, such as the way to a friend or through your school. The four words of the corners are one story.",
           "Always use the same two walks, so that you know where to begin. In the beginning, write the letters on paper while you solve with your eyes open. Then do one kind from memory, then two, and then all three.",
         ],
       },
       practice: {
         title: "Practise: one letter of each kind",
         text: [
-          "Everything is odd here, so everything comes once. Read the centre at {A}, the half edge at {U} on the bottom, and the corner at {A}, on top at the back on the left.",
-          "The centre and `U2`, the half edge and its repair, the corner and its repair. The buttons make the long algorithms for you.",
+          "Everything is odd here, so everything comes once. Read the centre at {A}, the wing at {U} on the bottom, and the corner at {A}, on top at the back on the left.",
+          "The centre and `U2`, the wing and its parity algorithm, the corner and its parity algorithm. The buttons make the long algorithms for you.",
         ],
       },
     },
@@ -2709,7 +2701,7 @@ export const blindLessons = {
       short: {
         title: "A short one: ten letters",
         text: [
-          "This cube needs 4 letters for the centres, 4 for the half edges and 2 for the corners. Follow the corners first, then the half edges, and then the centres.",
+          "This cube needs 4 letters for the centres, 4 for the wings and 2 for the corners. Follow the corners first, then the wings, and then the centres.",
           "Cover the cube, and write the three lists. The centres come first, as when you solve.",
         ],
       },
@@ -2722,24 +2714,24 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now everything is mixed. Take your two walks and your story, and all the time that you need. In the beginning, that can be half an hour.",
+          "Now everything is scrambled. Take your two walks and your story, and all the time that you need. In the beginning, that can be half an hour.",
           "For the centres, other letters than ours can be right too. The app follows your way.",
         ],
       },
       turns: {
         title: "Turn it yourself, without seeing it",
         text: [
-          "Remember two letters of each kind, and cover the cube. Then solve the centres, the half edges and the corners. When the whole cube is solved, the colours come back.",
-          "All the numbers are even here, so no repair is needed. The button makes the swap of the corners for you.",
+          "Remember two letters of each kind, and cover the cube. Then solve the centres, the wings and the corners. When the whole cube is solved, the colours come back.",
+          "All the numbers are even here, so no parity algorithm is needed. The button makes the swap of the corners for you.",
         ],
       },
       real: {
         title: "With a real 4x4",
         text: [
-          "Mix your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. It stays there until the end. So yellow belongs on top and green in front.",
-          "Follow the corners, the half edges and the centres, and count the letters of each kind. Go through both walks twice in your head, and close your eyes.",
+          "Scramble your cube, and turn it until the white, blue and red corner is below at the back on the left, with white facing down. It stays there until the end. So yellow belongs on top and green in front.",
+          "Follow the corners, the wings and the centres, and count the letters of each kind. Go through both walks twice in your head, and close your eyes.",
           "Take your time with the inner layers. Turn two layers together, and then the outer one back. Most mistakes happen there, when one layer too many comes along.",
-          "Did it go wrong? Look at what is left. Are only two edges or two half edges wrong, a repair was missing. Is almost everything mixed, one of your turns did not go back.",
+          "Did it go wrong? Look at what is left. Are only two edges or two wings wrong, a parity algorithm was missing. Is almost everything scrambled, one of your turns did not go back.",
         ],
       },
       next: {
@@ -2759,7 +2751,7 @@ export const blindLessons = {
         title: "One new kind of piece",
         text: [
           "A 5x5 has five kinds of pieces to solve. You know four of them already, from the 3x3 and the 4x4. Only one is new, and this level is about it.",
-          "Look at the middle of a side: nine pieces. The one in the centre is fixed. Four of the others are next to a corner of the side, like on a 4x4: we call them corner centres. The other four are next to an edge: the edge centres.",
+          "Look at the middle of a side: nine pieces. The one in the centre is fixed. Four of the others are next to a corner of the side, like on a 4x4: the corner centres. The other four are next to an edge: the edge centres. Cubers call them X-centres and T-centres.",
           "These two kinds never change places. So you solve them one after the other, each with its own letters.",
         ],
       },
@@ -2782,11 +2774,11 @@ export const blindLessons = {
     title: "Follow the edge centres",
     steps: {
       chain: {
-        title: "The start is A again",
+        title: "The buffer is A again",
         text: [
           "{A} is on top at the back, in the middle. The sticker there is red, so it belongs on the left side. There, only {E} is not red yet.",
           "At {E} there is a green one, and in front only {J} is wrong. At {J} there is an orange one: {O}. At {O} there is a blue one: {S}. At {S} you find a yellow one, and nothing else is wrong. The letters are {E}, {J}, {O}, {S}.",
-          "All the rules are those of the 4x4. If there are several wrong places on a side, take the one that you like. If the start is yellow, begin at any wrong place, first on top.",
+          "All the rules are those of the 4x4. If there are several wrong places on a side, take the one that you like. If the buffer is yellow, begin at any wrong place, first on top.",
         ],
       },
       quiz: {
@@ -2796,9 +2788,9 @@ export const blindLessons = {
         ],
       },
       write: {
-        title: "Practise: two loops",
+        title: "Practise: two cycles",
         text: [
-          "Write the letters. The corner centres are right already, so they show you what is missing. The start is yellow too early here, so begin again at a wrong place.",
+          "Write the letters. The corner centres are right already, so they show you what is missing. The buffer is yellow too early here, so begin again at a wrong place.",
         ],
       },
     },
@@ -2962,7 +2954,7 @@ export const blindLessons = {
       full: {
         title: "All 24 edge centres",
         text: [
-          "Now all of them are mixed. Expect about 18 letters, as many as for the centres of a 4x4. Take your walk with you.",
+          "Now all of them are scrambled. Expect about 18 letters, as many as for the centres of a 4x4. Take your walk with you.",
         ],
       },
       turns: {
@@ -3000,18 +2992,18 @@ export const blindLessons = {
       practice: {
         title: "Practise: two letters",
         text: [
-          "Find the two letters, and solve them. Look only at the corner centres: the start is {A}, on top at the back on the left.",
+          "Find the two letters, and solve them. Look only at the corner centres: the buffer is {A}, on top at the back on the left.",
         ],
       },
     },
   },
   blindHugeHalves: {
-    title: "The half edges of a 5x5",
+    title: "The wings of a 5x5",
     steps: {
       same: {
         title: "The outer parts of an edge",
         text: [
-          "An edge of a 5x5 has three parts. The two outer ones are like the half edges of a 4x4, so we go on calling them that. The one in the middle is for the next lesson.",
+          "An edge of a 5x5 has three parts. The two outer ones are the wings, as on a 4x4. The one in the middle is for the next lesson.",
           "The letters are the same too: going round a side like a clock, the letter is on the last part of the edge. The swap is `2R2`, and it leaves the middle parts alone.",
         ],
       },
@@ -3032,7 +3024,7 @@ export const blindLessons = {
       practice: {
         title: "Practise: two letters",
         text: [
-          "Find the two letters, and solve them. The start is {U}, below in front, on the right part of the edge.",
+          "Find the two letters, and solve them. The buffer is {U}, below in front, on the right part of the edge.",
         ],
       },
     },
@@ -3043,15 +3035,15 @@ export const blindLessons = {
       same: {
         title: "M2, as on a 3x3",
         text: [
-          "The middle parts of the edges behave like the edges of a 3x3. They have the same letters, two on each piece, and you solve them with `M2`. The start is {U} again, and the swap spot is {A}.",
+          "The middle parts of the edges behave like the edges of a 3x3. Cubers call them midges. They have the same letters, two on each piece, and you solve them with `M2`. The buffer is {U} again, and the swap spot is {A}.",
           "But one thing is different. While the middle layer is turned over, some edge centres are on the wrong side. So no side may turn then, unless it goes back at once.",
-          "That is why {B}, {D}, {H} and {N} have other moves here. You know them: they are those of the half edges. So {B} is `R U R' U'`.",
+          "That is why {B}, {D}, {H} and {N} have other moves here. You know them: they are those of the wings. So {B} is `R U R' U'`.",
         ],
       },
       watch: {
         title: "Two middle edges",
         text: [
-          "These are {B}, with the moves of the half edges, and {L}, with the moves that you know from M2.",
+          "These are {B}, with the moves of the wings, and {L}, with the moves that you know from M2.",
         ],
         notes: [
           "`R U R' U'` brings the place of {B} to the swap spot.",
@@ -3065,7 +3057,7 @@ export const blindLessons = {
       practice: {
         title: "Practise: two middle edges",
         text: [
-          "Find the two letters, and solve them. Look only at the middle of the edges. In many words here, one letter has the moves of the half edges.",
+          "Find the two letters, and solve them. Look only at the middle of the edges. In many words here, one letter has the moves of the wings.",
         ],
       },
     },
@@ -3076,40 +3068,40 @@ export const blindLessons = {
       order: {
         title: "Five kinds, one after the other",
         text: [
-          "The order is: corner centres, edge centres, half edges, middle edges, corners. So it is the plan of the 4x4, with one new kind of centres and the middle edges.",
+          "The order is: corner centres, edge centres, wings, middle edges, corners. So it is the plan of the 4x4, with one new kind of centres and the middle edges.",
           "In this order nothing that is done gets lost. And you remember them the other way round, from the corners to the corner centres.",
         ],
       },
       odd: {
         title: "When a number is odd",
         text: [
-          "You know all the repairs already. Both kinds of centres: one more `U2`. The half edges: their long repair, with `2R2` at the beginning.",
-          "The middle edges and the corners are always odd together, like on a 3x3. After the middle edges comes the repair of M2: `D' L2 D M2 D' L2 D`. After the corners comes the repair of the 4x4: `B U' B'`, then `2R2 F2 U2 2R2 U2 F2 2R2`, and `B U B'` at the end.",
+          "You know all the parity algorithms already. Both kinds of centres: one more `U2`. The wings: their long algorithm, with `2R2` at the beginning.",
+          "The middle edges and the corners are always odd together, like on a 3x3. After the middle edges comes the parity algorithm of M2: `D' L2 D M2 D' L2 D`. After the corners comes the one of the 4x4: `B U' B'`, then `2R2 F2 U2 2R2 U2 F2 2R2`, and `B U B'` at the end.",
           "So count each kind. If the corners are even, the middle edges are even too, and you need neither of these two.",
         ],
       },
       watch: {
         title: "A whole cube with six letters",
         text: [
-          "The corner centres need {E}, the edge centres {G}, the half edges {J} and {T}, the middle edges {B}, and the corners {M}. Watch how one kind after the other gets right.",
+          "The corner centres need {E}, the edge centres {G}, the wings {J} and {T}, the middle edges {B}, and the corners {M}. Watch how one kind after the other gets right.",
         ],
         notes: [
           "{E}: the last corner centre goes to its side.",
           "One letter is odd, so `U2`.",
           "{G}: the last edge centre goes to its side.",
           "Odd again, so `U2`. All the centres are right.",
-          "{J}: the first half edge.",
-          "{T}: the second one. Two letters are even, so there is no repair.",
+          "{J}: the first wing.",
+          "{T}: the second one. Two letters are even, so there is no parity.",
           "{B}: the only middle edge.",
-          "One letter is odd, so the repair of M2. Two middle edges on top are still exchanged. The corners will put them right.",
-          "{M}: the only corner. The middle edges on top are right now, but the half edges beside them are exchanged.",
-          "The last repair, and the cube is solved.",
+          "One letter is odd, so the parity algorithm of M2. Two middle edges on top are still exchanged. The corners will put them right.",
+          "{M}: the only corner. The middle edges on top are right now, but the wings beside them are exchanged.",
+          "The last parity algorithm, and the cube is solved.",
         ],
       },
       walks: {
         title: "Three walks and two stories",
         text: [
-          "A whole 5x5 needs about 76 letters: 18 for the corner centres, 18 for the edge centres, 21 for the half edges, 11 for the middle edges and 8 for the corners.",
+          "A whole 5x5 needs about 76 letters: 18 for the corner centres, 18 for the edge centres, 21 for the wings, 11 for the middle edges and 8 for the corners.",
           "You have two walks from the 4x4. Now you need a third one, for the edge centres. The middle edges and the corners are two stories, as on a 3x3.",
           "Do not try all of it at once. Solve with open eyes first, with the letters on paper. Then do one kind from memory, and every week one more.",
         ],
@@ -3117,7 +3109,7 @@ export const blindLessons = {
       practice: {
         title: "Practise: one letter of each kind",
         text: [
-          "Everything is odd here, so every repair comes once. Take your time, and look at only one kind of piece after the other.",
+          "Everything is odd here, so every parity algorithm comes once. Take your time, and look at only one kind of piece after the other.",
           "The buttons make the long algorithms for you.",
         ],
       },
@@ -3129,7 +3121,7 @@ export const blindLessons = {
       short: {
         title: "A short one: 18 letters",
         text: [
-          "Follow the corners, the middle edges, the half edges, the edge centres and the corner centres. Then cover the cube, and write the five lists the other way round, as when you solve.",
+          "Follow the corners, the middle edges, the wings, the edge centres and the corner centres. Then cover the cube, and write the five lists the other way round, as when you solve.",
         ],
       },
       odd: {
@@ -3141,7 +3133,7 @@ export const blindLessons = {
       full: {
         title: "Any cube",
         text: [
-          "Now everything is mixed. Three walks, two stories, and all the time that you need. Many people need more than half an hour for their first one.",
+          "Now everything is scrambled. Three walks, two stories, and all the time that you need. Many people need more than half an hour for their first one.",
           "You can also do it in parts: cover the cube, write one list, look again, and go on another day with one more.",
         ],
       },
@@ -3149,7 +3141,7 @@ export const blindLessons = {
         title: "Turn it yourself, without seeing it",
         text: [
           "Two letters of each kind, so ten in all. Remember them, cover the cube, and solve one kind after the other. When the whole cube is solved, the colours come back.",
-          "All the numbers are even here, so no repair is needed. The button makes the swap of the corners for you.",
+          "All the numbers are even here, so no parity algorithm is needed. The button makes the swap of the corners for you.",
         ],
       },
       real: {
@@ -3157,7 +3149,7 @@ export const blindLessons = {
         text: [
           "Hold your cube with the yellow centre on top and the green one in front. Unlike a 4x4, a 5x5 has fixed centres, so you always know how to hold it.",
           "The layer in the middle is the hardest part for the hands. Turn three layers, then two back, and make sure that all the layers are straight before the next turn.",
-          "Did it go wrong? Look at what is left. A few pieces of one kind: a letter was wrong. Two edges: a repair was missing. Almost everything: a turn did not go back.",
+          "Did it go wrong? Look at what is left. A few pieces of one kind: a letter was wrong. Two edges: a parity algorithm was missing. Almost everything: a turn did not go back.",
         ],
       },
       next: {

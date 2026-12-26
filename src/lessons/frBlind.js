@@ -28,7 +28,7 @@ export const blindUi = {
     `Pas là. La couleur de l'autocollant en {${place}} est le côté où il doit aller. Les deux autres couleurs de son coin te disent l'endroit.`,
   readAgain: "Pas celle-là. Lis la lettre sur le coin qui s'allume.",
   newLoop:
-    "Le coin de départ est ici, mais d'autres coins sont encore faux. Écris une lettre de n'importe quel coin faux.",
+    "Le buffer est ici, mais d'autres coins sont encore faux. Écris une lettre de n'importe quel coin faux.",
   alreadyRight: "Ce coin est déjà bon. Choisis-en un qui est encore faux.",
   allRight: "Tout est juste ! Avec ces lettres, le cube est résolu.",
   withHelp:
@@ -40,7 +40,7 @@ export const blindUi = {
   wrongLetter: (number, wrong, right) =>
     `La lettre ${number} n'est pas juste. Tu as écrit {${wrong}}, mais cet autocollant va à la place {${right}}.`,
   wrongLoop: (number) =>
-    `La lettre ${number} n'est pas juste. Le coin de départ était chez lui à ce moment, il fallait donc une lettre d'un coin faux.`,
+    `La lettre ${number} n'est pas juste. Le buffer était chez lui à ce moment, il fallait donc une lettre d'un coin faux.`,
   tooMany: (number) =>
     `Le cube était déjà résolu avant la lettre ${number}. Enlève ce qui vient après.`,
   missing: "Juste jusqu'ici, mais il manque des lettres à la fin.",
@@ -72,13 +72,13 @@ export const blindUi = {
       `Pas là. La couleur de l'autocollant en {${place}} est le côté où il doit aller. L'autre couleur de son arête te dit l'endroit.`,
     readAgain: "Pas celle-là. Lis la lettre sur l'arête qui s'allume.",
     newLoop:
-      "L'arête de départ est ici, mais d'autres arêtes sont encore fausses. Écris une lettre de n'importe quelle arête fausse.",
+      "Le buffer est ici, mais d'autres arêtes sont encore fausses. Écris une lettre de n'importe quelle arête fausse.",
     alreadyRight:
       "Cette arête est déjà bonne. Choisis-en une qui est encore fausse.",
     allRight: "Tout est juste ! Avec ces lettres, les arêtes sont résolues.",
     solved: "Tu as réussi ! Avec tes lettres, les arêtes sont résolues.",
     wrongLoop: (number) =>
-      `La lettre ${number} n'est pas juste. L'arête de départ était chez elle à ce moment, il fallait donc une lettre d'une arête fausse.`,
+      `La lettre ${number} n'est pas juste. Le buffer était chez lui à ce moment, il fallait donc une lettre d'une arête fausse.`,
     tooMany: (number) =>
       `Les arêtes étaient déjà résolues avant la lettre ${number}. Enlève ce qui vient après.`,
     watch: "Voir les arêtes se résoudre",
@@ -91,14 +91,14 @@ export const blindUi = {
       `Pas là. La couleur de l'autocollant en {${place}} est le côté où il doit aller. L'autre couleur de sa demi-arête te dit l'arête.`,
     readAgain: "Pas celle-là. Lis la lettre sur la demi-arête qui s'allume.",
     newLoop:
-      "La demi-arête de départ est ici, mais d'autres sont encore fausses. Écris la lettre de n'importe quelle demi-arête fausse.",
+      "Le buffer est ici, mais d'autres sont encore fausses. Écris la lettre de n'importe quelle demi-arête fausse.",
     alreadyRight:
       "Cette demi-arête est déjà bonne. Choisis-en une qui est encore fausse.",
     allRight:
       "Tout est juste ! Avec ces lettres, les demi-arêtes sont résolues.",
     solved: "Tu as réussi ! Avec tes lettres, les demi-arêtes sont résolues.",
     wrongLoop: (number) =>
-      `La lettre ${number} n'est pas juste. La demi-arête de départ était chez elle à ce moment, il fallait donc la lettre d'une fausse.`,
+      `La lettre ${number} n'est pas juste. Le buffer était chez lui à ce moment, il fallait donc la lettre d'une fausse.`,
     tooMany: (number) =>
       `Les demi-arêtes étaient déjà résolues avant la lettre ${number}. Enlève ce qui vient après.`,
     watch: "Voir les demi-arêtes se résoudre",
@@ -116,7 +116,7 @@ export const blindUi = {
     readAgain:
       "Pas celle-là. Regarde la couleur de la pièce qui s'allume. Elle doit aller de ce côté, à une place qui a une autre couleur.",
     newLoop:
-      "Le départ est jaune, mais d'autres places sont encore fausses. Écris la lettre de n'importe quelle place fausse, d'abord en haut.",
+      "Le buffer est jaune, mais d'autres places sont encore fausses. Écris la lettre de n'importe quelle place fausse, d'abord en haut.",
     alreadyRight:
       "Pas celle-là. Choisis une place qui a une mauvaise couleur, mais pas du jaune.",
     allRight: "Tout est juste ! Avec ces lettres, les centres sont résolus.",
@@ -124,7 +124,7 @@ export const blindUi = {
     wrongLetter: (number, wrong, right) =>
       `La lettre ${number} n'est pas juste. Tu as écrit {${wrong}}, mais cette pièce pouvait aller en {${right}}, par exemple.`,
     wrongLoop: (number) =>
-      `La lettre ${number} n'est pas juste. Le départ était jaune à ce moment, il fallait donc la lettre d'une place fausse, mais pas d'une avec du jaune.`,
+      `La lettre ${number} n'est pas juste. Le buffer était jaune à ce moment, il fallait donc la lettre d'une place fausse, mais pas d'une avec du jaune.`,
     tooMany: (number) =>
       `Les centres étaient déjà résolus avant la lettre ${number}. Enlève ce qui vient après.`,
     watch: "Voir les centres se résoudre",
@@ -150,11 +150,11 @@ export const blindUi = {
       corners: "Maintenant les coins",
     },
     solvedOdd: (count) =>
-      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre impair : il faut la réparation.`,
+      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre impair : il faut la parité.`,
     solvedEven: (count) =>
-      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre pair : rien à réparer.`,
+      `Tu as réussi ! Lettres des arêtes : ${count}. Nombre pair : pas de parité.`,
     swapEdges: "Échange arêtes",
-    repair: "Réparation",
+    repair: "Parité",
     swapCorners: "Échange coins",
   },
 
@@ -166,9 +166,9 @@ export const blindUi = {
     centres: "Le cube est couvert. Écris d'abord les lettres des centres.",
     halves: "Écris maintenant les lettres des demi-arêtes.",
     solvedCounts: (halves, corners) =>
-      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la réparation.`,
-    repairHalves: "Réparer demi-arêtes",
-    repairCorners: "Réparer coins",
+      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la parité.`,
+    repairHalves: "Parité : demi-arêtes",
+    repairCorners: "Parité : coins",
   },
 
   edgeCentres: {
@@ -206,10 +206,10 @@ export const blindUi = {
       corners: "Maintenant les coins",
     },
     solvedCounts: (halves, corners) =>
-      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la réparation.`,
-    repairHalves: "Réparer demi-arêtes",
-    repairMiddle: "Réparer milieu",
-    repairCorners: "Réparer coins",
+      `Tu as réussi ! Lettres des demi-arêtes : ${halves}. Lettres des coins : ${corners}. Après un nombre impair vient la parité.`,
+    repairHalves: "Parité : demi-arêtes",
+    repairMiddle: "Parité : milieu",
+    repairCorners: "Parité : coins",
   },
 };
 
@@ -224,14 +224,12 @@ const REASONS = {
 };
 
 const STARTS = {
-  corners: "Le coin de départ est chez lui",
-  halves: "La demi-arête de départ est chez elle",
-  centres: "La pièce de départ est déjà jaune",
+  centres: "Le buffer est déjà jaune",
 };
 
 export const blindExplanations = {
   oddLetters: ({ count }) =>
-    `Lettres des arêtes : ${count}. C'est un nombre impair, donc la réparation vient maintenant, avant les coins.`,
+    `Lettres des arêtes : ${count}. C'est un nombre impair, donc la parité vient maintenant, avant les coins.`,
   holdForLetters: () =>
     "Retourne d'abord tout le cube, avec le jaune en haut et le vert devant. Les lettres ne vont que si tu le tiens comme ça.",
   middleLetter: ({ letter, moved, reason }) =>
@@ -250,21 +248,21 @@ export const blindExplanations = {
   topLetter: ({ letter, moved }) =>
     moved
       ? `{${letter}} est la deuxième lettre d'un mot, donc le haut est tourné d'un demi-tour. Fais les mouvements de {${moved}}.`
-      : `{${letter}} est en haut à côté du départ, elle a donc ses propres mouvements.`,
+      : `{${letter}} est en haut à côté du buffer, elle a donc ses propres mouvements.`,
   lastTurn: () =>
     "Le nombre de lettres était impair, donc le haut est encore tourné d'un demi-tour. Un `U2` de plus le ramène.",
   halfRepair: () =>
-    "Les demi-arêtes avaient un nombre impair de lettres. `2R2` ramène donc la couche intérieure, et la suite de la réparation échange les deux dernières demi-arêtes.",
+    "Les demi-arêtes avaient un nombre impair de lettres. `2R2` ramène donc la couche intérieure, et la suite de la parité échange les deux dernières demi-arêtes.",
   cornerRepair: () =>
-    "Les coins avaient un nombre impair de lettres, deux arêtes du haut sont donc encore échangées. Cette réparation les remet en place.",
+    "Les coins avaient un nombre impair de lettres, deux arêtes du haut sont donc encore échangées. Cette parité les remet en place.",
   turnedMiddle: () =>
-    "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La réparation vient maintenant, avant les coins.",
+    "Les arêtes avaient un nombre impair de lettres, donc la couche du milieu est encore retournée. La parité vient maintenant, avant les coins.",
   lostTurn: () =>
     "Un de tes tours n'est pas revenu en arrière, il faut donc un échange de plus. Ces mouvements remettent les dernières arêtes.",
   letterPair: ({ letters: [one, other], before, turn, fetch, isTurnFirst }) =>
     [
       `{${one}} et {${other}} :`,
-      before ? `\`${before}\` prépare. Puis` : "",
+      before ? `\`${before}\` est le setup. Puis` : "",
       isTurnFirst
         ? `le tour \`${turn}\`, la pêche \`${fetch}\`,`
         : `la pêche \`${fetch}\`, le tour \`${turn}\`,`,
@@ -276,7 +274,7 @@ export const blindExplanations = {
     [
       REASONS[reason],
       isFirst
-        ? `${STARTS[kind] ?? "L'arête de départ est chez elle"}, donc cette lettre commence une nouvelle boucle.`
+        ? `${STARTS[kind] ?? "Le buffer est chez lui"}, donc cette lettre commence un nouveau cycle.`
         : "",
       moves
         ? `{${letter}} : \`${moves}\` amène cette place au point d'échange. Puis vient l'échange, et \`${move}\` revient en arrière.`
@@ -461,16 +459,16 @@ export const blindLessons = {
       chain: {
         title: "D'une lettre à la suivante",
         text: [
-          "Commence à la place {A}, en haut, derrière à gauche. L'autocollant qui est là doit aller à la place {M}. Ta première lettre est {M}.",
+          "Commence à la place {A}, en haut, derrière à gauche. Les cubeurs appellent la pièce où tu commences le buffer. L'autocollant qui est là doit aller à la place {M}. Ta première lettre est {M}.",
           "Va maintenant à cet endroit, devant à droite. L'autocollant qui s'y trouve doit aller à la place {I}. C'est ta deuxième lettre.",
-          "Continue comme ça jusqu'à trouver un autocollant du coin {A}, {E}, {R}. Tu es alors revenu au départ. Ici, les lettres sont {M}, {I}, {T}.",
+          "Continue comme ça jusqu'à trouver un autocollant du coin {A}, {E}, {R}. Tu es alors revenu au buffer. Ici, les lettres sont {M}, {I}, {T}.",
         ],
       },
       guided: {
         title: "Écris-les toi-même",
         text: [
           "Un coin s'allume, et un de ses autocollants a sa lettre. Écris cette lettre. Puis la lumière va à la place de cette lettre, et tu y lis la suivante.",
-          "{A}, {E} et {R} ne sont pas sur les touches. Elles sont au coin de départ, et c'est là que tu t'arrêtes.",
+          "{A}, {E} et {R} ne sont pas sur les touches. Elles sont au buffer, et c'est là que tu t'arrêtes.",
         ],
       },
       colours: {
@@ -488,7 +486,7 @@ export const blindLessons = {
         title: "Deux coins changent de place",
         text: [
           "Un seul algorithme suffit pour tous les coins. Il échange l'autocollant en {A} avec celui en {P}, et laisse les autres coins tranquilles. On l'appelle l'échange.",
-          "Le coin avec {A} est le coin de départ : tous les coins passent par là. {P} est le point d'échange. Il est sur le côté droit, en bas devant.",
+          "Le coin avec {A} est le buffer : tous les coins passent par là. {P} est le point d'échange. Il est sur le côté droit, en bas devant.",
           "Les cubeurs appellent cette méthode Old Pochmann, du nom de Stefan Pochmann, qui l'a montrée à tout le monde.",
         ],
       },
@@ -520,7 +518,7 @@ export const blindLessons = {
       one: {
         title: "Aller, échanger, revenir",
         text: [
-          "L'échange ne marche qu'à la place {P}. Amène donc d'abord la place de ta lettre en {P}, fais l'échange, et reviens par le même chemin.",
+          "L'échange ne marche qu'à la place {P}. Amène donc d'abord la place de ta lettre en {P}, fais l'échange, et reviens par le même chemin. Les cubeurs appellent l'aller le setup.",
           "Voici la lettre {M}. Le coin qui est en {A} doit y aller.",
         ],
         notes: [
@@ -544,7 +542,7 @@ export const blindLessons = {
       rule: {
         title: "Seulement la droite, le devant et le bas",
         text: [
-          "Pour l'aller, utilise seulement `R`, `F` et `D`. Ils ne bougent jamais le coin de départ avec {A}, et il doit rester où il est.",
+          "Pour l'aller, utilise seulement `R`, `F` et `D`. Ils ne bougent jamais le buffer avec {A}, et il doit rester où il est.",
           "Tu n'as pas de liste de tours à apprendre. Regarde ta lettre et cherche comment elle arrive en {P}. Un ou deux tours suffisent toujours.",
         ],
         notes: [
@@ -563,38 +561,38 @@ export const blindLessons = {
     },
   },
   blindLoops: {
-    title: "Revenu trop tôt au départ",
+    title: "Revenu trop tôt au buffer",
     steps: {
       early: {
-        title: "Le coin de départ est chez lui",
+        title: "Le buffer est chez lui",
         text: [
-          "Ici, le coin de départ est bon dès le début : {A} est à sa propre place. Mais deux autres coins sont échangés, donc ce n'est pas fini.",
-          "Choisis n'importe quel coin encore faux, et écris une de ses lettres, par exemple {C}. Suis les lettres à partir de là, comme toujours.",
+          "Ici, le buffer est bon dès le début : {A} est à sa propre place. Mais deux autres coins sont échangés, donc ce n'est pas fini.",
+          "Choisis n'importe quel coin encore faux, et écris une de ses lettres, par exemple {C}. Suis les lettres à partir de là, comme toujours. Les cubeurs appellent ça un nouveau cycle.",
           "Cette fois, tu t'arrêtes quand tu reviens au coin où tu as commencé, et tu écris aussi cette dernière lettre. Ici, ça donne {C}, {O}, {C}.",
         ],
       },
       again: {
-        title: "Regarde la boucle",
+        title: "Regarde le cycle",
         text: [
-          "La première lettre éloigne le coin de départ de chez lui. C'est pour ça qu'il faut encore une fois sa place à la fin.",
+          "La première lettre éloigne le buffer de chez lui. C'est pour ça qu'il faut encore une fois sa place à la fin.",
         ],
         notes: [
-          "{C} : le coin de départ s'en va, et le coin faux arrive au départ.",
+          "{C} : le buffer s'en va, et le coin faux arrive à la place du buffer.",
           "{O} : ce coin va à sa place finale.",
-          "{C} : le dernier coin va à sa place, et le coin de départ est de nouveau chez lui.",
+          "{C} : le dernier coin va à sa place, et le buffer est de nouveau chez lui.",
         ],
       },
       twisted: {
         title: "À la bonne place, mais mal tourné",
         text: [
-          "Un coin peut être à sa place finale avec ses couleurs sur les mauvais côtés. Le coin de devant à droite est comme ça ici, et le coin de départ aussi.",
-          "C'est une boucle de deux lettres. Écris une lettre du coin mal tourné, par exemple {C}. L'autocollant qui s'y trouve doit aller en {J}. Les lettres sont donc {C}, {J}, et les deux coins sont bons.",
+          "Un coin peut être à sa place finale avec ses couleurs sur les mauvais côtés. Le coin de devant à droite est comme ça ici, et le buffer aussi.",
+          "C'est un cycle de deux lettres. Écris une lettre du coin mal tourné, par exemple {C}. L'autocollant qui s'y trouve doit aller en {J}. Les lettres sont donc {C}, {J}, et les deux coins sont bons.",
         ],
       },
       write: {
-        title: "Entraînement : plus d'une boucle",
+        title: "Entraînement : plus d'un cycle",
         text: [
-          "Avec ces cubes, tu reviens trop tôt au coin de départ. Écris alors une lettre de n'importe quel coin faux, et continue jusqu'à ce qu'ils soient tous bons.",
+          "Avec ces cubes, tu reviens trop tôt au buffer. Écris alors une lettre de n'importe quel coin faux, et continue jusqu'à ce qu'ils soient tous bons.",
         ],
       },
     },
@@ -607,7 +605,7 @@ export const blindLessons = {
         text: [
           "Des lettres seules sont difficiles à retenir, et des images sont faciles. Prends donc deux lettres à la fois, et fais-en un mot : {C} {T} est un chat, et {L} {P} est un loup.",
           "Puis fais une petite histoire avec les mots : le chat est assis sur le loup. Plus l'image est drôle, mieux tu la retiens.",
-          "Au début, tu peux aussi écrire les lettres sur un papier, et fermer les yeux seulement pour les tours. Et si une autre façon te va mieux, utilise-la. Seules les lettres comptent.",
+          "Au début, tu peux aussi écrire les lettres sur un papier, et fermer les yeux seulement pour les tours. Et si une autre façon te va mieux, utilise-la. Seules les lettres comptent. Les cubeurs appellent cette partie le mémo.",
         ],
       },
       four: {
@@ -636,7 +634,7 @@ export const blindLessons = {
       full: {
         title: "N'importe quel cube",
         text: [
-          "Maintenant, le cube est mélangé n'importe comment. Pense au coin de départ : si tu y reviens trop tôt, recommence avec une lettre d'un coin faux.",
+          "Maintenant, le cube est mélangé n'importe comment. Pense au buffer : si tu y reviens trop tôt, recommence avec une lettre d'un coin faux.",
         ],
       },
       turns: {
@@ -700,11 +698,11 @@ export const blindLessons = {
     title: "Suivre les arêtes",
     steps: {
       chain: {
-        title: "Le départ est B",
+        title: "Le buffer est B",
         text: [
           "Pour les arêtes, tu commences à la place {B}, en haut à droite. L'autocollant qui est là doit aller à la place {J}. C'est ta première lettre.",
           "Va à cet endroit, devant à droite. L'autocollant qui s'y trouve doit aller en {C}. Et celui qui est en {C} doit aller en {O}, sur le côté droit, en bas.",
-          "En {O}, tu trouves un autocollant de l'arête de départ, qui a {B} et {M}. Tu t'arrêtes donc. Les lettres sont {J}, {C}, {O}.",
+          "En {O}, tu trouves un autocollant du buffer, qui a {B} et {M}. Tu t'arrêtes donc. Les lettres sont {J}, {C}, {O}.",
         ],
       },
       quiz: {
@@ -717,7 +715,7 @@ export const blindLessons = {
         title: "Écris-les toi-même",
         text: [
           "Une arête s'allume, et un de ses autocollants a sa lettre. Écris-la. Puis la lumière va à la place de cette lettre.",
-          "{B} et {M} ne sont pas sur les touches, car elles sont à l'arête de départ.",
+          "{B} et {M} ne sont pas sur les touches, car elles sont au buffer.",
         ],
       },
       colours: {
@@ -729,14 +727,14 @@ export const blindLessons = {
       flipped: {
         title: "À la bonne place, mais retournée",
         text: [
-          "Une arête peut être à sa place finale avec ses deux couleurs inversées. L'arête du haut, devant, est comme ça ici, et l'arête de départ aussi.",
-          "Tu connais ça des coins mal tournés : c'est une boucle de deux lettres. Écris une lettre de l'arête retournée, par exemple {C}. L'autocollant qui s'y trouve doit aller en {I}. Les lettres sont donc {C}, {I}.",
+          "Une arête peut être à sa place finale avec ses deux couleurs inversées. L'arête du haut, devant, est comme ça ici, et le buffer aussi.",
+          "Tu connais ça des coins mal tournés : c'est un cycle de deux lettres. Écris une lettre de l'arête retournée, par exemple {C}. L'autocollant qui s'y trouve doit aller en {I}. Les lettres sont donc {C}, {I}.",
         ],
       },
       write: {
-        title: "Entraînement : plus d'une boucle",
+        title: "Entraînement : plus d'un cycle",
         text: [
-          "Ici, tu reviens trop tôt à l'arête de départ. Écris alors une lettre de n'importe quelle arête fausse, et continue jusqu'à ce qu'elles soient toutes bonnes. Sur un 3x3, ça arrive souvent.",
+          "Ici, tu reviens trop tôt au buffer. Écris alors une lettre de n'importe quelle arête fausse, et continue jusqu'à ce qu'elles soient toutes bonnes. Sur un 3x3, ça arrive souvent.",
         ],
       },
     },
@@ -747,7 +745,7 @@ export const blindLessons = {
       goal: {
         title: "Deux arêtes changent de place",
         text: [
-          "Les arêtes ont leur propre échange. Il échange l'autocollant en {B} avec celui en {D}. {B} est donc le départ, et {D}, en haut à gauche, est le point d'échange.",
+          "Les arêtes ont leur propre échange. Il échange l'autocollant en {B} avec celui en {D}. {B} est donc le buffer, et {D}, en haut à gauche, est le point d'échange.",
           "Il échange aussi les deux coins du haut, à droite. Ce n'est pas grave : la lettre suivante les échange de nouveau. C'est pour ça que les coins sont gris dans les exercices, et que seules les arêtes comptent.",
         ],
       },
@@ -845,7 +843,7 @@ export const blindLessons = {
       rule: {
         title: "Seulement la gauche et le bas",
         text: [
-          "Pour l'aller, utilise seulement `L`, `l`, `D` et `d`. Ils ne bougent jamais l'arête de départ en {B}, ni les deux coins à côté d'elle.",
+          "Pour l'aller, utilise seulement `L`, `l`, `D` et `d`. Ils ne bougent jamais le buffer en {B}, ni les deux coins à côté d'elle.",
           "Tu n'as donc pas de liste à apprendre. Regarde ta lettre, et cherche comment elle arrive en {D}. Si tu oublies de revenir, tout ce qui suit est faux, alors dis-le dans ta tête : aller, échanger, revenir.",
         ],
         notes: [
@@ -882,7 +880,7 @@ export const blindLessons = {
       full: {
         title: "N'importe quel cube",
         text: [
-          "Maintenant, les arêtes sont mélangées n'importe comment. Pense à l'arête de départ : si tu y reviens trop tôt, recommence avec une lettre d'une arête fausse.",
+          "Maintenant, les arêtes sont mélangées n'importe comment. Pense au buffer : si tu y reviens trop tôt, recommence avec une lettre d'une arête fausse.",
         ],
       },
       turns: {
@@ -909,7 +907,7 @@ export const blindLessons = {
       same: {
         title: "Presque rien de nouveau",
         text: [
-          "Les coins d'un 3x3 ont les lettres que tu connais du 2x2. Le départ est {A}, le point d'échange est {P}, et les tours de chaque lettre sont aussi les mêmes.",
+          "Les coins d'un 3x3 ont les lettres que tu connais du 2x2. Le buffer est {A}, le point d'échange est {P}, et les tours de chaque lettre sont aussi les mêmes.",
           "Maintenant, les arêtes sont grises. Tiens le cube avec le jaune en haut et le vert devant. Les centres te disent toujours où va une couleur.",
         ],
       },
@@ -958,9 +956,9 @@ export const blindLessons = {
         ],
       },
       moves: {
-        title: "La réparation",
+        title: "La parité",
         text: [
-          "Un seul algorithme remet ces quatre pièces. Nous l'appelons la réparation. Les cubeurs appellent tout ce problème la parité.",
+          "Un seul algorithme remet ces quatre pièces. Les cubeurs appellent ce problème la parité, et c'est donc l'algorithme de parité.",
           "Tu as fait le niveau 3 du 3x3 ? Alors tu connais ces mouvements sous le nom de R perm. Seuls les tours du haut, au début et à la fin, sont différents.",
         ],
         notes: [
@@ -973,7 +971,7 @@ export const blindLessons = {
         ],
       },
       memory: {
-        title: "De mémoire : la réparation",
+        title: "De mémoire : la parité",
         text: [
           "Environ un cube sur deux en a besoin, et tu auras les yeux fermés. Alors fais-la maintenant sans lire les mouvements. Bloqué ? L'ampoule montre le suivant.",
         ],
@@ -981,20 +979,20 @@ export const blindLessons = {
       watch: {
         title: "Quand vient-elle ?",
         text: [
-          "Toujours au même moment : après la dernière arête, et avant le premier coin. Compte donc les lettres des arêtes. Si le nombre est impair, fais la réparation. S'il est pair, passe directement aux coins.",
+          "Toujours au même moment : après la dernière arête, et avant le premier coin. Compte donc les lettres des arêtes. Si le nombre est impair, fais la parité. S'il est pair, passe directement aux coins.",
           "Ici, les arêtes demandent une lettre, {L}, et les coins une lettre, {M}.",
         ],
         notes: [
           "{L} : la dernière arête va à sa place. Mais deux coins, à droite, ont changé de place.",
-          "La réparation : ces deux coins sont revenus, et maintenant deux arêtes du haut sont échangées.",
+          "La parité : ces deux coins sont revenus, et maintenant deux arêtes du haut sont échangées.",
           "{M} : le coin va à sa place, et son échange remet les deux arêtes. Résolu !",
         ],
       },
       practice: {
-        title: "Entraînement : arête, réparation, coin",
+        title: "Entraînement : arête, parité, coin",
         text: [
           "Une seule lettre pour les arêtes, et une pour les coins. Lis la première sur l'autocollant à la place d'arête {B}, et la deuxième sur l'autocollant à la place de coin {A}.",
-          "Avec l'arête : aller, échanger, revenir. Puis vient la réparation, et ensuite le coin. Les boutons font les longs algorithmes pour toi.",
+          "Avec l'arête : aller, échanger, revenir. Puis vient la parité, et ensuite le coin. Les boutons font les longs algorithmes pour toi.",
         ],
       },
     },
@@ -1007,13 +1005,13 @@ export const blindLessons = {
         text: [
           "Tu retiens d'abord les coins, puis les arêtes. Mais tu les résous dans l'autre sens : d'abord les arêtes, puis les coins.",
           "Pourquoi ? Tu as regardé les arêtes en dernier, elles sont donc encore fraîches dans ta tête quand tu fermes les yeux. Les coins ont moins de lettres, et ils peuvent attendre.",
-          "Tout le plan : retiens les coins, retiens les arêtes, ferme les yeux. Résous les arêtes, fais la réparation si leur nombre est impair, et résous les coins.",
+          "Tout le plan : retiens les coins, retiens les arêtes, ferme les yeux. Résous les arêtes, fais la parité si leur nombre est impair, et résous les coins.",
         ],
       },
       watch: {
         title: "Un cube entier avec quatre lettres",
         text: [
-          "Ici, les arêtes demandent {L} et {V}. C'est un nombre pair, il n'y a donc pas de réparation. Les coins demandent {M} et {O}.",
+          "Ici, les arêtes demandent {L} et {V}. C'est un nombre pair, il n'y a donc pas de parité. Les coins demandent {M} et {O}.",
         ],
         notes: [
           "{L} : la première arête va à sa place.",
@@ -1052,20 +1050,20 @@ export const blindLessons = {
       odd: {
         title: "Avec un nombre impair",
         text: [
-          "Maintenant, les coins demandent 3 lettres, et les arêtes 5. Une réparation vient donc après les arêtes. Tu ne l'écris pas : tu dois seulement compter.",
+          "Maintenant, les coins demandent 3 lettres, et les arêtes 5. Une parité vient donc après les arêtes. Tu ne l'écris pas : tu dois seulement compter.",
         ],
       },
       full: {
         title: "N'importe quel cube",
         text: [
-          "Maintenant, le cube est mélangé n'importe comment. Ça fait environ 20 lettres, alors prends ton temps. Si tu reviens trop tôt à la pièce de départ, recommence avec une lettre d'une pièce fausse.",
+          "Maintenant, le cube est mélangé n'importe comment. Ça fait environ 20 lettres, alors prends ton temps. Si tu reviens trop tôt au buffer, recommence avec une lettre d'une pièce fausse.",
           "Si tes lettres sont justes ici, tu sais tout ce qu'il faut pour résoudre à l'aveugle.",
         ],
       },
       turns: {
         title: "Tourne-le toi-même, sans le voir",
         text: [
-          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes, fais la réparation si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes, fais la parité si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
           "Les boutons font les longs algorithmes pour toi. Avec un vrai cube, ce sont tes mains qui les font.",
         ],
       },
@@ -1073,8 +1071,8 @@ export const blindLessons = {
         title: "Avec un vrai 3x3",
         text: [
           "Mélange ton cube. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les coins, puis les arêtes, et compte les lettres des arêtes.",
-          "Répète les deux histoires deux fois dans ta tête, et ferme les yeux. Les arêtes, la réparation si leur nombre est impair, les coins. Respire après chaque lettre.",
-          "Ça n'a pas marché ? Regarde ce qui reste. Si seulement deux coins et deux arêtes sont faux, il manquait la réparation. Si presque tout est mélangé, un de tes tours n'est pas revenu.",
+          "Répète les deux histoires deux fois dans ta tête, et ferme les yeux. Les arêtes, la parité si leur nombre est impair, les coins. Respire après chaque lettre.",
+          "Ça n'a pas marché ? Regarde ce qui reste. Si seulement deux coins et deux arêtes sont faux, il manquait la parité. Si presque tout est mélangé, un de tes tours n'est pas revenu.",
           "La plupart des premiers essais ratent, et c'est normal. Mais un jour, tu ouvres les yeux, et le cube est résolu. Tu n'oublieras pas ce moment.",
         ],
       },
@@ -1096,13 +1094,13 @@ export const blindLessons = {
         text: [
           "Ton échange des arêtes a 14 mouvements, et un cube en a besoin environ 12 fois. Il y a une façon plus rapide, que les cubeurs appellent M2. Son échange n'est qu'un seul mouvement.",
           "Tu n'en as pas besoin pour résoudre un cube sans regarder. C'est pour plus tard, quand tes résolutions marchent et que tu les veux plus courtes.",
-          "Presque tout reste pareil : les lettres, les histoires, et aller, échanger, revenir. Rien ne change pour les coins. Seuls le départ et le point d'échange des arêtes sont nouveaux.",
+          "Presque tout reste pareil : les lettres, les histoires, et aller, échanger, revenir. Rien ne change pour les coins. Seuls le buffer et le point d'échange des arêtes sont nouveaux.",
         ],
       },
       move: {
         title: "Le nouvel échange",
         text: [
-          "`M2` est un demi-tour de la couche du milieu, celle entre la gauche et la droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le nouveau départ, et {A} est le nouveau point d'échange.",
+          "`M2` est un demi-tour de la couche du milieu, celle entre la gauche et la droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le nouveau buffer, et {A} est le nouveau point d'échange.",
           "Deux autres arêtes et quatre centres partent avec. Ce n'est pas grave : le `M2` suivant les ramène tous.",
         ],
         notes: [
@@ -1110,7 +1108,7 @@ export const blindLessons = {
         ],
       },
       guided: {
-        title: "Le départ est U",
+        title: "Le buffer est U",
         text: [
           "Chaque autocollant garde sa lettre. Mais maintenant, tu commences à l'arête blanche et verte, en bas devant. Elle a {U} et {K}, donc ces deux lettres ne sont pas sur les touches. {U} est sur le dessous, alors fais glisser le cube pour la voir.",
           "Lis la lettre sur l'arête qui s'allume, et écris-la. Puis va à la place qui a cette lettre, comme avant.",
@@ -1119,7 +1117,7 @@ export const blindLessons = {
       write: {
         title: "Entraînement : suis les arêtes",
         text: [
-          "Maintenant, seules les couleurs t'aident. Commence en {U}. Si tu reviens trop tôt à l'arête de départ, continue avec une lettre d'une arête fausse.",
+          "Maintenant, seules les couleurs t'aident. Commence en {U}. Si tu reviens trop tôt au buffer, continue avec une lettre d'une arête fausse.",
         ],
       },
     },
@@ -1311,28 +1309,28 @@ export const blindLessons = {
     title: "Un 3x3 entier avec M2",
     steps: {
       watch: {
-        title: "Une réparation plus courte",
+        title: "Une parité plus courte",
         text: [
-          "Après un nombre impair de lettres pour les arêtes, la couche du milieu est encore retournée. La réparation de M2 la remet : `D' L2 D`, puis `M2`, puis encore `D' L2 D`. Ça ne fait que 7 mouvements.",
+          "Après un nombre impair de lettres pour les arêtes, la couche du milieu est encore retournée. La parité de M2 la remet : `D' L2 D`, puis `M2`, puis encore `D' L2 D`. Ça ne fait que 7 mouvements.",
           "Elle vient au même moment qu'avant : après la dernière arête, et avant le premier coin. Les coins restent comme tu les connais.",
         ],
         notes: [
           "{J} : la dernière arête va à sa place. Mais la couche du milieu est retournée.",
-          "La réparation : la couche du milieu est de nouveau bonne, et maintenant deux arêtes du haut sont échangées.",
+          "La parité : la couche du milieu est de nouveau bonne, et maintenant deux arêtes du haut sont échangées.",
           "{M} : le coin va à sa place, et son échange remet les deux arêtes. Résolu !",
         ],
       },
       memory: {
-        title: "De mémoire : la réparation",
+        title: "De mémoire : la parité",
         text: [
-          "La couche du milieu de ce cube est retournée. Fais la réparation sans lire les mouvements. Tu bloques ? L'ampoule montre le suivant.",
+          "La couche du milieu de ce cube est retournée. Fais la parité sans lire les mouvements. Tu bloques ? L'ampoule montre le suivant.",
         ],
       },
       practice: {
-        title: "Entraînement : arête, réparation, coin",
+        title: "Entraînement : arête, parité, coin",
         text: [
           "Une seule lettre pour les arêtes, et une pour les coins. Lis la première sur l'autocollant à la place d'arête {U}, sur le dessous, et la deuxième sur l'autocollant à la place de coin {A}.",
-          "D'abord l'arête avec `M2`, puis la réparation, et puis le coin. Les boutons font les longs algorithmes pour toi.",
+          "D'abord l'arête avec `M2`, puis la parité, et puis le coin. Les boutons font les longs algorithmes pour toi.",
         ],
       },
       full: {
@@ -1344,15 +1342,15 @@ export const blindLessons = {
       turns: {
         title: "Tourne-le toi-même, sans le voir",
         text: [
-          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes avec `M2`, fais la réparation si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Retiens les quatre lettres, et couvre le cube. Puis résous les arêtes avec `M2`, fais la parité si leur nombre est impair, et résous les coins. Quand tout le cube est résolu, les couleurs reviennent.",
         ],
       },
       real: {
         title: "Avec un vrai 3x3",
         text: [
           "Mélange ton cube, et tiens-le avec le jaune en haut et le vert devant jusqu'à la fin. Suis les coins à partir de {A}, puis les arêtes à partir de {U}, et compte les lettres des arêtes.",
-          "Ferme les yeux : les arêtes, la réparation si leur nombre est impair, les coins.",
-          "Ça n'a pas marché ? Regarde les centres. Si le jaune n'est plus en haut, il manquait un `M2` ou la réparation. S'ils sont bons, un de tes tours n'est pas revenu en arrière.",
+          "Ferme les yeux : les arêtes, la parité si leur nombre est impair, les coins.",
+          "Ça n'a pas marché ? Regarde les centres. Si le jaune n'est plus en haut, il manquait un `M2` ou la parité. S'ils sont bons, un de tes tours n'est pas revenu en arrière.",
         ],
       },
       next: {
@@ -1372,7 +1370,7 @@ export const blindLessons = {
         text: [
           "L'ancienne façon demande jusqu'à 21 mouvements pour chaque lettre des coins. Il y a une façon bien plus courte : un petit algorithme d'environ 9 mouvements résout deux lettres à la fois. Les cubeurs l'appellent 3-style.",
           "Tu n'en as pas besoin pour résoudre un cube sans regarder. Mais presque tous ses algorithmes viennent d'une seule idée. Tu ne les apprends donc pas par cœur : tu apprends à les trouver.",
-          "Les lettres, les histoires et le coin de départ restent les mêmes. Prends ton temps avec ce niveau. C'est le dernier grand pas pour les coins.",
+          "Les lettres, les histoires et le buffer restent les mêmes. Prends ton temps avec ce niveau. C'est le dernier grand pas pour les coins.",
         ],
       },
       cycle: {
@@ -1385,14 +1383,14 @@ export const blindLessons = {
       watch: {
         title: "Le tour et la pêche",
         text: [
-          "L'algorithme pour {C} et {G} n'a que deux parties. Le tour est un seul mouvement : il amène le coin de départ de {A} à {C}. La pêche, c'est trois mouvements : elle va chercher le coin en {G} et le monte en {C}.",
-          "Fais les deux parties, puis défais-les toutes les deux, dans le même ordre. Tout revient, sauf nos trois coins.",
+          "L'algorithme pour {C} et {G} n'a que deux parties. Le tour est un seul mouvement : il amène le buffer de {A} à {C}. La pêche, c'est trois mouvements : elle va chercher le coin en {G} et le monte en {C}.",
+          "Fais les deux parties, puis défais-les toutes les deux, dans le même ordre. Tout revient, sauf nos trois coins. Les cubeurs appellent ça un commutateur.",
         ],
         notes: [
-          "Le tour : `U2` amène le coin de départ en {C}, là où il doit aller.",
-          "La pêche : `R' D R` monte le coin de {G} en {C}. Le coin de départ attend en bas.",
+          "Le tour : `U2` amène le buffer en {C}, là où il doit aller.",
+          "La pêche : `R' D R` monte le coin de {G} en {C}. Le buffer attend en bas.",
           "Défais le tour : `U2` amène le coin pêché en {A}, là où il doit aller.",
-          "Défais la pêche : `R' D' R` remet le coin de départ en {C}, et le dernier coin en {G}. Résolu !",
+          "Défais la pêche : `R' D' R` remet le buffer en {C}, et le dernier coin en {G}. Résolu !",
         ],
       },
       first: {
@@ -1414,7 +1412,7 @@ export const blindLessons = {
           "C'est le bas qui fait la différence : `D` apporte {G}, `D'` apporte {P}, et `D2` apporte {S}. Ici, c'est {S}.",
         ],
         notes: [
-          "Le tour : `U2` amène le coin de départ en {C}.",
+          "Le tour : `U2` amène le buffer en {C}.",
           "La pêche : `R' D2 R` monte le coin de {S} en {C}.",
           "Défais le tour.",
           "Défais la pêche, et les trois sont résolus.",
@@ -1426,7 +1424,7 @@ export const blindLessons = {
           "Tu peux aussi passer par le côté de devant : `F`, puis le bas, puis `F'`. `D` apporte {K}, `D'` apporte {T}, et `D2` apporte {H}. Ici, c'est {K}.",
         ],
         notes: [
-          "Le tour : `U2` amène le coin de départ en {C}.",
+          "Le tour : `U2` amène le buffer en {C}.",
           "La pêche : `F D F'` monte le coin de {K} en {C}.",
           "Défais le tour.",
           "Défais la pêche, et les trois sont résolus.",
@@ -1442,11 +1440,11 @@ export const blindLessons = {
       others: {
         title: "D'abord B ou D",
         text: [
-          "Pour {B}, le tour est `U`, et pour {D}, c'est `U'` : toujours celui qui y amène le coin de départ. Puis pêche vers cette place, par un de ses deux côtés.",
+          "Pour {B}, le tour est `U`, et pour {D}, c'est `U'` : toujours celui qui y amène le buffer. Puis pêche vers cette place, par un de ses deux côtés.",
           "Vers {B}, tu pêches avec `R` par la droite ou avec `B'` par derrière. Vers {D}, tu pêches avec `L` par la gauche ou avec `F'` par devant. Voici {B} et {O}.",
         ],
         notes: [
-          "Le tour : `U` amène le coin de départ en {B}.",
+          "Le tour : `U` amène le buffer en {B}.",
           "La pêche : `R D R'` monte le coin de {O} en {B}.",
           "Défais le tour : `U'`.",
           "Défais la pêche, et les trois sont résolus.",
@@ -1459,10 +1457,10 @@ export const blindLessons = {
           "Le tour va maintenant de la première lettre vers {A} : `U'` pour {B}, `U2` pour {C}, et `U` pour {D}. Tu en as besoin pour {B} avec {P} ou {S}, et pour {D} avec {H} ou {K}.",
         ],
         notes: [
-          "La pêche : `B D' B'` monte le coin de {L} en {A}. Le coin de départ attend en bas.",
+          "La pêche : `B D' B'` monte le coin de {L} en {A}. Le buffer attend en bas.",
           "Le tour : `U2` amène le coin de {C} en {A}.",
           "Défais la pêche : `B D B'` descend ce coin en {L}, là où il doit aller.",
-          "Défais le tour : `U2` amène le coin de départ en {C}. Résolu !",
+          "Défais le tour : `U2` amène le buffer en {C}. Résolu !",
         ],
       },
       practice: {
@@ -1509,7 +1507,7 @@ export const blindLessons = {
       nine: {
         title: "Neuf lettres près de A",
         text: [
-          "Le haut peut amener le coin de départ en {B}, {C} et {D}. Mais le côté gauche et l'arrière peuvent aussi l'emmener. Le côté gauche l'amène en {I} avec `L`, en {U} avec `L2`, et en {S} avec `L'`.",
+          "Le haut peut amener le buffer en {B}, {C} et {D}. Mais le côté gauche et l'arrière peuvent aussi l'emmener. Le côté gauche l'amène en {I} avec `L`, en {U} avec `L2`, et en {S} avec `L'`.",
           "L'arrière l'amène en {H} avec `B`, en {W} avec `B2`, et en {N} avec `B'`. Neuf lettres sont donc à un seul tour de {A}.",
           "Une de tes deux lettres est parmi ces neuf ? Alors tu connais le tour, et le reste est une pêche.",
         ],
@@ -1521,7 +1519,7 @@ export const blindLessons = {
           "Voici {I} et {J}. Le tour est `L`, et la pêche est `U' R' U`.",
         ],
         notes: [
-          "Le tour : `L` amène le coin de départ en {I}.",
+          "Le tour : `L` amène le buffer en {I}.",
           "La pêche : `U' R' U` amène le coin de {J} en {I}.",
           "Défais le tour : `L'`.",
           "Défais la pêche, et les trois sont résolus.",
@@ -1534,7 +1532,7 @@ export const blindLessons = {
           "On voit mal ce qui se passe derrière. Fais un peu glisser le cube pendant que tu l'apprends.",
         ],
         notes: [
-          "Le tour : `B'` amène le coin de départ en {N}.",
+          "Le tour : `B'` amène le buffer en {N}.",
           "La pêche : `R' F R` amène le coin de {D} en {N}.",
           "Défais le tour : `B`.",
           "Défais la pêche, et les trois sont résolus.",
@@ -1543,7 +1541,7 @@ export const blindLessons = {
       practice: {
         title: "Entraînement : gauche et arrière",
         text: [
-          "Lis les deux lettres. Laquelle est près de {A} ? Prends le tour qui y amène le coin de départ. Puis cherche la pêche, avec son milieu du côté opposé.",
+          "Lis les deux lettres. Laquelle est près de {A} ? Prends le tour qui y amène le buffer. Puis cherche la pêche, avec son milieu du côté opposé.",
           "Si la lettre proche est la deuxième, échange les deux parties. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
         ],
       },
@@ -1555,24 +1553,24 @@ export const blindLessons = {
       between: {
         title: "D'une lettre à l'autre",
         text: [
-          "{G} et {K} sont toutes les deux loin de {A}. Mais un seul tour amène {G} en {K} : c'est `D`. C'est donc lui le tour, et cette fois tu pêches le coin de départ.",
+          "{G} et {K} sont toutes les deux loin de {A}. Mais un seul tour amène {G} en {K} : c'est `D`. C'est donc lui le tour, et cette fois tu pêches le buffer.",
           "Regarde donc toujours les trois places : {A}, la première lettre et la deuxième lettre. Y a-t-il un seul tour entre deux d'entre elles ?",
         ],
         notes: [
           "Le tour : `D` amène le coin de {G} en {K}, là où il doit aller.",
-          "La pêche : `R U2 R'` descend le coin de départ en {K}.",
-          "Défais le tour : `D'` amène le coin de départ en {G}, là où il doit aller.",
+          "La pêche : `R U2 R'` descend le buffer en {K}.",
+          "Défais le tour : `D'` amène le buffer en {G}, là où il doit aller.",
           "Défais la pêche, et les trois sont résolus.",
         ],
       },
       before: {
-        title: "Un mouvement pour préparer",
+        title: "Un mouvement de setup",
         text: [
-          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `R`, `F` et `D` sont les meilleurs, car ils ne bougent jamais le coin de départ.",
+          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `R`, `F` et `D` sont les meilleurs, car ils ne bougent jamais le buffer.",
           "Ici, les lettres sont {F} et {V}. `F` amène {F} en {C}, et {V} en {G}. Résous donc {C} et {G}, et défais le premier mouvement à la fin.",
         ],
         notes: [
-          "`F` prépare : maintenant, les lettres sont {C} et {G}.",
+          "`F` est le setup : maintenant, les lettres sont {C} et {G}.",
           "Le tour : `U2`.",
           "La pêche : `R' D R`.",
           "Défais le tour.",
@@ -1581,7 +1579,7 @@ export const blindLessons = {
         ],
       },
       practice: {
-        title: "Entraînement : prépare d'abord",
+        title: "Entraînement : avec un setup",
         text: [
           "Ici, un tour de `R`, `F` ou `D` te donne toujours une paire avec le haut. Regarde où il amène les deux lettres. À la fin, n'oublie pas de le défaire.",
         ],
@@ -1590,7 +1588,7 @@ export const blindLessons = {
         title: "Les mouvements pour deux lettres",
         text: [
           "Écris deux lettres, et tu obtiens leurs mouvements. Reviens ici quand tu résous un vrai cube et que tu ne trouves pas.",
-          "Quelques paires demandent deux ou trois mouvements pour préparer. Garde-les pour la fin, et résous-les à l'ancienne façon en attendant.",
+          "Quelques paires demandent deux ou trois mouvements de setup. Garde-les pour la fin, et résous-les à l'ancienne façon en attendant.",
         ],
       },
     },
@@ -1647,11 +1645,11 @@ export const blindLessons = {
       watch: {
         title: "Tout ensemble",
         text: [
-          "D'abord les arêtes avec `M2`, et la réparation si leur nombre est impair. Puis les coins, deux par deux. S'il reste une lettre, elle se résout à l'ancienne façon.",
+          "D'abord les arêtes avec `M2`, et la parité si leur nombre est impair. Puis les coins, deux par deux. S'il reste une lettre, elle se résout à l'ancienne façon.",
         ],
         notes: [
           "{J} : la seule lettre des arêtes.",
-          "La réparation, car un est un nombre impair.",
+          "La parité, car un est un nombre impair.",
           "{C} et {G} avec un seul algorithme.",
           "Il reste {M}, à l'ancienne façon. Les deux dernières arêtes sont bonnes aussi.",
         ],
@@ -1665,7 +1663,7 @@ export const blindLessons = {
       turns: {
         title: "Tourne-le toi-même, sans le voir",
         text: [
-          "Retiens les lettres, et couvre le cube. D'abord les arêtes, puis la réparation si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Retiens les lettres, et couvre le cube. D'abord les arêtes, puis la parité si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
         ],
       },
       real: {
@@ -1701,20 +1699,20 @@ export const blindLessons = {
         text: [
           "Avec M2, la plupart des lettres des arêtes demandent 7 mouvements. Maintenant, un seul algorithme d'environ 9 mouvements résout deux lettres à la fois, comme pour les coins. Les cubeurs l'appellent 3-style pour les arêtes.",
           "L'idée est la même qu'avant : un tour, une pêche, puis défaire les deux. Si c'est nouveau pour toi, commence par le niveau sur les deux coins.",
-          "Le départ est toujours {U}, comme avec M2. Tu n'as pas besoin de ce niveau pour résoudre un cube sans regarder. Il sert à raccourcir tes résolutions.",
+          "Le buffer est toujours {U}, comme avec M2. Tu n'as pas besoin de ce niveau pour résoudre un cube sans regarder. Il sert à raccourcir tes résolutions.",
         ],
       },
       watch: {
         title: "Le tour est M2",
         text: [
-          "Les lettres sont {A} et {J}. Le tour est `M2`, car il amène l'arête de départ de {U} à {A}. La pêche amène l'arête de {J} en {A}.",
+          "Les lettres sont {A} et {J}. Le tour est `M2`, car il amène le buffer de {U} à {A}. La pêche amène l'arête de {J} en {A}.",
           "Tu connais cette pêche : `U R U'`, ce sont les mouvements que tu fais pour {J} avec M2. Si la première lettre est {A}, tu connais donc déjà presque toutes les pêches.",
         ],
         notes: [
-          "Le tour : `M2` amène l'arête de départ en {A}, là où elle doit aller.",
-          "La pêche : `U R U'` amène l'arête de {J} en {A}. L'arête de départ attend à droite.",
+          "Le tour : `M2` amène le buffer en {A}, là où elle doit aller.",
+          "La pêche : `U R U'` amène l'arête de {J} en {A}. Le buffer attend à droite.",
           "Défais le tour : `M2` descend l'arête pêchée en {U}, là où elle doit aller.",
-          "Défais la pêche : `U R' U'` remet l'arête de départ en {A}, et la dernière arête en {J}. Résolu !",
+          "Défais la pêche : `U R' U'` remet le buffer en {A}, et la dernière arête en {J}. Résolu !",
         ],
       },
       first: {
@@ -1758,7 +1756,7 @@ export const blindLessons = {
       three: {
         title: "Trois lettres dans la couche du milieu",
         text: [
-          "La couche du milieu peut amener l'arête de départ à trois places : en {A} avec `M2`, en {I} avec `M'`, et en {S} avec `M`. {I} est devant, en haut. {S} est derrière, en bas.",
+          "La couche du milieu peut amener le buffer à trois places : en {A} avec `M2`, en {I} avec `M'`, et en {S} avec `M`. {I} est devant, en haut. {S} est derrière, en bas.",
           "La deuxième lettre est à gauche ou à droite. La pêche se fait donc seulement avec les côtés extérieurs, et la couche du milieu est le tour.",
         ],
       },
@@ -1768,7 +1766,7 @@ export const blindLessons = {
           "Le tour est `M'`. Voici {I} et {N}, et la pêche est `U' R' U` : le haut amène la place {I} sur le côté droit, `R'` y met l'arête, et le haut la ramène.",
         ],
         notes: [
-          "Le tour : `M'` monte l'arête de départ en {I}.",
+          "Le tour : `M'` monte le buffer en {I}.",
           "La pêche : `U' R' U` amène l'arête de {N} en {I}.",
           "Défais le tour : `M` descend cette arête en {U}.",
           "Défais la pêche, et les trois sont résolues.",
@@ -1791,11 +1789,11 @@ export const blindLessons = {
       back: {
         title: "Pêcher vers S",
         text: [
-          "Maintenant, le tour est `M`, et l'arête de départ va en {S}, derrière en bas. Tout est comme avec {I}, mais le bas fait le travail du haut, et l'arrière fait celui de l'avant.",
+          "Maintenant, le tour est `M`, et le buffer va en {S}, derrière en bas. Tout est comme avec {I}, mais le bas fait le travail du haut, et l'arrière fait celui de l'avant.",
           "Voici {S} et {N}, et la pêche est `D' R D`.",
         ],
         notes: [
-          "Le tour : `M` amène l'arête de départ derrière, en {S}.",
+          "Le tour : `M` amène le buffer derrière, en {S}.",
           "La pêche : `D' R D` amène l'arête de {N} en {S}.",
           "Défais le tour : `M'` amène cette arête en {U}.",
           "Défais la pêche, et les trois sont résolues.",
@@ -1828,7 +1826,7 @@ export const blindLessons = {
       six: {
         title: "Six autres lettres près de U",
         text: [
-          "L'avant peut aussi emmener l'arête de départ : en {F} avec `F`, en {C} avec `F2`, et en {P} avec `F'`.",
+          "L'avant peut aussi emmener le buffer : en {F} avec `F`, en {C} avec `F2`, et en {P} avec `F'`.",
           "Le bas l'amène en {V} avec `D`, en {W} avec `D2`, et en {X} avec `D'`. Avec {A}, {I} et {S}, neuf lettres sont maintenant à un seul tour de {U}.",
           "Avant, la couche du milieu était le tour. Ici, elle est dans la pêche.",
         ],
@@ -1840,8 +1838,8 @@ export const blindLessons = {
           "La pêche est donc `D M' D'` : `D` amène {G} devant, et `M'` le monte en {C}.",
         ],
         notes: [
-          "Le tour : `F2` monte l'arête de départ en {C}.",
-          "La pêche : `D M' D'` amène l'arête de {G} en {C}. L'arête de départ attend en haut, derrière.",
+          "Le tour : `F2` monte le buffer en {C}.",
+          "La pêche : `D M' D'` amène l'arête de {G} en {C}. Le buffer attend en haut, derrière.",
           "Défais le tour : `F2` descend cette arête en {U}.",
           "Défais la pêche, et les trois sont résolues.",
         ],
@@ -1853,10 +1851,10 @@ export const blindLessons = {
           "Le haut apporte {B}, {D}, {E} et {M} : `U` ou `U'`, puis la couche du milieu, puis le haut revient. Pour {R}, {T} et {W} derrière, la couche du milieu passe d'abord : `M B M'` apporte {R}.",
         ],
         notes: [
-          "La pêche : `U' M2 U` amène l'arête de {B} en {U}. L'arête de départ attend en haut.",
+          "La pêche : `U' M2 U` amène l'arête de {B} en {U}. Le buffer attend en haut.",
           "Le tour : `F'` amène l'arête de {F} en {U}.",
           "Défais la pêche : `U' M2 U` amène cette arête en {B}, là où elle doit aller.",
-          "Défais le tour : `F` amène l'arête de départ en {F}. Résolu !",
+          "Défais le tour : `F` amène le buffer en {F}. Résolu !",
         ],
       },
       frontPractice: {
@@ -1873,10 +1871,10 @@ export const blindLessons = {
           "Pour {V} et {X}, c'est comme ça que le haut apporte {E} et {M}. L'arrière apporte {H}, {N}, {R} et {T} comme tu le connais : `B` ou `B'`, la couche du milieu, puis encore l'arrière.",
         ],
         notes: [
-          "La pêche : `M' U M` amène l'arête de {M} en {U}. L'arête de départ attend en haut.",
+          "La pêche : `M' U M` amène l'arête de {M} en {U}. Le buffer attend en haut.",
           "Le tour : `D` amène l'arête de {X} en {U}.",
           "Défais la pêche : `M' U' M` amène cette arête en {M}, là où elle doit aller.",
-          "Défais le tour : `D'` amène l'arête de départ en {X}. Résolu !",
+          "Défais le tour : `D'` amène le buffer en {X}. Résolu !",
         ],
       },
       belowPractice: {
@@ -1899,24 +1897,24 @@ export const blindLessons = {
       between: {
         title: "D'une lettre à l'autre",
         text: [
-          "{M} et {O} sont toutes les deux loin de {U}. Mais un seul tour amène {M} en {O} : c'est `R2`. C'est donc lui le tour, et cette fois tu pêches l'arête de départ.",
+          "{M} et {O} sont toutes les deux loin de {U}. Mais un seul tour amène {M} en {O} : c'est `R2`. C'est donc lui le tour, et cette fois tu pêches le buffer.",
           "Regarde donc toujours les trois places : {U}, la première lettre et la deuxième lettre. Y a-t-il un seul tour entre deux d'entre elles ?",
         ],
         notes: [
-          "La pêche : `U M' U'` amène l'arête de départ en {M}, là où elle doit aller.",
+          "La pêche : `U M' U'` amène le buffer en {M}, là où elle doit aller.",
           "Le tour : `R2` l'emmène en {O}, et l'arête de {O} vient en {M}.",
           "Défais la pêche : `U M U'` amène cette arête en {U}, là où elle doit aller.",
-          "Défais le tour : `R2` remet l'arête de départ en {M}, et la dernière arête en {O}. Résolu !",
+          "Défais le tour : `R2` remet le buffer en {M}, et la dernière arête en {O}. Résolu !",
         ],
       },
       before: {
-        title: "Un mouvement pour préparer",
+        title: "Un mouvement de setup",
         text: [
-          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `U`, `R` et `L` sont les meilleurs, car ils ne bougent jamais l'arête de départ.",
+          "Il n'y a aucun tour comme ça ? Alors fais d'abord un mouvement, pour obtenir une paire que tu connais. `U`, `R` et `L` sont les meilleurs, car ils ne bougent jamais le buffer.",
           "Ici, les lettres sont {E} et {J}. `U'` amène {E} en {I}, et {J} reste où il est. Résous donc {I} et {J}, et défais le premier mouvement à la fin.",
         ],
         notes: [
-          "`U'` prépare : maintenant, les lettres sont {I} et {J}.",
+          "`U'` est le setup : maintenant, les lettres sont {I} et {J}.",
           "Le tour : `M'`.",
           "La pêche : `D F' D'`.",
           "Défais le tour.",
@@ -1925,7 +1923,7 @@ export const blindLessons = {
         ],
       },
       practice: {
-        title: "Entraînement : prépare d'abord",
+        title: "Entraînement : avec un setup",
         text: [
           "Ici, un tour de `U`, `R` ou `L` te donne toujours une paire que tu connais. Regarde où il amène les deux lettres : l'une d'elles est-elle alors près de {U} ? À la fin, n'oublie pas de le défaire.",
         ],
@@ -1980,12 +1978,12 @@ export const blindLessons = {
       watch: {
         title: "Tout ensemble",
         text: [
-          "D'abord les arêtes, deux par deux. S'il reste une lettre, elle se résout avec M2, et puis vient la réparation que tu connais. Ensuite les coins, deux par deux aussi.",
+          "D'abord les arêtes, deux par deux. S'il reste une lettre, elle se résout avec M2, et puis vient la parité que tu connais. Ensuite les coins, deux par deux aussi.",
         ],
         notes: [
           "{A} et {J} avec un seul algorithme.",
           "Il reste {T}, qui se résout avec M2.",
-          "La réparation, car les arêtes avaient un nombre impair de lettres.",
+          "La parité, car les arêtes avaient un nombre impair de lettres.",
           "{C} et {G} avec un seul algorithme.",
           "Il reste {M}, à l'ancienne façon. Les deux dernières arêtes sont bonnes aussi.",
         ],
@@ -1999,7 +1997,7 @@ export const blindLessons = {
       turns: {
         title: "Tourne-le toi-même, sans le voir",
         text: [
-          "Retiens les lettres, et couvre le cube. D'abord les arêtes par paires, puis la réparation si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
+          "Retiens les lettres, et couvre le cube. D'abord les arêtes par paires, puis la parité si leur nombre est impair, et puis les coins par paires. Quand tout le cube est résolu, les couleurs reviennent.",
         ],
       },
       real: {
@@ -2033,7 +2031,7 @@ export const blindLessons = {
       plan: {
         title: "Une sorte après l'autre",
         text: [
-          "Un 4x4 a 24 pièces de centre, 24 demi-arêtes et 8 coins. Sans regarder, tu ne les assembles jamais. Tu résous une sorte après l'autre, lettre par lettre, comme sur un 3x3.",
+          "Un 4x4 a 24 pièces de centre, 24 demi-arêtes et 8 coins. Les cubeurs appellent les demi-arêtes des wings. Sans regarder, tu ne les assembles jamais. Tu résous une sorte après l'autre, lettre par lettre, comme sur un 3x3.",
           "Ce niveau parle des demi-arêtes. Les coins sont donc gris, et les centres sont déjà résolus. Tiens le cube avec le jaune en haut et le vert devant.",
           "Pour ça, il te faut M2, du cours sur le 3x3 à l'aveugle. Presque tous ses mouvements reviennent ici.",
         ],
@@ -2064,11 +2062,11 @@ export const blindLessons = {
     title: "Suivre les demi-arêtes",
     steps: {
       chain: {
-        title: "Le départ est U, comme avec M2",
+        title: "Le buffer est U, comme avec M2",
         text: [
           "{U} est en bas, devant, sur la moitié droite. Fais glisser le cube pour la voir. L'autocollant qui est là doit aller en {J}. C'est ta première lettre.",
           "Va en {J}. L'autocollant qui s'y trouve doit aller en {T}. Celui qui est en {T} doit aller en {C}, et celui qui est en {C} doit aller en {M}.",
-          "En {M}, tu trouves la demi-arête de départ, qui doit aller en {U}. Tu t'arrêtes donc. Les lettres sont {J}, {T}, {C}, {M}.",
+          "En {M}, tu trouves le buffer, qui doit aller en {U}. Tu t'arrêtes donc. Les lettres sont {J}, {T}, {C}, {M}.",
         ],
       },
       quiz: {
@@ -2081,13 +2079,13 @@ export const blindLessons = {
         title: "Écris-les toi-même",
         text: [
           "Une demi-arête s'allume et montre sa lettre. Écris-la. Puis la lumière va à la place de cette lettre.",
-          "Seule {U} manque sur les touches, car le départ n'a plus qu'une lettre.",
+          "Seule {U} manque sur les touches, car le buffer n'a plus qu'une lettre.",
         ],
       },
       write: {
-        title: "Entraînement : deux boucles",
+        title: "Entraînement : deux cycles",
         text: [
-          "Maintenant, seules les couleurs t'aident. Ici, tu reviens trop tôt au départ. Écris alors la lettre de n'importe quelle demi-arête fausse. Cette boucle se termine quand la même lettre revient.",
+          "Maintenant, seules les couleurs t'aident. Ici, tu reviens trop tôt au buffer. Écris alors la lettre de n'importe quelle demi-arête fausse. Ce cycle se termine quand la même lettre revient.",
         ],
       },
     },
@@ -2111,7 +2109,7 @@ export const blindLessons = {
       move: {
         title: "L'échange : 2R2",
         text: [
-          "`2R2` est un demi-tour de la couche intérieure droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le départ, et {A} est le point d'échange, exactement comme avec M2.",
+          "`2R2` est un demi-tour de la couche intérieure droite. Il échange {U}, en bas devant, avec {A}, en haut derrière. {U} est donc le buffer, et {A} est le point d'échange, exactement comme avec M2.",
           "Deux autres demi-arêtes et quatre pièces de centre partent avec. Le `2R2` suivant les ramène.",
         ],
         notes: [
@@ -2268,7 +2266,7 @@ export const blindLessons = {
       walk: {
         title: "Une promenade chez toi",
         text: [
-          "Toutes les demi-arêtes demandent environ 22 lettres. C'est trop pour une seule histoire. Mais il y a une vieille astuce pour les longues listes : une promenade que tu connais bien.",
+          "Toutes les demi-arêtes demandent environ 22 lettres. C'est trop pour une seule histoire. Mais il y a une vieille astuce pour les longues listes : une promenade que tu connais bien. On l'appelle un palais de mémoire.",
           "Pense à cinq endroits chez toi, toujours dans le même ordre. Par exemple le lit, la fenêtre, la table, la cuisine et la porte d'entrée.",
           "Fais une petite histoire avec quatre lettres à la fois, et pose-la à un endroit : quelque chose de drôle se passe sur ton lit, et autre chose à la fenêtre. Plus tard, tu repasses par ces endroits, et tu y revois les histoires.",
           "La fois suivante, tu prends les mêmes endroits avec de nouvelles histoires. Elles prennent toutes seules la place des anciennes.",
@@ -2283,7 +2281,7 @@ export const blindLessons = {
       full: {
         title: "Les 24 demi-arêtes",
         text: [
-          "Maintenant, toutes les demi-arêtes sont mélangées. Attends-toi à environ 22 lettres et à plus d'une boucle. Prends ta promenade avec toi.",
+          "Maintenant, toutes les demi-arêtes sont mélangées. Attends-toi à environ 22 lettres et à plus d'un cycle. Prends ta promenade avec toi.",
           "Une seule chose reste facile : le nombre de lettres est toujours pair.",
         ],
       },
@@ -2299,7 +2297,7 @@ export const blindLessons = {
         text: [
           "Mélange ton cube, et résous les six centres les yeux ouverts, comme tu sais le faire. Tiens-le avec le jaune en haut et le vert devant jusqu'à la fin.",
           "Suis les demi-arêtes à partir de {U}, et compte les lettres. Puis ferme les yeux, et résous lettre par lettre. Pour `2R2`, fais `r2 R2` : un demi-tour des deux couches de droite, puis du côté droit seul.",
-          "Avec un nombre pair de lettres, toutes les demi-arêtes sont bonnes à la fin. Après un nombre impair, deux demi-arêtes et quatre pièces de centre sont encore fausses. Ce n'est pas une erreur : il leur faut une réparation, qui fait partie d'un 4x4 entier.",
+          "Avec un nombre pair de lettres, toutes les demi-arêtes sont bonnes à la fin. Après un nombre impair, deux demi-arêtes et quatre pièces de centre sont encore fausses. Ce n'est pas une erreur : il leur faut une parité, qui fait partie d'un 4x4 entier.",
           "Ça n'a pas marché ? Refais d'abord la même chose les yeux ouverts. Le plus souvent, c'est un tour qui n'est pas revenu en arrière.",
         ],
       },
@@ -2335,11 +2333,11 @@ export const blindLessons = {
     title: "Suivre les centres",
     steps: {
       chain: {
-        title: "Le départ est A",
+        title: "Le buffer est A",
         text: [
           "{A} est en haut, derrière à gauche. L'autocollant qui est là est rouge, il doit donc aller sur le côté gauche. Là, seule {E} n'est pas encore rouge. C'est ta première lettre.",
           "En {E}, il y en a un vert. Devant, seule {J} n'est pas verte. En {J}, il y en a un orange, et à droite seule {O} est fausse. En {O}, il y en a un bleu, et derrière seule {S} est fausse.",
-          "En {S}, tu en trouves un jaune. Il doit aller en haut, là où est le départ, et rien d'autre n'est faux. Tu t'arrêtes donc. Les lettres sont {E}, {J}, {O}, {S}.",
+          "En {S}, tu en trouves un jaune. Il doit aller en haut, là où est le buffer, et rien d'autre n'est faux. Tu t'arrêtes donc. Les lettres sont {E}, {J}, {O}, {S}.",
         ],
       },
       choose: {
@@ -2350,7 +2348,7 @@ export const blindLessons = {
         ],
       },
       yellow: {
-        title: "Quand le départ est jaune",
+        title: "Quand le buffer est jaune",
         text: [
           "Ici, l'autocollant en {A} est jaune, il est donc déjà chez lui. Mais tout n'est pas encore bon. Commence alors à n'importe quelle place fausse, d'abord à une du haut : {C} est verte. Les lettres sont donc {C}, puis {J}.",
           "En {J}, il y en a un jaune. Tout le haut est bon maintenant, mais à gauche {E} est encore orange. Écris donc {E}. L'orange doit aller en {O}, et le rouge qui s'y trouve revient en {E}. Tu écris donc {C}, {J}, {E}, {O}, {E}.",
@@ -2367,13 +2365,13 @@ export const blindLessons = {
         title: "Écris-les toi-même",
         text: [
           "Une pièce de centre s'allume. Regarde sa couleur, et écris une lettre de ce côté où cette couleur manque encore. Puis la lumière va à cette place.",
-          "Seule {A} manque sur les touches, car c'est le départ.",
+          "Seule {A} manque sur les touches, car c'est le buffer.",
         ],
       },
       write: {
-        title: "Entraînement : deux boucles",
+        title: "Entraînement : deux cycles",
         text: [
-          "Maintenant, seules les couleurs t'aident. Ici, le départ est jaune trop tôt. Recommence alors à n'importe quelle place fausse, d'abord en haut.",
+          "Maintenant, seules les couleurs t'aident. Ici, le buffer est jaune trop tôt. Recommence alors à n'importe quelle place fausse, d'abord en haut.",
         ],
       },
     },
@@ -2512,13 +2510,13 @@ export const blindLessons = {
       belowPractice: {
         title: "Entraînement : le bas",
         text: [
-          "Seulement {V}, {U}, {W} et {X}. La pièce du départ est blanche ici. Quel tour du bas amène la place fausse en {V} ?",
+          "Seulement {V}, {U}, {W} et {X}. La pièce du buffer est blanche ici. Quel tour du bas amène la place fausse en {V} ?",
         ],
       },
       top: {
         title: "Les deux dernières : B et D",
         text: [
-          "{B} et {D} sont en haut, à côté du départ, elles ont donc leurs propres mouvements. Tu n'en as besoin que si le départ est jaune et qu'une de ces deux places est fausse. Voici {B}, puis {J}.",
+          "{B} et {D} sont en haut, à côté du buffer, elles ont donc leurs propres mouvements. Tu n'en as besoin que si le buffer est jaune et qu'une de ces deux places est fausse. Voici {B}, puis {J}.",
           "Apprends {B} par morceaux : entrer avec `2F'`, puis `U`, trois tours, `U'`, les mêmes trois tours à l'envers, sortir avec `2F`, et `U2`. Pour {D}, commence par `2R` : `2R U' 2F 2U 2F' U 2F 2U' 2F' 2R' U2`.",
         ],
         notes: [
@@ -2537,7 +2535,7 @@ export const blindLessons = {
       topPractice: {
         title: "Entraînement : B ou D d'abord",
         text: [
-          "Le départ est jaune. Regarde quelle place du haut est fausse : {B} à droite derrière, ou {D} à gauche devant ? Ensuite vient encore une lettre que tu connais.",
+          "Le buffer est jaune. Regarde quelle place du haut est fausse : {B} à droite derrière, ou {D} à gauche devant ? Ensuite vient encore une lettre que tu connais.",
         ],
       },
       trade: {
@@ -2603,20 +2601,20 @@ export const blindLessons = {
     },
   },
   blindBigRepairs: {
-    title: "Les réparations",
+    title: "La parité",
     steps: {
       why: {
         title: "Quand un nombre est impair",
         text: [
           "Tu sais maintenant résoudre les centres, les demi-arêtes et les coins, chaque sorte seule. Il ne manque que deux choses pour un 4x4 entier : ce qu'un nombre impair de lettres laisse derrière lui.",
-          "Pour les centres, tu le sais déjà : un `U2` de plus. Les demi-arêtes et les coins demandent une réparation plus longue. Sur un 3x3, les deux sont impairs ensemble, une seule réparation suffit donc. Sur un 4x4, chacun peut être impair tout seul, il y a donc deux réparations.",
+          "Pour les centres, tu le sais déjà : un `U2` de plus. Les demi-arêtes et les coins demandent une parité plus longue. Sur un 3x3, les deux sont impairs ensemble, une seule parité suffit donc. Sur un 4x4, chacun peut être impair tout seul, il y a donc deux parités.",
           "Il te faut chacune dans environ la moitié de tes cubes. Apprends-les bien, l'une après l'autre.",
         ],
       },
       halves: {
         title: "Après les demi-arêtes",
         text: [
-          "Après un nombre impair de demi-arêtes, la couche intérieure droite est encore retournée. Ramène-la d'abord avec `2R2`. Il ne reste alors que {U} et {A} d'échangées, et la suite de la réparation les remet en place.",
+          "Après un nombre impair de demi-arêtes, la couche intérieure droite est encore retournée. Ramène-la d'abord avec `2R2`. Il ne reste alors que {U} et {A} d'échangées, et la suite de la parité les remet en place.",
           "Trois tours les réunissent, douze mouvements les échangent, et trois tours reviennent en arrière. Apprends les douze en quatre parties. La couche intérieure gauche fait trois quarts de tour séparés, puis celle de droite monte et redescend, et la gauche termine par un demi-tour.",
         ],
         notes: [
@@ -2632,7 +2630,7 @@ export const blindLessons = {
       halvesMemory: {
         title: "De mémoire : les demi-arêtes",
         text: [
-          "Fais la réparation sans lire les mouvements : `2R2`, trois tours, quatre parties, et trois tours de retour. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
+          "Fais la parité sans lire les mouvements : `2R2`, trois tours, quatre parties, et trois tours de retour. Tu es bloqué ? L'ampoule montre le mouvement suivant.",
         ],
       },
       corners: {
@@ -2665,7 +2663,7 @@ export const blindLessons = {
         text: [
           "Tu résous d'abord les centres, puis les demi-arêtes, et les coins à la fin. Dans cet ordre, rien de ce qui est fait ne se perd : à la fin de chaque sorte, tout ce qui était bon l'est encore.",
           "Tu les retiens dans l'autre sens : d'abord les coins, puis les demi-arêtes, et les centres en dernier. Les centres sont donc les plus frais dans ta tête quand tu fermes les yeux.",
-          "Le plan entier : les centres, et `U2` si leur nombre est impair. Les demi-arêtes, et leur réparation si leur nombre est impair. Les coins, et leur réparation si leur nombre est impair.",
+          "Le plan entier : les centres, et `U2` si leur nombre est impair. Les demi-arêtes, et leur parité si leur nombre est impair. Les coins, et leur parité si leur nombre est impair.",
         ],
       },
       watch: {
@@ -2677,7 +2675,7 @@ export const blindLessons = {
           "{E} : la dernière pièce de centre va sur son côté.",
           "Une lettre, c'est impair, donc `U2` ramène le haut. Tous les centres sont bons.",
           "{J} : maintenant les demi-arêtes. La première va à sa place.",
-          "{T} : la deuxième aussi. Deux lettres, c'est pair, donc pas de réparation.",
+          "{T} : la deuxième aussi. Deux lettres, c'est pair, donc pas de parité.",
           "{M} : les coins, à la fin.",
           "{O} : le dernier coin va à sa place, et le cube est résolu.",
         ],
@@ -2694,7 +2692,7 @@ export const blindLessons = {
         title: "Entraînement : une lettre de chaque sorte",
         text: [
           "Tout est impair ici, tout vient donc une fois. Lis le centre en {A}, la demi-arête en {U}, en bas, et le coin en {A}, en haut, derrière à gauche.",
-          "Le centre et `U2`, la demi-arête et sa réparation, le coin et sa réparation. Les boutons font les longs algorithmes pour toi.",
+          "Le centre et `U2`, la demi-arête et sa parité, le coin et sa parité. Les boutons font les longs algorithmes pour toi.",
         ],
       },
     },
@@ -2726,7 +2724,7 @@ export const blindLessons = {
         title: "Tourne-le toi-même, sans le voir",
         text: [
           "Retiens deux lettres de chaque sorte, et couvre le cube. Puis résous les centres, les demi-arêtes et les coins. Quand tout le cube est résolu, les couleurs reviennent.",
-          "Tous les nombres sont pairs ici, il ne faut donc aucune réparation. Le bouton fait l'échange des coins pour toi.",
+          "Tous les nombres sont pairs ici, il ne faut donc aucune parité. Le bouton fait l'échange des coins pour toi.",
         ],
       },
       real: {
@@ -2735,7 +2733,7 @@ export const blindLessons = {
           "Mélange ton cube, et tourne-le jusqu'à ce que le coin blanc, bleu et rouge soit en bas, derrière à gauche, avec le blanc vers le bas. Il y reste jusqu'à la fin. Le jaune va donc en haut et le vert devant.",
           "Suis les coins, les demi-arêtes et les centres, et compte les lettres de chaque sorte. Refais les deux promenades deux fois dans ta tête, et ferme les yeux.",
           "Prends ton temps avec les couches intérieures. Tourne deux couches ensemble, puis ramène celle de l'extérieur. C'est là qu'arrivent la plupart des erreurs, quand une couche de trop vient avec.",
-          "Ça n'a pas marché ? Regarde ce qui reste. S'il n'y a que deux arêtes ou deux demi-arêtes fausses, il manquait une réparation. Si presque tout est mélangé, c'est un tour qui n'est pas revenu en arrière.",
+          "Ça n'a pas marché ? Regarde ce qui reste. S'il n'y a que deux arêtes ou deux demi-arêtes fausses, il manquait une parité. Si presque tout est mélangé, c'est un tour qui n'est pas revenu en arrière.",
         ],
       },
       next: {
@@ -2755,7 +2753,7 @@ export const blindLessons = {
         title: "Une seule nouvelle sorte de pièce",
         text: [
           "Un 5x5 a cinq sortes de pièces à résoudre. Tu en connais déjà quatre, grâce au 3x3 et au 4x4. Une seule est nouvelle, et ce niveau lui est consacré.",
-          "Regarde le milieu d'un côté : neuf pièces. Celle du centre est fixe. Quatre des autres sont à côté d'un coin du côté, comme sur un 4x4 : nous les appelons centres de coin. Les quatre dernières sont à côté d'une arête : les centres d'arête.",
+          "Regarde le milieu d'un côté : neuf pièces. Celle du centre est fixe. Quatre des autres sont à côté d'un coin du côté, comme sur un 4x4 : les centres de coin. Les quatre dernières sont à côté d'une arête : les centres d'arête. Les cubeurs les appellent X-centers et T-centers.",
           "Ces deux sortes n'échangent jamais leurs places. Tu les résous donc l'une après l'autre, chacune avec ses propres lettres.",
         ],
       },
@@ -2778,11 +2776,11 @@ export const blindLessons = {
     title: "Suivre les centres d'arête",
     steps: {
       chain: {
-        title: "Le départ est encore A",
+        title: "Le buffer est encore A",
         text: [
           "{A} est en haut derrière, au milieu. L'autocollant y est rouge, il va donc sur le côté gauche. Là, seul {E} n'est pas encore rouge.",
           "En {E}, il y en a un vert, et devant, seul {J} est faux. En {J}, il y en a un orange : {O}. En {O}, il y en a un bleu : {S}. En {S}, tu en trouves un jaune, et rien d'autre n'est faux. Les lettres sont {E}, {J}, {O}, {S}.",
-          "Toutes les règles sont celles du 4x4. S'il y a plusieurs places fausses sur un côté, prends celle que tu veux. Si le départ est jaune, commence à n'importe quelle place fausse, d'abord en haut.",
+          "Toutes les règles sont celles du 4x4. S'il y a plusieurs places fausses sur un côté, prends celle que tu veux. Si le buffer est jaune, commence à n'importe quelle place fausse, d'abord en haut.",
         ],
       },
       quiz: {
@@ -2792,9 +2790,9 @@ export const blindLessons = {
         ],
       },
       write: {
-        title: "Entraînement : deux boucles",
+        title: "Entraînement : deux cycles",
         text: [
-          "Écris les lettres. Les centres de coin sont déjà bons, ils te montrent donc ce qui manque. Ici, le départ est jaune trop tôt : recommence alors à une place fausse.",
+          "Écris les lettres. Les centres de coin sont déjà bons, ils te montrent donc ce qui manque. Ici, le buffer est jaune trop tôt : recommence alors à une place fausse.",
         ],
       },
     },
@@ -2996,7 +2994,7 @@ export const blindLessons = {
       practice: {
         title: "Entraînement : deux lettres",
         text: [
-          "Trouve les deux lettres, et résous-les. Ne regarde que les centres de coin : le départ est {A}, en haut derrière à gauche.",
+          "Trouve les deux lettres, et résous-les. Ne regarde que les centres de coin : le buffer est {A}, en haut derrière à gauche.",
         ],
       },
     },
@@ -3007,7 +3005,7 @@ export const blindLessons = {
       same: {
         title: "Les parties extérieures d'une arête",
         text: [
-          "Une arête d'un 5x5 a trois parties. Les deux parties extérieures sont comme les demi-arêtes d'un 4x4, nous continuons donc à les appeler ainsi. Celle du milieu, c'est pour la leçon suivante.",
+          "Une arête d'un 5x5 a trois parties. Les deux parties extérieures sont des demi-arêtes, comme sur un 4x4. Celle du milieu, c'est pour la leçon suivante.",
           "Les lettres sont les mêmes aussi : en tournant autour d'un côté comme une horloge, la lettre est sur la dernière partie de l'arête. L'échange est `2R2`, et il laisse les parties du milieu tranquilles.",
         ],
       },
@@ -3028,7 +3026,7 @@ export const blindLessons = {
       practice: {
         title: "Entraînement : deux lettres",
         text: [
-          "Trouve les deux lettres, et résous-les. Le départ est {U}, en dessous, devant, sur la partie droite de l'arête.",
+          "Trouve les deux lettres, et résous-les. Le buffer est {U}, en dessous, devant, sur la partie droite de l'arête.",
         ],
       },
     },
@@ -3039,7 +3037,7 @@ export const blindLessons = {
       same: {
         title: "M2, comme sur un 3x3",
         text: [
-          "Les parties du milieu des arêtes se comportent comme les arêtes d'un 3x3. Elles ont les mêmes lettres, deux sur chaque pièce, et tu les résous avec `M2`. Le départ est de nouveau {U}, et le point d'échange est {A}.",
+          "Les parties du milieu des arêtes se comportent comme les arêtes d'un 3x3. Les cubeurs les appellent des midges. Elles ont les mêmes lettres, deux sur chaque pièce, et tu les résous avec `M2`. Le buffer est de nouveau {U}, et le point d'échange est {A}.",
           "Mais une chose est différente. Tant que la couche du milieu est retournée, quelques centres d'arête sont du mauvais côté. Aucun côté ne doit donc tourner à ce moment-là, sauf s'il revient aussitôt.",
           "C'est pourquoi {B}, {D}, {H} et {N} ont d'autres mouvements ici. Tu les connais : ce sont ceux des demi-arêtes. {B}, c'est donc `R U R' U'`.",
         ],
@@ -3079,8 +3077,8 @@ export const blindLessons = {
       odd: {
         title: "Quand un nombre est impair",
         text: [
-          "Tu connais déjà toutes les réparations. Les deux sortes de centres : un `U2` de plus. Les demi-arêtes : leur longue réparation, avec `2R2` au début.",
-          "Les arêtes du milieu et les coins sont toujours impairs ensemble, comme sur un 3x3. Après les arêtes du milieu vient la réparation de M2 : `D' L2 D M2 D' L2 D`. Après les coins vient celle du 4x4 : `B U' B'`, puis `2R2 F2 U2 2R2 U2 F2 2R2`, et `B U B'` à la fin.",
+          "Tu connais déjà toutes les parités. Les deux sortes de centres : un `U2` de plus. Les demi-arêtes : leur longue parité, avec `2R2` au début.",
+          "Les arêtes du milieu et les coins sont toujours impairs ensemble, comme sur un 3x3. Après les arêtes du milieu vient la parité de M2 : `D' L2 D M2 D' L2 D`. Après les coins vient celle du 4x4 : `B U' B'`, puis `2R2 F2 U2 2R2 U2 F2 2R2`, et `B U B'` à la fin.",
           "Compte donc chaque sorte. Si les coins sont pairs, les arêtes du milieu le sont aussi, et tu n'as besoin d'aucune de ces deux-là.",
         ],
       },
@@ -3095,11 +3093,11 @@ export const blindLessons = {
           "{G} : le dernier centre d'arête va sur son côté.",
           "Encore impair, donc `U2`. Tous les centres sont bons.",
           "{J} : la première demi-arête.",
-          "{T} : la deuxième. Deux lettres, c'est pair, il n'y a donc pas de réparation.",
+          "{T} : la deuxième. Deux lettres, c'est pair, il n'y a donc pas de parité.",
           "{B} : la seule arête du milieu.",
-          "Une lettre, c'est impair, donc la réparation de M2. Deux arêtes du milieu, en haut, sont encore échangées. Les coins les remettront en place.",
+          "Une lettre, c'est impair, donc la parité de M2. Deux arêtes du milieu, en haut, sont encore échangées. Les coins les remettront en place.",
           "{M} : le seul coin. Les arêtes du milieu en haut sont bonnes maintenant, mais les demi-arêtes à côté d'elles sont échangées.",
-          "La dernière réparation, et le cube est résolu.",
+          "La dernière parité, et le cube est résolu.",
         ],
       },
       walks: {
@@ -3113,7 +3111,7 @@ export const blindLessons = {
       practice: {
         title: "Entraînement : une lettre de chaque sorte",
         text: [
-          "Tout est impair ici, chaque réparation vient donc une fois. Prends ton temps, et ne regarde qu'une sorte de pièce après l'autre.",
+          "Tout est impair ici, chaque parité vient donc une fois. Prends ton temps, et ne regarde qu'une sorte de pièce après l'autre.",
           "Les boutons font les longs algorithmes pour toi.",
         ],
       },
@@ -3145,7 +3143,7 @@ export const blindLessons = {
         title: "Tourne-le toi-même, sans le voir",
         text: [
           "Deux lettres de chaque sorte, donc dix en tout. Retiens-les, couvre le cube, et résous une sorte après l'autre. Quand tout le cube est résolu, les couleurs reviennent.",
-          "Tous les nombres sont pairs ici, aucune réparation n'est donc nécessaire. Le bouton fait l'échange des coins pour toi.",
+          "Tous les nombres sont pairs ici, aucune parité n'est donc nécessaire. Le bouton fait l'échange des coins pour toi.",
         ],
       },
       real: {
@@ -3153,7 +3151,7 @@ export const blindLessons = {
         text: [
           "Tiens ton cube avec le centre jaune en haut et le vert devant. Contrairement à un 4x4, un 5x5 a des centres fixes, tu sais donc toujours comment le tenir.",
           "La couche du milieu est la partie la plus difficile pour les mains. Tourne trois couches, puis deux en arrière, et vérifie que toutes les couches sont droites avant le tour suivant.",
-          "Ça n'a pas marché ? Regarde ce qui reste. Quelques pièces d'une sorte : une lettre était fausse. Deux arêtes : il manquait une réparation. Presque tout : un tour n'est pas revenu.",
+          "Ça n'a pas marché ? Regarde ce qui reste. Quelques pièces d'une sorte : une lettre était fausse. Deux arêtes : il manquait une parité. Presque tout : un tour n'est pas revenu.",
         ],
       },
       next: {

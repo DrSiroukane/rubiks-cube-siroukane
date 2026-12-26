@@ -62,7 +62,7 @@ export const ui = {
     "Blindfolded: Faster edges",
     "Blindfolded: Two corners at once",
     "Blindfolded: Two edges at once",
-    "Blindfolded: The half edges of a 4x4",
+    "Blindfolded: The wings of a 4x4",
     "Blindfolded: The centres of a 4x4",
     "Blindfolded: The whole 4x4",
     "Blindfolded: The edge centres of a 5x5",
@@ -407,7 +407,7 @@ export const app = {
   firstVisit: {
     title: "Solve your first cube",
     text: "From zero, one small step at a time, on a cube that you can turn. Have a real cube? Take it in your hand. Free, without ads and without an account.",
-    mixed: "My cube is mixed up",
+    mixed: "My cube is scrambled",
     known: "I can already solve one",
   },
   startHere: "Start here",
@@ -462,17 +462,17 @@ export const app = {
     own3: { title: "My own cube" },
     own4: { title: "My own cube" },
     own5: { title: "My own cube" },
-    replay2: { title: "Solve this mix" },
-    replay3: { title: "Solve this mix" },
-    replay4: { title: "Solve this mix" },
-    replay5: { title: "Solve this mix" },
+    replay2: { title: "Solve this scramble" },
+    replay3: { title: "Solve this scramble" },
+    replay4: { title: "Solve this scramble" },
+    replay5: { title: "Solve this scramble" },
     cube3: {
       title: "3x3 cube",
-      details: "Mix it, turn it, and see how it is solved step by step",
+      details: "Scramble it, turn it, and see how it is solved step by step",
     },
     cube2: {
       title: "2x2 cube",
-      details: "Only corners: mix it, turn it, and see how it is solved",
+      details: "Only corners: scramble it, turn it, and see how it is solved",
     },
     cube4: {
       title: "4x4 cube",
@@ -512,9 +512,9 @@ export const trainer = {
   level: (level, max) => `Known: ${level} of ${max}`,
 
   time: "Time",
-  newBest: "New best time!",
+  newBest: "New personal best!",
   tooManyMoves: (count, needed) =>
-    `Solved in ${count} turns. The algorithm needs ${needed}, so try to remember it for next time.`,
+    `Solved in ${count} moves. The algorithm needs ${needed}, so try to remember it for next time.`,
   solvedAfterHelp: "Good. This case will come back soon.",
 
   // Two letters at once, for solving blindfolded.
@@ -768,7 +768,7 @@ export const own = {
     holdMini: "Hold your cube the same way as this one.",
     look: "Compare all the sides that you see. The button beside the cube shows the others.",
     broken:
-      "It looks mixed up now. That is normal here, and it comes back at the end. But yours must look the same.",
+      "It looks scrambled now. That is normal here, and it comes back at the end. But yours must look the same.",
     same: "Yes, go on",
     different: "It looks different",
     endTitle: "Is yours solved too?",
@@ -844,17 +844,18 @@ export const timer = {
   title: "Solve timer",
   titleOf: (size) => `${size}x${size} timer`,
   intro:
-    "Mix your own cube, solve it, and see how fast you are. It keeps your best time and averages.",
+    "Scramble your own cube, solve it, and see how fast you are. It keeps your best time and averages.",
   start: "Start the timer",
   summary: (count, best) =>
     `${count} ${count === 1 ? "solve" : "solves"} · Best: ${best}`,
 
   howToHold:
-    "Hold your cube with white on top and green in front. Then do these turns, and compare it with the picture.",
-  scramble: "Turns to mix your cube",
-  mixing: "Mixing…",
-  picture: "The mixed cube, folded open with white on top and green in front",
-  newScramble: "New mix",
+    "Hold your cube with white on top and green in front. Then do these moves, and compare it with the picture.",
+  scramble: "Scramble for your cube",
+  mixing: "Scrambling…",
+  picture:
+    "The scrambled cube, folded open with white on top and green in front",
+  newScramble: "New scramble",
 
   hints: {
     idle: "Hold here, then let go to start.",
@@ -864,17 +865,17 @@ export const timer = {
     running: "Touch anywhere to stop",
     stopped: "Stopped",
   },
-  newBest: "New best time!",
+  newBest: "New personal best (PB)!",
 
   solves: (count) => `${count} ${count === 1 ? "solve" : "solves"}`,
   last: "Last",
   best: "Best",
   time: "Time",
-  averageOf: (count) => `Average of ${count}`,
+  averageOf: (count) => `Average of ${count} (Ao${count})`,
 
   lastSolve: "Last solve",
-  plusTwo: "+2 s",
-  notSolved: "Not solved",
+  plusTwo: "+2",
+  notSolved: "DNF",
   delete: "Delete",
 
   // The page with all the times of one cube.
@@ -889,25 +890,25 @@ export const timer = {
 
     solve: "One solve",
     close: "Close",
-    best: "Your best time",
+    best: "Your personal best (PB)",
     typed: "typed in",
     correct: "Correct this solve",
     penalties:
-      "+2 s: one turn was missing at the end. Not solved: you stopped before the cube was finished.",
-    mix: "The mix",
-    noMix: "The mix of this solve was not kept.",
+      "+2: one turn was missing at the end, so two seconds are added. DNF means “did not finish”: you stopped before the cube was solved.",
+    mix: "The scramble",
+    noMix: "The scramble of this solve was not kept.",
     show: "Show me how to solve it",
     replay:
-      "To follow with your own cube, mix it the same way first, with white on top and green in front.",
+      "To follow with your own cube, scramble it the same way first, with white on top and green in front.",
 
     series: {
       choice: "Which times",
-      now: "This series",
+      now: "This session",
       all: "All times",
-      start: "Start a new series",
+      start: "Start a new session",
       help: "Your results start again from zero. The older times stay under “All times”.",
-      started: "A new series has begun",
-      empty: "No times in this series yet.",
+      started: "A new session has begun",
+      empty: "No times in this session yet.",
     },
 
     deleted: "Deleted",
@@ -924,12 +925,12 @@ export const timer = {
     whole: "Show me the whole solution",
     cross: {
       count: (count) =>
-        `The white cross can be made in ${count} ${count === 1 ? "turn" : "turns"}. Do you see how?`,
+        `The white cross can be made in ${count} ${count === 1 ? "move" : "moves"}. Do you see how?`,
       done: "The white cross is already there!",
     },
     layer: {
       count: (count) =>
-        `The white side can be finished in ${count} ${count === 1 ? "turn" : "turns"}, with the right colours around it. Do you see how?`,
+        `The white side can be finished in ${count} ${count === 1 ? "move" : "moves"}, with the right colours around it. Do you see how?`,
       done: "The white side is already finished!",
     },
     big: (size) =>
@@ -941,14 +942,14 @@ export const timer = {
     open: "More",
     title: "More for the timer",
     mix: {
-      title: "Use another mix",
-      details: "Such as the mix of a friend, or one from a competition",
+      title: "Use another scramble",
+      details: "Such as the scramble of a friend, or one from a competition",
       help: (size) =>
-        `Type or paste the turns for a ${size}x${size}. Hold the cube with white on top and green in front.`,
-      label: "The turns",
+        `Type or paste the scramble for a ${size}x${size}. Hold the cube with white on top and green in front.`,
+      label: "The scramble",
       wrong: (part, isBig) =>
-        `“${part}” is no turn of this cube. Use the letters U, D, L, R, F and B${isBig ? ", also with w for two layers" : ""}, with ' or 2 behind them.`,
-      use: "Use this mix",
+        `“${part}” is no move of this cube. Use the letters U, D, L, R, F and B${isBig ? ", also with w for two layers" : ""}, with ' or 2 behind them.`,
+      use: "Use this scramble",
     },
     time: {
       title: "Type in a time",
@@ -958,14 +959,14 @@ export const timer = {
       seconds: "Seconds",
       result: (time) => `Your time: ${time}`,
       wrong: "This is no time. Such as 1 minute and 5.30 seconds.",
-      thisMix: "I used the mix on this screen",
+      thisMix: "I used the scramble on this screen",
       add: "Add this time",
     },
     challenge: {
       title: "Challenge a friend",
       details:
-        "Send a link with the mix and the time of your last solve. Who is faster?",
-      nothingYet: "Solve a mix first. Then you can send it to a friend.",
+        "Send a link with the scramble and the time of your last solve. Who is faster?",
+      nothingYet: "Solve a scramble first. Then you can send it to a friend.",
     },
   },
 
@@ -986,21 +987,22 @@ export const timer = {
     chart: (count) =>
       `Chart of your times: ${count} solves, from the first to the last`,
     solve: "One solve",
-    record: "Record",
+    record: "Personal best (PB)",
   },
 
   seconds: (number) => `${number} s`,
 
   challenge: {
     message: (size, time) =>
-      `I solved this ${size}x${size} mix in ${time}. Can you beat it?`,
+      `I solved this ${size}x${size} scramble in ${time}. Can you beat it?`,
     copied: "The link is copied. Now send it to your friend.",
-    open: (time) => `A friend solved this mix in ${time}. Can you beat it?`,
+    open: (time) =>
+      `A friend solved this scramble in ${time}. Can you beat it?`,
     faster: (time) => `You were ${time} faster than your friend!`,
     slower: (time) => `Your friend was ${time} faster.`,
     same: (time) => `You both needed ${time}!`,
     notSolved: (time) => `Your friend solved it in ${time}.`,
-    useMix: "Use the mix of your friend",
+    useMix: "Use the scramble of your friend",
     sendBack: "Send your time back",
     learn: "New here? Learn to solve a cube",
     close: "Close the challenge",
@@ -1099,7 +1101,7 @@ export const explanations = {
     `Turn the whole cube over: white at the bottom, ${colours[colour]} in front. Then do \`${moves}\`.`,
   hintSide: ({ letter }) => `The white side will then be ${sideNames[letter]}.`,
   hintLayer: ({ moves }) =>
-    `Hold the cube like for the mix, and do \`${moves}\`. Then turn the whole cube, so that white is at the bottom.`,
+    `Hold the cube like for the scramble, and do \`${moves}\`. Then turn the whole cube, so that white is at the bottom.`,
 
   crossEdge: ({ pieces }) =>
     pieces.length === 1
@@ -1126,7 +1128,7 @@ export const explanations = {
   edgeLeft: () =>
     "The colour on top of the edge matches the centre on the left: `U' L' U L U F U' F'`.",
   takeOutEdge: ({ piece }) =>
-    `Every edge left on top has yellow. The ${nameColours(piece)} edge is stuck in the middle layer, so put another edge in that spot, and the stuck one comes out.`,
+    `Every edge left on top has yellow. The ${nameColours(piece)} edge is stuck in the middle layer, so put another edge in that slot, and the stuck one comes out.`,
 
   line: () =>
     "The yellow edges make a line. Hold it from left to right, then do `F R U R' U' F'` once.",
@@ -1270,14 +1272,14 @@ export const lessons = {
         ],
       },
       turns: {
-        title: "Mixed up, and solved again",
+        title: "Scrambled, and solved again",
         text: [
-          "Every face can turn. After a few turns the colours are mixed.",
-          "Do not try to remember the turns to go back. You will learn to solve any cube in small steps, always in the same order.",
+          "Every face can turn. After a few moves the colours are mixed up. Cubers say: the cube is scrambled.",
+          "Do not try to remember the moves to go back. You will learn to solve any cube in small steps, always in the same order.",
         ],
         notes: [
-          "Three turns, and the colours are mixed.",
-          "The same turns back, and the cube is solved.",
+          "Three moves, and the cube is scrambled.",
+          "The same moves back, and the cube is solved.",
         ],
       },
       pieces: {
@@ -1514,7 +1516,7 @@ export const lessons = {
       mixed: {
         title: "Practise: the whole cross",
         text: [
-          "This cube is fully mixed. Put the four white edges around the yellow centre, then send each one down. Take your time and look for one white edge at a time.",
+          "This cube is fully scrambled. Put the four white edges around the yellow centre, then send each one down. Take your time and look for one white edge at a time.",
           "Stuck? Is the edge in the middle layer, at the bottom, or flipped? Is another white edge in the way? The steps before show what to do.",
         ],
       },
@@ -1547,7 +1549,7 @@ export const lessons = {
           "If white faces right, once is enough. Your right hand can do all of them, so we call them the right hand.",
         ],
         notes: [
-          "`R` brings the empty spot up.",
+          "`R` brings the empty slot up.",
           "`U` puts the corner in it.",
           "`R'` brings the corner down.",
           "`U'` puts the top back.",
@@ -1604,7 +1606,7 @@ export const lessons = {
       mixed: {
         title: "Practise: the whole layer",
         text: [
-          "The cross is done. Place all the white corners. Use `y` to bring the next empty spot to the front.",
+          "The cross is done. Place all the white corners. Use `y` to bring the next empty slot to the front.",
           "Always finish the four moves before you turn the cube, or the cross will break.",
         ],
       },
@@ -1681,7 +1683,7 @@ export const lessons = {
         title: "Practise: the whole layer",
         text: [
           "Place all four edges. Match the side colour first. Then the top colour tells you: left or right.",
-          "If every edge on top has yellow, one is stuck in the middle layer. Put any other edge in that spot, and the stuck one comes out.",
+          "If every edge on top has yellow, one is stuck in the middle layer. Put any other edge in that slot, and the stuck one comes out.",
         ],
       },
     },
@@ -1940,7 +1942,7 @@ export const lessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "You know every stage now. Here is a mixed cube: solve it from start to finish.",
+          "You know every stage now. Here is a scrambled cube: solve it from start to finish.",
           "The list shows which stages are done. A tick can go away in the middle of a sequence and come back at the end.",
           "This way to solve the cube is called layer by layer, or the beginner method.",
         ],
@@ -2016,7 +2018,7 @@ export const lessons = {
       mixed: {
         title: "Practise: the whole cross",
         text: [
-          "This cube is fully mixed. Look for a white edge that needs only one or two moves, and start there.",
+          "This cube is fully scrambled. Look for a white edge that needs only one or two moves, and start there.",
           "Then plan more before you begin: first two edges, later all four. The solution of the app is always one of the shortest.",
         ],
       },
@@ -2030,17 +2032,17 @@ export const lessons = {
         text: [
           "In Level 1 you placed the white corners first and the middle edges after that. Now you put each corner in together with its edge.",
           "This saves the most time of all: a whole solve takes about 75 moves instead of 170. It is often called F2L, the first two layers.",
-          "There is not much to learn by heart. Watch how the two pieces come together.",
+          "There is not much to learn by heart. Watch how the two pieces come together. The place where a pair goes in is called a slot.",
         ],
       },
       joinedFront: {
         title: "A joined pair in front",
         text: [
           "The corner and the edge are next to each other, and their colours match on both sides. This is a joined pair.",
-          "Hold its place in front on the right. Here the pair is in front, with green on top: `R U' R'`.",
+          "Hold its slot in front on the right. Here the pair is in front, with green on top: `R U' R'`.",
         ],
         notes: [
-          "`R` opens the place.",
+          "`R` opens the slot.",
           "`U'` moves the pair above it.",
           "`R'` closes it, with the pair inside.",
         ],
@@ -2052,7 +2054,7 @@ export const lessons = {
           "Is your pair somewhere else on top? Turn the top first to bring it to one of these two positions.",
         ],
         notes: [
-          "`F'` opens the place.",
+          "`F'` opens the slot.",
           "`U` moves the pair above it.",
           "`F` closes it, with the pair inside.",
         ],
@@ -2341,7 +2343,7 @@ export const lessons = {
       middle: {
         title: "The middle layer",
         text: [
-          "`M` turns the layer between left and right, in the same direction as `L`.",
+          "`M` turns the layer between left and right, in the same direction as `L`. Cubers call it the M slice.",
           "On a real cube, push it from the back with your ring finger. The centres move too, but they come back.",
         ],
         notes: [
@@ -2412,7 +2414,7 @@ export const lessons = {
       full: {
         title: "Solve with the new method",
         text: [
-          "Here is a mixed cube. Use what you have learned: cross, pairs, and four short stages for the top.",
+          "Here is a scrambled cube. Use what you have learned: cross, pairs, and four short stages for the top.",
           "Make the white cross directly at the bottom, without going to the top first. Plan it before your first move.",
         ],
       },
@@ -2504,14 +2506,14 @@ export const lessons = {
     },
   },
   lookAhead: {
-    title: "Look ahead",
+    title: "Lookahead",
     steps: {
       pauses: {
         title: "Pauses cost the most",
         text: [
           "A solve of 70 moves at two moves a second takes 35 seconds. With eight pauses of three seconds, it takes 59.",
           "So you do not need faster hands yet. You need to know your next moves before the last ones are finished.",
-          "The secret sounds strange: turn more slowly, so that your eyes have time to look for the next pair.",
+          "The secret sounds strange: turn more slowly, so that your eyes have time to look for the next pair. Cubers call this lookahead.",
         ],
       },
       next: {

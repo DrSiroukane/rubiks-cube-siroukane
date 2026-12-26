@@ -324,7 +324,7 @@ export const hugeLessons = {
         title: "Résous le cube entier",
         text: [
           "Voici un 5x5 mélangé. Une première résolution peut prendre une heure, alors ne te presse pas. L'application retient ce que tu as appris, mais pas ce cube.",
-          "Les boutons montrent les tours dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
+          "Les boutons montrent les mouvements dont tu as besoin pour l'étape où tu es. Tous les autres se font avec le doigt.",
         ],
       },
     },

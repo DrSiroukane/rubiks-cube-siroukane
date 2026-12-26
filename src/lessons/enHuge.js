@@ -131,7 +131,7 @@ export const hugeLessons = {
       mixed: {
         title: "Practise: both centres",
         text: [
-          "This cube is fully mixed. Turn the face with the white middle piece up, and build white first. You may break everything else.",
+          "This cube is fully scrambled. Turn the face with the white middle piece up, and build white first. You may break everything else.",
           "Then turn the cube over with `x2`, and build yellow. Start with as many pieces at once as you can.",
         ],
       },
@@ -326,8 +326,8 @@ export const hugeLessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "Here is a mixed 5x5. A first solve can take an hour, so do not hurry. The app remembers what you learned, but not this cube.",
-          "The buttons show the turns that you need for the stage that you are in. All other turns work by swiping.",
+          "Here is a scrambled 5x5. A first solve can take an hour, so do not hurry. The app remembers what you learned, but not this cube.",
+          "The buttons show the moves that you need for the stage that you are in. All other moves work by swiping.",
         ],
       },
     },

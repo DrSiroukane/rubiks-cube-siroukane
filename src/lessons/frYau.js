@@ -47,7 +47,7 @@ export const yauLessons = {
       idea: {
         title: "Les arêtes blanches d'abord",
         text: [
-          "Tu sais maintenant résoudre un 4x4. Cette méthode demande environ 200 tours au lieu de 340. Robert Yau l'a trouvée, et la plupart des cubeurs rapides l'utilisent. C'est pourquoi on l'appelle la méthode Yau.",
+          "Tu sais maintenant résoudre un 4x4. Cette méthode demande environ 200 mouvements au lieu de 340. Robert Yau l'a trouvée, et la plupart des cubeurs rapides l'utilisent. C'est pourquoi on l'appelle la méthode Yau.",
           "Après les centres blanc et jaune, assemble tout de suite trois arêtes blanches. Les autres centres sont encore ouverts, donc tu peux tourner `r` autant que tu veux. Plus tard, ce n'est plus si facile.",
         ],
       },

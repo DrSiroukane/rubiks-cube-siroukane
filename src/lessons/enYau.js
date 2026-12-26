@@ -50,7 +50,7 @@ export const yauLessons = {
       idea: {
         title: "White edges come first",
         text: [
-          "You can solve a 4x4 now. This way needs about 200 turns instead of 340. Robert Yau found it, and most fast solvers use it. So it is called the Yau method.",
+          "You can solve a 4x4 now. This way needs about 200 moves instead of 340. Robert Yau found it, and most fast solvers use it. So it is called the Yau method.",
           "After the white and the yellow centre, join three white edges at once. The other centres are still open, so you can turn `r` as much as you like. Later that is not so easy.",
         ],
       },
@@ -142,7 +142,7 @@ export const yauLessons = {
         text: [
           "`r U2 r'`",
           "Turning the top moves the edge on top on the left. So keep the empty place there, and nothing gets lost.",
-          "The only turns that you need are `r` and `U`.",
+          "The only moves that you need are `r` and `U`.",
         ],
         notes: ["Two pieces change places, and the white edges do not notice."],
       },
@@ -327,7 +327,7 @@ export const yauLessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "Here is a mixed 4x4. Do the stages one after the other, and look for the next pieces while you turn.",
+          "Here is a scrambled 4x4. Do the stages one after the other, and look for the next pieces while you turn.",
           "Below you see how many moves you made, and your longest pause.",
         ],
       },

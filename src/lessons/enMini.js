@@ -69,8 +69,8 @@ export const miniLessons = {
           "That is why `R`, `U` and `F` are almost all you need.",
         ],
         notes: [
-          "The right half turns, and the cube is mixed.",
-          "The left half follows. Nothing is mixed: you only turned the whole cube.",
+          "The right half turns, and the cube is scrambled.",
+          "The left half follows. Nothing is scrambled: you only turned the whole cube.",
         ],
       },
     },
@@ -88,9 +88,9 @@ export const miniLessons = {
       neighbour: {
         title: "Which corner goes next?",
         text: [
-          "Look at the empty spot below, in front on the right. The corner on its left shows green in front, and the one behind it shows orange on the right.",
-          "So you need the white corner with green and orange. That spot is its final place, and here the corner is right above it.",
-          "Is it somewhere else on top? Turn the top until it is above that spot.",
+          "Look at the empty slot below, in front on the right. The corner on its left shows green in front, and the one behind it shows orange on the right.",
+          "So you need the white corner with green and orange. That slot is its final place, and here the corner is right above it.",
+          "Is it somewhere else on top? Turn the top until it is above that slot.",
         ],
       },
       once: {
@@ -100,7 +100,7 @@ export const miniLessons = {
           "If white faces right, once is enough.",
         ],
         notes: [
-          "`R` brings the empty spot up.",
+          "`R` brings the empty slot up.",
           "`U` puts the corner in it.",
           "`R'` brings the corner down.",
           "`U'` puts the top back.",
@@ -136,7 +136,7 @@ export const miniLessons = {
       mixed: {
         title: "Practise: the whole layer",
         text: [
-          "This cube is fully mixed. Start with any white corner and hold it with white below. Use `y` to bring the next empty spot to the front.",
+          "This cube is fully scrambled. Start with any white corner and hold it with white below. Use `y` to bring the next empty slot to the front.",
         ],
       },
     },
@@ -240,7 +240,7 @@ export const miniLessons = {
       full: {
         title: "Solve the whole cube",
         text: [
-          "Here is a mixed 2x2: solve it from start to finish. The list shows which stages are done.",
+          "Here is a scrambled 2x2: solve it from start to finish. The list shows which stages are done.",
           "A tick can go away in the middle of a sequence and come back at the end.",
         ],
       },
@@ -281,12 +281,12 @@ export const miniLessons = {
       last: {
         title: "The last corner",
         text: [
-          "Turn the top until the last white corner is above the empty spot, in front on the right.",
+          "Turn the top until the last white corner is above the empty slot, in front on the right.",
           "White faces right: `R U R'`. White faces you: `F' U' F`.",
           "White on top: do `R U2 R'` first, and white will face a side.",
         ],
         notes: [
-          "`R` brings the empty spot up.",
+          "`R` brings the empty slot up.",
           "`U` puts the corner in it.",
           "`R'` brings it down, with white below.",
         ],
@@ -298,7 +298,7 @@ export const miniLessons = {
         ],
         notes: [
           "Take the corner out.",
-          "Turn it above the empty spot again.",
+          "Turn it above the empty slot again.",
           "Now white faces right, so `R U R'` puts it in.",
         ],
       },
@@ -311,7 +311,7 @@ export const miniLessons = {
       mixed: {
         title: "Practise: the whole face",
         text: [
-          "This cube is fully mixed. Find the face with the most white, hold it below, and add the rest.",
+          "This cube is fully scrambled. Find the face with the most white, hold it below, and add the rest.",
           "Later, try to plan every move before you begin. It is almost never more than five.",
         ],
       },

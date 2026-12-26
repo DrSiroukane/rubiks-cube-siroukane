@@ -44,6 +44,8 @@ const LESSON_NAMES = {
   firstGs: "PLL: G, N",
   lastGs: "PLL: G, N",
   solveFully: "CFOP",
+  bigFlip: "OLL parity",
+  bigSwap: "PLL parity",
   blindOdd: "Parity",
 };
 

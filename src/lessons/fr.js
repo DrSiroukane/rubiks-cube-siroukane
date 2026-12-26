@@ -526,9 +526,9 @@ export const trainer = {
   level: (level, max) => `Connu : ${level} sur ${max}`,
 
   time: "Temps",
-  newBest: "Nouveau record !",
+  newBest: "Nouveau record personnel !",
   tooManyMoves: (count, needed) =>
-    `Résolu en ${count} tours. L'algorithme en demande ${needed} : essaie de t'en souvenir la prochaine fois.`,
+    `Résolu en ${count} mouvements. L'algorithme en demande ${needed} : essaie de t'en souvenir la prochaine fois.`,
   solvedAfterHelp: "Bien. Ce cas reviendra bientôt.",
 
   pairs: {
@@ -863,8 +863,8 @@ export const timer = {
     `${plural(count, "résolution", "résolutions")} · Record : ${best}`,
 
   howToHold:
-    "Tiens ton cube avec le blanc en haut et le vert devant. Fais ces tours, puis compare avec l'image.",
-  scramble: "Tours pour mélanger ton cube",
+    "Tiens ton cube avec le blanc en haut et le vert devant. Fais ces mouvements, puis compare avec l'image.",
+  scramble: "Mélange pour ton cube",
   mixing: "Mélange…",
   picture: "Le cube mélangé, déplié avec le blanc en haut et le vert devant",
   newScramble: "Autre mélange",
@@ -877,17 +877,17 @@ export const timer = {
     running: "Touche n'importe où pour arrêter",
     stopped: "Arrêté",
   },
-  newBest: "Nouveau record !",
+  newBest: "Nouveau record personnel (PB) !",
 
   solves: (count) => plural(count, "résolution", "résolutions"),
   last: "Dernier",
   best: "Record",
   time: "Temps",
-  averageOf: (count) => `Moyenne de ${count}`,
+  averageOf: (count) => `Moyenne de ${count} (Ao${count})`,
 
   lastSolve: "Dernière résolution",
-  plusTwo: "+2 s",
-  notSolved: "Pas résolu",
+  plusTwo: "+2",
+  notSolved: "DNF",
   delete: "Supprimer",
 
   times: {
@@ -902,11 +902,11 @@ export const timer = {
 
     solve: "Une résolution",
     close: "Fermer",
-    best: "Ton record",
+    best: "Ton record personnel (PB)",
     typed: "saisi à la main",
     correct: "Corriger cette résolution",
     penalties:
-      "+2 s : il manquait un tour à la fin. Pas résolu : tu as arrêté avant d'avoir fini le cube.",
+      "+2 : il manquait un tour à la fin, on ajoute donc deux secondes. DNF veut dire « did not finish », pas terminé : tu as arrêté avant d'avoir résolu le cube.",
     mix: "Le mélange",
     noMix: "Le mélange de cette résolution n'a pas été gardé.",
     show: "Montre-moi comment le résoudre",
@@ -915,12 +915,12 @@ export const timer = {
 
     series: {
       choice: "Quels temps",
-      now: "Cette série",
+      now: "Cette session",
       all: "Tous les temps",
-      start: "Commencer une nouvelle série",
+      start: "Commencer une nouvelle session",
       help: "Tes résultats repartent de zéro. Les temps d'avant restent dans « Tous les temps ».",
-      started: "Une nouvelle série a commencé",
-      empty: "Pas encore de temps dans cette série.",
+      started: "Une nouvelle session a commencé",
+      empty: "Pas encore de temps dans cette session.",
     },
 
     deleted: "Supprimé",
@@ -935,12 +935,12 @@ export const timer = {
     whole: "Montre-moi toute la solution",
     cross: {
       count: (count) =>
-        `La croix blanche peut se faire en ${plural(count, "tour", "tours")}. Tu vois comment ?`,
+        `La croix blanche peut se faire en ${plural(count, "mouvement", "mouvements")}. Tu vois comment ?`,
       done: "La croix blanche est déjà là !",
     },
     layer: {
       count: (count) =>
-        `La face blanche peut être finie en ${plural(count, "tour", "tours")}, avec les bonnes couleurs autour. Tu vois comment ?`,
+        `La face blanche peut être finie en ${plural(count, "mouvement", "mouvements")}, avec les bonnes couleurs autour. Tu vois comment ?`,
       done: "La face blanche est déjà finie !",
     },
     big: (size) =>
@@ -954,10 +954,10 @@ export const timer = {
       title: "Utiliser un autre mélange",
       details: "Par exemple celui d'un ami, ou d'une compétition",
       help: (size) =>
-        `Écris ou colle les tours pour un ${size}x${size}. Tiens le cube avec le blanc en haut et le vert devant.`,
-      label: "Les tours",
+        `Écris ou colle le mélange pour un ${size}x${size}. Tiens le cube avec le blanc en haut et le vert devant.`,
+      label: "Le mélange",
       wrong: (part, isBig) =>
-        `« ${part} » n'est pas un tour de ce cube. Utilise les lettres U, D, L, R, F et B${isBig ? ", aussi avec w pour deux étages" : ""}, suivies de ' ou de 2.`,
+        `« ${part} » n'est pas un mouvement de ce cube. Utilise les lettres U, D, L, R, F et B${isBig ? ", aussi avec w pour deux étages" : ""}, suivies de ' ou de 2.`,
       use: "Utiliser ce mélange",
     },
     time: {
@@ -996,7 +996,7 @@ export const timer = {
     chart: (count) =>
       `Graphique de tes temps : ${plural(count, "résolution", "résolutions")}, de la première à la dernière`,
     solve: "Une résolution",
-    record: "Record",
+    record: "Record personnel (PB)",
   },
 
   seconds: (number) => `${number} s`,
@@ -1030,7 +1030,7 @@ export const timer = {
     bigStages:
       "Le temps passe surtout dans les centres et les arêtes, pas dans le 3x3 de la fin. Cherche les pièces suivantes pendant que tes mains tournent encore.",
     whiteEdgesFirst:
-      "Maintenant, il faut moins de tours. Assembler trois arêtes blanches avant les autres centres en économise environ 100.",
+      "Maintenant, il faut moins de mouvements. Assembler trois arêtes blanches avant les autres centres en économise environ 100.",
     next: (title) => `Ensuite : ${title}`,
     allDone:
       "Tu as fait toutes les leçons pour ce cube. Entraîne les cas qui sont encore lents.",
@@ -1282,12 +1282,12 @@ export const lessons = {
       turns: {
         title: "Mélangé, puis résolu",
         text: [
-          "Chaque face peut tourner. Après quelques tours, les couleurs sont mélangées.",
-          "N'essaie pas de retenir les tours pour revenir en arrière. Tu vas apprendre à résoudre n'importe quel cube par petites étapes, toujours dans le même ordre.",
+          "Chaque face peut tourner. Après quelques mouvements, les couleurs sont mélangées. C'est ce qu'on appelle un mélange, ou scramble en anglais.",
+          "N'essaie pas de retenir les mouvements pour revenir en arrière. Tu vas apprendre à résoudre n'importe quel cube par petites étapes, toujours dans le même ordre.",
         ],
         notes: [
-          "Trois tours, et les couleurs sont mélangées.",
-          "Les mêmes tours à l'envers, et le cube est résolu.",
+          "Trois mouvements, et le cube est mélangé.",
+          "Les mêmes mouvements à l'envers, et le cube est résolu.",
         ],
       },
       pieces: {
@@ -2044,17 +2044,17 @@ export const lessons = {
         text: [
           "Au niveau 1, tu plaçais d'abord les coins blancs, puis les arêtes du milieu. Maintenant, tu insères chaque coin avec son arête.",
           "C'est ce qui fait gagner le plus de temps : une résolution complète prend environ 75 mouvements au lieu de 170. On l'appelle souvent F2L, les deux premiers étages.",
-          "Il n'y a pas grand-chose à apprendre par cœur. Regarde comment les deux pièces se rejoignent.",
+          "Il n'y a pas grand-chose à apprendre par cœur. Regarde comment les deux pièces se rejoignent. La place où entre une paire s'appelle un slot.",
         ],
       },
       joinedFront: {
         title: "Une paire formée devant",
         text: [
           "Le coin et l'arête sont l'un à côté de l'autre, et leurs couleurs vont ensemble des deux côtés. C'est une paire formée.",
-          "Tiens sa place devant à droite. Ici, la paire est devant, avec le vert en haut : `R U' R'`.",
+          "Tiens son slot devant à droite. Ici, la paire est devant, avec le vert en haut : `R U' R'`.",
         ],
         notes: [
-          "`R` ouvre la place.",
+          "`R` ouvre le slot.",
           "`U'` amène la paire au-dessus.",
           "`R'` referme, avec la paire dedans.",
         ],
@@ -2066,7 +2066,7 @@ export const lessons = {
           "Ta paire est ailleurs en haut ? Tourne d'abord le haut pour l'amener dans une de ces deux positions.",
         ],
         notes: [
-          "`F'` ouvre la place.",
+          "`F'` ouvre le slot.",
           "`U` amène la paire au-dessus.",
           "`F` referme, avec la paire dedans.",
         ],
@@ -2357,7 +2357,7 @@ export const lessons = {
       middle: {
         title: "La tranche du milieu",
         text: [
-          "`M` tourne la tranche entre la gauche et la droite, dans le même sens que `L`.",
+          "`M` tourne la tranche entre la gauche et la droite, dans le même sens que `L`. Les cubeurs l'appellent le M slice.",
           "Sur un vrai cube, pousse-la par derrière avec ton annulaire. Les centres bougent aussi, mais ils reviennent.",
         ],
         notes: [
@@ -2520,14 +2520,14 @@ export const lessons = {
     },
   },
   lookAhead: {
-    title: "Regarder en avance",
+    title: "Regarder en avance : le lookahead",
     steps: {
       pauses: {
         title: "Les pauses coûtent le plus",
         text: [
           "Une résolution de 70 mouvements à deux mouvements par seconde prend 35 secondes. Avec huit pauses de trois secondes, elle en prend 59.",
           "Tu n'as donc pas encore besoin de mains plus rapides. Il faut connaître tes prochains mouvements avant la fin des derniers.",
-          "Le secret a l'air bizarre : tourne plus lentement, pour que tes yeux aient le temps de chercher la paire suivante.",
+          "Le secret a l'air bizarre : tourne plus lentement, pour que tes yeux aient le temps de chercher la paire suivante. Les cubeurs appellent ça le lookahead.",
         ],
       },
       next: {
