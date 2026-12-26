@@ -120,16 +120,19 @@ const EXAMPLES = {
     letters: ["CG", "GC", "FV"],
     lessonId: "blindPairMeet",
     shown: ["UBL", "UFR", "DFL"],
+    // The places G and U are on hidden sides.
+    open: { L: 1 },
   },
   edges: {
     letters: ["AJ", "JA", "HJ"],
     lessonId: "blindEdgePairMeet",
     shown: ["DF", "UB", "FR"],
+    open: { D: 1 },
   },
 };
 
 const makeExamples = (name, letterKind) => {
-  const { letters: all, lessonId, shown } = EXAMPLES[name];
+  const { letters: all, ...picture } = EXAMPLES[name];
   const kind = getKind(name, letterKind);
   const examples = all.map((letters) => {
     const { before, parts } = getPair(letters, kind);
@@ -139,7 +142,7 @@ const makeExamples = (name, letterKind) => {
   const setups = examples[0].groups.map((_, index, groups) =>
     invertAlgorithm(groups.slice(index + 1).join(" "))
   );
-  return { examples, pictures: { lessonId, shown, setups } };
+  return { examples, pictures: { ...picture, setups } };
 };
 
 // Each algorithm once, under the letter that comes first in the alphabet. The other way

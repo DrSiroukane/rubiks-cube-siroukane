@@ -4307,6 +4307,8 @@ describe("cheat sheets for solving blindfolded", () => {
     ]);
     expect(screen.getByText("CG")).toBeInTheDocument();
     expect(screen.queryByText("GC")).toBeNull();
+    // Two of the three places are on hidden sides.
+    expect(screen.getByText(/^A light strip next to a cube/)).toBeVisible();
   });
 });
 

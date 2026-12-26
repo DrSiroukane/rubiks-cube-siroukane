@@ -244,10 +244,13 @@ The beginner sheets of the 2×2, the 4×4 and the 5×5 work in the same way. Tho
 
 The blindfolded sheets have the plan from the first letter to the last turn, the cube folded open with all its letters, and a table for each kind of piece: which turns go there, the swap, and what comes after an odd number of letters. The sheets for 3-style have all the 378 pairs of corners and the 440 of edges, on two sheets, as most people learn one of them at a time. The other way round, a pair is the same with its parts exchanged, so each algorithm is there once, under the letter that comes first in the alphabet. A letter that is left at the end needs the M2 sheet.
 
+A picture opens a hidden side like the page of a book when a piece that has to move shows fewer than two of its colours otherwise. Only the layers with something to see are open. What the text or the picture tells already stays closed, so most pictures are simple cubes.
+
 The others are lists of cases, in the order of their lessons: the picture, the name, the moves, and a box to tick on paper. Above them is only what is needed to use them: when, how to read the pictures, and what the letters mean.
 
 - `src/sheet/sheetStages.js` has the cases, and says which stages are on which page. So a page always ends where a part of the method ends. Most cubes come from the steps of the lessons, and `sheetStages.test.js` checks that the moves do what the sheet says.
 - `src/sheet/otherStages.js` has the same for the other sizes, `yauStages.js` for the faster way of the big ones, and `fastStages.js` for the first page of Level 2, with `otherStages.test.js`.
+- `src/sheet/openSides.js` says which pictures open which hidden sides, and how far. `sheets.test.js` checks that no layer is open for nothing.
 - `src/sheet/letterSheets.js` has the blindfolded sheets. The turns are those of `src/lessons/blindSolver.js`, the pairs those of `blindPairs.js`, and `letterSheets.test.js` solves cubes with nothing but what is on the sheets. `LetterPage.jsx` shows them.
 - `src/sheet/sheets.js` has all the sheets, and says which lessons of a list are on which page. The cases come from the [trainer](trainer.md), so a new case there only needs its lesson on a page. `CaseList.jsx` shows them.
 - `src/sheet/drawCube.js` draws a cube with flat shapes, so that it stays sharp on paper. The last layer uses the flat picture of the lessons (`src/FlatFigure.jsx`).

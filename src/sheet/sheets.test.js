@@ -4,6 +4,8 @@ import { lessons, sheet } from "../lessons/words";
 import { invertAlgorithm, makeCube } from "../logic/moves3x3";
 import { TRAINER_CASES } from "../trainer/trainerCases";
 import { findColours } from "./caseColours";
+import { drawCube } from "./drawCube";
+import { OPEN_SIDES } from "./openSides";
 import { SHEETS, findOtherLetters, getSheetsOf, getShortName } from "./sheets";
 
 const LISTS = SHEETS.filter(({ isList }) => isList);
@@ -31,6 +33,32 @@ describe("the sheets with instructions", () => {
         id,
         cases.map((one) => one.id),
       ]);
+    }
+  });
+
+  it("open a hidden side only as far as it has something to show", () => {
+    const opened = stages.flatMap(({ id, size, cases }) =>
+      cases
+        .filter(({ open }) => open)
+        .map((one) => ({ ...one, name: `${id}/${one.id}`, size }))
+    );
+    expect(opened.map(({ name }) => name).sort()).toEqual(
+      Object.keys(OPEN_SIDES).sort()
+    );
+    for (const { name, setup, shown, isLeft, size, open } of opened) {
+      for (const [side, numLayers] of Object.entries(open)) {
+        const countColours = (layers) =>
+          drawCube(setup, shown, {
+            isLeft,
+            size,
+            open: { [side]: layers },
+          }).pages[0].stickers.filter(({ letter }) => letter).length;
+        expect([
+          name,
+          side,
+          countColours(numLayers) > countColours(numLayers - 1),
+        ]).toEqual([name, side, true]);
+      }
     }
   });
 

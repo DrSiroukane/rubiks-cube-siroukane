@@ -27,8 +27,49 @@ const project = ([x, y, z], turn) => {
   return [right, near * Math.sin(TILT) - y * Math.cos(TILT)];
 };
 
+// A side that cannot be seen opens like the page of a book. L and R stay joined to the
+// front, D too, and B to the top. depth: how far a place is from there. open: where it goes.
+const PAGES = {
+  L: {
+    depth: ([, , z]) => HALF - z,
+    open: ([, y], depth) => [
+      -HALF - depth * Math.sin(1.25),
+      y,
+      HALF - depth * Math.cos(1.25),
+    ],
+  },
+  R: {
+    depth: ([, , z]) => HALF - z,
+    open: ([, y], depth) => [
+      HALF + depth * Math.sin(1.25),
+      y,
+      HALF - depth * Math.cos(1.25),
+    ],
+  },
+  D: {
+    depth: ([, , z]) => HALF - z,
+    open: ([x], depth) => [
+      x,
+      -HALF - depth * Math.sin(1.35),
+      HALF - depth * Math.cos(1.35),
+    ],
+  },
+  B: {
+    depth: ([, y]) => HALF - y,
+    open: ([x], depth) => [
+      x,
+      HALF + depth * Math.cos(0.35),
+      -HALF - depth * Math.sin(0.35),
+    ],
+  },
+};
+
+const openPage = (face, place) =>
+  PAGES[face].open(place, PAGES[face].depth(place));
+
 // The corners of a square on a side of the cube. size: half of its width.
-const makeSquare = (face, centre, size, turn) => {
+// change: what happens to each corner before it is drawn.
+const makeSquare = (face, centre, size, turn, change = (corner) => corner) => {
   const [first, second] = [0, 1, 2].filter((axis) => PLACES[face][axis] === 0);
   return [
     [-1, -1],
@@ -39,7 +80,7 @@ const makeSquare = (face, centre, size, turn) => {
     const corner = [...centre];
     corner[first] += a * size;
     corner[second] += b * size;
-    return project(corner, turn);
+    return project(change(corner), turn);
   });
 };
 
@@ -100,16 +141,57 @@ const findBigStickers = (setup, isShown, size) => {
   }));
 };
 
+const putOnSide = ({ face, centre }) =>
+  centre.map((value, axis) =>
+    PLACES[face][axis] === 0 ? value : PLACES[face][axis] * HALF
+  );
+
+// Only the part that matters. numLayers: how many layers of it are open.
+const makePage = (face, numLayers, stickers, size, turn) => {
+  const end = (numLayers * 2 * HALF) / size;
+  const own = stickers
+    .filter((sticker) => sticker.face === face)
+    .map((sticker) => {
+      const place = putOnSide(sticker);
+      return { ...sticker, place, depth: PAGES[face].depth(place) };
+    });
+  const change = (place) => openPage(face, place);
+  const side = PLACES[face].map((value) => value * HALF);
+  return {
+    key: face,
+    points: makeSquare(face, side, HALF, turn, (corner) =>
+      PAGES[face].open(corner, Math.min(PAGES[face].depth(corner), end))
+    ),
+    stickers: own
+      .filter(({ depth }) => depth < end)
+      .map(({ key, letter, place }) => ({
+        key,
+        letter,
+        points: makeSquare(face, place, ((0.5 - GAP) * 3) / size, turn, change),
+        centre: project(change(place), turn),
+      })),
+  };
+};
+
 // Gives the dark sides, and the stickers on them: { key, letter, points, centre }, without
 // a letter for those that do not matter. isLeft: seen from the left instead of the right.
-export const drawCube = (setup, shown, { isLeft = false, size = 3 } = {}) => {
+// open: the hidden sides that open like a page, with how many layers, such as { L: 1 }.
+export const drawCube = (
+  setup,
+  shown,
+  { isLeft = false, size = 3, open = {} } = {}
+) => {
   const turn = isLeft ? -TURN : TURN;
   const sides = ["U", "F", isLeft ? "L" : "R"];
   const lettersOf = new Map(shown.map(parseSticker));
   const isShown = (name, letter) =>
     Boolean(lettersOf.get(name)?.includes(letter));
   const find = size > 3 ? findBigStickers : findSmallStickers;
+  const all = find(setup, isShown, size);
   return {
+    pages: Object.entries(open).map(([face, numLayers]) =>
+      makePage(face, numLayers, all, size, turn)
+    ),
     sides: sides.map((face) => ({
       key: face,
       points: makeSquare(
@@ -119,12 +201,10 @@ export const drawCube = (setup, shown, { isLeft = false, size = 3 } = {}) => {
         turn
       ),
     })),
-    stickers: find(setup, isShown, size)
+    stickers: all
       .filter(({ face }) => sides.includes(face))
       .map(({ face, centre, ...sticker }) => {
-        const onSide = centre.map((value, axis) =>
-          PLACES[face][axis] === 0 ? value : PLACES[face][axis] * HALF
-        );
+        const onSide = putOnSide({ face, centre });
         return {
           ...sticker,
           face,

@@ -102,6 +102,8 @@ export const sheet = {
     trade: "As the second letter of a word, two of them trade their moves:",
     repair: "After an odd number of letters:",
   },
+  openSide:
+    "A light strip next to a cube is a part of a hidden side, open like the page of a book.",
   tick: "Tick the box when you can do it without looking.",
   // What to know for the lists of cases.
   lists: {

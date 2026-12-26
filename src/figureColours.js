@@ -9,3 +9,6 @@ export const FIGURE_COLOURS = {
 };
 
 export const FIGURE_HIDDEN = "#5b616b";
+
+// A hidden side that is open like a page is lighter, so that nobody takes it for the cube.
+export const PAGE_COLOURS = { line: "#8d97a5", hidden: "#c6cdd6" };

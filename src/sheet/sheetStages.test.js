@@ -147,6 +147,22 @@ describe("the drawn cube", () => {
     expect(left.centre[0]).toBeLessThan(0);
   });
 
+  it("opens a hidden side next to the one that it touches", () => {
+    const { pages } = drawCube("", ["FL", "BL"], { open: { L: 1 } });
+    expect(pages.map(({ key }) => key)).toEqual(["L"]);
+    // Only the layer in front, and not the edge at the back.
+    const [{ stickers }] = pages;
+    expect(stickers).toHaveLength(3);
+    const [edge, ...others] = stickers.filter(({ letter }) => letter);
+    expect(others).toEqual([]);
+    expect(edge.letter).toBe("L");
+    const { sides } = drawCube("", []);
+    const left = Math.min(
+      ...sides.flatMap(({ points }) => points.map(([x]) => x))
+    );
+    expect(edge.centre[0]).toBeLessThan(left);
+  });
+
   it("keeps all stickers inside of the picture", () => {
     for (const isLeft of [false, true]) {
       const { sides } = drawCube("", [], { isLeft });

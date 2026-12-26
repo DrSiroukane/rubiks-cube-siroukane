@@ -67,7 +67,7 @@ const Groups = ({ groups }) => (
   </Moves>
 );
 
-const PairPictures = ({ lessonId, shown, setups }) => {
+const PairPictures = ({ lessonId, shown, open, setups }) => {
   const { notes } = lessons[lessonId].steps.watch;
   return (
     <StyledPairPictures>
@@ -76,6 +76,7 @@ const PairPictures = ({ lessonId, shown, setups }) => {
           <CubePicture
             setup={setup}
             shown={shown}
+            open={open}
             size={3}
             label={sheet.cube}
           />
@@ -114,6 +115,9 @@ const PairGuide = ({ examples, pictures }) => {
           </li>
         ))}
       </ul>
+      <p>
+        <LessonText>{sheet.openSide}</LessonText>
+      </p>
       <PairPictures {...pictures} />
     </StyledLetterTable>
   );

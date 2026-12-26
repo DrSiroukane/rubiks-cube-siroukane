@@ -57,7 +57,7 @@ const MainMoves = ({ moves, name }) => (
 );
 
 const Case = ({ stage, sheetCase, text }) => {
-  const { setup, shown, moves, name, times, isLeft } = sheetCase;
+  const { setup, shown, moves, name, times, isLeft, open } = sheetCase;
   const { size } = stage;
   const figure = useMemo(
     () => stage.isFlat && findFigure(makeCube(setup), stage.figureId),
@@ -72,6 +72,7 @@ const Case = ({ stage, sheetCase, text }) => {
           setup={setup}
           shown={shown}
           isLeft={isLeft}
+          open={open}
           size={size}
           label={sheet.cube}
         />
@@ -215,12 +216,20 @@ const Legend = ({ texts }) => (
   </StyledLegend>
 );
 
+const hasOpenSide = ({ stages }) =>
+  stages.some(({ cases }) => cases.some(({ open }) => open));
+
 const StagePage = ({ shown, page, index }) => (
   <>
     {index === 0 && !shown.isList && !shown.letters && (
       <Key size={page.stages[0].size} />
     )}
-    <Legend texts={sheet.legends[page.id]} />
+    <Legend
+      texts={[
+        ...sheet.legends[page.id],
+        ...(hasOpenSide(page) ? [sheet.openSide] : []),
+      ]}
+    />
     {index === 0 && shown.letters && <Letters shown={shown} />}
     {page.stages.map((stage) => (
       <Stage

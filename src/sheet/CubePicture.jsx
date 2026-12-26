@@ -1,4 +1,4 @@
-import { FIGURE_COLOURS, FIGURE_HIDDEN } from "../figureColours";
+import { FIGURE_COLOURS, FIGURE_HIDDEN, PAGE_COLOURS } from "../figureColours";
 import { Sign } from "../signs/Sign";
 import { drawCube, findMiddle, getRightArrow } from "./drawCube";
 
@@ -63,8 +63,47 @@ const Letter = ({ letter, x, y, isOutside }) => (
   </>
 );
 
+const Page = ({ page, size }) => (
+  <g data-page={page.key}>
+    <polygon
+      points={write(page.points)}
+      fill={PAGE_COLOURS.line}
+      stroke={PAGE_COLOURS.line}
+      strokeWidth={0.1}
+    />
+    {page.stickers.map(({ key, letter, points }) => (
+      <polygon
+        key={key}
+        points={write(points)}
+        fill={FIGURE_COLOURS[letter] ?? PAGE_COLOURS.hidden}
+        stroke={letter ? DARK : "none"}
+        strokeWidth={0.06}
+      />
+    ))}
+    {page.stickers.map(({ key, letter, centre: [x, y] }) => (
+      <Sign key={key} letter={letter} x={x} y={y} size={2.1 / size} />
+    ))}
+  </g>
+);
+
+const USUAL_VIEW = [-2.36, -2.36, 2.36, 2.36];
+
+// With open pages, the picture is bigger.
+const findView = (pages) => {
+  const points = pages.flatMap((page) => page.points);
+  const [left, top, right, bottom] = USUAL_VIEW.map((usual, index) =>
+    (index < 2 ? Math.min : Math.max)(
+      usual,
+      ...points.map((point) => point[index % 2] + (index < 2 ? -0.1 : 0.1))
+    )
+  );
+  return [left, top, right - left, bottom - top];
+};
+
 // label: what is said instead of the picture, or nothing if the text beside it says it.
 // size: how many layers the cube has.
+// open: the hidden sides that are open like a page, as something there matters.
+// { L: 1 } is one layer of the left side.
 // turn: "once", "back" or "twice" for an arrow. hasLetters: with the names of the sides.
 const CubePicture = ({
   setup,
@@ -72,18 +111,32 @@ const CubePicture = ({
   isLeft,
   size = 3,
   label,
+  open,
   turn,
   hasLetters,
 }) => {
-  const { sides, stickers } = drawCube(setup, shown, { isLeft, size });
+  const { sides, stickers, pages } = drawCube(setup, shown, {
+    isLeft,
+    size,
+    open,
+  });
+  const view = findView(pages);
   return (
     <svg
-      viewBox={hasLetters ? "-3.25 -2.5 6.2 5.6" : "-2.36 -2.36 4.72 4.72"}
+      viewBox={
+        hasLetters
+          ? "-3.25 -2.5 6.2 5.6"
+          : view.map((value) => value.toFixed(2)).join(" ")
+      }
+      data-is-open={pages.length > 0 || undefined}
       {...(label
         ? { role: "img", "aria-label": label }
         : { "aria-hidden": true })}
       strokeLinejoin="round"
     >
+      {pages.map((page) => (
+        <Page key={page.key} page={page} size={size} />
+      ))}
       {sides.map(({ key, points }) => (
         <polygon
           key={key}

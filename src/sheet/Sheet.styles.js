@@ -324,6 +324,14 @@ export const StyledCases = styled.div`
   [data-is-dense="true"] > section > & svg {
     max-width: 5.5rem;
   }
+  /* With a hidden side next to it, the cube itself stays about as big. */
+  svg[data-is-open] {
+    max-width: 9.5rem;
+  }
+  [data-is-dense="true"] > section > & svg[data-is-open] {
+    max-width: 6.75rem;
+    max-height: 8rem;
+  }
 
   @media (min-width: 48rem) {
     grid-column: auto;

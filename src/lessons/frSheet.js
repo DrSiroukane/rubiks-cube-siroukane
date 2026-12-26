@@ -102,6 +102,8 @@ export const sheet = {
       "Comme deuxième lettre d'un mot, deux d'entre elles échangent leurs mouvements :",
     repair: "Après un nombre impair de lettres :",
   },
+  openSide:
+    "Une bande claire à côté d'un cube est un morceau d'un côté caché, ouvert comme la page d'un livre.",
   tick: "Coche la case quand tu sais le faire sans regarder.",
   lists: {
     lastLayer: [
@@ -146,7 +148,7 @@ export const sheet = {
     ],
     fastLayers: [
       "Les deux premiers étages avec beaucoup moins de mouvements qu'au niveau 1. Tu devrais déjà savoir résoudre un cube.",
-      "Chaque dessin montre le cube avant les mouvements. Le jaune reste en haut, et les autocollants gris ne comptent pas encore.",
+      "Chaque dessin montre le cube avant les mouvements. Le jaune reste en haut, et le gris ne compte pas encore.",
     ],
     miniWhole: [
       "Tiens le cube avec le jaune en haut, jusqu'à la fin. « Tourne tout le cube » veut dire : le jaune reste en haut, et un autre côté vient devant.",

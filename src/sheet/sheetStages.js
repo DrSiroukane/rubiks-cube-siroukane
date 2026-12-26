@@ -13,6 +13,7 @@ import { hasFigure } from "../lessons/caseFigure.js";
 import { STEPS, makeCase } from "../lessons/lessons.js";
 import { getStage } from "../lessons/stages.js";
 import { invertAlgorithm } from "../logic/moves3x3.js";
+import { OPEN_SIDES } from "./openSides.js";
 
 // turn: how the whole cube is turned first, if the moves of the step begin with that.
 export const fromStep = (key, turn = "") => {
@@ -132,6 +133,7 @@ export const makeStages = (stages, size) =>
       isFlat: hasFigure(figureId) && !hasCubes,
       cases: Object.entries(cases).map(([caseId, one]) => ({
         id: caseId,
+        open: OPEN_SIDES[`${id}/${caseId}`],
         ...one,
       })),
     })
