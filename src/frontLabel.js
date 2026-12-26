@@ -35,17 +35,28 @@ export const createFrontLabel = () => {
     else element.remove();
   };
 
-  const update = ({ camera, cubeSize, container }) => {
-    if (!element.isConnected) return;
-    const { offsetWidth: width, offsetHeight: height } = container;
+  // On the side of the cube that is nearer to the edge of the picture.
+  const findSpotOnCube = ({ camera, cubeSize }) => {
     const { x, y, z } = camera.position;
     const half = cubeSize / 2;
-    const isInSight = z - half > MIN_IN_SIGHT * Math.hypot(x, y, z);
-    element.style.visibility = isInSight ? "visible" : "hidden";
-    if (!isInSight) return;
-    // On the side of the cube that is nearer to the edge of the picture.
     const edge = (half + DISTANCE) * (y < 0 ? 1 : -1);
-    const point = new Vector3(0, edge, half).project(camera);
+    return {
+      isInSight: z - half > MIN_IN_SIGHT * Math.hypot(x, y, z),
+      point: new Vector3(0, edge, half),
+    };
+  };
+
+  // findSpot: for another shape than a cube.
+  const update = (
+    { camera, cubeSize, container },
+    findSpot = () => findSpotOnCube({ camera, cubeSize })
+  ) => {
+    if (!element.isConnected) return;
+    const { offsetWidth: width, offsetHeight: height } = container;
+    const spot = findSpot(camera);
+    element.style.visibility = spot.isInSight ? "visible" : "hidden";
+    if (!spot.isInSight) return;
+    const point = spot.point.project(camera);
     const clamp = (value, size, max) =>
       Math.max(size / 2, Math.min(max - size / 2, value));
     const left = clamp(((point.x + 1) / 2) * width, element.offsetWidth, width);

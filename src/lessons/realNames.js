@@ -27,6 +27,7 @@ const LEVEL_NAMES = {
   23: "4BLD",
   24: "T-centers",
   25: "5BLD",
+  26: "Layer by layer",
 };
 
 // Only where it says more than the name of the level.

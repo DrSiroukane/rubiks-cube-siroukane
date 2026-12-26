@@ -13,9 +13,11 @@ import CoachPanel from "./coach/CoachPanel";
 import { ThreeAppActionsProvider } from "./context";
 import { app, ui } from "./lessons/words";
 import { getSolveMethod } from "./solveMethods";
+import { PYRAMID } from "./pyramid/pyramidMoves";
 import threeApp from "./three-app";
 import TrainerPanel from "./trainer/TrainerPanel";
 import { FreeTurnMode } from "./TurnMode";
+import { setHasTips } from "./wideLetters";
 
 const getLayout = (playerEnabled, hasSidePanel, isCoach) => {
   if (isCoach) return "coach";
@@ -72,6 +74,8 @@ const CubeScreen = ({
   onOpenOwnCube,
   backToMainMenu,
 }) => {
+  // Before the first moves are written.
+  setHasTips(options.cubeSize === PYRAMID);
   const containerRef = useRef(null);
   const [initialOptions] = useState(options);
   const [initialSetup] = useState(givenSetup);

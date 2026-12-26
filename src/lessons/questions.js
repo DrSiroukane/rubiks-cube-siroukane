@@ -18,6 +18,8 @@
 // - pickSticker: the same, but finds one on the piece that the question is about.
 // - letterKind: whether these letters are those of the corners or of the edges.
 // - words: the words to use, if they are not under the id of the question.
+import { CORNERS, OPPOSITE_CORNERS } from "../pyramid/pyramidMoves.js";
+import { ALL_PYRAMID_STICKERS } from "../pyramid/pyramidStages.js";
 import { DAISY } from "./algorithms.js";
 import { LETTER_SETS, describePart, findLetter } from "./blindLetters.js";
 import { getHour, getSideOfHour } from "./clock.js";
@@ -148,6 +150,29 @@ const makeColourQuestion = (letterKind) => ({
     part?.kind === letterKind &&
     part.side === asked.own &&
     part.own !== asked.own,
+});
+
+// On a pyramid, only the name of a tip has four letters.
+const makePyramidQuestion = (numLetters) => ({
+  mixedStage: "pyraTips",
+  shown: ALL_PYRAMID_STICKERS,
+  isAnswer: ({ name }) => name.length === numLetters,
+});
+
+const PYRAMID_CORNERS = Object.keys(CORNERS);
+
+// A corner touches every face but the one opposite of it. Its tip and its centre are both
+// right.
+const isAtCorner = ({ name, place }, letter) =>
+  name.length > 2 &&
+  Object.keys(OPPOSITE_CORNERS)
+    .filter((face) => !place.includes(face))
+    .every((face) => OPPOSITE_CORNERS[face] === letter);
+
+const makeCornerQuestion = (letters) => ({
+  shown: ALL_PYRAMID_STICKERS,
+  letters: PYRAMID_CORNERS.filter((letter) => letters.includes(letter)),
+  isAnswer: (piece, { letter }) => isAtCorner(piece, letter),
 });
 
 const FLIPPED_PETAL = `${DAISY} R' F'`;
@@ -305,6 +330,12 @@ export const QUESTIONS = {
     mixedStage: "blindEdgeCentreSolve",
     shown: CENTRES,
   },
+
+  pyraTip: makePyramidQuestion(4),
+  pyraCentre: makePyramidQuestion(3),
+  pyraEdge: makePyramidQuestion(2),
+  pyraFrontCorner: makeCornerQuestion("LR"),
+  pyraFarCorner: makeCornerQuestion("UB"),
 };
 
 // With all the pieces of a 3x3, every edge is only one.
@@ -338,7 +369,7 @@ export const findAnswers = (question, places) =>
         ? isPartAt(piece.part, question.letterKind, question.sticker)
         : piece.place === findSticker(question).place;
     }
-    return question.letter
+    return QUESTIONS[question.id].words === "letter"
       ? piece.name === question.letter
       : isAnswer(question, piece);
   });

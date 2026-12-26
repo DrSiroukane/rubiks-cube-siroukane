@@ -19,9 +19,10 @@ import {
   findLookPositionsOfPractice,
 } from "./lessons/lookRound";
 import { makeStickerFilter } from "./lessons/stages";
+import { PYRAMID_LEVEL } from "./pyramid/pyramidLessons";
 
 // Where beginners still have to get used to how the cube is held.
-export const FRONT_LEVELS = [0, 1, 5, ...BLIND_LEVELS];
+export const FRONT_LEVELS = [0, 1, 5, PYRAMID_LEVEL, ...BLIND_LEVELS];
 
 // What a swipe turns at first.
 export const findStartMode = (lesson) => {

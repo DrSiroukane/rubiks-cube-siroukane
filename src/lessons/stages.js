@@ -34,6 +34,13 @@ import { bigWhiteEdges, hugeWhiteEdges } from "./whiteEdges.js";
 import { TOP_CORNERS } from "./topCorners.js";
 import { WHOLE_TOP } from "./wholeTop.js";
 import { READY_PAIR } from "./winterTop.js";
+import {
+  PYRAMID_DIRECTIONS,
+  PYRAMID_NORMALS,
+  isPyramidView,
+  nameAfterColours,
+} from "../pyramid/pyramidMoves.js";
+import { PYRAMID_STAGES } from "../pyramid/pyramidStages.js";
 
 const { areThreeWhiteEdgesDone, isWhiteCrossDone } = bigWhiteEdges;
 
@@ -46,6 +53,7 @@ const LOCAL_NORMALS = {
   right: [1, 0, 0],
   front: [0, 0, 1],
   back: [0, 0, -1],
+  ...PYRAMID_NORMALS,
 };
 
 export const sortLetters = (letters) =>
@@ -53,7 +61,9 @@ export const sortLetters = (letters) =>
     .sort((a, b) => FACE_LETTERS.indexOf(a) - FACE_LETTERS.indexOf(b))
     .join("");
 
+// The tip of a pyramid has the same colours as the centre below it.
 export const getPieceName = (piece) =>
+  (piece.isTip ? "t" : "") +
   sortLetters(Object.values(piece.faces).filter((letter) => letter !== "-"));
 
 const FACES_BY_DIRECTION = {
@@ -63,6 +73,7 @@ const FACES_BY_DIRECTION = {
   "1,0,0": "R",
   "0,0,1": "F",
   "0,0,-1": "B",
+  ...PYRAMID_DIRECTIONS,
 };
 
 const getFace = (piece, localFace) => {
@@ -104,6 +115,7 @@ export const viewStickers = (cube) => {
 // the cube is held.
 const nameAfterCentres = (view) => {
   if (view.colours) return view;
+  if (isPyramidView(view)) return nameAfterColours(view);
   const centres = Object.fromEntries(
     [...FACE_LETTERS].map((letter) => [view[letter][letter], letter])
   );
@@ -807,6 +819,7 @@ const ALL_STAGES = [
   ...YAU_STAGES,
   ...HUGE_STAGES,
   ...HUGE_YAU_STAGES,
+  ...PYRAMID_STAGES,
 ];
 
 export const getStage = (id) => ALL_STAGES.find((stage) => stage.id === id);
@@ -838,6 +851,7 @@ export const getStagesOf = (ids) =>
     HUGE_STAGES_IN_PARTS,
     HUGE_YAU_STAGES,
     HUGE_YAU_STAGES_IN_PARTS,
+    PYRAMID_STAGES,
   ].find((stages) =>
     ids.every((id) => stages.some((stage) => stage.id === id))
   );

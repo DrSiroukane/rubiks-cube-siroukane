@@ -86,6 +86,7 @@ export const getTurn = (camera, size, point, swipe, cubeSize = 3) => {
 
 // Calls onTurn once for each swipe that starts on the cube. A drag that starts
 // beside the cube is left to the camera controls.
+// findPoint and findTurn are for another shape than a cube.
 export const listenToSwipes = ({
   container,
   camera,
@@ -93,6 +94,10 @@ export const listenToSwipes = ({
   getCubeSize,
   isEnabled,
   onTurn,
+  findPoint = (screenPosition) =>
+    findTouchedPoint(camera, screenPosition, getCubeSize()),
+  findTurn = (size, point, swipe) =>
+    getTurn(camera, size, point, swipe, getCubeSize()),
 }) => {
   let start = null;
 
@@ -107,13 +112,11 @@ export const listenToSwipes = ({
     stop();
     if (!isEnabled()) return;
     const { left, top, width, height } = container.getBoundingClientRect();
-    const point = findTouchedPoint(
-      camera,
+    const point = findPoint(
       new THREE.Vector2(
         ((event.clientX - left) / width) * 2 - 1,
         1 - ((event.clientY - top) / height) * 2
-      ),
-      getCubeSize()
+      )
     );
     if (!point) return;
     start = { x: event.clientX, y: event.clientY, point, width, height };
@@ -130,7 +133,8 @@ export const listenToSwipes = ({
     const { point } = start;
     // Wait for the finger to be lifted before the next turn.
     start.point = null;
-    onTurn(getTurn(camera, start, point, swipe, getCubeSize()));
+    const turn = findTurn(start, point, swipe);
+    if (turn) onTurn(turn);
   };
 
   const onPointerEnd = (event) => {

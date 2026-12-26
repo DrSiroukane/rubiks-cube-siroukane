@@ -16,6 +16,15 @@ const NORMALS = {
 };
 const FRONT = new THREE.Vector3(0, 0, 1);
 
+const placeOnCube = (face) => {
+  const normal = new THREE.Vector3(...NORMALS[face]);
+  return {
+    position: normal.clone().multiplyScalar(ABOVE_STICKER),
+    quaternion: new THREE.Quaternion().setFromUnitVectors(FRONT, normal),
+    size: SIZE,
+  };
+};
+
 const toVectors = (points) => points.map(([x, y]) => new THREE.Vector2(x, y));
 
 export const createStickerSigns = () => {
@@ -39,7 +48,8 @@ export const createStickerSigns = () => {
     );
 
   // letters: the sign on each face of the piece, if it has one.
-  const update = (uiPiece, letters) => {
+  // getPlace: where it goes on that face.
+  const update = (uiPiece, letters, getPlace = placeOnCube) => {
     uiPiece.clear();
     if (!isOn) return;
     shared ??= makeShared();
@@ -48,10 +58,10 @@ export const createStickerSigns = () => {
       const { geometry, material } = shared[letter];
       const sign = new THREE.Mesh(geometry, material);
       sign.name = "sign";
-      const normal = new THREE.Vector3(...NORMALS[face]);
-      sign.quaternion.setFromUnitVectors(FRONT, normal);
-      sign.position.copy(normal).multiplyScalar(ABOVE_STICKER);
-      sign.scale.setScalar(SIZE);
+      const { position, quaternion, size } = getPlace(face);
+      sign.quaternion.copy(quaternion);
+      sign.position.copy(position);
+      sign.scale.setScalar(size);
       uiPiece.add(sign);
     });
   };

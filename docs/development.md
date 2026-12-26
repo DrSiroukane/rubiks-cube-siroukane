@@ -15,28 +15,29 @@ You need the Node.js version in `.nvmrc`.
 
 ## Structure
 
-| Path                                    | Contents                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------ |
-| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                              |
-| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player             |
-| `src/swipe.js`                          | Turns a swipe over the cube into a move                                  |
-| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons          |
-| `src/trainer/`                          | The [algorithm trainer](trainer.md)                                      |
-| `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right        |
-| `src/signs/`                            | The sign of each colour, on the cube and in the drawings                 |
-| `src/timer/`                            | The [solve timer](timer.md) for a real cube                              |
-| `src/coach/`                            | [Coach mode](coach.md), which shows a lesson to a class                  |
-| `src/sheet/`                            | The [cheat sheets](lessons.md#cheat-sheets), with their pictures         |
-| `src/home/`                             | The four tabs of the main menu                                           |
-| `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)              |
-| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens            |
-| `src/Screen.styles.js`                  | The layout of the screens with a cube                                    |
-| `src/wide.js`                           | When a screen counts as wide, see [below](#phones-tablets-and-computers) |
-| `src/LessonContents.jsx`                | The lessons and steps beside the cube, on a computer                     |
-| `src/home/LevelList.jsx`                | The levels beside their lessons or exercises, on a computer              |
-| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                         |
-| `src/navigation.js`                     | The open tab and screen, kept in the browser history                     |
-| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)          |
+| Path                                    | Contents                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| `src/three-app.js`                      | The 3D cube: drawing, animation and turning                               |
+| `src/logic/`                            | The cube as data: pieces, moves, notation, solver and player              |
+| `src/swipe.js`                          | Turns a swipe over the cube into a move                                   |
+| `src/lessons/`                          | [Lessons](lessons.md), their words and the solvers with reasons           |
+| `src/pyramid/`                          | The [pyramid](lessons.md#how-the-pyramid-works): moves, shape and lessons |
+| `src/trainer/`                          | The [algorithm trainer](trainer.md)                                       |
+| `src/own/`                              | [My own cube](own-cube.md): its colours, and if they can be right         |
+| `src/signs/`                            | The sign of each colour, on the cube and in the drawings                  |
+| `src/timer/`                            | The [solve timer](timer.md) for a real cube                               |
+| `src/coach/`                            | [Coach mode](coach.md), which shows a lesson to a class                   |
+| `src/sheet/`                            | The [cheat sheets](lessons.md#cheat-sheets), with their pictures          |
+| `src/home/`                             | The four tabs of the main menu                                            |
+| `src/offline/`                          | Keeps the app on the device, see [below](#without-internet)               |
+| `src/LessonPanel.jsx`, `MovePlayer.jsx` | What is next to the cube, in a lesson and on the cube screens             |
+| `src/Screen.styles.js`                  | The layout of the screens with a cube                                     |
+| `src/wide.js`                           | When a screen counts as wide, see [below](#phones-tablets-and-computers)  |
+| `src/LessonContents.jsx`                | The lessons and steps beside the cube, on a computer                      |
+| `src/home/LevelList.jsx`                | The levels beside their lessons or exercises, on a computer               |
+| `src/appearance.js`, `appearance.css`   | Light and dark colours, and the size of the text                          |
+| `src/navigation.js`                     | The open tab and screen, kept in the browser history                      |
+| `public/cube-bevelled.glb`              | The shape of one piece, made in Blender (`cube-bevelled.blend`)           |
 
 Colours that do not come from MUI are variables in `src/appearance.css`, once for dark and once for light. Use those instead of fixed colours, and look at a new screen in both, and with very large text on a small phone.
 

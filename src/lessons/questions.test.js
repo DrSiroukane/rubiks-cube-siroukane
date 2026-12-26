@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PYRAMID } from "../pyramid/pyramidMoves.js";
 import { makeCube } from "../logic/moves3x3.js";
 import { questions as words } from "./en.js";
 import {
@@ -43,7 +44,7 @@ describe("questions", () => {
       expect(lessonIds).toContain(lesson.id);
     }
     for (const { lesson } of QUIZZES) {
-      expect([3, ...BLIND_PUZZLES]).toContain(getPuzzle(lesson));
+      expect([3, PYRAMID, ...BLIND_PUZZLES]).toContain(getPuzzle(lesson));
     }
   });
 

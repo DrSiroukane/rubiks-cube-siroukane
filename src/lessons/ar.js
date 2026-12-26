@@ -17,6 +17,11 @@ import { makeQuestions, quiz } from "./arQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./arCorners.js";
 import { topCases, topExplanations, topLessons } from "./arWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./arWinter.js";
+import {
+  pyramidExplanations,
+  pyramidLessons,
+  pyramidQuestions,
+} from "./arPyramid.js";
 import { makeYauExplanations, yauLessons } from "./arYau.js";
 
 // Two signs that nobody sees. Without them, the ' of R' is on the wrong side.
@@ -69,6 +74,7 @@ export const ui = {
     "دون نظر: مكعب 4x4 كامل",
     "دون نظر: مراكز الحوافّ في 5x5",
     "دون نظر: مكعب 5x5 كامل",
+    "Pyraminx: أول حلّ لك",
   ],
   language: "اللغة",
   step: (number, total) => `الخطوة ${number} من ${total}`,
@@ -116,7 +122,7 @@ export const ui = {
     label: "تلميح: أي القطع؟",
     moveLabel: "تلميح: أي حركة؟",
     offLabel: "إيقاف التلميح",
-    on: "هذه هي القطع التالية. اسحب بجانب المكعب لتنظر حوله، أو المس مرة أخرى لترى الحركة التالية.",
+    on: "هذه هي القطع التالية. اسحب في مكان فارغ لتنظر من كل الجهات، أو المس مرة أخرى لترى الحركة التالية.",
     move: (notation) => `الحركة التالية: ${keepLeftToRight(notation)}`,
     back: (notation) =>
       `هذا يبعدك عن الحل. ارجع بالحركة ${keepLeftToRight(notation)}`,
@@ -142,7 +148,7 @@ export const ui = {
     left: (count) =>
       count === 1 ? "السؤال الأخير" : `الأسئلة الباقية: ${count}`,
     next: "السؤال التالي",
-    comesBack: "سيعود هذا السؤال في النهاية، مع مكعب آخر.",
+    comesBack: "سيعود هذا السؤال في النهاية.",
     shown: "الإجابة تضيء الآن بالأخضر. المسها.",
     allDone: "أجبت عن كل الأسئلة. يمكنك أن تتابع!",
     again: "ابدأ من جديد",
@@ -202,15 +208,27 @@ export const ui = {
     solved: "تمّ الحلّ!",
     yourMoves: (total) => `حركاتك: ${total}`,
   },
-  turnTheCube: "أدر المكعب",
+  turnTheCube: "أزرار الحركات",
   // They open and close like the keyboard of a phone.
   turnKeys: {
-    show: "أظهر أزرار تدوير المكعب",
+    show: "أظهر أزرار الحركات",
     hide: "أخفِ الأزرار",
     wrong: (notation) =>
-      `الحركة التالية هي ${keepLeftToRight(notation)}. ولتسلك طريقًا آخر، أدر المكعب بنفسك.`,
+      `الحركة التالية هي ${keepLeftToRight(notation)}. ولتسلك طريقًا آخر، اسحب بإصبعك أو بالفأرة.`,
   },
   turn: (notation) => `أدر ${keepLeftToRight(notation)}`,
+  // The corners of a pyramid, and their tips.
+  pyramidLayers: {
+    U: "الزاوية العلوية",
+    L: "الزاوية اليسرى",
+    R: "الزاوية اليمنى",
+    B: "الزاوية الخلفية",
+    u: "الرأس العلوي",
+    l: "الرأس الأيسر",
+    r: "الرأس الأيمن",
+    b: "الرأس الخلفي",
+    y: "الهرم كله، مثل U",
+  },
   layers: {
     U: "الوجه العلوي",
     D: "الوجه السفلي",
@@ -419,6 +437,7 @@ export const app = {
   blindfolded: "دون نظر",
   blindfoldedFor: "لمن يعرف كيف يحلّ مكعبًا",
   blindPuzzle: (size) => `${size}x${size} دون نظر`,
+  pyramid: "الهرم (Pyraminx)",
   puzzleBefore: {
     blind3: "ابدأ بمكعب 2x2 دون نظر، ففيه تتعلّم الأحرف والزوايا.",
     blind4: "ابدأ بمكعب 3x3 دون نظر، حتى M2. ستحتاج إليها هنا.",
@@ -1060,6 +1079,7 @@ const bigExplanations = makeBigExplanations(
 export const questions = {
   ...makeQuestions(nameColours),
   ...makeBlindQuestions(nameColours),
+  ...pyramidQuestions,
 };
 
 export const explanations = {
@@ -1237,6 +1257,7 @@ export const explanations = {
   ...cornerExplanations,
   ...winterExplanations,
   ...makeMiniExplanations(nameColours),
+  ...pyramidExplanations,
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
@@ -2897,6 +2918,7 @@ export const lessons = {
   ...cornerLessons,
   ...winterLessons,
   ...miniLessons,
+  ...pyramidLessons,
   ...bigLessons,
   ...yauLessons,
   ...hugeLessons,

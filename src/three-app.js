@@ -13,6 +13,9 @@ import { solveBigShortest } from "./lessons/bigShortest";
 import { solveHugeInBackground } from "./lessons/hugeInBackground";
 import { solveMiniShortest } from "./lessons/miniShortest";
 import { solveMini, solveMiniFast } from "./lessons/miniSolver";
+import * as pyramidMoves from "./pyramid/pyramidMoves";
+import { createPyramidShape } from "./pyramid/pyramidShape";
+import { solvePyramid } from "./pyramid/pyramidSolver";
 import { findTouchedPoint, listenToSwipes } from "./swipe";
 import { listenToTaps } from "./taps";
 import { createMovePlayer } from "./logic/movePlayer";
@@ -120,6 +123,16 @@ const ARROW_TIME = 0.4;
 // With a clock, the hand stays at its new place for a moment after the turn.
 const CLOCK_TIME = 1.2;
 
+// A pyramid has green in front, yellow below, red on the left and blue on the right.
+const PYRAMID_COLOR_TABLE = {
+  F: COLOR_TABLE.D,
+  D: COLOR_TABLE.F,
+  L: COLOR_TABLE.L,
+  R: COLOR_TABLE.U,
+  "-": COLOR_TABLE["-"],
+  hidden: PLAYER_COLOR_TABLE.hidden,
+};
+
 // How far the camera goes around the cube to look from a side. The normal ones are
 // where the cube starts, and the mirror image of that.
 const FAR_ANGLE = 0.7;
@@ -178,11 +191,11 @@ const QUARTER_TIME = 1.8;
 const REST_TIME = 0.7;
 const ROUND = "round";
 
-const countQuarters = (time) => {
+const countSides = (time, numSides) => {
   const numDone = Math.floor(time / (QUARTER_TIME + REST_TIME));
   const timeLeft = time - numDone * (QUARTER_TIME + REST_TIME);
   const part = THREE.MathUtils.smoothstep(timeLeft, 0, QUARTER_TIME);
-  return Math.min(4, numDone + part);
+  return Math.min(numSides, numDone + part);
 };
 
 // How far the user must move the camera to have chosen where to look from.
@@ -200,6 +213,7 @@ const SOLVERS = {
   3: { beginner: solveLikeBeginner, fast: solveFast, full: solveFully },
   4: { beginner: solveBig, fast: solveYau },
   5: { beginner: solveHuge, fast: solveHugeYau },
+  [pyramidMoves.PYRAMID]: { beginner: solvePyramid },
 };
 
 const threeApp = ({
@@ -213,8 +227,12 @@ const threeApp = ({
   axesEnabled = false,
   showMoveLabels = true,
 } = {}) => {
+  // What is not the same for a pyramid.
+  const shape = cubeSize === pyramidMoves.PYRAMID ? createPyramidShape() : null;
+
   // Not shiny, as a light that shines on a sticker makes it look white.
-  const pieceMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const pieceMaterial =
+    shape?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const globals = {
     container: undefined,
@@ -282,10 +300,18 @@ const threeApp = ({
 
   const getLogicSize = () => (isMini ? 3 : globals.cubeSize);
 
-  const pickMoves = () =>
-    playerEnabled && globals.cubeSize > 3
+  const getSolvedPieces = () =>
+    shape ? pyramidMoves.getSolvedPyramid() : L.getSolvedCube(getLogicSize());
+
+  // For the distance of the camera.
+  const getWidth = () => shape?.size ?? globals.cubeSize;
+
+  const pickMoves = () => {
+    if (shape) return pyramidMoves;
+    return playerEnabled && globals.cubeSize > 3
       ? getBigMoves(globals.cubeSize)
       : moves3x3;
+  };
 
   let cubeMoves = pickMoves();
 
@@ -413,9 +439,12 @@ const threeApp = ({
       );
     });
 
-  const colorTable = addDimColors(
-    playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE
-  );
+  const pickColorTable = () => {
+    if (shape) return PYRAMID_COLOR_TABLE;
+    return playerEnabled ? PLAYER_COLOR_TABLE : COLOR_TABLE;
+  };
+
+  const colorTable = addDimColors(pickColorTable());
 
   const lookupColorForFaceNormal = (piece, normalX, normalY, normalZ) => {
     if (U.closeTo(normalY, 1)) return colorTable[piece.faces.up];
@@ -468,7 +497,8 @@ const threeApp = ({
               sticker !== "-" && !texts[face] && !isGrey(sticker)
           )
           .map(([face, sticker]) => [face, findSign(sticker)])
-      )
+      ),
+      shape && ((face) => shape.getSignPlaces(piece)[face])
     );
     stickerLetters.add(uiPiece, texts);
   };
@@ -478,9 +508,7 @@ const threeApp = ({
     if (globals.isCovered || Object.keys(globals.letters).length === 0) {
       return {};
     }
-    const piece = L.getSolvedCube(getLogicSize()).find(
-      ({ id }) => id === pieceId
-    );
+    const piece = getSolvedPieces().find(({ id }) => id === pieceId);
     const letters = findLettersOfPiece(globals.letterKind, piece);
     return Object.fromEntries(
       Object.entries(piece.faces)
@@ -507,6 +535,11 @@ const threeApp = ({
   };
 
   const setGeometryVertexColors = (piece) => {
+    if (shape) {
+      return shape.makePieceGeometry(piece, (letter) =>
+        addFocus(piece, colorTable[letter])
+      );
+    }
     const pieceGeoemtry = globals.pieceGeometry.clone();
     const normalAttribute = pieceGeoemtry.getAttribute("normal");
 
@@ -541,7 +574,7 @@ const threeApp = ({
   };
 
   const recreateUiPieces = () => {
-    globals.cube = L.getSolvedCube(getLogicSize());
+    globals.cube = getSolvedPieces();
     createUiPieces();
   };
 
@@ -563,7 +596,7 @@ const threeApp = ({
   const createUiPiece = (piece) => {
     const pieceGeometryWithColors = setGeometryVertexColors(piece);
     const uiPiece = new THREE.Mesh(pieceGeometryWithColors, pieceMaterial);
-    uiPiece.scale.set(0.5, 0.5, 0.5);
+    if (!shape) uiPiece.scale.set(0.5, 0.5, 0.5);
     uiPiece.userData = piece.id;
     updateSigns(uiPiece, piece);
     resetUiPiece(uiPiece, piece);
@@ -574,9 +607,12 @@ const threeApp = ({
     const isEvenSizedCube = globals.cubeSize % 2 === 0;
     const adjustValue = (v) =>
       isMini ? v / 2 : isEvenSizedCube ? (v < 0 ? v + 0.5 : v - 0.5) : v;
-    uiPiece.position.x = adjustValue(piece.x);
-    uiPiece.position.y = adjustValue(piece.y);
-    uiPiece.position.z = adjustValue(piece.z);
+    // The pieces of a pyramid are made where they belong, and only turn.
+    if (!shape) {
+      uiPiece.position.x = adjustValue(piece.x);
+      uiPiece.position.y = adjustValue(piece.y);
+      uiPiece.position.z = adjustValue(piece.z);
+    }
     uiPiece.setRotationFromMatrix(makeRotationMatrix4(piece.accTransform3));
     stickerLetters.makeUpright(uiPiece);
   };
@@ -602,7 +638,7 @@ const threeApp = ({
     globals.controls.update(delta);
     globals.animationMixer.update(delta);
     globals.renderer.render(globals.scene, globals.camera);
-    frontLabel.update(globals);
+    frontLabel.update(globals, shape?.getFrontSpot);
   };
 
   const movePiecesBetweenGroups = (uiPieces, fromGroup, toGroup) => {
@@ -821,6 +857,7 @@ const threeApp = ({
         .map((piece) => findUiPiece(piece).position),
       cubeSize: globals.cubeSize,
       numTurns: move.numTurns,
+      places: shape?.placeArrows(move),
     });
     globals.animationGroup.add(turnArrows.group);
   };
@@ -866,7 +903,7 @@ const threeApp = ({
   const paintPieces = () => {
     const { isCovered } = globals;
     const isStickerShown = isCovered ? () => false : globals.isStickerShown;
-    L.getSolvedCube(getLogicSize())
+    getSolvedPieces()
       .filter(isDrawn)
       .forEach((piece) => {
         const uiPiece = findUiPiece(piece);
@@ -963,9 +1000,21 @@ const threeApp = ({
     loadPlayer(cubeMoves.parseAlgorithm(moves), moves !== "");
   };
 
+  const findTouched = ({ x, y }) =>
+    shape.findTouched(
+      globals.camera,
+      new THREE.Vector2(x, y),
+      globals.puzzleGroup.children
+    );
+
   // Finds the piece and the face under a tap.
   const tapPiece = (screenPosition) => {
     if (!globals.canTap) return;
+    if (shape) {
+      const touched = findTouched(screenPosition);
+      if (touched) eventEmitter.emit(TAP_EVENT_NAME, touched);
+      return;
+    }
     const point = findTouchedPoint(
       globals.camera,
       screenPosition,
@@ -997,6 +1046,8 @@ const threeApp = ({
     if (globals.scrambleEnabled || globals.canTap) return;
     // A 2x2 has no middle layers.
     if (isMini && !/^[UDLRFBxyz]/.test(notation)) return;
+    // The keyboard also has the letters of a cube.
+    if (shape && !shape.isMove(notation)) return;
     endLook();
     globals.isUserTurning = true;
     globals.hintedMove = null;
@@ -1150,18 +1201,23 @@ const threeApp = ({
   };
 
   const positionCamera = (isFromBelow = false) => {
-    const cameraX = globals.cubeSize + 1;
-    const cameraY = globals.cubeSize + 1;
-    const cameraZ = globals.cubeSize * 4;
+    const cameraX = getWidth() + 1;
+    const cameraY = getWidth() + 1;
+    const cameraZ = getWidth() * 4;
     globals.camera.position.set(cameraX, cameraY, cameraZ);
     stopCamera();
-    const { angle, height } = { ...getLook(), ...getSideLook() };
+    const { angle, height } = {
+      ...getLook(),
+      ...(shape && { height: shape.height }),
+      ...getSideLook(),
+    };
     setLook({ angle, height: isFromBelow ? HEIGHT_BELOW : height });
     globals.camera.lookAt(new THREE.Vector3(0, 0, 0));
   };
 
   // Most sides leave the height as it is.
   const getSideLook = () =>
+    shape?.looks[globals.side] ??
     FACE_LOOKS[globals.side] ?? {
       angle: SIDE_ANGLES[globals.side](
         Math.atan2(globals.cubeSize + 1, globals.cubeSize * 4)
@@ -1207,9 +1263,11 @@ const threeApp = ({
     globals.tour.time += step;
     const { kind, from, time } = globals.tour;
     if (kind === ROUND) {
-      const numQuarters = countQuarters(time);
-      setLook({ ...from, angle: from.angle + (Math.PI / 2) * numQuarters });
-      if (numQuarters === 4) globals.tour = null;
+      const numSides = shape?.numSides ?? 4;
+      const numDone = countSides(time, numSides);
+      const angle = from.angle + ((2 * Math.PI) / numSides) * numDone;
+      setLook({ ...from, angle });
+      if (numDone === numSides) globals.tour = null;
       return;
     }
     setLook(TOURS[kind](from, easeIn(time)));
@@ -1300,9 +1358,11 @@ const threeApp = ({
   const keepInSight = (ids, side) => {
     if (!globals.hasUserLook) return;
     const pieces = globals.cube.filter(({ id }) => ids.includes(id));
-    if (pieces.map(findUiPiece).every(({ position }) => isInSight(position))) {
-      return;
-    }
+    const canSee = (uiPiece) =>
+      shape
+        ? shape.isInSight(globals.camera, uiPiece)
+        : isInSight(uiPiece.position);
+    if (pieces.map(findUiPiece).every(canSee)) return;
     setSide(side, { isAgain: true });
   };
 
@@ -1433,11 +1493,14 @@ const threeApp = ({
     light6.position.set(-LIGHT_DISTANCE, 0, 0);
     globals.scene.add(light6);
 
+    const holder = shape?.holder ?? globals.scene;
+    if (shape) globals.scene.add(holder);
+
     globals.puzzleGroup = new THREE.Group();
-    globals.scene.add(globals.puzzleGroup);
+    holder.add(globals.puzzleGroup);
 
     globals.animationGroup = new THREE.Group();
-    globals.scene.add(globals.animationGroup);
+    holder.add(globals.animationGroup);
 
     globals.controls = new OrbitControls(
       globals.camera,
@@ -1460,6 +1523,11 @@ const threeApp = ({
         getCubeSize: () => globals.cubeSize,
         isEnabled: () => globals.canSwipe && !globals.scrambleEnabled,
         onTurn: turnBySwipe,
+        ...(shape && {
+          findPoint: findTouched,
+          findTurn: (size, touched, swipe) =>
+            shape.getTurn(globals.camera, size, touched, swipe),
+        }),
       });
       globals.stopListeningToTaps = listenToTaps({
         container,
@@ -1475,11 +1543,11 @@ const threeApp = ({
       setAxesEnabled(true);
     }
 
-    globals.cube = L.getSolvedCube(getLogicSize());
+    globals.cube = getSolvedPieces();
     globals.playerStartCube = globals.cube;
-    const pieceGeometry = await loadGeometry(
-      `${import.meta.env.BASE_URL}cube-bevelled.glb`
-    );
+    const pieceGeometry = shape
+      ? new THREE.BufferGeometry()
+      : await loadGeometry(`${import.meta.env.BASE_URL}cube-bevelled.glb`);
 
     // The user may have left the screen while the geometry was loading.
     if (globals.disposed) {

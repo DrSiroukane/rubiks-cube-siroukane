@@ -112,8 +112,8 @@ export const FreeTurnMode = ({ cubeSize }) => {
 // lesson. startMode: what they need. canChoose: only when it is the user's turn.
 export const PracticeTurnMode = ({ cubeSize, startMode, canChoose }) => {
   const [chosen, setChosen] = useState(startMode);
-  // A 2x2 has no middle.
-  if (!canChoose || cubeSize < 3) {
+  // A 2x2 has no middle, and a pyramid neither.
+  if (!canChoose || !(cubeSize >= 3)) {
     return <SetTurnMode mode={startMode} hint={ui.middleNotNeeded} />;
   }
   return (

@@ -2,6 +2,7 @@
 // on the cube. It compares the cube before and after the part, so it works for
 // every method and every size.
 import { LETTER_SETS, describePart } from "./blindLetters.js";
+import { isPyramidView } from "../pyramid/pyramidMoves.js";
 import { turnStickers } from "./stickerMoves.js";
 import {
   YELLOW_CORNERS,
@@ -18,6 +19,9 @@ const TOP_TURNS = ["U", "U'", "U2"];
 const HOLDS = ["", "x", "x'", "x2", "z", "z'"].flatMap((first) =>
   ["", "y", "y'", "y2"].map((second) => `${first} ${second}`.trim())
 );
+
+const PYRAMID_HOLDS = ["", "y", "y'"];
+const PYRAMID_TOP_TURNS = ["U", "U'"];
 
 // These notes name a corner, but are also about the edge that belongs to it.
 const PAIR_NOTES = [
@@ -81,8 +85,9 @@ const pickRotations = (moves) =>
 // else, unless the cube is held in another way.
 const holdLike = (other, view, rotations) => {
   const held = turnStickers(view, rotations);
+  const holds = isPyramidView(view) ? PYRAMID_HOLDS : HOLDS;
   const best = pickSmallest(
-    HOLDS.map((hold) => turnStickers(view, hold)),
+    holds.map((hold) => turnStickers(view, hold)),
     (option) => countChanged(other, option)
   );
   return countChanged(other, best) * 2 < countChanged(other, held)
@@ -109,9 +114,9 @@ const findDifferent = (before, after, letters) =>
 // moves only turned the top.
 const findChanged = (before, after, letters) => {
   const changed = findDifferent(before, after, letters);
-  return TOP_TURNS.map((turn) =>
-    findDifferent(before, turnStickers(after, turn), letters)
-  )
+  const topTurns = isPyramidView(after) ? PYRAMID_TOP_TURNS : TOP_TURNS;
+  return topTurns
+    .map((turn) => findDifferent(before, turnStickers(after, turn), letters))
     .filter((ids) => ids.length > 0)
     .reduce((best, ids) => (ids.length < best.length ? ids : best), changed);
 };

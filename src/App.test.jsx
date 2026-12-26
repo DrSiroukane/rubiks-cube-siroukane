@@ -335,7 +335,7 @@ const swipe = async (x, y, dx, dy) => {
 
 // They start closed on a cube that gets solved.
 const openKeys = () =>
-  fireEvent.click(screen.getByLabelText("Show the keys that turn the cube"));
+  fireEvent.click(screen.getByLabelText("Show the keys for the moves"));
 
 // What the light bulb shows while the app makes the moves.
 const chooseLight = async (name) => {
@@ -600,9 +600,11 @@ describe("move player", () => {
 
   it("opens the keys only for those who want them", async () => {
     await scrambleCube();
-    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Keys for the moves")
+    ).not.toBeInTheDocument();
     openKeys();
-    const keys = screen.getByLabelText("Turn the cube");
+    const keys = screen.getByLabelText("Keys for the moves");
     // The key of the next move stands out, and making that move goes on.
     const getNextKey = () => keys.querySelector('[data-next="true"]');
     const [first, second] = getNames();
@@ -619,12 +621,16 @@ describe("move player", () => {
     expect(getNextKey().textContent).toBe(second.replace("2", ""));
 
     click("Hide the keys");
-    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Keys for the moves")
+    ).not.toBeInTheDocument();
     // They close by themselves for a new solution.
     openKeys();
     fireEvent.click(screen.getByText("Scramble"));
     await screen.findByText(/^Next move 1 of/, {}, { timeout: 15_000 });
-    expect(screen.queryByLabelText("Turn the cube")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Keys for the moves")
+    ).not.toBeInTheDocument();
   }, 30_000);
 
   it("writes a turn of two layers as r or as Rw", async () => {
@@ -2103,6 +2109,55 @@ describe("lessons", () => {
         screen.getByText("Now try one without any help, for the trophy")
       ).toBeInTheDocument();
     }, 20_000);
+  });
+
+  describe("on a pyramid", () => {
+    const openPyramid = async (lastStep) => {
+      window.localStorage.setItem(
+        "rubiks-cube-lessons",
+        JSON.stringify({ lastStep })
+      );
+      await openLessons("?animationSpeed=60");
+    };
+
+    it("solves an exercise with the keys", async () => {
+      fake.cases = [];
+      await openPyramid("pyraBottom/practice");
+      expect(screen.getByText("Practise: one edge")).toBeInTheDocument();
+      expect(countPieces()).toBe(14);
+      const step = STEPS.find(({ key }) => key === "pyraBottom/practice");
+      const { solution } = solveFrom(step, fake.cases[0], []);
+      const layers = {
+        U: "Top corner",
+        L: "Left corner",
+        R: "Right corner",
+        B: "Corner at the back",
+        y: "Whole pyramid, like U",
+      };
+      expect(
+        screen.queryByTitle("Right face, clockwise")
+      ).not.toBeInTheDocument();
+      for (const move of solution.split(" ")) {
+        const direction = move[1] ? "counter-clockwise" : "clockwise";
+        fireEvent.click(screen.getByTitle(`${layers[move[0]]}, ${direction}`));
+      }
+      await waitFor(
+        () => expect(getDoneSteps()).toEqual(["pyraBottom/practice"]),
+        { timeout: 15_000 }
+      );
+    }, 20_000);
+
+    it("shows how to finish", async () => {
+      fake.cases = [];
+      await openPyramid("pyraSolve/full");
+      expect(screen.getByText("1. Tips and centres")).toBeInTheDocument();
+      click("Show me");
+      await wait(100);
+      expect(screen.getByLabelText("Moves")).toBeInTheDocument();
+      expect(document.querySelector("[data-note]").textContent).toMatch(
+        /tip|centre|yellow/
+      );
+    });
   });
 
   it("measures the longest pause between two moves", async () => {

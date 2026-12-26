@@ -68,6 +68,16 @@ Who solves a whole cube without the light and without **Show me** gets a trophy 
 
 Your progress is saved in the browser. A step with moves gets a tick when you have watched all of them. Going straight to the last one does not count. A step that only has words gets it when you open it, and an exercise when you have solved it yourself. You can always go on without a tick. Questions get their tick when you have answered them all without help. The list of lessons says how many exercises are left.
 
+## How the pyramid works
+
+The Pyraminx has its own files in `src/pyramid/`, so that the code of the cubes stays as it is. Where a cube has its size, it has the name `PYRAMID`.
+
+- `pyramidMoves.js` has the pieces and the moves, in the same form as those of a cube. The four corners are every second corner of a cube, and the six edges are in the middle of its faces, so a third of a turn only needs whole numbers. `U`, `L`, `R` and `B` turn a corner, a small letter only its tip, and `y` the whole pyramid. A turn only has `'` behind it, as two turns are one turn the other way.
+- `pyramidShape.js` is all that `three-app.js` asks when it does not show a cube: how the pieces look, where the arrows and signs go, what a swipe turns, and from where the camera looks.
+- `pyramidStages.js`, `pyramidSolver.js` and `pyramidLessons.js` have the four stages, a solution with a reason for each part, and the lessons. The words are in `src/lessons/enPyramid.js`, `frPyramid.js` and `arPyramid.js`.
+
+`pyramidLessons.test.js` checks that what the lessons say is true for the pyramid beside them.
+
 ## How the blindfolded course works
 
 In `lessons.js`, `blind2` and `blind3` are puzzles like the 2×2 and the 3×3, with levels of their own in `PUZZLE_LEVELS`. For another size, add it to `BLIND_SIZES`, give it levels, and add its screen to the words. If it needs another puzzle first, `LEVELS_BEFORE` in `LearnTab.jsx` says which levels.

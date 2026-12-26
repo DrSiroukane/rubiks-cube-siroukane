@@ -18,6 +18,11 @@ import { makeQuestions, quiz } from "./enQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./enCorners.js";
 import { topCases, topExplanations, topLessons } from "./enWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./enWinter.js";
+import {
+  pyramidExplanations,
+  pyramidLessons,
+  pyramidQuestions,
+} from "./enPyramid.js";
 import { makeYauExplanations, yauLessons } from "./enYau.js";
 
 // The same words for every exercise from memory.
@@ -67,6 +72,7 @@ export const ui = {
     "Blindfolded: The whole 4x4",
     "Blindfolded: The edge centres of a 5x5",
     "Blindfolded: The whole 5x5",
+    "Pyraminx: Your first solve",
   ],
   language: "Language",
   step: (number, total) => `Step ${number} of ${total}`,
@@ -115,7 +121,7 @@ export const ui = {
     label: "Hint: which pieces?",
     moveLabel: "Hint: which move?",
     offLabel: "Turn off the hint",
-    on: "These pieces are next. Drag beside the cube to look around, or tap again to see the next move.",
+    on: "These pieces are next. Drag on an empty spot to look around, or tap again to see the next move.",
     move: (notation) => `The next move: ${notation}`,
     back: (notation) => `That leads away. Go back with ${notation}`,
     off: "The hint is off.",
@@ -142,7 +148,7 @@ export const ui = {
       count === 1 ? "The last question" : `${count} questions to go`,
     next: "Next question",
     // After a wrong answer.
-    comesBack: "This question comes back at the end, with another cube.",
+    comesBack: "This question comes back at the end.",
     shown: "The answer now lights up in green. Tap it.",
     allDone: "All answered. You are ready to go on!",
     again: "Start again",
@@ -205,15 +211,27 @@ export const ui = {
     solved: "Solved!",
     yourMoves: (total) => `Your moves: ${total}`,
   },
-  turnTheCube: "Turn the cube",
+  turnTheCube: "Keys for the moves",
   // They open and close like the keyboard of a phone.
   turnKeys: {
-    show: "Show the keys that turn the cube",
+    show: "Show the keys for the moves",
     hide: "Hide the keys",
     wrong: (notation) =>
-      `The next move is ${notation}. To go another way, turn the cube yourself.`,
+      `The next move is ${notation}. To go another way, swipe or drag with the mouse.`,
   },
   turn: (notation) => `Turn ${notation}`,
+  // The corners of a pyramid, and their tips.
+  pyramidLayers: {
+    U: "Top corner",
+    L: "Left corner",
+    R: "Right corner",
+    B: "Corner at the back",
+    u: "Top tip",
+    l: "Left tip",
+    r: "Right tip",
+    b: "Tip at the back",
+    y: "Whole pyramid, like U",
+  },
   layers: {
     U: "Top face",
     D: "Bottom face",
@@ -426,6 +444,7 @@ export const app = {
   blindfolded: "Blindfolded",
   blindfoldedFor: "If you can already solve a cube",
   blindPuzzle: (size) => `${size}x${size} blindfolded`,
+  pyramid: "Pyramid (Pyraminx)",
   // For who opens a puzzle before the one that it needs.
   puzzleBefore: {
     blind3:
@@ -1104,6 +1123,7 @@ const bigExplanations = makeBigExplanations(
 export const questions = {
   ...makeQuestions(nameColours),
   ...makeBlindQuestions(nameColours),
+  ...pyramidQuestions,
 };
 
 export const explanations = {
@@ -1285,6 +1305,7 @@ export const explanations = {
   ...cornerExplanations,
   ...winterExplanations,
   ...makeMiniExplanations(nameColours),
+  ...pyramidExplanations,
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
@@ -2976,6 +2997,7 @@ export const lessons = {
   ...cornerLessons,
   ...winterLessons,
   ...miniLessons,
+  ...pyramidLessons,
   ...bigLessons,
   ...yauLessons,
   ...hugeLessons,

@@ -1,5 +1,6 @@
 // Makes moves on the result of viewStickers. This is much faster than turning a
 // whole cube, so the solvers can try many moves.
+import { isPyramidView, turnPyramid } from "../pyramid/pyramidMoves.js";
 
 const CYCLES = {
   U: "FLBR",
@@ -65,4 +66,6 @@ const turn = (view, notation) => {
 };
 
 export const turnStickers = (view, algorithm) =>
-  algorithm.split(" ").filter(Boolean).reduce(turn, view);
+  isPyramidView(view)
+    ? turnPyramid(view, algorithm)
+    : algorithm.split(" ").filter(Boolean).reduce(turn, view);

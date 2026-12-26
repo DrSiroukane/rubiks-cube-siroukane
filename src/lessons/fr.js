@@ -17,6 +17,11 @@ import { makeQuestions, quiz } from "./frQuestions.js";
 import { cornerCases, cornerExplanations, cornerLessons } from "./frCorners.js";
 import { topCases, topExplanations, topLessons } from "./frWholeTop.js";
 import { winterCases, winterExplanations, winterLessons } from "./frWinter.js";
+import {
+  pyramidExplanations,
+  pyramidLessons,
+  pyramidQuestions,
+} from "./frPyramid.js";
 import { makeYauExplanations, yauLessons } from "./frYau.js";
 
 const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
@@ -68,6 +73,7 @@ export const ui = {
     "À l'aveugle : le 4x4 entier",
     "À l'aveugle : les centres d'arête d'un 5x5",
     "À l'aveugle : le 5x5 entier",
+    "Pyraminx : ta première résolution",
   ],
   language: "Langue",
   step: (number, total) => `Étape ${number} sur ${total}`,
@@ -116,7 +122,7 @@ export const ui = {
     label: "Indice : quelles pièces ?",
     moveLabel: "Indice : quel mouvement ?",
     offLabel: "Désactiver l'indice",
-    on: "Voici les prochaines pièces. Glisse à côté du cube pour en faire le tour, ou touche encore pour voir le mouvement.",
+    on: "Voici les prochaines pièces. Glisse sur un endroit vide pour en faire le tour, ou touche encore pour voir le mouvement.",
     move: (notation) => `Le prochain mouvement : ${notation}`,
     back: (notation) =>
       `Ce n'était pas le bon chemin. Reviens avec ${notation}`,
@@ -142,7 +148,7 @@ export const ui = {
     left: (count) =>
       count === 1 ? "Dernière question" : `Encore ${count} questions`,
     next: "Question suivante",
-    comesBack: "Cette question revient à la fin, avec un autre cube.",
+    comesBack: "Cette question revient à la fin.",
     shown: "La réponse s'allume en vert. Touche-la.",
     allDone: "Tout est juste. Tu peux continuer !",
     again: "Recommencer",
@@ -204,15 +210,27 @@ export const ui = {
     solved: "Résolu !",
     yourMoves: (total) => `Tes mouvements : ${total}`,
   },
-  turnTheCube: "Tourner le cube",
+  turnTheCube: "Touches des mouvements",
   // They open and close like the keyboard of a phone.
   turnKeys: {
-    show: "Afficher les touches qui tournent le cube",
+    show: "Afficher les touches des mouvements",
     hide: "Cacher les touches",
     wrong: (notation) =>
-      `Le prochain mouvement est ${notation}. Pour faire autrement, tourne le cube toi-même.`,
+      `Le prochain mouvement est ${notation}. Pour faire autrement, glisse avec le doigt ou la souris.`,
   },
   turn: (notation) => `Tourner ${notation}`,
+  // The corners of a pyramid, and their tips.
+  pyramidLayers: {
+    U: "Coin du haut",
+    L: "Coin gauche",
+    R: "Coin droit",
+    B: "Coin de derrière",
+    u: "Pointe du haut",
+    l: "Pointe gauche",
+    r: "Pointe droite",
+    b: "Pointe de derrière",
+    y: "Pyramide entière, comme U",
+  },
   layers: {
     U: "Face du haut",
     D: "Face du bas",
@@ -433,6 +451,7 @@ export const app = {
   blindfolded: "À l'aveugle",
   blindfoldedFor: "Pour ceux qui savent déjà résoudre un cube",
   blindPuzzle: (size) => `${size}x${size} à l'aveugle`,
+  pyramid: "Pyramide (Pyraminx)",
   puzzleBefore: {
     blind3:
       "Commence par le 2x2 à l'aveugle. Il t'apprend les lettres et les coins.",
@@ -1111,6 +1130,7 @@ const bigExplanations = makeBigExplanations(
 export const questions = {
   ...makeQuestions(nameColours),
   ...makeBlindQuestions(nameColours),
+  ...pyramidQuestions,
 };
 
 export const explanations = {
@@ -1292,6 +1312,7 @@ export const explanations = {
   ...cornerExplanations,
   ...winterExplanations,
   ...makeMiniExplanations(nameColours),
+  ...pyramidExplanations,
   ...bigExplanations,
   ...makeYauExplanations(nameColours, bigExplanations.bigCentre),
   ...makeHugeExplanations(nameColours),
@@ -2989,6 +3010,7 @@ export const lessons = {
   ...cornerLessons,
   ...winterLessons,
   ...miniLessons,
+  ...pyramidLessons,
   ...bigLessons,
   ...yauLessons,
   ...hugeLessons,

@@ -106,27 +106,41 @@ export const createTurnArrows = () => {
     outlineMaterial.dispose();
   };
 
-  const show = ({ quaternion, positions, cubeSize, numTurns }) => {
+  // places: other ones than on a cube, where the arrows can also have another size.
+  const show = ({
+    quaternion,
+    positions,
+    cubeSize,
+    numTurns,
+    places = placeArrows(quaternion, positions, cubeSize),
+  }) => {
     hide();
-    const length = cubeSize * LENGTH;
-    const geometry = makeGeometry(length, numTurns);
-    const outlineGeometry = makeGeometry(length, numTurns, OUTLINE);
-    geometries = [geometry, outlineGeometry];
-    // A bigger one in the middle is the outline, to stand out on every colour. The
-    // last one is for looking from behind.
-    const layers = [
-      [geometry, material, ABOVE_STICKERS],
-      [outlineGeometry, outlineMaterial, ABOVE_STICKERS / 2],
-      [geometry, material, 0],
-    ];
-    for (const place of placeArrows(quaternion, positions, cubeSize)) {
-      const { position, direction, normal } = place;
+    const layersByLength = new Map();
+    const getLayers = (length) => {
+      if (!layersByLength.has(length)) {
+        const geometry = makeGeometry(length, numTurns);
+        const outlineGeometry = makeGeometry(length, numTurns, OUTLINE);
+        geometries.push(geometry, outlineGeometry);
+        // A bigger one in the middle is the outline, to stand out on every colour. The
+        // last one is for looking from behind.
+        layersByLength.set(length, [
+          [geometry, material, ABOVE_STICKERS],
+          [outlineGeometry, outlineMaterial, ABOVE_STICKERS / 2],
+          [geometry, material, 0],
+        ]);
+      }
+      return layersByLength.get(length);
+    };
+    for (const place of places) {
+      const { position, direction, normal, size = 1 } = place;
+      const layers = getLayers(place.length ?? cubeSize * LENGTH);
       const up = new THREE.Vector3().crossVectors(normal, direction);
       const basis = new THREE.Matrix4().makeBasis(direction, up, normal);
       for (const [shape, color, height] of layers) {
         const arrow = new THREE.Mesh(shape, color);
         arrow.position.copy(position).addScaledVector(normal, height);
         arrow.quaternion.setFromRotationMatrix(basis);
+        arrow.scale.setScalar(size);
         group.add(arrow);
       }
     }

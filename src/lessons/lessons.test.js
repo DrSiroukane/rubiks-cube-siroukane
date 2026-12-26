@@ -12,7 +12,6 @@ import {
   SWAP_DIAGONAL_CORNERS,
   SWAP_RIGHT_CORNERS,
 } from "./algorithms.js";
-import { getBigCube } from "./bigCube.js";
 import { lessons as lessonTexts } from "./en.js";
 import {
   LESSONS,
@@ -22,9 +21,11 @@ import {
   getCubeSize,
   getPuzzle,
   isGoalReached,
+  getMovesOfSize,
   isPractice,
   makeCase,
 } from "./lessons.js";
+import { PYRAMID } from "../pyramid/pyramidMoves.js";
 import { getGroupIndex, getGroupRange } from "./moveGroups.js";
 import {
   STAGES,
@@ -39,8 +40,9 @@ import {
 
 const isBig = ({ lesson }) => getCubeSize(lesson) > 3;
 
-const getMoves = (step) =>
-  isBig(step) ? getBigCube(getCubeSize(step.lesson)) : { parseAlgorithm };
+const isPyramid = ({ lesson }) => getCubeSize(lesson) === PYRAMID;
+
+const getMoves = ({ lesson }) => getMovesOfSize(getCubeSize(lesson));
 
 const getStep = (lessonId, stepId) =>
   STEPS.find(({ id, lesson }) => id === stepId && lesson.id === lessonId);
@@ -145,12 +147,15 @@ describe("steps", () => {
   it.each(stepsToWatch.map((step) => [getName(step), step]))(
     "%s starts unfinished and ends finished",
     (_name, step) => {
+      const { makeCube, isSolvedHoweverHeld } = getMoves(step);
       const { setup, solution } = makeCase(step);
       const end = makeCube(`${setup} ${solution}`);
       if (step.end) {
         expect(locateStickers(end)).toEqual(locateStickers(makeCube(step.end)));
       } else if (getCubeSize(step.lesson) === 2) {
         expect(isMiniSolved(end)).toBe(true);
+      } else if (isPyramid(step)) {
+        expect(isSolvedHoweverHeld(end)).toBe(true);
       } else {
         expect(countStages(end)).toBe(STAGES.length);
       }
@@ -161,6 +166,9 @@ describe("steps", () => {
   it.each(stepsWithCases.map((step) => [getName(step), step]))(
     "%s has cases that need every earlier stage and reach the goal",
     (_name, step) => {
+      const { invertAlgorithm, makeCube } = getMoves(step);
+      // The first turn of a pyramid can be of anything.
+      const isFirstTurn = step.lesson.id === "pyraMoves";
       for (const algorithm of step.cases) {
         const setup = invertAlgorithm(algorithm);
         const start = makeCube(setup);
@@ -168,7 +176,9 @@ describe("steps", () => {
         expect(
           isGoalReached(step.goal, makeCube(`${setup} ${algorithm}`))
         ).toBe(true);
-        if (step.goal !== SOLVED) expectNextStage(start, step.goal);
+        if (step.goal !== SOLVED && !isFirstTurn) {
+          expectNextStage(start, step.goal);
+        }
       }
     }
   );
@@ -176,6 +186,7 @@ describe("steps", () => {
   it.each(mixedSteps.map((step) => [getName(step), step]))(
     "%s starts with exactly the earlier stages done",
     (_name, step) => {
+      const { makeCube } = getMoves(step);
       for (let i = 0; i < 10; i++) {
         expectNextStage(makeCube(makeCase(step).setup), step.mixedStage);
       }

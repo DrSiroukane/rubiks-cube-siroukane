@@ -75,6 +75,9 @@ import { turnStickers } from "./stickerMoves.js";
 import { CORNER_PACKS, TOP_CORNERS } from "./topCorners.js";
 import { TOP_PACKS, WHOLE_TOP } from "./wholeTop.js";
 import { WINTER_PACKS, WINTER_TOP } from "./winterTop.js";
+import { PYRAMID_LESSONS, PYRAMID_LEVEL } from "../pyramid/pyramidLessons.js";
+import * as pyramidMoves from "../pyramid/pyramidMoves.js";
+import { solvePyramid } from "../pyramid/pyramidSolver.js";
 import {
   ALL_STICKERS,
   CENTRES,
@@ -260,6 +263,7 @@ export const PUZZLE_LEVELS = {
   3: [0, 1, 2, 3, 4, 10, 12],
   4: [7, 9],
   5: [8, 11],
+  [pyramidMoves.PYRAMID]: [PYRAMID_LEVEL],
   blind2: [13, 14],
   blind3: [15, 16, 17, 18, 19, 20],
   blind4: [21, 22, 23],
@@ -280,7 +284,7 @@ export const BLIND_LEVELS = BLIND_PUZZLES.flatMap(
 );
 
 // In the order in which the lessons follow each other. Most are the size of a cube.
-export const PUZZLES = [3, 2, 4, 5, ...BLIND_PUZZLES];
+export const PUZZLES = [3, 2, pyramidMoves.PYRAMID, 4, 5, ...BLIND_PUZZLES];
 
 export const LEVELS = PUZZLES.flatMap((puzzle) => PUZZLE_LEVELS[puzzle]);
 
@@ -2215,6 +2219,7 @@ export const LESSONS = [
     ],
   },
   ...MINI_LESSONS,
+  ...PYRAMID_LESSONS,
   ...BIG_LESSONS,
   ...YAU_LESSONS,
   ...HUGE_LESSONS,
@@ -2390,10 +2395,13 @@ const SOLVERS = {
   8: solveHuge,
   9: solveYau,
   11: solveHugeYau,
+  [PYRAMID_LEVEL]: solvePyramid,
 };
 
-export const getMovesOfSize = (size) =>
-  size > 3 ? getBigCube(size) : moves3x3;
+export const getMovesOfSize = (size) => {
+  if (size === pyramidMoves.PYRAMID) return pyramidMoves;
+  return size > 3 ? getBigCube(size) : moves3x3;
+};
 
 const getMoves = (lesson) => getMovesOfSize(getCubeSize(lesson));
 

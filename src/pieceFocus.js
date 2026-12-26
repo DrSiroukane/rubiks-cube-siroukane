@@ -23,6 +23,7 @@ import { getGroupIndex, getGroupRange } from "./lessons/moveGroups";
 import { getStage, getStagesOf } from "./lessons/stages";
 import { findBestSide, findTurnedSide } from "./lessons/viewSide";
 import { GO_BACK, SLIP } from "./own/checks";
+import { PYRAMID } from "./pyramid/pyramidMoves";
 import { getWatching, subscribeToWatching } from "./watching";
 
 const makeMoves = (cubeSize, cube, algorithm) =>
@@ -323,10 +324,12 @@ const isStillNeeded = (hint, cubeSize, { cube, notations, position }) =>
 // Adds the next move to a hint. If it belongs to a new solution, the pieces do too.
 const addNextMove = (hint, step, currentCase, movesMade) => {
   let newPart = null;
-  const next = findNextMove(hint.plan, movesMade, () => {
+  const findPlan = () => {
     newPart = findNextPart(step, currentCase, movesMade);
     return newPart?.plan;
-  });
+  };
+  const around = getCubeSize(step.lesson) === PYRAMID ? 3 : 4;
+  const next = findNextMove(hint.plan, movesMade, findPlan, around);
   if (!next) return hint;
   const { plan, notation, isBack } = next;
   const isNew = plan !== hint.plan;

@@ -35,7 +35,7 @@ const rotatePiece = (piece, rotationMatrix3) => {
   };
 };
 
-const rotatePieces = (coordsList, rotationMatrix3) => (cube) =>
+export const rotatePieces = (coordsList, rotationMatrix3) => (cube) =>
   cube.map((piece) =>
     isPieceInCoordsList(piece, coordsList)
       ? rotatePiece(piece, rotationMatrix3)

@@ -83,6 +83,8 @@ import { useDemo } from "./useDemo";
 import { usePlayer } from "./usePlayer";
 import { useQuestion } from "./useQuestion";
 import { useFrontLabel } from "./useFrontLabel";
+import { PYRAMID_LEVEL } from "./pyramid/pyramidLessons";
+import { PYRAMID_STAGES } from "./pyramid/pyramidStages";
 import { findBasicId } from "./trainer/basicCases";
 import { saveReviewed } from "./trainer/reviews";
 import { useWatched } from "./useWatched";
@@ -98,9 +100,10 @@ const STAGES_BY_LEVEL = {
   9: YAU_STAGES,
   10: FULL_STAGES,
   11: HUGE_YAU_STAGES,
+  [PYRAMID_LEVEL]: PYRAMID_STAGES,
 };
 
-const LEVEL_WITH_HINTS = 1;
+const LEVELS_WITH_HINTS = [1, PYRAMID_LEVEL];
 
 // Where a beginner solves a real cube along with the lessons: at the beginning of each
 // stage, and in the exercises.
@@ -125,7 +128,7 @@ const makeView = (
     isShowingMoves: false,
     hadSolution: false,
     startsWithHint:
-      step.lesson.level === LEVEL_WITH_HINTS &&
+      LEVELS_WITH_HINTS.includes(step.lesson.level) &&
       !step.isMemory &&
       !getProgress().doneSteps.includes(step.key),
   };
