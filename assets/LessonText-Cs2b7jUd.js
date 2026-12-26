@@ -1,4 +1,4 @@
-import{Ki as e,Rt as t,is as n,lr as r,ns as i,qi as a,tt as o,v as s,vr as c,yr as l}from"./index-Bbo7S46m.js";var u=n(i(),1),d=a.span`
+import{Ki as e,Rt as t,is as n,lr as r,ns as i,qi as a,tt as o,v as s,vr as c,yr as l}from"./index-BTgeBvn8.js";var u=n(i(),1),d=a.span`
   &[data-colour] {
     ${s}
     color: var(--part);
